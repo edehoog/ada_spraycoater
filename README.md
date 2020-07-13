@@ -1,46 +1,59 @@
 # Spraycoater
 
-Repo for the initial setup and workings of the AdaMEA spraycoater, composed of:
+Repo for the initial setup and workings of the AdaMEA spraycoater.
+Initial vision is to have the nozzle mounted onto a 2-link telescoping Z stage, all of which is mounted to an XY stage from above.
+The nozzle will be able to position itself (*within an enclosure?*) above a substrate, and deposit material on the substrate.
+
+##Check your equipment:
 * Multiple Zaber stages
-* Ultrasonic piezoelectric nozzle
-* Broadband piezo signal generator
+* Piezoelectric nozzle
+* Ultrasonic broadband piezo signal generator
 * Syringe pump
 * Hot plate
 
-Markdown test for anchors: [click here](#deployment)
-<!-- ## Getting Started
+<!-- Markdown test for anchors: [click here](#deployment) -->
+## Getting Started
 
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes. See deployment for notes on how to deploy the project on a live system.
+Work-in-progress. This section should provide details on how to set up each part of the system. See [the deployment section][#deployment] for notes on how to deploy the project on a live system.
 
 ### Prerequisites
 
-What things you need to install the software and how to install them
+Add a bit about installing Python 3, and probably an IDE as well for Windows systems. The lab seems to use PyCharm already on some machines.
+Some others might prefer to use a different IDE/editor, and run the scripts from command line. Choice is yours.
 
 ```
-Give examples
+Windows install instructions:
+TODO
+
+Other install instructions:
+TODO
 ```
 
 ### Installing
 
-A step by step series of examples that tell you how to get a development env running
-
-Say what the step will be
-
+#### Installing pip3
+On Ubuntu:
 ```
-Give the example
+sudo apt update
+sudo apt install python3-pip
 ```
-
-And repeat
-
+Then check the installation with:
 ```
-until finished
+pip3 --version
 ```
 
-End with an example of getting some data out of the system or using it for a little demo
+Install Zaber libraries:
+```
+pip3 install --user zaber-motion
+
+```
+
+Add in an example for how to get the stages to move, as a check that everything was done correctly.
 
 ## Running the tests
 
-Explain how to run the automated tests for this system
+Add in some sanity check routine to make sure that each component works.
+Maybe some movement pattern that will check if all stages are working correctly?
 
 ### Break down into end to end tests
 
@@ -50,24 +63,11 @@ Explain what these tests test and why
 Give an example
 ```
 
-### And coding style tests
-
-Explain what these tests test and why
-
-```
-Give an example
-``` -->
 
 ## Deployment
 
-#TODO: Testing todo
+>TODO: Will need to fill this out after setting up lab spraycoater PC, and after getting initial setup done with Zaber stages.
 
 ## Authors
 
 * **Nathan Chiu** - *Initial work*
-
-## Acknowledgments
-
-* Hat tip to anyone whose code was used
-* Inspiration
-* etc

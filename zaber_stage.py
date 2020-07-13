@@ -1,5 +1,11 @@
+#Zaber imports
+from zaber_motion import Library
+from zaber_motion.ascii import Connection
 import random
 import time
+
+#Store the device database info the offline use.
+Library.enable_device_db_store()
 
 '''
 Zaber stages used:
