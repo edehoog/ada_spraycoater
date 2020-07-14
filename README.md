@@ -5,7 +5,8 @@ Initial vision is to have the nozzle mounted onto a 2-link telescoping Z stage, 
 The nozzle will be able to position itself (*within an enclosure?*) above a substrate, and deposit material on the substrate.
 
 ##Check your equipment:
-* Multiple Zaber stages
+* Multiple Zaber stages:
+  * X-LRQ450DP-E01C - 450mm travel.
 * Piezoelectric nozzle
 * Ultrasonic broadband piezo signal generator
 * Syringe pump
@@ -14,7 +15,7 @@ The nozzle will be able to position itself (*within an enclosure?*) above a subs
 <!-- Markdown test for anchors: [click here](#deployment) -->
 ## Getting Started
 
-Work-in-progress. This section should provide details on how to set up each part of the system. See [the deployment section][#deployment] for notes on how to deploy the project on a live system.
+Work-in-progress. This section should provide details on how to set up each part of the system. See [the deployment section](#deployment) for notes on how to deploy the project on a live system.
 
 ### Prerequisites
 
@@ -42,7 +43,7 @@ Then check the installation with:
 pip3 --version
 ```
 
-Install Zaber libraries:
+#### Install Zaber libraries:
 ```
 pip3 install --user zaber-motion
 

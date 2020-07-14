@@ -1,32 +1,40 @@
-import threading
-# import time
-# import random\
+#Zaber imports
+from zaber_motion import Library, Units
+from zaber_motion.ascii import Connection, Device, Axis
 
+import threading
 from zaber_stage import ZaberStage
 
+
 if __name__ == "__main__":
-    print("Starting from main.py")
-    stages = []
+    #Store the device database info the offline use.
+    Library.enable_device_db_store()
 
-    #class instantiation and setup
-    for i in range(3):
-        stages.append(ZaberStage(id=i))
-    for stage in stages:
-        stage.setup()
+    #First thing we want to do is find and connect to all stages via serial comms.
+    with Connection.open_serial_port("/dev/ttyUSB0") as connection:
+        device_list = connection.detect_devices()
+        print("Found {} devices".format(len(device_list)))
 
-    # Home. Do we want each stage on a separate thread, or all stages on the same thread?
-    stage_threads = []
-    for stage in stages:
-        st_thread = threading.Thread(target=stage.move)
-        stage_threads.append(st_thread)
+    for d in device_list:
+        d.all_axes.home(wait_until_idle=False)
+        print("All axes of device {} should be homing now.".format(d.device_id))
+        d.all_axes.wait_until_idle()
+        print("All axes of device {} have finished homing.".format(d.device_id))
 
-    print("Before starting threads.")
+    #Find all axes associated with device 0.
+    device = device_list[0]
+    axes = []
+    for i in range(device.axis_count):
+        axes.append(device.get_axis(i)
+    print("Start blocking movement.")
+    for axis in axes:
+        axis.move_absolute(10, Units.LENGTH_MILLIMETRES)
+    print("Finished blocking movement, start non-blocking movement.")
+    for axis in axes:
+        axis.move_absolute(20, Units.LENGTH_MILLIMETRES, wait_until_idle=False)
+    print("Waiting for non-blocking movement.")
+    device.all_axes.wait_until_idle()
+    print("Finished non-blocking movement.")
 
-    for t in stage_threads:
-        t.start()
-
-    print("Right after starting threads.")
-
-    for t in stage_threads:
-        t.join()
-    print("After all threads have finished.")
+    #Assigning stage IDs (renumbering) will require more reading of the ASCII Protocol manual.
+    #Serial port will properly close itself.
