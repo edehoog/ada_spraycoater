@@ -10,6 +10,11 @@ The nozzle will be able to position itself (*within an enclosure?*) above a subs
 | Stage Part # | Max Travel | Max Speed | Steps per rev. | Distance per rev. | Link |
 |--------------|------------|-----------|----------------|-------------------|------|
 |X-LRQ450DP-E01C|450mm|840mm/s|200|25.4mm|[link](https://www.zaber.com/products/linear-stages/X-LRQ-EC/details/X-LRQ450DP-E01C)|
+|X-LRQ600DP-E01C|600mm|840mm/s|200|25.4mm|[link](https://www.zaber.com/products/linear-stages/X-LRQ-EC/details/X-LRQ600DP-E01C)|
+|X-LRQ075DP-E01C|75mm |840mm/s|200|25.4mm|[link](https://www.zaber.com/products/linear-stages/X-LRQ-EC/details/X-LRQ075DP-E01C)|
+|LSM100B-E03T4|101.6mm|104mm/s|200|2.4384mm| [link](https://www.zaber.com/products/linear-stages/LSM-E/noAD/details/LSM100B-E03T4)|
+|X-MCB2 (X-series controller)| n/a | n/a | n/a | n/a | [link](https://www.zaber.com/products/controllers-joysticks/X-MCB2/details/X-MCB2)|
+
 
 * Piezoelectric nozzle
 * Ultrasonic broadband piezo signal generator
