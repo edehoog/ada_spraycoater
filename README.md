@@ -6,6 +6,7 @@ The nozzle will be able to position itself (*within an enclosure?*) above a subs
 
 ##Check your equipment:
 * Multiple Zaber stages:
+
 | Stage Part # | Max Travel | Max Speed | Steps per rev. | Distance per rev. | Link |
 |--------------|------------|-----------|----------------|-------------------|------|
 |X-LRQ450DP-E01C|450mm|840mm/s|200|25.4mm|[link](https://www.zaber.com/products/linear-stages/X-LRQ-EC/details/X-LRQ450DP-E01C)|
