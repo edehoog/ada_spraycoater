@@ -67,16 +67,19 @@ Maybe some movement pattern that will check if all stages are working correctly?
 
 ### Break down into end to end tests
 
-Explain what these tests test and why
+Explain what these tests do and why
 
 ```
 Give an example
 ```
 
-
 ## Deployment
 
 >TODO: Will need to fill this out after setting up lab spraycoater PC, and after getting initial setup done with Zaber stages.
+
+## Ideas list:
+
+* Create a GUI, may be useful for system diagnosis? Will definitely help get stages coordinated and set up.
 
 ## Authors
 
