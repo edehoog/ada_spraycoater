@@ -4,7 +4,7 @@ Repo for the initial setup and workings of the AdaMEA spraycoater.
 Initial vision is to have the nozzle mounted onto a 2-link telescoping Z stage, all of which is mounted to an XY stage from above.
 The nozzle will be able to position itself (*within an enclosure?*) above a substrate, and deposit material on the substrate.
 
-##Check your equipment:
+## Check your equipment:
 * Multiple Zaber stages:
 
 | Stage Part # | Max Travel | Max Speed | Steps per rev. | Distance per rev. | Link |
