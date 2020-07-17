@@ -4,28 +4,36 @@ from .motor_control_widget import MotorControlWidget
 class GUIView():
     def __init__(self, master=None, num_motors=0):
         self.master = master
-        # self.master.geometry('1000x500')
+        self.set_title()
+        self.create_motor_widgets(num_motors)
+        self.set_grid_weights()
 
-        self.title_frame = tk.Frame(master)
-        self.title = tk.Label(self.title_frame, text="Boreas v0.1", justify="center")
-        self.title.grid(row=0, column=0, sticky='NESW')
-        self.title_frame.grid(row=0, column=0, sticky='NESW')
+    def create_motor_widgets(self, num_motors):
+        motor_frame = tk.Frame(self.master)
+        motor_frame.grid(row=1, column=0, sticky="NESW")
 
-        #place all motor widgets into a single frame.
-        self.motor_frame = tk.Frame(master)
-        self.motor_frame.grid(row=1, column=1, sticky='NESW')
+        save_load_frame = tk.Frame(motor_frame)
+        self.save_loc_btn = tk.Button(save_load_frame, text="Save As")
+        self.load_loc_btn = tk.Button(save_load_frame, text="Load")
+        self.save_loc_btn.grid(row=0, column=0)
+        self.load_loc_btn.grid(row=1, column=0)
+        save_load_frame.grid(row=0, column=0)
+
+
         self.motor_control_widgets = []
-
-        #TODO: fix this to detect if motor_controller has found any,
-        # or even check if a connection is made to the stages.
-        if num_motors == 0:
-            num_motors = 5
         for i in range(num_motors):
-            # m_ctrl = MotorControlWidget(self, id=i)
-            m_ctrl = MotorControlWidget(self.motor_frame, id=i)
-            m_ctrl.grid(row=0, column=i, sticky='NESW')
+            m_ctrl = MotorControlWidget(motor_frame, id=i)
+            m_ctrl.grid(row=0, column=1+i, sticky="NESW")
             self.motor_control_widgets.append(m_ctrl)
 
+    def set_title(self):
+        title_frame = tk.Frame(self.master)
+        title = tk.Label(title_frame, text="Boreas v0.1", justify="center")
+        title.grid(row=0, column=0, sticky="NESW")
+        title_frame.grid(row=0, column=0, sticky="NESW")
+
+    def set_grid_weights(self):
+        # Set grid cell weighting
         num_rows, num_cols = self.master.grid_size()
         for r in range(num_rows):
             self.master.grid_rowconfigure(r, weight=1)

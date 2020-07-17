@@ -19,13 +19,13 @@ if __name__ == "__main__":
         device = device_list[0]
 
         axis = device.get_axis(1)
-        # print(axis.settings.get('maxspeed'))
-        axis.settings.set('maxspeed', 150000)
-        # print(axis.settings.get('maxspeed'))
+        # print(axis.settings.get("maxspeed"))
+        axis.settings.set("maxspeed", 150000)
+        # print(axis.settings.get("maxspeed"))
         axis = device.get_axis(2)
-        # print(axis.settings.get('maxspeed'))
-        axis.settings.set('maxspeed', 150000)
-        # print(axis.settings.get('maxspeed'))
+        # print(axis.settings.get("maxspeed"))
+        axis.settings.set("maxspeed", 150000)
+        # print(axis.settings.get("maxspeed"))
 
         axes = []
         for i in range(device.axis_count):
