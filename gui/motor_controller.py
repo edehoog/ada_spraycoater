@@ -1,5 +1,5 @@
 #Zaber imports
-from zaber_motion import Library, Units
+from zaber_motion import Library
 from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
 import time

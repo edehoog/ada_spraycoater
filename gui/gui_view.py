@@ -1,24 +1,30 @@
 import tkinter as tk
-from .motor_control_widget import MotorControlWidget
+from zaber_motion import Units
+from .widgets import OptionMenuWidget, MotorControlWidget
 
 class GUIView():
-    def __init__(self, master=None, num_motors=0):
+    def __init__(self, master=None, num_motors=0, units={}):
         self.master = master
+        self.units = units
         self.set_title()
+        self.create_side_widgets()
         self.create_motor_widgets(num_motors)
         self.set_grid_weights()
 
-    def create_motor_widgets(self, num_motors):
-        motor_frame = tk.Frame(self.master)
-        motor_frame.grid(row=1, column=0, sticky="NESW")
 
-        save_load_frame = tk.Frame(motor_frame)
-        self.save_loc_btn = tk.Button(save_load_frame, text="Save As")
-        self.load_loc_btn = tk.Button(save_load_frame, text="Load")
+    def create_side_widgets(self):
+        side_frame = tk.Frame(self.master)
+        self.save_loc_btn = tk.Button(side_frame, text="Save As")
+        self.load_loc_btn = tk.Button(side_frame, text="Load")
+        self.unit_option_menu = OptionMenuWidget(side_frame, list(self.units.keys()))
         self.save_loc_btn.grid(row=0, column=0)
         self.load_loc_btn.grid(row=1, column=0)
-        save_load_frame.grid(row=0, column=0)
+        self.unit_option_menu.grid(row=2, column=0)
+        side_frame.grid(row=1, column=0)
 
+    def create_motor_widgets(self, num_motors):
+        motor_frame = tk.Frame(self.master)
+        motor_frame.grid(row=1, column=1, sticky="NESW")
 
         self.motor_control_widgets = []
         for i in range(num_motors):

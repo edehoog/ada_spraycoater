@@ -14,8 +14,20 @@ class GUIController():
     # directly responsible for actuation.
     def __init__(self, master):
         self.master = master
-        self.count = 0
-
+        self.length_units = {"nm" : Units.LENGTH_NANOMETRES,
+                             "um" : Units.LENGTH_MICROMETRES,
+                             "mm" : Units.LENGTH_MILLIMETRES,
+                             "cm" : Units.LENGTH_CENTIMETRES,
+                             "m" : Units.LENGTH_METRES,
+                             "in (sacrilegious)" : Units.LENGTH_INCHES,
+                             }
+        self.velocity_units = {"nm" : Units.VELOCITY_NANOMETRES_PER_SECOND,
+                             "um" : Units.VELOCITY_MICROMETRES_PER_SECOND,
+                             "mm" : Units.VELOCITY_MILLIMETRES_PER_SECOND,
+                             "cm" : Units.VELOCITY_CENTIMETRES_PER_SECOND,
+                             "m" : Units.VELOCITY_METRES_PER_SECOND,
+                             "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
+                             }
         self.update()
         self.init_zaber()
         self.init_gui()
@@ -34,7 +46,9 @@ class GUIController():
             self.motor_controller = EmulatedMotorController(num_devices=1, num_axes=5)
 
     def init_gui(self):
-        self.view = GUIView(self.master, num_motors=self.motor_controller.get_num_axes())
+        self.view = GUIView(self.master,
+                            num_motors=self.motor_controller.get_num_axes(),
+                            units=self.length_units)
 
         #Take care of button mapping to function calls.
         #### Import location button
@@ -51,8 +65,10 @@ class GUIController():
 
     def save_locations(self):
         print("Save locations")
-        save_file_name = filedialog.asksaveasfilename(defaultextension=".json", \
-                    filetypes=(("JSON file", "*.json"),("All Files", "*.*")))
+        save_file_name = filedialog.asksaveasfilename(
+                    defaultextension=".json",
+                    filetypes=(("JSON file", "*.json"),("All Files", "*.*"))
+                    )
         if save_file_name:
             data = {}
             for mc in self.view.motor_control_widgets:
@@ -70,6 +86,19 @@ class GUIController():
             entry = self.view.motor_control_widgets[int(id)].inc_ent
             entry.delete(0, tk.END)
             entry.insert(tk.END, float(loc))
+
+    # Returns the currently selected length unit in zaber unit form.
+    def get_selected_length_unit(self):
+        unit_str = self.view.unit_option_menu.get()
+        length_unit = self.length_units[unit_str]
+        return length_unit
+
+    # Returns the currently selected length unit in zaber unit form.
+    def get_selected_velocity_unit(self):
+        unit_str = self.view.unit_option_menu.get()
+        vel_unit = self.velocity_units[unit_str]
+        return vel_unit
+
     #Takes in a motor control widget ID, and tells MotorController which
     #motor to actuate, and with what parameters.
     #The entire control widget is needed so that we know how fast to go,
@@ -88,6 +117,6 @@ class GUIController():
 
         #Determine whether to jog or to increment.
         if m.is_jogging():
-            self.motor_controller.jog(m.id, entry_val, units=Units.VELOCITY_MILLIMETRES_PER_SECOND)
+            self.motor_controller.jog(m.id, entry_val, units=self.get_selected_velocity_unit())
         else:
-            self.motor_controller.move(m.id, entry_val, units=Units.LENGTH_MILLIMETRES)
+            self.motor_controller.move(m.id, entry_val, units=self.get_selected_length_unit())

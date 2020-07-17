@@ -1,5 +1,24 @@
 import tkinter as tk
 
+# Class for a option menu a.k.a. dropdown list, with a less
+# ridiculous access method.
+class OptionMenuWidget(tk.OptionMenu):
+    def __init__(self, master, choices, **kwargs):
+        self.var = tk.StringVar()
+        self.var.set(choices[0])
+        tk.OptionMenu.__init__(self, master, self.var, *choices, **kwargs)
+
+    def get(self):
+        return self.var.get()
+
+# Class for a checkbox with a less ridiculous access method.
+class CheckButtonWidget(tk.Checkbutton):
+    def __init__(self, master, **kwargs):
+        self.var = tk.BooleanVar()
+        tk.Checkbutton.__init__(self, master, variable=self.var, **kwargs)
+
+    def get(self):
+        return self.var.get()
 
 # Class for the control of a linear stage.
 # Having full control of a stage means:
@@ -10,7 +29,6 @@ import tkinter as tk
 #   - Getting/Setting speed parameters
 #   - Providing some kind of update regarding the stage"s current positon.
 #   - Some kind of unit selection for length units (native, cm, mm, etc.
-
 class MotorControlWidget(tk.Frame):
     def __init__(self, master, id=0, **kwargs):
         tk.Frame.__init__(self, master=master, **kwargs)
@@ -18,8 +36,7 @@ class MotorControlWidget(tk.Frame):
         self.pos_btn = tk.Button(self, text="+")
         self.inc_ent = tk.Entry(self, justify="center", width=10)
         self.inc_ent.insert(tk.END, 0)
-        self.jogging_boolvar = tk.BooleanVar()
-        self.jog_check = tk.Checkbutton(self, text="Jog", variable=self.jogging_boolvar)
+        self.jog_check = CheckButtonWidget(self, text="Jog")
         self.neg_btn = tk.Button(self, text="-")
         self.id_label = tk.Label(self, text="Device {}".format(self.id), justify="center")
 
@@ -31,4 +48,4 @@ class MotorControlWidget(tk.Frame):
         self.id_label.grid(row=0, column=0, columnspan=self.grid_size()[0])
 
     def is_jogging(self):
-        return self.jogging_boolvar.get()
+        return self.jog_check.get()
