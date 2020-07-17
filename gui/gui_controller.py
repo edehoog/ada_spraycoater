@@ -1,6 +1,7 @@
 import tkinter as tk
 from .gui_view import GUIView
 from .motor_controller import MotorController
+from zaber_motion import Units
 
 class GUIController():
     # This class will be the brains behind the GUI. It should take care of logic
@@ -19,7 +20,7 @@ class GUIController():
         self.master.after(1000, self.update)
 
     def init_gui(self):
-        self.view = GUIView(self.master, num_motors=3)
+        self.view = GUIView(self.master, num_motors=len(self.motor_controller.axes_list))
 
         #Take care of button mapping to function calls.
         #### Motor widgets
@@ -49,6 +50,6 @@ class GUIController():
 
         #Determine whether to jog or to increment.
         if m.is_jogging():
-            print("Jog at {}".format(entry_val))
+            self.motor_controller.jog(m.id, entry_val, units=Units.VELOCITY_MILLIMETRES_PER_SECOND)
         else:
-            print("Move {}".format(entry_val))
+            self.motor_controller.move(m.id, entry_val, units=Units.LENGTH_MILLIMETRES)

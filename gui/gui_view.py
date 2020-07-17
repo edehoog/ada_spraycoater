@@ -15,7 +15,12 @@ class GUIView():
         self.motor_frame = tk.Frame(master)
         self.motor_frame.grid(row=1, column=1, sticky='NESW')
         self.motor_control_widgets = []
-        for i in range(6):
+
+        #TODO: fix this to detect if motor_controller has found any,
+        # or even check if a connection is made to the stages.
+        if num_motors == 0:
+            num_motors = 5
+        for i in range(num_motors):
             # m_ctrl = MotorControlWidget(self, id=i)
             m_ctrl = MotorControlWidget(self.motor_frame, id=i)
             m_ctrl.grid(row=0, column=i, sticky='NESW')

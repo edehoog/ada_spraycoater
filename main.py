@@ -20,27 +20,27 @@ if __name__ == "__main__":
 
         axis = device.get_axis(1)
         # print(axis.settings.get('maxspeed'))
-        axis.settings.set('maxspeed', 125000)
+        axis.settings.set('maxspeed', 150000)
         # print(axis.settings.get('maxspeed'))
         axis = device.get_axis(2)
         # print(axis.settings.get('maxspeed'))
-        axis.settings.set('maxspeed', 125000)
+        axis.settings.set('maxspeed', 150000)
         # print(axis.settings.get('maxspeed'))
-
 
         axes = []
         for i in range(device.axis_count):
             axes.append(device.get_axis(i+1))
 
-
         for axis in axes:
-            axis.move_relative(500000, wait_until_idle=False)
+            # axis.move_relative(500000, wait_until_idle=False)
+            axis.move_relative(100, unit=Units.LENGTH_MILLIMETRES, wait_until_idle=False)
 
         for axis in axes:
             axis.wait_until_idle()
 
         for axis in axes:
-            axis.move_relative(-500000, wait_until_idle=False)
+            # axis.move_relative(-500000, wait_until_idle=False)
+            axis.move_relative(-100, unit=Units.LENGTH_MILLIMETRES, wait_until_idle=False)
 
         for axis in axes:
             axis.wait_until_idle()

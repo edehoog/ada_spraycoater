@@ -15,6 +15,7 @@ The nozzle will be able to position itself (*within an enclosure?*) above a subs
 |LSM100B-E03T4|101.6mm|104mm/s|200|2.4384mm| [link](https://www.zaber.com/products/linear-stages/LSM-E/noAD/details/LSM100B-E03T4)|
 |X-MCB2 (X-series controller)| n/a | n/a | n/a | n/a | [link](https://www.zaber.com/products/controllers-joysticks/X-MCB2/details/X-MCB2)|
 
+Refer to [here](https://www.zaber.com/id-mapping?fw=7.12) for peripheral IDs that should be set during first-time setup.
 
 * Piezoelectric nozzle
 * Ultrasonic broadband piezo signal generator
