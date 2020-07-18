@@ -9,8 +9,7 @@ class GUIView():
         self.set_title()
         self.create_side_widgets()
         self.create_motor_widgets(num_motors)
-        self.set_grid_weights()
-
+        self.set_grid_weights(self.master)
 
     def create_side_widgets(self):
         side_frame = tk.Frame(self.master)
@@ -31,6 +30,16 @@ class GUIView():
             m_ctrl = MotorControlWidget(motor_frame, id=i)
             m_ctrl.grid(row=0, column=1+i, sticky="NESW")
             self.motor_control_widgets.append(m_ctrl)
+        global_button_frame = tk.Frame(motor_frame)
+        global_button_frame.grid(row=1, column=0,
+                                 columnspan=motor_frame.grid_size()[0],
+                                 sticky="NESW", pady=5)
+        self.go_all_button = tk.Button(global_button_frame, text="Go all")
+        self.stop_all_button = tk.Button(global_button_frame,
+                                         text="STOP ALL", fg="red")
+        self.go_all_button.grid(row=0, column=0, sticky="NESW")
+        self.stop_all_button.grid(row=0, column=1, sticky="NESW")
+        self.set_grid_weights(global_button_frame)
 
     def set_title(self):
         title_frame = tk.Frame(self.master)
@@ -38,10 +47,11 @@ class GUIView():
         title.grid(row=0, column=0, sticky="NESW")
         title_frame.grid(row=0, column=0, sticky="NESW")
 
-    def set_grid_weights(self):
+    def set_grid_weights(self, frame):
         # Set grid cell weighting
-        num_rows, num_cols = self.master.grid_size()
+        num_cols, num_rows = frame.grid_size()
+        print("@@@@@", num_rows, num_cols)
         for r in range(num_rows):
-            self.master.grid_rowconfigure(r, weight=1)
+            frame.grid_rowconfigure(r, weight=1)
         for c in range(num_cols):
-            self.master.grid_columnconfigure(c, weight=1)
+            frame.grid_columnconfigure(c, weight=1)
