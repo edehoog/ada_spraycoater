@@ -104,9 +104,10 @@ class GUIController():
             for m_ctrl in self.view.motor_control_widgets:
                 motor_inc_vals[m_ctrl.id] = m_ctrl.inc_ent.get()
                 move_abs_vals[m_ctrl.id] = m_ctrl.move_abs_ent.get()
-            unit_option_val = {"unit_option_val": self.view.unit_option_menu.get()}
+            # unit_option_val = {"unit_option_val": self.view.unit_option_menu.get()}
             all_data = {"motor_inc_vals": motor_inc_vals,
-                        "move_abs_vals": move_abs_vals
+                        "move_abs_vals": move_abs_vals,
+                        "unit_option_val": self.view.unit_option_menu.get()
                        }
             with open(save_file_name, 'w') as f:
                 json.dump(all_data, f)
@@ -127,6 +128,11 @@ class GUIController():
             entry = self.view.motor_control_widgets[int(id)].move_abs_ent
             entry.delete(0, tk.END)
             entry.insert(tk.END, float(loc))
+        unit_option_val = loaded_data["unit_option_val"]
+        self.view.unit_option_menu.set_val(unit_option_val)
+
+
+
 
     # Returns the currently selected length unit in zaber unit form.
     def get_selected_length_unit(self):

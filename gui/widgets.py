@@ -6,10 +6,18 @@ class OptionMenuWidget(tk.OptionMenu):
     def __init__(self, master, choices, **kwargs):
         self.var = tk.StringVar()
         self.var.set(choices[0])
+        self.choices = choices
         tk.OptionMenu.__init__(self, master, self.var, *choices, **kwargs)
 
     def get(self):
         return self.var.get()
+
+    def set_ind(self, ind):
+        if ind < len(self.choices):
+            self.var.set(self.choices(ind))
+
+    def set_val(self, val):
+        self.var.set(val)
 
 # Class for a checkbox with a less ridiculous access method.
 class CheckButtonWidget(tk.Checkbutton):
