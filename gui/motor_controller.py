@@ -24,13 +24,22 @@ class MotorController():
     def get_num_axes(self):
         return len(self.axes_list)
 
-    def move(self, id, distance, units):
+    def move_relative(self, id, distance, units, wait_until_idle=False):
         #something that makes the stage move forward
         print("MotorController::move()")
         axis = self.axes_list[id]
-        axis.move_relative(distance, unit=units, wait_until_idle=False)
+        axis.move_relative(distance, unit=units, wait_until_idle=wait_until_idle)
 
     def jog(self, id, speed, units):
         print("MotorController::jog()")
         axis = self.axes_list[id]
         axis.move_velocity(speed, unit=units)
+
+    def move_absolute(self, id, location, units, wait_until_idle=False):
+        print("MotorController::move_absolute()")
+        axis = self.axes_list[id]
+        axis.move_absolute(location, units=units, wait_until_idle=wait_until_idle)
+
+    def stop(self, id):
+        axis = self.axes_list[id]
+        axis.stop()

@@ -34,13 +34,25 @@ class MotorControlWidget(tk.Frame):
     def __init__(self, master, id=0, **kwargs):
         tk.Frame.__init__(self, master=master, **kwargs)
         self.id = id
-        self.pos_btn = tk.Button(self, text="+")
-        self.inc_ent = tk.Entry(self, justify="center", width=10)
+        self.validate_command = self.register(self.validate)
+        self.pos_btn = tk.Button(self, text="▲")
+        self.inc_ent = tk.Entry(self,
+                                justify="center",
+                                width=10,
+                                validate="key",
+                                validatecommand=(self.validate_command, "%P"))
         self.inc_ent.insert(tk.END, 0)
         self.jog_check = CheckButtonWidget(self, text="Jog")
-        self.neg_btn = tk.Button(self, text="-")
-        self.id_label = tk.Label(self, text="Device {}".format(self.id), justify="center")
-        self.move_abs_ent = tk.Entry(self, justify="center", width=10)
+        self.neg_btn = tk.Button(self, text="▼")
+        self.id_label = tk.Label(self,
+                                 text="Device {}".format(self.id),
+                                 justify="center"
+                                 )
+        self.move_abs_ent = tk.Entry(self,
+                                     justify="center",
+                                     width=10,
+                                     validate="key",
+                                     validatecommand=(self.validate_command, "%P"))
         self.move_abs_ent.insert(tk.END, 0)
         self.move_abs_btn = tk.Button(self, text="Go")
         self.stop_btn = tk.Button(self, text="STOP", fg="red")
@@ -57,3 +69,10 @@ class MotorControlWidget(tk.Frame):
 
     def is_jogging(self):
         return self.jog_check.get()
+
+    def validate(self, value):
+        try:
+            float(value)
+            return True
+        except ValueError:
+            return False

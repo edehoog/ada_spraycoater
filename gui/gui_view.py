@@ -15,7 +15,10 @@ class GUIView():
         side_frame = tk.Frame(self.master)
         self.save_loc_btn = tk.Button(side_frame, text="Save As")
         self.load_loc_btn = tk.Button(side_frame, text="Load")
-        self.unit_option_menu = OptionMenuWidget(side_frame, list(self.units.keys()))
+        self.unit_option_menu = OptionMenuWidget(
+                                side_frame,
+                                list(self.units.keys())
+                                )
         self.save_loc_btn.grid(row=0, column=0)
         self.load_loc_btn.grid(row=1, column=0)
         self.unit_option_menu.grid(row=2, column=0)
@@ -31,12 +34,17 @@ class GUIView():
             m_ctrl.grid(row=0, column=1+i, sticky="NESW")
             self.motor_control_widgets.append(m_ctrl)
         global_button_frame = tk.Frame(motor_frame)
-        global_button_frame.grid(row=1, column=0,
+        global_button_frame.grid(row=1,
+                                 column=0,
                                  columnspan=motor_frame.grid_size()[0],
-                                 sticky="NESW", pady=5)
+                                 sticky="NESW",
+                                 pady=5
+                                 )
         self.go_all_button = tk.Button(global_button_frame, text="Go all")
         self.stop_all_button = tk.Button(global_button_frame,
-                                         text="STOP ALL", fg="red")
+                                         text="STOP ALL",
+                                         fg="red"
+                                         )
         self.go_all_button.grid(row=0, column=0, sticky="NESW")
         self.stop_all_button.grid(row=0, column=1, sticky="NESW")
         self.set_grid_weights(global_button_frame)
@@ -50,7 +58,6 @@ class GUIView():
     def set_grid_weights(self, frame):
         # Set grid cell weighting
         num_cols, num_rows = frame.grid_size()
-        print("@@@@@", num_rows, num_cols)
         for r in range(num_rows):
             frame.grid_rowconfigure(r, weight=1)
         for c in range(num_cols):
