@@ -2,10 +2,25 @@
 from zaber_motion import Library
 from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
-import time
 
 class MotorController():
-    def __init__(self, connection=None):
+    """
+    Class to emulate the motor controller, so that GUI functionality
+    can still be tested when not connected to any stages.
+    Devices to axes relationship is 1-to-many.
+
+    Class attributes:
+        axes_list - list of connected axes. Typically commands will be
+        issued through here, looking for the correct axis be indexing.
+    """
+    def __init__(self, connection=None) -> None:
+        """
+        Initialise the motor controller and start a connection to
+        all connected Zaber devices.
+
+        Parameters:
+            connection - Zaber connection object for communication.
+        """
         self.connection = connection
         Library.enable_device_db_store()
         self.connection.renumber_devices()
@@ -18,28 +33,62 @@ class MotorController():
                 self.axes_list.append(device.get_axis(i+1))
         print("Axes:{}".format(self.axes_list))
 
-    def __del__(self):
+    def __del__(self) -> None:
+        """ Destructor to ensure that the connection is correctly ended. """
         self.connection.close()
 
-    def get_num_axes(self):
+    def get_num_axes(self) -> int:
+        """ Accessor for the number of axes. """
         return len(self.axes_list)
 
-    def move_relative(self, id, distance, units, wait_until_idle=False):
-        #something that makes the stage move forward
+    def move_relative(self, id, distance, units, wait_until_idle=False) -> None:
+        """
+        Relative movement response
+
+        Parameters:
+            id - The id of the axis to actuate.
+            distance - The distance to move the axis.
+            units - The units associated with the mvoement.
+            wait_until_idle - Whether to be blocking or non-blocking.
+        """
         print("MotorController::move()")
         axis = self.axes_list[id]
         axis.move_relative(distance, unit=units, wait_until_idle=wait_until_idle)
 
-    def jog(self, id, speed, units):
+    def jog(self, id, speed, units) -> None:
+        """
+        Jogging movement response
+
+        Parameters:
+            id - The id of the axis to actuate.
+            speed - The speed at which to move the axis.
+            units - The units associated with the mvoement.
+            wait_until_idle - Whether to be blocking or non-blocking.
+        """
         print("MotorController::jog()")
         axis = self.axes_list[id]
         axis.move_velocity(speed, unit=units)
 
-    def move_absolute(self, id, location, units, wait_until_idle=False):
+    def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
+        """
+        Absolute movement response
+
+        Parameters:
+            id - The id of the axis to actuate.
+            location - The location to move the axis.
+            units - The units associated with the mvoement.
+            wait_until_idle - Whether to be blocking or non-blocking.
+        """
         print("MotorController::move_absolute()")
         axis = self.axes_list[id]
         axis.move_absolute(location, units=units, wait_until_idle=wait_until_idle)
 
-    def stop(self, id):
+    def stop(self, id) -> None:
+        """
+        Motor stop response
+
+        Parameters:
+            id - The id of the axis to actuate.
+        """
         axis = self.axes_list[id]
         axis.stop()

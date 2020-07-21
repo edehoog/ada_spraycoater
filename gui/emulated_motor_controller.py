@@ -1,24 +1,38 @@
 class EmulatedMotorController():
-    def __init__(self, num_devices=0, num_axes=0):
+    """
+    Class to emulate the motor controller, so that GUI functionality
+    can still be tested when not connected to any stages.
+    Devices to axes relationship is 1-to-many.
+
+    Class attributes:
+        num_devices - Number of devices to emulate.
+        num_axes - Number of stages to emulate.
+    """
+    def __init__(self, num_devices=0, num_axes=0) -> None:
+        """ Initialize the emulator """
         self.num_devices = num_devices
         self.num_axes = num_axes
 
-    def move_relative(self, id, distance, units, wait_until_idle=False):
-        #something that makes the stage move forward
+    def move_relative(self, id, distance, units, wait_until_idle=False) -> None:
+        """ Relative movement response """
         print("EmulatedMotorController::move()")
         print("id={}, distance={}, units={}".format(id, distance, units, wait_until_idle))
 
-    def jog(self, id, speed, units, wait_until_idle=False):
+    def jog(self, id, speed, units, wait_until_idle=False) -> None:
+        """ Jogging movement response """
         print("EmulatedMotorController::jog()")
         print("id={}, speed={}, units={}".format(id, speed, units, wait_until_idle))
 
-    def get_num_axes(self):
+    def get_num_axes(self) -> int:
+        """ Returns number of detected axes """
         return self.num_axes
 
-    def move_absolute(self, id, location, units, wait_until_idle=False):
+    def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
+        """ Absolute movement response """
         print("MotorController::move_absolute()")
         print("id={}, location={}, units={}".format(id, location, units, wait_until_idle))
 
-    def stop(self, id):
+    def stop(self, id) -> None:
+        """ Motor stop response """
         print("MotorController::stop()")
         print("id={}".format(id))
