@@ -75,6 +75,20 @@ class CheckButtonWidget(tk.Checkbutton):
         """
         return self.var.get()
 
+class EntryWidget(tk.Entry):
+    """ tk.Entry widget with select all functionality. """
+    def __init__(self, master, **kwargs):
+        tk.Entry.__init__(self, master, **kwargs)
+        self.bind("<Control-KeyRelease-a>", self.select_all)
+
+    def select_all(self, event):
+        """ Callback to select all text in entry. """
+        #Select text in the widget
+        event.widget.select_range(0, 'end')
+        #Move cursor to the end
+        event.widget.icursor('end')
+
+
 class MotorControlWidget(tk.Frame):
     """
     Class for the control of a linear stage.
@@ -112,27 +126,28 @@ class MotorControlWidget(tk.Frame):
         tk.Frame.__init__(self, master=master, **kwargs)
         self.id = id
         self.validate_command = self.register(self.validate)
-        self.pos_btn = tk.Button(self, text="▲")
-        self.inc_ent = tk.Entry(self,
-                                justify="center",
-                                width=10,
-                                validate="key",
-                                validatecommand=(self.validate_command, "%P"))
+        self.pos_btn = tk.Button(self, text="▲", takefocus=0)
+        self.inc_ent = EntryWidget(self,
+                                   justify="center",
+                                   width=10,
+                                   validate="key",
+                                   validatecommand=(self.validate_command, "%P"))
         self.inc_ent.insert(tk.END, 0)
-        self.jog_check = CheckButtonWidget(self, text="Jog")
-        self.neg_btn = tk.Button(self, text="▼")
+        self.jog_check = CheckButtonWidget(self, text="Jog", takefocus=0)
+        self.neg_btn = tk.Button(self, text="▼",takefocus=0)
         self.id_label = tk.Label(self,
                                  text="Device {}".format(self.id),
                                  justify="center"
                                  )
-        self.move_abs_ent = tk.Entry(self,
+        self.move_abs_ent = EntryWidget(self,
                                      justify="center",
                                      width=10,
                                      validate="key",
                                      validatecommand=(self.validate_command, "%P"))
         self.move_abs_ent.insert(tk.END, 0)
-        self.move_abs_btn = tk.Button(self, text="Go")
-        self.stop_btn = tk.Button(self, text="STOP", fg="red")
+
+        self.move_abs_btn = tk.Button(self, text="Go", takefocus=0)
+        self.stop_btn = tk.Button(self, text="STOP", fg="red", takefocus=0)
 
         self.pos_btn.grid(row=1, column=0, columnspan=2, sticky="NESW")
         self.inc_ent.grid(row=2, column=0)
@@ -156,7 +171,16 @@ class MotorControlWidget(tk.Frame):
             value - the value to test for float casting.
         """
         try:
+            if value == "":
+                return True
             float(value)
             return True
         except ValueError:
             return False
+
+    def select_all(self, event):
+        """ Callback to select all text in entry. """
+        #Select text in the widget
+        event.widget.select_range(0, 'end')
+        #Move cursor to the end
+        event.widget.icursor('end')

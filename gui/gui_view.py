@@ -18,18 +18,21 @@ class GUIView():
         """
         self.master = master
         self.units = units
+        self.page1 = tk.Frame(self.master)
         self.set_title()
         self.create_side_widgets()
         self.create_motor_widgets(num_motors)
-        self.set_grid_weights(self.master)
+        self.set_grid_weights(self.page1)
+        self.master.add(self.page1, text="Page1")
+
 
     def create_side_widgets(self) -> None:
         """
         Create the widgets on the left side of the GUI.
         """
-        side_frame = tk.Frame(self.master)
-        self.save_loc_btn = tk.Button(side_frame, text="Save As")
-        self.load_loc_btn = tk.Button(side_frame, text="Load")
+        side_frame = tk.Frame(self.page1)
+        self.save_loc_btn = tk.Button(side_frame, text="Save As", takefocus=0)
+        self.load_loc_btn = tk.Button(side_frame, text="Load", takefocus=0)
         self.unit_option_menu = OptionMenuWidget(
                                 side_frame,
                                 list(self.units.keys())
@@ -46,7 +49,7 @@ class GUIView():
         Parameters:
             num_motors: the number of control widgets to instantiate.
         """
-        motor_frame = tk.Frame(self.master)
+        motor_frame = tk.Frame(self.page1)
         motor_frame.grid(row=1, column=1, sticky="NESW")
 
         self.motor_control_widgets = []
@@ -61,10 +64,13 @@ class GUIView():
                                  sticky="NESW",
                                  pady=5
                                  )
-        self.go_all_button = tk.Button(global_button_frame, text="Go all")
+        self.go_all_button = tk.Button(global_button_frame,
+                                       text="Go all",
+                                       takefocus=0)
         self.stop_all_button = tk.Button(global_button_frame,
                                          text="STOP ALL",
-                                         fg="red"
+                                         fg="red",
+                                         takefocus=0
                                          )
         self.go_all_button.grid(row=0, column=0, sticky="NESW")
         self.stop_all_button.grid(row=0, column=1, sticky="NESW")
@@ -72,7 +78,7 @@ class GUIView():
 
     def set_title(self) -> None:
         """ Place a label onto the upper left side of the GUI """
-        title_frame = tk.Frame(self.master)
+        title_frame = tk.Frame(self.page1)
         title = tk.Label(title_frame, text="Boreas v0.1", justify="center")
         title.grid(row=0, column=0, sticky="NESW")
         title_frame.grid(row=0, column=0, sticky="NESW")

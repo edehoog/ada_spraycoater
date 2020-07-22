@@ -125,7 +125,7 @@ class GUIController():
             wait_until_idle - Whether to have blocking movement.
         """
         # Get location to move to.
-        loc = m.move_abs_ent.get()
+        loc = float(m.move_abs_ent.get())
         units = self.get_selected_length_unit()
         self.motor_controller.move_absolute(
                                 m.id,

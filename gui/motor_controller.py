@@ -81,7 +81,7 @@ class MotorController():
         """
         print("MotorController::move_absolute()")
         axis = self.axes_list[id]
-        axis.move_absolute(location, units=units, wait_until_idle=wait_until_idle)
+        axis.move_absolute(location, unit=units, wait_until_idle=wait_until_idle)
 
     def stop(self, id) -> None:
         """
