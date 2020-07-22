@@ -1,6 +1,6 @@
 import tkinter as tk
 from zaber_motion import Units
-from .widgets import OptionMenuWidget, MotorControlWidget
+from .widgets import OptionMenuWidget, MotorControlWidget, MotorSpeedWidget
 
 class GUIView():
     """
@@ -18,19 +18,51 @@ class GUIView():
         """
         self.master = master
         self.units = units
-        self.page1 = tk.Frame(self.master)
-        self.set_title()
+        self.pages = []
+        self.pages.append(tk.Frame(self.master))
+        self.pages.append(tk.Frame(self.master))
+
         self.create_side_widgets()
         self.create_motor_widgets(num_motors)
-        self.set_grid_weights(self.page1)
-        self.master.add(self.page1, text="Page1")
+        self.create_speed_config(num_motors)
+        self.set_grid_weights(self.pages[0])
+        self.master.add(self.pages[0], text="Motion")
+        self.master.add(self.pages[1], text="Speed")
+
+    def create_speed_config(self, num_motors):
+        """
+        Create the speed configuration widgets, on the speed page of the GUI.
+        """
+        speed_frame = tk.Frame(self.pages[1])
+        speed_frame.grid(row=0, column=0)
+
+        label_frame = tk.Frame(speed_frame)
+        label = tk.Label(label_frame,
+                         text="Currently selected length scale:"
+                         )
+        unit_label = tk.Label(label_frame,
+                              textvariable=self.unit_option_menu.var
+                              )
+        label.grid(row=0, column=0)
+        unit_label.grid(row=0, column=1)
+        label_frame.grid(row=0, column=0)
+
+        speed_configs_frame = tk.Frame(speed_frame)
+        self.speed_configs = []
+        for id in range(num_motors):
+            m_speed = MotorSpeedWidget(speed_configs_frame, id)
+            m_speed.grid(row=id, column=0)
+            self.speed_configs.append(m_speed)
+        speed_configs_frame.grid(row=1, column=0)
 
 
     def create_side_widgets(self) -> None:
         """
         Create the widgets on the left side of the GUI.
         """
-        side_frame = tk.Frame(self.page1)
+        page = self.pages[0]
+        # for page in self.pages:
+        side_frame = tk.Frame(page)
         self.save_loc_btn = tk.Button(side_frame, text="Save As", takefocus=0)
         self.load_loc_btn = tk.Button(side_frame, text="Load", takefocus=0)
         self.unit_option_menu = OptionMenuWidget(
@@ -40,7 +72,7 @@ class GUIView():
         self.save_loc_btn.grid(row=0, column=0)
         self.load_loc_btn.grid(row=1, column=0)
         self.unit_option_menu.grid(row=2, column=0)
-        side_frame.grid(row=1, column=0)
+        side_frame.grid(row=0, column=0)
 
     def create_motor_widgets(self, num_motors) -> None:
         """
@@ -49,8 +81,8 @@ class GUIView():
         Parameters:
             num_motors: the number of control widgets to instantiate.
         """
-        motor_frame = tk.Frame(self.page1)
-        motor_frame.grid(row=1, column=1, sticky="NESW")
+        motor_frame = tk.Frame(self.pages[0])
+        motor_frame.grid(row=0, column=1, sticky="NESW")
 
         self.motor_control_widgets = []
         for i in range(num_motors):
@@ -75,13 +107,6 @@ class GUIView():
         self.go_all_button.grid(row=0, column=0, sticky="NESW")
         self.stop_all_button.grid(row=0, column=1, sticky="NESW")
         self.set_grid_weights(global_button_frame)
-
-    def set_title(self) -> None:
-        """ Place a label onto the upper left side of the GUI """
-        title_frame = tk.Frame(self.page1)
-        title = tk.Label(title_frame, text="Boreas v0.1", justify="center")
-        title.grid(row=0, column=0, sticky="NESW")
-        title_frame.grid(row=0, column=0, sticky="NESW")
 
     def set_grid_weights(self, frame) -> None:
         """ Set the grid cell weighting, so GUI looks aesthetically balanced. """

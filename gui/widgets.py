@@ -75,6 +75,43 @@ class CheckButtonWidget(tk.Checkbutton):
         """
         return self.var.get()
 
+class MotorSpeedWidget(tk.Frame):
+    """
+    Widget containing a label and an entry.
+    """
+    def __init__(self, master, id, **kwargs):
+        tk.Frame.__init__(self, master=master, **kwargs)
+        self.id = id
+        self.validate_command = self.register(self.validate_numeric)
+        self.id_label = tk.Label(self,
+                                 text="Axis {} speed: ".format(self.id),
+                                 justify="center"
+                                 )
+        self.speed_ent = EntryWidget(self,
+                                   justify="center",
+                                   width=10,
+                                   validate="key",
+                                   validatecommand=(self.validate_command, "%P")
+                                   )
+        self.speed_ent.insert(tk.END, 0)
+        self.id_label.grid(row=0, column=0)
+        self.speed_ent.grid(row=0, column=1)
+
+    def validate_numeric(self, value) -> bool:
+        """
+        Returns True if value can be casted to float, otherwise False.
+
+        Parameters:
+            value - the value to test for float casting.
+        """
+        try:
+            if value == "":
+                return True
+            float(value)
+            return True
+        except ValueError:
+            return False
+
 class EntryWidget(tk.Entry):
     """ tk.Entry widget with select all functionality. """
     def __init__(self, master, **kwargs):
@@ -102,7 +139,6 @@ class MotorControlWidget(tk.Frame):
       - Some kind of unit selection for length units (native, cm, mm, etc.
       - Stop button
 
-
     Class attributes:
         master - Parent to this widget, should be a tk widget.
         id - the ID connected to the motor. Used as an index when looking for
@@ -125,7 +161,7 @@ class MotorControlWidget(tk.Frame):
         """
         tk.Frame.__init__(self, master=master, **kwargs)
         self.id = id
-        self.validate_command = self.register(self.validate)
+        self.validate_command = self.register(self.validate_numeric)
         self.pos_btn = tk.Button(self, text="▲", takefocus=0)
         self.inc_ent = EntryWidget(self,
                                    justify="center",
@@ -136,7 +172,7 @@ class MotorControlWidget(tk.Frame):
         self.jog_check = CheckButtonWidget(self, text="Jog", takefocus=0)
         self.neg_btn = tk.Button(self, text="▼",takefocus=0)
         self.id_label = tk.Label(self,
-                                 text="Device {}".format(self.id),
+                                 text="Axis {}".format(self.id),
                                  justify="center"
                                  )
         self.move_abs_ent = EntryWidget(self,
@@ -163,7 +199,7 @@ class MotorControlWidget(tk.Frame):
         """ Returns the state of the jogging checkbox. """
         return self.jog_check.get()
 
-    def validate(self, value) -> bool:
+    def validate_numeric(self, value) -> bool:
         """
         Returns True if value can be casted to float, otherwise False.
 
@@ -177,10 +213,3 @@ class MotorControlWidget(tk.Frame):
             return True
         except ValueError:
             return False
-
-    def select_all(self, event):
-        """ Callback to select all text in entry. """
-        #Select text in the widget
-        event.widget.select_range(0, 'end')
-        #Move cursor to the end
-        event.widget.icursor('end')

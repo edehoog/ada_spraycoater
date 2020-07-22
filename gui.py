@@ -6,7 +6,7 @@ def main() -> None:
     """ Main thread for starting GUI. """
     #Build GUI and start
     root = tk.Tk()
-    root.title("Zaber GUI")
+    root.title("Boreas v0.1")
     notebook = ttk.Notebook(root)
     notebook.pack()
     controller = GUIController(notebook)
