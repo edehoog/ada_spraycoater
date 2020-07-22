@@ -115,6 +115,9 @@ class MotorSpeedWidget(tk.Frame):
         except ValueError:
             return False
 
+    def set(self, val):
+        self.speed_ent.insert(tk.END, val)
+
 class EntryWidget(tk.Entry):
     """ tk.Entry widget with select all functionality. """
     def __init__(self, master, **kwargs):
@@ -128,6 +131,9 @@ class EntryWidget(tk.Entry):
         #Move cursor to the end
         event.widget.icursor('end')
 
+    def insert(self, range, val, **kwargs):
+        tk.Entry.delete(self, 0, tk.END)
+        tk.Entry.insert(self, range, val)
 
 class MotorControlWidget(tk.Frame):
     """

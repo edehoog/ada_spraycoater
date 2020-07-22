@@ -144,13 +144,17 @@ class GUIController():
         if save_file_name:
             motor_inc_vals = {}
             move_abs_vals = {}
-            for m_ctrl in self.view.motor_control_widgets:
+            for m_ctrl in self.get_motor_controls():
                 motor_inc_vals[m_ctrl.id] = m_ctrl.inc_ent.get()
                 move_abs_vals[m_ctrl.id] = m_ctrl.move_abs_ent.get()
-            # unit_option_val = {"unit_option_val": self.view.unit_option_menu.get()}
+            speed_vals = {}
+            for id, speed_widget in enumerate(self.get_motor_speeds()):
+                speed_vals[id] = speed_widget.get()
+            unit_option_val = self.view.unit_option_menu.get()
             all_data = {"motor_inc_vals": motor_inc_vals,
                         "move_abs_vals": move_abs_vals,
-                        "unit_option_val": self.view.unit_option_menu.get()
+                        "unit_option_val": unit_option_val,
+                        "speed_vals": speed_vals
                        }
             with open(save_file_name, 'w') as f:
                 json.dump(all_data, f, indent=4)
@@ -162,19 +166,19 @@ class GUIController():
         if file_path:
             with open(file_path) as f:
                 loaded_data = json.load(f)
-        motor_inc_vals = loaded_data["motor_inc_vals"]
-        for id, loc in motor_inc_vals.items():
-            entry = self.view.motor_control_widgets[int(id)].inc_ent
-            entry.delete(0, tk.END)
-            entry.insert(tk.END, float(loc))
-        move_abs_vals = loaded_data["move_abs_vals"]
-        for id, loc in move_abs_vals.items():
-            entry = self.view.motor_control_widgets[int(id)].move_abs_ent
-            entry.delete(0, tk.END)
-            entry.insert(tk.END, float(loc))
-        unit_option_val = loaded_data["unit_option_val"]
-        self.view.unit_option_menu.set_val(unit_option_val)
-
+                motor_inc_vals = loaded_data["motor_inc_vals"]
+                for id, val in motor_inc_vals.items():
+                    entry = self.view.motor_control_widgets[int(id)].inc_ent
+                    entry.insert(tk.END, float(val))
+                move_abs_vals = loaded_data["move_abs_vals"]
+                for id, loc in move_abs_vals.items():
+                    entry = self.view.motor_control_widgets[int(id)].move_abs_ent
+                    entry.insert(tk.END, float(loc))
+                unit_option_val = loaded_data["unit_option_val"]
+                self.view.unit_option_menu.set_val(unit_option_val)
+                speed_vals = loaded_data["speed_vals"]
+                for id, speed in speed_vals.items():
+                    speed_config = self.get_motor_speeds()[int(id)].set(float(speed))
 
     def get_motor_controls(self):
         return self.view.motor_control_widgets
