@@ -97,6 +97,9 @@ class MotorSpeedWidget(tk.Frame):
         self.id_label.grid(row=0, column=0)
         self.speed_ent.grid(row=0, column=1)
 
+    def get(self):
+        return self.speed_ent.get()
+
     def validate_numeric(self, value) -> bool:
         """
         Returns True if value can be casted to float, otherwise False.

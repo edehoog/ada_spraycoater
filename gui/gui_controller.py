@@ -77,8 +77,8 @@ class GUIController():
 
         #### Motor widgets
         for m_ctrl in self.view.motor_control_widgets:
-            m_ctrl.pos_btn["command"] = lambda m = m_ctrl: self.move_motor(m, forward=True, wait_until_idle=False)
-            m_ctrl.neg_btn["command"] = lambda m = m_ctrl: self.move_motor(m, forward=False)
+            m_ctrl.pos_btn["command"] = lambda m = m_ctrl: self.motor_button_response(m, reverse=False, wait_until_idle=False)
+            m_ctrl.neg_btn["command"] = lambda m = m_ctrl: self.motor_button_response(m, reverse=True)
             m_ctrl.move_abs_btn["command"] = lambda m = m_ctrl: self.move_absolute(m, wait_until_idle=False)
             m_ctrl.stop_btn["command"] = lambda m = m_ctrl: self.stop(m)
         self.view.go_all_button["command"] = lambda: self.move_absolute_all(wait_until_idle=False)
@@ -176,6 +176,11 @@ class GUIController():
         self.view.unit_option_menu.set_val(unit_option_val)
 
 
+    def get_motor_controls(self):
+        return self.view.motor_control_widgets
+
+    def get_motor_speeds(self):
+        return self.view.motor_speed_configs
 
 
     def get_selected_length_unit(self) -> Units:
@@ -190,7 +195,10 @@ class GUIController():
         vel_unit = self.velocity_units[unit_str]
         return vel_unit
 
-    def move_motor(self, m, forward=True, wait_until_idle=False) -> None:
+    def motor_button_response(self,
+                              m,
+                              reverse=False,
+                              wait_until_idle=False) -> None:
         """
         Takes in a motor control widget ID, and tells MotorController which
         motor to actuate, and with what parameters.
@@ -199,31 +207,48 @@ class GUIController():
 
         Parameters:
             m - MotorControlWidget associated with the axis to move.
-            forward - Provides the direction to actuate the stage.
+            reverse - Provides the direction to actuate the stage.
             wait_until_idle - Whether to use blocking or nonblocking movement.
         """
-        #First, get numeric parameter.
+        if m.is_jogging():
+            self.move_jog(m, reverse=reverse, wait_until_idle=wait_until_idle)
+        else:
+            self.move_relative(m, reverse=reverse, wait_until_idle=wait_until_idle)
+
+    def move_jog(self, m, reverse=False, wait_until_idle=False):
+        """
+        Jog an axis, using speeds from the speed config page.
+        """
         try:
-            entry_val = float(m.inc_ent.get())
+            speed = float(self.get_motor_speeds()[m.id].get())
+            # Encode direction into speed as well.
+            # Multiply by 1 if reverse = True, -1 otherwise.
+            speed *= (-1)**int(reverse)
         except ValueError:
-            print("Please enter a float/int.")
+            print("Please enter a float/int for speed.")
+            return
+        self.motor_controller.jog(
+                    m.id,
+                    speed,
+                    units=self.get_selected_velocity_unit()
+                    )
+
+    def move_relative(self, m, reverse=False, wait_until_idle=False) -> None:
+        """
+        Move an axis a relative distance from where it currently is.
+        """
+        try:
+            distance = float(m.inc_ent.get())
+            # Encode direction into distance as well.
+            # Multiply by 1 if reverse = True, -1 otherwise.
+            distance *= (-1)**int(reverse)
+        except ValueError:
+            print("Please enter a float/int for distance.")
             return
 
-        #Determine direction.
-        if not forward:
-            entry_val = -entry_val
-
-        #Determine whether to jog or to increment.
-        if m.is_jogging():
-            self.motor_controller.jog(
-                        m.id,
-                        entry_val,
-                        units=self.get_selected_velocity_unit()
-                        )
-        else:
-            self.motor_controller.move_relative(
-                        m.id,
-                        entry_val,
-                        units=self.get_selected_length_unit(),
-                        wait_until_idle=wait_until_idle
-                        )
+        self.motor_controller.move_relative(
+                    m.id,
+                    distance,
+                    units=self.get_selected_length_unit(),
+                    wait_until_idle=wait_until_idle
+                    )

@@ -48,11 +48,11 @@ class GUIView():
         label_frame.grid(row=0, column=0)
 
         speed_configs_frame = tk.Frame(speed_frame)
-        self.speed_configs = []
+        self.motor_speed_configs = []
         for id in range(num_motors):
             m_speed = MotorSpeedWidget(speed_configs_frame, id)
             m_speed.grid(row=id, column=0)
-            self.speed_configs.append(m_speed)
+            self.motor_speed_configs.append(m_speed)
         speed_configs_frame.grid(row=1, column=0)
 
 
