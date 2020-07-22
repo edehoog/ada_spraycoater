@@ -76,7 +76,7 @@ class GUIController():
         self.view.save_loc_btn["command"] = self.save_values
 
         #### Motor widgets
-        for m_ctrl in self.view.motor_control_widgets:
+        for m_ctrl in self.get_motor_controls():
             m_ctrl.pos_btn["command"] = lambda m = m_ctrl: self.motor_button_response(m, reverse=False, wait_until_idle=False)
             m_ctrl.neg_btn["command"] = lambda m = m_ctrl: self.motor_button_response(m, reverse=True)
             m_ctrl.move_abs_btn["command"] = lambda m = m_ctrl: self.move_absolute(m, wait_until_idle=False)
@@ -93,7 +93,7 @@ class GUIController():
         we'd have to iterate over all devices.
         Each axis is already assigned to a control widget, just iterate over that.
         """
-        for m_ctrl in self.view.motor_control_widgets:
+        for m_ctrl in self.get_motor_controls():
             self.stop(m_ctrl)
 
     def stop(self, m) -> None:
@@ -112,7 +112,7 @@ class GUIController():
         Parameters:
             wait_until_idle - Whether to have blocking movement.
         """
-        for m_ctrl in self.view.motor_control_widgets:
+        for m_ctrl in self.get_motor_controls():
             self.move_absolute(m_ctrl, wait_until_idle=wait_until_idle)
 
     def move_absolute(self, m, wait_until_idle=False) -> None:
@@ -168,11 +168,11 @@ class GUIController():
                 loaded_data = json.load(f)
                 motor_inc_vals = loaded_data["motor_inc_vals"]
                 for id, val in motor_inc_vals.items():
-                    entry = self.view.motor_control_widgets[int(id)].inc_ent
+                    entry = self.get_motor_controls()[int(id)].inc_ent
                     entry.insert(tk.END, float(val))
                 move_abs_vals = loaded_data["move_abs_vals"]
                 for id, loc in move_abs_vals.items():
-                    entry = self.view.motor_control_widgets[int(id)].move_abs_ent
+                    entry = self.get_motor_controls()[int(id)].move_abs_ent
                     entry.insert(tk.END, float(loc))
                 unit_option_val = loaded_data["unit_option_val"]
                 self.view.unit_option_menu.set_val(unit_option_val)
