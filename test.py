@@ -1,4 +1,4 @@
-from PIL import Image
+from PIL import Image, ImageOps
 import numpy as np
 
 logo_image = Image.open("/home/nathan/git/spraycoater/images/ubc_logo.bmp")
@@ -19,3 +19,6 @@ for row in logo_arr:
 new_image = Image.fromarray(logo_arr)
 new_image = new_image.convert("1")
 new_image.save("/home/nathan/git/spraycoater/images/ubc_logo_bw.bmp")
+inverted_image = new_image.convert("L")
+inverted_image = ImageOps.invert(inverted_image)
+inverted_image.save("/home/nathan/git/spraycoater/images/ubc_logo_bw_inv.bmp")
