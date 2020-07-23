@@ -80,7 +80,15 @@ Give an example
 
 ## Ideas list:
 
-* Create a GUI, may be useful for system diagnosis? Will definitely help get stages coordinated and set up.
+* ~~Create a GUI, may be useful for system diagnosis? Will definitely help get stages coordinated and set up.~~
+* ~~Autodetect devices.~~
+* ~~Emulated motor controller for GUI functionality testing.~~
+* ~~Speed configuration widget.~~
+* ~~Tabbed pages~~
+* ~~Unit selection~~
+* ~~Save/load current state~~
+* Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.
+* Move save/load to menubar options.
 
 ## Authors
 
