@@ -1,6 +1,7 @@
 import tkinter as tk
 from zaber_motion import Units
-from .widgets import OptionMenuWidget, MotorControlWidget, MotorSpeedWidget
+from .widgets import OptionMenuWidget, MotorControlWidget, \
+                     MotorSpeedWidget, HotPlateControlWidget
 
 class GUIView():
     """
@@ -18,16 +19,33 @@ class GUIView():
         """
         self.master = master
         self.units = units
+
         self.pages = []
-        self.pages.append(tk.Frame(self.master))
-        self.pages.append(tk.Frame(self.master))
+        self.create_and_add_page(text="Motion")
+        self.create_and_add_page(text="Speed")
+        self.create_and_add_page(text="Hot plate")
 
         self.create_side_widgets()
         self.create_motor_widgets(num_motors)
         self.create_speed_config(num_motors)
-        self.set_grid_weights(self.pages[0])
-        self.master.add(self.pages[0], text="Motion")
-        self.master.add(self.pages[1], text="Speed")
+        self.create_hot_plate_page()
+        for page in self.pages:
+            self.set_grid_weights(page)
+
+
+    def create_and_add_page(self, text=""):
+        new_page = tk.Frame(self.master)
+        self.pages.append(new_page)
+        self.master.add(new_page, text=text)
+
+    def create_hot_plate_page(self):
+        hot_plate_frame = tk.Frame(self.pages[2])
+        hot_plate_frame.grid(row=0, column=0)
+
+        self.hot_plate_control_widget = HotPlateControlWidget(hot_plate_frame)
+        self.hot_plate_control_widget.grid(row=0, column=0)
+        self.set_grid_weights(self.hot_plate_control_widget)
+        self.set_grid_weights(hot_plate_frame)
 
     def create_speed_config(self, num_motors):
         """
@@ -61,7 +79,6 @@ class GUIView():
         Create the widgets on the left side of the GUI.
         """
         page = self.pages[0]
-        # for page in self.pages:
         side_frame = tk.Frame(page)
         self.save_loc_btn = tk.Button(side_frame, text="Save As", takefocus=0)
         self.load_loc_btn = tk.Button(side_frame, text="Load", takefocus=0)

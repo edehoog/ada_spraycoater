@@ -1,12 +1,21 @@
+#Python package imports
 import tkinter as tk
 from tkinter import filedialog
-from .gui_view import GUIView
-from .motor_controller import MotorController
-from .emulated_motor_controller import EmulatedMotorController
+import json
+import serial
+import threading
+
+#Zaber imports
 from zaber_motion import Units
 from zaber_motion.ascii import Connection
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
-import json
+
+#Local imports
+from .gui_view import GUIView
+from motor_controller.motor_controller import MotorController
+from motor_controller.emulated_motor_controller import EmulatedMotorController
+from hot_plate_controller.hot_plate_controller import HotPlateController
+from hot_plate_controller.emulated_hot_plate_controller import EmulatedHotPlateController
 
 class GUIController():
     """
@@ -37,15 +46,56 @@ class GUIController():
                              "m" : Units.VELOCITY_METRES_PER_SECOND,
                              "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
                              }
-        self.update()
+        self.threads = {}
+
         self.init_zaber()
+        self.init_hot_plate()
         self.init_gui()
+        self.map_update_vars()
+        self.create_update_threads()
+        self.update()
+        #Start the GUI mainloop.
+        self.master.mainloop()
 
     def update(self) -> None:
         """
         Place processes that need to be constantly updated in here.
         """
+        for key, thread in self.threads.items():
+            if not thread.is_alive():
+                self.threads[key] = threading.Thread(target=self.update_text_vars,
+                                                     args=(self.hot_plate_var_func_pairs,)
+                                                     )
+                self.threads[key].start()
+            else:
+                print("Skipped!")
         self.master.after(1000, self.update)
+
+    def create_update_threads(self):
+        #One for the hot plate
+        self.threads["hot_plate"] = threading.Thread(target=self.update_text_vars,
+                                             args=(self.hot_plate_var_func_pairs,)
+                                             )
+
+    def update_text_vars(self, var_func_pairs):
+        for var, func in var_func_pairs:
+            var.set(func())
+
+    def map_update_vars(self) -> None:
+        self.hot_plate_var_func_pairs = []
+        w = self.view.hot_plate_control_widget
+        c = self.hot_plate_controller
+        self.hot_plate_var_func_pairs.append([w.serial_number_var, c.get_serial_number])
+        self.hot_plate_var_func_pairs.append([w.plate_temp_var, c.get_plate_temperature])
+        self.hot_plate_var_func_pairs.append([w.probe_temp_var, c.get_probe_temperature])
+
+    def init_hot_plate(self) -> None:
+        try:
+            self.hot_plate_controller = HotPlateController()
+        except serial.serialutil.SerialException as e:
+            print(e)
+            print("Continuing using emulated hot plate controller.")
+            self.hot_plate_controller = EmulatedHotPlateController()
 
     def init_zaber(self) -> None:
         """
@@ -83,8 +133,6 @@ class GUIController():
             m_ctrl.stop_btn["command"] = lambda m = m_ctrl: self.stop(m)
         self.view.go_all_button["command"] = lambda: self.move_absolute_all(wait_until_idle=False)
         self.view.stop_all_button["command"] = self.stop_all
-        #Start the GUI mainloop.
-        self.master.mainloop()
 
     def stop_all(self) -> None:
         """
@@ -256,3 +304,31 @@ class GUIController():
                     units=self.get_selected_length_unit(),
                     wait_until_idle=wait_until_idle
                     )
+
+    # def get_serial_ports(self):
+    #     """ Lists serial port names
+    #
+    #         :raises EnvironmentError:
+    #             On unsupported or unknown platforms
+    #         :returns:
+    #             A list of the serial ports available on the system
+    #     """
+    #     if sys.platform.startswith('win'):
+    #         ports = ['COM%s' % (i + 1) for i in range(256)]
+    #     elif sys.platform.startswith('linux') or sys.platform.startswith('cygwin'):
+    #         # this excludes your current terminal "/dev/tty"
+    #         ports = glob.glob('/dev/tty[A-Za-z]*')
+    #     elif sys.platform.startswith('darwin'):
+    #         ports = glob.glob('/dev/tty.*')
+    #     else:
+    #         raise EnvironmentError('Unsupported platform')
+    #
+    #     result = []
+    #     for port in ports:
+    #         try:
+    #             s = serial.Serial(port)
+    #             s.close()
+    #             result.append(port)
+    #         except (OSError, serial.SerialException):
+    #             pass
+    #     return result

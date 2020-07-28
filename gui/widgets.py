@@ -135,6 +135,32 @@ class EntryWidget(tk.Entry):
         tk.Entry.delete(self, 0, tk.END)
         tk.Entry.insert(self, range, val)
 
+class HotPlateControlWidget(tk.Frame):
+    def __init__(self, master, **kwargs) -> None:
+        tk.Frame.__init__(self, master=master, **kwargs)
+        info_frame = tk.Frame(self)
+        info_frame.grid(row=0, column=0)
+
+        serial_number_label = tk.Label(info_frame, text="SN: ")
+        self.serial_number_var = tk.StringVar()
+        # serial_number_display = tk.Label(info_frame, text="")
+        serial_number_display = tk.Label(info_frame, textvariable=self.serial_number_var)
+
+        plate_temp_label = tk.Label(info_frame, text="Plate temp (meas.): ")
+        self.plate_temp_var = tk.StringVar()
+        plate_temp_display = tk.Label(info_frame, textvariable=self.plate_temp_var)
+
+        probe_temp_label = tk.Label(info_frame, text="Probe temp (meas.): ")
+        self.probe_temp_var = tk.StringVar()
+        probe_temp_display = tk.Label(info_frame, textvariable=self.probe_temp_var)
+
+        serial_number_label.grid(row=0, column=0)
+        serial_number_display.grid(row=0, column=1)
+        plate_temp_label.grid(row=1, column=0)
+        plate_temp_display.grid(row=1, column=1)
+        probe_temp_label.grid(row=2, column=0)
+        probe_temp_display.grid(row=2, column=1)
+
 class MotorControlWidget(tk.Frame):
     """
     Class for the control of a linear stage.

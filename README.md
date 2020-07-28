@@ -84,9 +84,10 @@ Give an example
 * ~~Autodetect devices.~~
 * ~~Emulated motor controller for GUI functionality testing.~~
 * ~~Speed configuration widget.~~
-* ~~Tabbed pages~~
-* ~~Unit selection~~
-* ~~Save/load current state~~
+* ~~Tabbed pages.~~
+* ~~Unit selection.~~
+* ~~Save/load current state.~~
+* Hot plate integration.
 * Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.
 * Move save/load to menubar options.
 
