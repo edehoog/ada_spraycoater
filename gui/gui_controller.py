@@ -64,7 +64,8 @@ class GUIController():
         for key, thread in self.threads.items():
             if not thread.is_alive():
                 self.threads[key] = threading.Thread(target=self.update_text_vars,
-                                                     args=(self.hot_plate_var_func_pairs,)
+                                                     args=(self.hot_plate_var_func_pairs,),
+                                                     daemon=True
                                                      )
                 self.threads[key].start()
             else:
@@ -74,7 +75,8 @@ class GUIController():
     def create_update_threads(self):
         #One for the hot plate
         self.threads["hot_plate"] = threading.Thread(target=self.update_text_vars,
-                                             args=(self.hot_plate_var_func_pairs,)
+                                             args=(self.hot_plate_var_func_pairs,),
+                                             daemon=True
                                              )
 
     def update_text_vars(self, var_func_pairs):
