@@ -14,14 +14,14 @@ class EmulatedHotPlateController():
         serial_number = "HP"+str(random.randint(0,99))
         sleep_time = random.random()
         print("Serial number: Sleeping for {} seconds".format(sleep_time))
-        time.sleep(sleep_time)
+        time.sleep(2)
         return serial_number
 
     def get_plate_temperature(self):
         self.send_command("a")
         sleep_time = random.random()
         print("Plate temp: Sleeping for {} seconds".format(sleep_time))
-        time.sleep(sleep_time)
+        time.sleep(2)
         random_temp = random.randint(0, 99)
         return str(random_temp)
 
@@ -29,6 +29,19 @@ class EmulatedHotPlateController():
         self.send_command("b")
         sleep_time = random.random()
         print("Probe temp: Sleeping for {} seconds".format(sleep_time))
-        time.sleep(sleep_time)
+        time.sleep(2)
         random_temp = random.randint(0, 99)
         return str(random_temp)
+
+    def get_target_temperature(self):
+        random_temp = random.randint(0, 99)
+        return random_temp
+
+    def set_target_temperature(self, temp):
+        message = self.send_command("E{}".format(temp))
+        print(message)
+        return message
+
+    def get_target_ramp(self):
+        random_temp = random.randint(0, 99)
+        return random_temp

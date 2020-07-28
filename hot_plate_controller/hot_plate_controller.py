@@ -22,22 +22,46 @@ class HotPlateController():
                                   timeout=1,
                                   xonxoff=0,
                                   rtscts=0)
-        #For messages received from this serial port, look for EOL character \r
-        self.hot_plate_text = io.TextIOWrapper(hot_plate, newline='\r')
+        sn = self.get_serial_number()
+        if not "HP" in str(sn.strip()):
+            raise ValueError("Unexpected serial number, using emulated hot plate.")
 
-    def send_command(cmd_str):
+
+    def send_command(self, cmd_str):
         self.hot_plate.write(str.encode("{}\r".format(cmd_str)))
-        self.hot_plate_text.flush()
-        return self.hot_plate_text.readline()
+        #This will read until we encounter a "\r",
+        #or when the serial timeout been reached.
+        message = self.hot_plate.read_until(str.encode("\r"))
+        return message.strip()
 
     def get_serial_number(self):
-        message = self.send_command("v")
-        print(message)
+        return self.send_command("v")
 
     def get_plate_temperature(self):
-        message = self.send_command("a")
-        print(message)
+        return self.send_command("a")
 
     def get_probe_temperature(self):
-        message = self.send_command("b")
-        print(message)
+        return self.send_command("b")
+
+    def get_timer(self):
+        time = self.send_command("c")
+        time = time.decode()
+        groups = [time[i:i+2] for i in range(0, len(time), 2)]
+        return ":".join(groups)
+
+    def set_timer(self, time):
+        return self.send_command("C{}".format(time))
+
+    def get_target_ramp(self):
+        return self.send_command("d")
+
+    def set_target_ramp(self, ramp):
+        message = self.send_command("D{}".format(ramp))
+        return message
+
+    def get_target_temperature(self):
+        return self.send_command("e")
+
+    def set_target_temperature(self, temp):
+        message = self.send_command("E{}".format(temp))
+        return message

@@ -138,12 +138,13 @@ class EntryWidget(tk.Entry):
 class HotPlateControlWidget(tk.Frame):
     def __init__(self, master, **kwargs) -> None:
         tk.Frame.__init__(self, master=master, **kwargs)
-        info_frame = tk.Frame(self)
-        info_frame.grid(row=0, column=0)
+        self.validate_command = self.register(self.validate_numeric)
 
+        # Widget creation
+        ## Information display on left side
+        info_frame = tk.Frame(self, padx=5)
         serial_number_label = tk.Label(info_frame, text="SN: ")
         self.serial_number_var = tk.StringVar()
-        # serial_number_display = tk.Label(info_frame, text="")
         serial_number_display = tk.Label(info_frame, textvariable=self.serial_number_var)
 
         plate_temp_label = tk.Label(info_frame, text="Plate temp (meas.): ")
@@ -154,12 +155,88 @@ class HotPlateControlWidget(tk.Frame):
         self.probe_temp_var = tk.StringVar()
         probe_temp_display = tk.Label(info_frame, textvariable=self.probe_temp_var)
 
+        current_target_temp_label = tk.Label(info_frame, text="Target temp: ")
+        self.target_temp_var = tk.StringVar()
+        current_target_temp_display = tk.Label(info_frame, textvariable=self.target_temp_var)
+
+        current_target_ramp_label = tk.Label(info_frame, text="Target ramp: ")
+        self.target_ramp_var = tk.StringVar()
+        current_target_ramp_display = tk.Label(info_frame, textvariable=self.target_ramp_var)
+
+        current_timer_label = tk.Label(info_frame, text="Timer (HHMMSS): ")
+        self.timer_var = tk.StringVar()
+        current_timer_display = tk.Label(info_frame, textvariable=self.timer_var)
+
         serial_number_label.grid(row=0, column=0)
         serial_number_display.grid(row=0, column=1)
         plate_temp_label.grid(row=1, column=0)
         plate_temp_display.grid(row=1, column=1)
         probe_temp_label.grid(row=2, column=0)
         probe_temp_display.grid(row=2, column=1)
+        current_target_temp_label.grid(row=3, column=0)
+        current_target_temp_display.grid(row=3, column=1)
+        current_target_ramp_label.grid(row=4, column=0)
+        current_target_ramp_display.grid(row=4, column=1)
+        current_timer_label.grid(row=5, column=0)
+        current_timer_display.grid(row=5, column=1)
+        info_frame.grid(row=0, column=0)
+
+        ## Control display on right side
+        control_frame = tk.Frame(self, padx=5)
+
+        set_target_temp_label = tk.Label(control_frame, text="Set temp. (°C): ")
+        self.set_target_temp_ent = EntryWidget(control_frame,
+                                               justify="center",
+                                               width=10,
+                                               validate="key",
+                                               validatecommand=(self.validate_command, "%P"))
+        self.set_target_temp_ent.insert(tk.END, 0)
+        self.set_target_temp_btn = tk.Button(control_frame, text="Set", takefocus=0)
+
+        set_target_ramp_label = tk.Label(control_frame, text="Set ramp (°C/hour): ")
+        self.set_target_ramp_ent = EntryWidget(control_frame,
+                                               justify="center",
+                                               width=10,
+                                               validate="key",
+                                               validatecommand=(self.validate_command, "%P"))
+        self.set_target_ramp_ent.insert(tk.END, 0)
+        self.set_target_ramp_btn = tk.Button(control_frame, text="Set", takefocus=0)
+
+        set_timer_label = tk.Label(control_frame, text="Timer (hhmmss): ")
+        self.set_timer_ent = EntryWidget(control_frame,
+                                         justify="center",
+                                         width=10,
+                                         validate="key",
+                                         validatecommand=(self.validate_command, "%P"))
+        self.set_timer_ent.insert(tk.END, 0)
+        self.set_timer_btn = tk.Button(control_frame, text="Set", takefocus=0)
+
+        set_target_temp_label.grid(row=0, column=0)
+        self.set_target_temp_ent.grid(row=0, column=1)
+        self.set_target_temp_btn.grid(row=0, column=2)
+        set_target_ramp_label.grid(row=1, column=0)
+        self.set_target_ramp_ent.grid(row=1, column=1)
+        self.set_target_ramp_btn.grid(row=1, column=2)
+        set_timer_label.grid(row=2, column=0)
+        self.set_timer_ent.grid(row=2, column=1)
+        self.set_timer_btn.grid(row=2, column=2)
+
+        control_frame.grid(row=0, column=1)
+
+    def validate_numeric(self, value) -> bool:
+        """
+        Returns True if value can be casted to float, otherwise False.
+
+        Parameters:
+            value - the value to test for float casting.
+        """
+        try:
+            if value == "":
+                return True
+            float(value)
+            return True
+        except ValueError:
+            return False
 
 class MotorControlWidget(tk.Frame):
     """

@@ -17,6 +17,8 @@ from motor_controller.emulated_motor_controller import EmulatedMotorController
 from hot_plate_controller.hot_plate_controller import HotPlateController
 from hot_plate_controller.emulated_hot_plate_controller import EmulatedHotPlateController
 
+from collections import defaultdict
+
 class GUIController():
     """
     This class will be the brains behind the GUI. It should take care of logic
@@ -46,58 +48,119 @@ class GUIController():
                              "m" : Units.VELOCITY_METRES_PER_SECOND,
                              "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
                              }
-        self.threads = {}
 
+        self.info_threads = {}
+        self.command_queue_dict = defaultdict(list)
         self.init_zaber()
         self.init_hot_plate()
         self.init_gui()
         self.map_update_vars()
-        self.create_update_threads()
+        self.create_info_threads()
         self.update()
-        #Start the GUI mainloop.
+
         self.master.mainloop()
 
     def update(self) -> None:
         """
         Place processes that need to be constantly updated in here.
         """
-        for key, thread in self.threads.items():
-            if not thread.is_alive():
-                self.threads[key] = threading.Thread(target=self.update_text_vars,
-                                                     args=(self.hot_plate_var_func_pairs,),
-                                                     daemon=True
-                                                     )
-                self.threads[key].start()
-            else:
-                print("Skipped!")
+        self.update_info_threads()
+        # self.update_set_threads()
         self.master.after(1000, self.update)
 
-    def create_update_threads(self):
-        #One for the hot plate
-        self.threads["hot_plate"] = threading.Thread(target=self.update_text_vars,
-                                             args=(self.hot_plate_var_func_pairs,),
-                                             daemon=True
-                                             )
+    # def update_set_threads(self):
+    #     delete_keys = []
+    #     for key, thread in self.setter_threads.items():
+    #         if thread.ident is None:
+    #             thread.start()
+    #         elif not thread.is_alive():
+    #             delete_keys.append(key)
+    #     for key in delete_keys:
+    #         del self.setter_threads[key]
+    #     pass
 
-    def update_text_vars(self, var_func_pairs):
+    def update_info_threads(self):
+        """
+        Run through the dictionary of lists, and start all update threads that
+        get info if they are not currently running.
+        Threads can only be run one time, so a new, identical thread
+        needs to be created.
+        """
+        for key, thread in self.info_threads.items():
+            if not thread.is_alive():
+                self.info_threads[key] = threading.Thread(
+                                  target=self.update_worker,
+                                  args=(key,),
+                                  daemon=True
+                                  )
+                self.info_threads[key].start()
+            else:
+                print("Skipped!")
+
+    def set_queue(self, key, func, arg):
+        self.command_queue_dict[key].append([func, arg])
+
+    def create_info_threads(self):
+        #One for the hot plate
+        key = "hot_plate"
+        self.info_threads[key] = threading.Thread(
+                                 target=self.update_worker,
+                                 args=(key,),
+                                 daemon=True
+                                 )
+
+    def update_worker(self, key):
+        """
+        Function that updates data labels on GUI, as well as runs get/set functions.
+        This is typically only called by a thread.
+
+        Parameters:
+            key - string identifying what this worker is working on.
+                  For example, "hot_plate" will key into the self.var_func_map
+                  and self.setter_threads, so that the appropriate update
+                  functions can be run.
+            var_func_pairs - a list which maps variables to their respective
+                             getter functions, for example the measured
+                             temperature GUI element to the get_temperature()
+                             function.
+        """
+
+        #First, update all info/data labels in the GUI with most recent info.
+        var_func_pairs = self.var_func_map[key]
         for var, func in var_func_pairs:
             var.set(func())
 
+        #Now, look through the command queue for this key and perform all queued commands.
+        queue = self.command_queue_dict[key]
+        for func, arg in queue:
+            func(arg)
+        del self.command_queue_dict[key]
+
     def map_update_vars(self) -> None:
-        self.hot_plate_var_func_pairs = []
+        self.var_func_map = {}
+        hot_plate_pairs = []
         w = self.view.hot_plate_control_widget
         c = self.hot_plate_controller
-        self.hot_plate_var_func_pairs.append([w.serial_number_var, c.get_serial_number])
-        self.hot_plate_var_func_pairs.append([w.plate_temp_var, c.get_plate_temperature])
-        self.hot_plate_var_func_pairs.append([w.probe_temp_var, c.get_probe_temperature])
+        hot_plate_pairs.append([w.serial_number_var, c.get_serial_number])
+        hot_plate_pairs.append([w.plate_temp_var, c.get_plate_temperature])
+        hot_plate_pairs.append([w.probe_temp_var, c.get_probe_temperature])
+        hot_plate_pairs.append([w.target_temp_var, c.get_target_temperature])
+        hot_plate_pairs.append([w.target_ramp_var, c.get_target_ramp])
+        hot_plate_pairs.append([w.timer_var, c.get_timer])
+        self.var_func_map["hot_plate"] = hot_plate_pairs
 
     def init_hot_plate(self) -> None:
+        """
+        Start the connection to the hot plate. If no hot plate is detected,
+        use an emulated hot plate.
+        """
         try:
             self.hot_plate_controller = HotPlateController()
-        except serial.serialutil.SerialException as e:
+        except Exception as e:
             print(e)
             print("Continuing using emulated hot plate controller.")
             self.hot_plate_controller = EmulatedHotPlateController()
+
 
     def init_zaber(self) -> None:
         """
@@ -136,6 +199,33 @@ class GUIController():
         self.view.go_all_button["command"] = lambda: self.move_absolute_all(wait_until_idle=False)
         self.view.stop_all_button["command"] = self.stop_all
 
+        self.view.hot_plate_control_widget.set_target_temp_btn["command"] = self.set_target_temp
+        self.view.hot_plate_control_widget.set_target_ramp_btn["command"] = self.set_target_ramp
+        self.view.hot_plate_control_widget.set_timer_btn["command"] = self.set_timer
+
+    def set_target_temp(self) -> None:
+        temp = self.view.hot_plate_control_widget.set_target_temp_ent.get()
+        temp = temp.zfill(3) #hot plate takes max 3 digit temp
+        self.set_queue(key="hot_plate",
+                       func=self.hot_plate_controller.set_target_temperature,
+                       arg=temp)
+
+    def set_target_ramp(self) -> None:
+        ramp = self.view.hot_plate_control_widget.set_target_ramp_ent.get()
+        ramp = ramp.zfill(3)
+        self.set_queue(key="hot_plate",
+                       func=self.hot_plate_controller.set_target_ramp,
+                       arg=ramp)
+
+    def set_timer(self) -> None:
+        time = self.view.hot_plate_control_widget.set_timer_ent.get()
+        time = time.zfill(6)
+        if int(time[-2:]) <= 59:
+            self.set_queue(key="hot_plate",
+                           func=self.hot_plate_controller.set_timer,
+                           arg=time)
+        else:
+            print("Time must be in format HHMMSS, SS < 60.")
     def stop_all(self) -> None:
         """
         Stop all axes.
