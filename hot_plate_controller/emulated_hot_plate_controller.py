@@ -45,3 +45,21 @@ class EmulatedHotPlateController():
     def get_target_ramp(self):
         random_temp = random.randint(0, 99)
         return random_temp
+
+    def get_timer(self):
+        time = self.send_command("c")
+        time = time.decode()
+        groups = [time[i:i+2] for i in range(0, len(time), 2)]
+        return ":".join(groups)
+
+    def set_timer(self, time):
+        return self.send_command("C{}".format(time))
+
+    def get_temp_units(self):
+        return self.send_command("h")
+
+    def set_temp_units(self, unit):
+        return self.send_command("H{}".format(unit))
+
+    def set_heater_off(self, arg=None):
+        return self.send_command("K")
