@@ -65,3 +65,12 @@ class HotPlateController():
     def set_target_temperature(self, temp):
         message = self.send_command("E{}".format(temp))
         return message
+
+    def get_temp_units(self):
+        return self.send_command("h")
+
+    def set_temp_units(self, unit):
+        return self.send_command("H{}".format(unit))
+
+    def set_heater_off(self, arg=None):
+        return self.send_command("K")

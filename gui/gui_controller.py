@@ -147,6 +147,7 @@ class GUIController():
         hot_plate_pairs.append([w.target_temp_var, c.get_target_temperature])
         hot_plate_pairs.append([w.target_ramp_var, c.get_target_ramp])
         hot_plate_pairs.append([w.timer_var, c.get_timer])
+        hot_plate_pairs.append([w.unit_var, c.get_temp_units])
         self.var_func_map["hot_plate"] = hot_plate_pairs
 
     def init_hot_plate(self) -> None:
@@ -202,9 +203,36 @@ class GUIController():
         self.view.hot_plate_control_widget.set_target_temp_btn["command"] = self.set_target_temp
         self.view.hot_plate_control_widget.set_target_ramp_btn["command"] = self.set_target_ramp
         self.view.hot_plate_control_widget.set_timer_btn["command"] = self.set_timer
+        self.view.hot_plate_control_widget.set_all_btn["command"] = self.set_all_hot_plate
+        self.view.hot_plate_control_widget.stop_btn["command"] = self.stop_hot_plate
+        self.view.hot_plate_control_widget.set_unit_btn["command"] = self.set_unit_hot_plate
 
-    def set_target_temp(self) -> None:
-        temp = self.view.hot_plate_control_widget.set_target_temp_ent.get()
+    def set_unit_hot_plate(self) -> None:
+        unit = self.view.hot_plate_control_widget.unit_option_menu.get()
+        #Hot plate takes the "C" or "F" to change units.
+        #Use the first letter of the chosen option
+        print(unit[0])
+        self.set_queue(key="hot_plate",
+                       func=self.hot_plate_controller.set_temp_units,
+                       arg=unit[0])
+
+    def stop_hot_plate(self) -> None:
+        self.set_timer(time="0")
+        self.set_target_temp(temp="0")
+
+    def set_heater_off(self) -> None:
+        self.set_queue(key="hot_plate",
+                       func=self.hot_plate_controller.set_heater_off,
+                       arg=None)
+
+    def set_all_hot_plate(self) -> None:
+        self.set_target_temp()
+        self.set_target_ramp()
+        self.set_timer()
+
+    def set_target_temp(self, temp=None) -> None:
+        if temp is None:
+            temp = self.view.hot_plate_control_widget.set_target_temp_ent.get()
         temp = temp.zfill(3) #hot plate takes max 3 digit temp
         self.set_queue(key="hot_plate",
                        func=self.hot_plate_controller.set_target_temperature,
@@ -217,8 +245,9 @@ class GUIController():
                        func=self.hot_plate_controller.set_target_ramp,
                        arg=ramp)
 
-    def set_timer(self) -> None:
-        time = self.view.hot_plate_control_widget.set_timer_ent.get()
+    def set_timer(self, time=None) -> None:
+        if time is None:
+            time = self.view.hot_plate_control_widget.set_timer_ent.get()
         time = time.zfill(6)
         if int(time[-2:]) <= 59:
             self.set_queue(key="hot_plate",
@@ -226,6 +255,7 @@ class GUIController():
                            arg=time)
         else:
             print("Time must be in format HHMMSS, SS < 60.")
+
     def stop_all(self) -> None:
         """
         Stop all axes.
