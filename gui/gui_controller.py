@@ -49,7 +49,7 @@ class GUIController():
 
         self.info_threads = {}
         self.command_queue_dict = defaultdict(list)
-        self.init_zaber()
+        self.init_motors()
         self.init_hot_plate()
         self.init_gui()
         self.map_update_vars()
@@ -150,7 +150,7 @@ class GUIController():
             self.hot_plate_controller = EmulatedHotPlateController()
 
 
-    def init_zaber(self) -> None:
+    def init_motors(self) -> None:
         """
         Start the Zaber connection, and initialise the motor controller.
         If no stages are connected, initialise an emulated motor controller.
@@ -342,7 +342,6 @@ class GUIController():
 
     def get_motor_speeds(self):
         return self.view.motor_speed_configs
-
 
     def get_selected_length_unit(self) -> Units:
         """ Returns the currently selected length unit in zaber unit form. """

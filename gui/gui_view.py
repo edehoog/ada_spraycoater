@@ -30,22 +30,31 @@ class GUIView():
         self.create_motor_widgets(num_motors)
         self.create_speed_config(num_motors)
         self.create_hot_plate_page()
+
         for page in self.pages.values():
             self.set_grid_weights(page)
 
 
     def create_and_add_page(self, text=""):
+        """
+        Creates a page on the tabbed notebook framework, and sets a text field.
+        Assumes that this page's parent is a tk.Notebook.
+        """
         new_page = tk.Frame(self.master)
         self.pages[text] = new_page
         # self.pages.append(new_page)
         self.master.add(new_page, text=text)
 
     def create_hot_plate_page(self):
+        """
+        Create and place the hot plate widget on the hot plate page tab.
+        """
         hot_plate_frame = tk.Frame(self.pages["Hot plate"])
         hot_plate_frame.grid(row=0, column=0)
 
         self.hot_plate_control_widget = HotPlateControlWidget(hot_plate_frame)
         self.hot_plate_control_widget.grid(row=0, column=0)
+
         self.set_grid_weights(self.hot_plate_control_widget)
         self.set_grid_weights(hot_plate_frame)
 
