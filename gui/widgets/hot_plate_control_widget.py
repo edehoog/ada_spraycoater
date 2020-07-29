@@ -6,7 +6,11 @@ class HotPlateControlWidget(tk.Frame):
     def __init__(self, master, **kwargs) -> None:
         tk.Frame.__init__(self, master=master, **kwargs)
         self.validate_command = self.register(self.validate_numeric)
+        self.create_info_frame()
+        self.create_control_frame()
+        self.create_global_button_frame()
 
+    def create_info_frame(self):
         # Widget creation
         ## Information display on left side
         info_frame = tk.Frame(self, padx=5)
@@ -54,6 +58,7 @@ class HotPlateControlWidget(tk.Frame):
         current_timer_display.grid(row=6, column=1)
         info_frame.grid(row=0, column=0)
 
+    def create_control_frame(self):
         ## Control display on right side
         control_frame = tk.Frame(self, padx=5)
 
@@ -103,6 +108,7 @@ class HotPlateControlWidget(tk.Frame):
 
         control_frame.grid(row=0, column=1)
 
+    def create_global_button_frame(self):
         global_button_frame = tk.Frame(self, pady=5)
         self.set_all_btn = tk.Button(global_button_frame, text="Set all", takefocus=0)
         self.stop_btn = tk.Button(global_button_frame, text="Stop", takefocus=0, fg="red")

@@ -1,6 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
-from gui.gui_controller import GUIController
+from gui import GUIController
 
 def main() -> None:
     """ Main thread for starting GUI. """
