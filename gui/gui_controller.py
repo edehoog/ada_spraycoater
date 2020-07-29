@@ -12,10 +12,8 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 
 #Local imports
 from .gui_view import GUIView
-from motor_controller.motor_controller import MotorController
-from motor_controller.emulated_motor_controller import EmulatedMotorController
-from hot_plate_controller.hot_plate_controller import HotPlateController
-from hot_plate_controller.emulated_hot_plate_controller import EmulatedHotPlateController
+from motor_controller import MotorController, EmulatedMotorController
+from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 
 from collections import defaultdict
 
@@ -67,17 +65,6 @@ class GUIController():
         self.update_info_threads()
         # self.update_set_threads()
         self.master.after(1000, self.update)
-
-    # def update_set_threads(self):
-    #     delete_keys = []
-    #     for key, thread in self.setter_threads.items():
-    #         if thread.ident is None:
-    #             thread.start()
-    #         elif not thread.is_alive():
-    #             delete_keys.append(key)
-    #     for key in delete_keys:
-    #         del self.setter_threads[key]
-    #     pass
 
     def update_info_threads(self):
         """
