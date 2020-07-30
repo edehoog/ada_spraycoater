@@ -192,16 +192,21 @@ class GUIController():
         self.widgets["load_btn"]["command"] = lambda w = self.widgets: load_values(w)
 
         #### Motor widgets
-        for m_ctrl in self.widgets["motors"]:
-            m_ctrl.pos_btn["command"] = lambda m=m_ctrl, w=self.widgets, c=self.controllers["motor"]: \
-                                        motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False)
-            m_ctrl.neg_btn["command"] = lambda m = m_ctrl, w=self.widgets, c=self.controllers["motor"]: \
-                                        motor_utils.motor_button_response(m, w, c, reverse=True)
-            m_ctrl.move_abs_btn["command"] = lambda m = m_ctrl: self.move_absolute(m, wait_until_idle=False)
-            m_ctrl.stop_btn["command"] = lambda m = m_ctrl: self.stop(m)
-        self.widgets["move_abs_all_btn"]["command"] = lambda: self.move_absolute_all(wait_until_idle=False)
-        self.widgets["motor_stop_all_btn"]["command"] = self.stop_all
+        for m in self.widgets["motors"]:
+            m.pos_btn["command"] = lambda m=m, w=self.widgets, c=self.controllers["motor"]: \
+                                   motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False)
+            m.neg_btn["command"] = lambda m=m, w=self.widgets, c=self.controllers["motor"]: \
+                                   motor_utils.motor_button_response(m, w, c, reverse=True)
+            m.move_abs_btn["command"] = lambda m=m, w=self.widgets, c=self.controllers["motor"]: \
+                                        motor_utils.move_absolute(m, w, c, wait_until_idle=False)
+            m.stop_btn["command"] = lambda m=m, c=self.controllers["motor"]: motor_utils.stop(m, c)
+        # self.widgets["move_abs_all_btn"]["command"] = lambda: self.move_absolute_all(wait_until_idle=False)
+        self.widgets["move_abs_all_btn"]["command"] = lambda w=self.widgets, c=self.controllers["motor"]: \
+                                                      motor_utils.move_absolute_all(w, c, wait_until_idle=False)
+        self.widgets["motor_stop_all_btn"]["command"] = lambda w=self.widgets, c=self.controllers["motor"]: \
+                                                        motor_utils.stop_all(w, c)
 
+        ####Hot plate widget
         self.widgets["hot_plate"].set_target_temp_btn["command"] = self.set_target_temp
         self.widgets["hot_plate"].set_target_ramp_btn["command"] = self.set_target_ramp
         self.widgets["hot_plate"].set_timer_btn["command"] = self.set_timer
@@ -258,53 +263,6 @@ class GUIController():
         else:
             print("Time must be in format HHMMSS, SS < 60.")
 
-    def stop_all(self) -> None:
-        """
-        Stop all axes.
-        Could also use device.all_axes.stop(), but if we have multiple devices
-        we'd have to iterate over all devices.
-        Each axis is already assigned to a control widget, just iterate over that.
-        """
-        for m_ctrl in self.widgets["motors"]():
-            self.stop(m_ctrl)
-
-    def stop(self, m) -> None:
-        """
-        Stop a specific axis, selected by the motor widget.
-
-        Parameters:
-            m - The motor widget associated with the stage to stop.
-        """
-        self.controllers["motor"].stop(m.id)
-
-    def move_absolute_all(self, wait_until_idle=False) -> None:
-        """
-        Move all axes to the locations set on the tk.Entry's.
-
-        Parameters:
-            wait_until_idle - Whether to have blocking movement.
-        """
-        for m_ctrl in self.widgets["motors"]():
-            self.move_absolute(m_ctrl, wait_until_idle=wait_until_idle)
-
-    def move_absolute(self, m, wait_until_idle=False) -> None:
-        """
-        Move a specific axes to a location set by the motor widget's
-        tk.Entry().
-
-        Parameters:
-            m - MotorControlWidget associated with the axis to move.
-            wait_until_idle - Whether to have blocking movement.
-        """
-        # Get location to move to.
-        loc = float(m.move_abs_ent.get())
-        units = motor_utils.get_selected_length_unit(self.widgets)
-        self.controllers["motor"].move_absolute(
-                                m.id,
-                                loc,
-                                units,
-                                wait_until_idle=wait_until_idle
-                                )
 
     # def get_serial_ports(self):
     #     """ Lists serial port names

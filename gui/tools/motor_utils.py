@@ -85,3 +85,46 @@ def move_relative(m, w, c, reverse=False, wait_until_idle=False) -> None:
         return
     u = get_selected_length_unit(w)
     c.move_relative(m.id, distance, units=u, wait_until_idle=wait_until_idle)
+
+def move_absolute(m, w, c, wait_until_idle=False) -> None:
+    """
+    Move a specific axes to a location set by the motor widget's
+    tk.Entry().
+
+    Parameters:
+        m - MotorControlWidget associated with the axis to move.
+        wait_until_idle - Whether to have blocking movement.
+    """
+    # Get location to move to.
+    loc = float(m.move_abs_ent.get())
+    units = get_selected_length_unit(w)
+    c.move_absolute(m.id, loc, units, wait_until_idle=wait_until_idle)
+
+def stop(m, c) -> None:
+    """
+    Stop a specific axis, selected by the motor widget.
+
+    Parameters:
+        m - The motor widget associated with the stage to stop.
+    """
+    c.stop(m.id)
+
+def stop_all(w, c) -> None:
+    """
+    Stop all axes.
+    Could also use device.all_axes.stop(), but if we have multiple devices
+    we'd have to iterate over all devices.
+    Each axis is already assigned to a control widget, just iterate over that.
+    """
+    for m in w["motors"]:
+        stop(m, c)
+
+def move_absolute_all(w, c, wait_until_idle=False) -> None:
+    """
+    Move all axes to the locations set on the tk.Entry's.
+
+    Parameters:
+        wait_until_idle - Whether to have blocking movement.
+    """
+    for m in w["motors"]:
+        move_absolute(m, w, c, wait_until_idle=wait_until_idle)
