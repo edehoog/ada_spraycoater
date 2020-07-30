@@ -20,20 +20,20 @@ class GUIView():
         self.master = master
         self.units = units
 
-        # self.pages = []
-        self.pages = {}
-        self.create_and_add_page(text="Motion")
-        self.create_and_add_page(text="Speed")
-        self.create_and_add_page(text="Hot plate")
+        self.pages = {} # dictionary to hold all the pages, keyed by tab text.
+        self.widgets = {} # dictionary of interactive widgets
 
-        self.create_side_widgets()
-        self.create_motor_widgets(num_motors)
-        self.create_speed_config(num_motors)
+        self.create_motion_page(num_motors)
+        self.create_speed_config_page(num_motors)
         self.create_hot_plate_page()
 
         for page in self.pages.values():
             self.set_grid_weights(page)
 
+    def create_motion_page(self, num_motors):
+        self.create_and_add_page(text="Motion")
+        self.create_side_widgets()
+        self.create_motor_widgets(num_motors)
 
     def create_and_add_page(self, text=""):
         """
@@ -49,19 +49,23 @@ class GUIView():
         """
         Create and place the hot plate widget on the hot plate page tab.
         """
+        self.create_and_add_page(text="Hot plate")
         hot_plate_frame = tk.Frame(self.pages["Hot plate"])
         hot_plate_frame.grid(row=0, column=0)
 
-        self.hot_plate_control_widget = HotPlateControlWidget(hot_plate_frame)
-        self.hot_plate_control_widget.grid(row=0, column=0)
+        hot_plate_control_widget = HotPlateControlWidget(hot_plate_frame)
+        hot_plate_control_widget.grid(row=0, column=0)
+        self.widgets["hot_plate"] = hot_plate_control_widget
 
-        self.set_grid_weights(self.hot_plate_control_widget)
+        self.set_grid_weights(hot_plate_control_widget)
         self.set_grid_weights(hot_plate_frame)
 
-    def create_speed_config(self, num_motors):
+    def create_speed_config_page(self, num_motors):
         """
         Create the speed configuration widgets, on the speed page of the GUI.
         """
+        self.create_and_add_page(text="Speed")
+
         speed_frame = tk.Frame(self.pages["Speed"])
         speed_frame.grid(row=0, column=0)
 
@@ -70,18 +74,19 @@ class GUIView():
                          text="Currently selected length scale:"
                          )
         unit_label = tk.Label(label_frame,
-                              textvariable=self.unit_option_menu.var
+                              textvariable=self.widgets["length_unit_opt_menu"].var
                               )
         label.grid(row=0, column=0)
         unit_label.grid(row=0, column=1)
         label_frame.grid(row=0, column=0)
 
         speed_configs_frame = tk.Frame(speed_frame)
-        self.motor_speed_configs = []
+        motor_speed_widgets = []
         for id in range(num_motors):
             m_speed = MotorSpeedWidget(speed_configs_frame, id)
             m_speed.grid(row=id, column=0)
-            self.motor_speed_configs.append(m_speed)
+            motor_speed_widgets.append(m_speed)
+        self.widgets["motor_speeds"] = motor_speed_widgets
         speed_configs_frame.grid(row=1, column=0)
 
 
@@ -91,15 +96,15 @@ class GUIView():
         """
         page = self.pages["Motion"]
         side_frame = tk.Frame(page)
-        self.save_loc_btn = tk.Button(side_frame, text="Save As", takefocus=0)
-        self.load_loc_btn = tk.Button(side_frame, text="Load", takefocus=0)
-        self.unit_option_menu = OptionMenuWidget(
+        self.widgets["save_btn"] = tk.Button(side_frame, text="Save As", takefocus=0)
+        self.widgets["load_btn"] = tk.Button(side_frame, text="Load", takefocus=0)
+        self.widgets["length_unit_opt_menu"] = OptionMenuWidget(
                                 side_frame,
                                 list(self.units.keys())
                                 )
-        self.save_loc_btn.grid(row=0, column=0)
-        self.load_loc_btn.grid(row=1, column=0)
-        self.unit_option_menu.grid(row=2, column=0)
+        self.widgets["save_btn"].grid(row=0, column=0)
+        self.widgets["load_btn"].grid(row=1, column=0)
+        self.widgets["length_unit_opt_menu"].grid(row=2, column=0)
         side_frame.grid(row=0, column=0)
 
     def create_motor_widgets(self, num_motors) -> None:
@@ -112,11 +117,12 @@ class GUIView():
         motor_frame = tk.Frame(self.pages["Motion"])
         motor_frame.grid(row=0, column=1, sticky="NESW")
 
-        self.motor_control_widgets = []
+        motor_widgets = []
         for i in range(num_motors):
             m_ctrl = MotorControlWidget(motor_frame, id=i)
             m_ctrl.grid(row=0, column=1+i, sticky="NESW")
-            self.motor_control_widgets.append(m_ctrl)
+            motor_widgets.append(m_ctrl)
+        self.widgets["motors"] = motor_widgets
         global_button_frame = tk.Frame(motor_frame)
         global_button_frame.grid(row=1,
                                  column=0,
@@ -124,16 +130,16 @@ class GUIView():
                                  sticky="NESW",
                                  pady=5
                                  )
-        self.go_all_button = tk.Button(global_button_frame,
+        self.widgets["move_abs_all_btn"] = tk.Button(global_button_frame,
                                        text="Go all",
                                        takefocus=0)
-        self.stop_all_button = tk.Button(global_button_frame,
+        self.widgets["motor_stop_all_btn"] = tk.Button(global_button_frame,
                                          text="STOP ALL",
                                          fg="red",
                                          takefocus=0
                                          )
-        self.go_all_button.grid(row=0, column=0, sticky="NESW")
-        self.stop_all_button.grid(row=0, column=1, sticky="NESW")
+        self.widgets["move_abs_all_btn"].grid(row=0, column=0, sticky="NESW")
+        self.widgets["motor_stop_all_btn"].grid(row=0, column=1, sticky="NESW")
         self.set_grid_weights(global_button_frame)
 
     def set_grid_weights(self, frame) -> None:

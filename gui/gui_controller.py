@@ -4,6 +4,7 @@ from tkinter import filedialog
 import json
 import serial
 import threading
+from collections import defaultdict
 
 #Zaber imports
 from zaber_motion import Units
@@ -14,8 +15,8 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 from .gui_view import GUIView
 from motor_controller import MotorController, EmulatedMotorController
 from hot_plate_controller import HotPlateController, EmulatedHotPlateController
-
-from collections import defaultdict
+from .tools import save_values, load_values
+from .tools import motor_utils # motor movement functions
 
 class GUIController():
     """
@@ -32,27 +33,15 @@ class GUIController():
                 tk.Root object.
         """
         self.master = master
-        self.length_units = {"nm" : Units.LENGTH_NANOMETRES,
-                             "um" : Units.LENGTH_MICROMETRES,
-                             "mm" : Units.LENGTH_MILLIMETRES,
-                             "cm" : Units.LENGTH_CENTIMETRES,
-                             "m" : Units.LENGTH_METRES,
-                             "in (sacrilegious)" : Units.LENGTH_INCHES,
-                             }
-        self.velocity_units = {"nm" : Units.VELOCITY_NANOMETRES_PER_SECOND,
-                             "um" : Units.VELOCITY_MICROMETRES_PER_SECOND,
-                             "mm" : Units.VELOCITY_MILLIMETRES_PER_SECOND,
-                             "cm" : Units.VELOCITY_CENTIMETRES_PER_SECOND,
-                             "m" : Units.VELOCITY_METRES_PER_SECOND,
-                             "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
-                             }
 
+        self.controllers = {}
+        self.widgets = {} # holds all interactive widgets in self.view.
         self.info_threads = {}
         self.command_queue_dict = defaultdict(list)
         self.init_motors()
         self.init_hot_plate()
         self.init_gui()
-        self.map_update_vars()
+        self.map_getters_to_vars()
         self.create_info_threads()
         self.update()
 
@@ -63,7 +52,6 @@ class GUIController():
         Place processes that need to be constantly updated in here.
         """
         self.update_info_threads()
-        # self.update_set_threads()
         self.master.after(1000, self.update)
 
     def update_info_threads(self):
@@ -72,6 +60,12 @@ class GUIController():
         get info if they are not currently running.
         Threads can only be run one time, so a new, identical thread
         needs to be created.
+        Note that this makes one thread per station, not one thread per element
+        that requires updates.
+        For example, one thread spawns to interactive with hot plate.
+        Hot plate uses serial comms, so more threads doesn't speed it up. Need
+        to wait for previous comms to finish before performing other actions.
+        Intended to handle 1 thread per peripheral device.
         """
         for key, thread in self.info_threads.items():
             if not thread.is_alive():
@@ -85,9 +79,22 @@ class GUIController():
                 print("Skipped!")
 
     def set_queue(self, key, func, arg):
+        """
+        Add a command to be run in the queue, keyed by device.
+
+        Parameters:
+            key - typically the device name. For example: "hot_plate"
+            func - the function to be run
+            arg - arguments to feed to func
+        """
         self.command_queue_dict[key].append([func, arg])
 
     def create_info_threads(self):
+        """
+        Creates the first thread in self.info_threads.
+        These will likely never be run, but are needed to check thread.is_alive
+        in update_info_threads
+        """
         #One for the hot plate
         key = "hot_plate"
         self.info_threads[key] = threading.Thread(
@@ -111,22 +118,26 @@ class GUIController():
                              temperature GUI element to the get_temperature()
                              function.
         """
-
-        #First, update all info/data labels in the GUI with most recent info.
-        var_func_pairs = self.var_func_map[key]
-        for var, func in var_func_pairs:
-            var.set(func())
-
-        #Now, look through the command queue for this key and perform all queued commands.
+        #Look through the command queue for this key and perform all queued commands.
         queue = self.command_queue_dict[key]
         for func, arg in queue:
             func(arg)
         del self.command_queue_dict[key]
 
-    def map_update_vars(self) -> None:
+        #Update all info/data labels in the GUI with most recent info.
+        var_func_pairs = self.var_func_map[key]
+        for var, func in var_func_pairs:
+            var.set(func())
+
+
+    def map_getters_to_vars(self) -> None:
+        """
+        Generate mapping between GUI elements that need to be updated over time
+        and their respective getter functions.
+        """
         self.var_func_map = {}
         hot_plate_pairs = []
-        w = self.view.hot_plate_control_widget
+        w = self.widgets["hot_plate"]
         c = self.hot_plate_controller
         hot_plate_pairs.append([w.serial_number_var, c.get_serial_number])
         hot_plate_pairs.append([w.plate_temp_var, c.get_plate_temperature])
@@ -157,45 +168,49 @@ class GUIController():
         """
         try:
             connection = Connection.open_serial_port("/dev/ttyACM0")
-            self.motor_controller = MotorController(connection)
+            self.controllers["motor"] = MotorController(connection)
         except ConnectionFailedException as e:
             print(e)
             print("Continuing using emulated motor controller.")
-            self.motor_controller = EmulatedMotorController(num_devices=1, num_axes=5)
+            self.controllers["motor"] = EmulatedMotorController(num_devices=1, num_axes=5)
 
     def init_gui(self) -> None:
         """
         Initialise the GUI view, where all the visuals will be handled.
+        Sets self.widgets to the list of widgets in the GUIView.
         Also connect all buttons within the GUI to control functions.
         """
         self.view = GUIView(self.master,
-                            num_motors=self.motor_controller.get_num_axes(),
-                            units=self.length_units
+                            num_motors=self.controllers["motor"].get_num_axes(),
+                            units=motor_utils.length_units
                             )
+        self.widgets = self.view.widgets
 
         #Take care of button mapping to function calls.
         #### Import location button
-        self.view.load_loc_btn["command"] = self.import_saved_values
-        self.view.save_loc_btn["command"] = self.save_values
+        self.widgets["save_btn"]["command"] = lambda w = self.widgets: save_values(w)
+        self.widgets["load_btn"]["command"] = lambda w = self.widgets: load_values(w)
 
         #### Motor widgets
-        for m_ctrl in self.get_motor_controls():
-            m_ctrl.pos_btn["command"] = lambda m = m_ctrl: self.motor_button_response(m, reverse=False, wait_until_idle=False)
-            m_ctrl.neg_btn["command"] = lambda m = m_ctrl: self.motor_button_response(m, reverse=True)
+        for m_ctrl in self.widgets["motors"]:
+            m_ctrl.pos_btn["command"] = lambda m=m_ctrl, w=self.widgets, c=self.controllers["motor"]: \
+                                        motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False)
+            m_ctrl.neg_btn["command"] = lambda m = m_ctrl, w=self.widgets, c=self.controllers["motor"]: \
+                                        motor_utils.motor_button_response(m, w, c, reverse=True)
             m_ctrl.move_abs_btn["command"] = lambda m = m_ctrl: self.move_absolute(m, wait_until_idle=False)
             m_ctrl.stop_btn["command"] = lambda m = m_ctrl: self.stop(m)
-        self.view.go_all_button["command"] = lambda: self.move_absolute_all(wait_until_idle=False)
-        self.view.stop_all_button["command"] = self.stop_all
+        self.widgets["move_abs_all_btn"]["command"] = lambda: self.move_absolute_all(wait_until_idle=False)
+        self.widgets["motor_stop_all_btn"]["command"] = self.stop_all
 
-        self.view.hot_plate_control_widget.set_target_temp_btn["command"] = self.set_target_temp
-        self.view.hot_plate_control_widget.set_target_ramp_btn["command"] = self.set_target_ramp
-        self.view.hot_plate_control_widget.set_timer_btn["command"] = self.set_timer
-        self.view.hot_plate_control_widget.set_all_btn["command"] = self.set_all_hot_plate
-        self.view.hot_plate_control_widget.stop_btn["command"] = self.stop_hot_plate
-        self.view.hot_plate_control_widget.set_unit_btn["command"] = self.set_unit_hot_plate
+        self.widgets["hot_plate"].set_target_temp_btn["command"] = self.set_target_temp
+        self.widgets["hot_plate"].set_target_ramp_btn["command"] = self.set_target_ramp
+        self.widgets["hot_plate"].set_timer_btn["command"] = self.set_timer
+        self.widgets["hot_plate"].set_all_btn["command"] = self.set_all_hot_plate
+        self.widgets["hot_plate"].stop_btn["command"] = self.stop_hot_plate
+        self.widgets["hot_plate"].set_unit_btn["command"] = self.set_unit_hot_plate
 
     def set_unit_hot_plate(self) -> None:
-        unit = self.view.hot_plate_control_widget.unit_option_menu.get()
+        unit = self.widgets["hot_plate"].unit_option_menu.get()
         #Hot plate takes the "C" or "F" to change units.
         #Use the first letter of the chosen option
         print(unit[0])
@@ -219,14 +234,14 @@ class GUIController():
 
     def set_target_temp(self, temp=None) -> None:
         if temp is None:
-            temp = self.view.hot_plate_control_widget.set_target_temp_ent.get()
+            temp = self.widgets["hot_plate"].set_target_temp_ent.get()
         temp = temp.zfill(3) #hot plate takes max 3 digit temp
         self.set_queue(key="hot_plate",
                        func=self.hot_plate_controller.set_target_temperature,
                        arg=temp)
 
     def set_target_ramp(self) -> None:
-        ramp = self.view.hot_plate_control_widget.set_target_ramp_ent.get()
+        ramp = self.widgets["hot_plate"].set_target_ramp_ent.get()
         ramp = ramp.zfill(3)
         self.set_queue(key="hot_plate",
                        func=self.hot_plate_controller.set_target_ramp,
@@ -234,7 +249,7 @@ class GUIController():
 
     def set_timer(self, time=None) -> None:
         if time is None:
-            time = self.view.hot_plate_control_widget.set_timer_ent.get()
+            time = self.widgets["hot_plate"].set_timer_ent.get()
         time = time.zfill(6)
         if int(time[-2:]) <= 59:
             self.set_queue(key="hot_plate",
@@ -250,7 +265,7 @@ class GUIController():
         we'd have to iterate over all devices.
         Each axis is already assigned to a control widget, just iterate over that.
         """
-        for m_ctrl in self.get_motor_controls():
+        for m_ctrl in self.widgets["motors"]():
             self.stop(m_ctrl)
 
     def stop(self, m) -> None:
@@ -260,7 +275,7 @@ class GUIController():
         Parameters:
             m - The motor widget associated with the stage to stop.
         """
-        self.motor_controller.stop(m.id)
+        self.controllers["motor"].stop(m.id)
 
     def move_absolute_all(self, wait_until_idle=False) -> None:
         """
@@ -269,7 +284,7 @@ class GUIController():
         Parameters:
             wait_until_idle - Whether to have blocking movement.
         """
-        for m_ctrl in self.get_motor_controls():
+        for m_ctrl in self.widgets["motors"]():
             self.move_absolute(m_ctrl, wait_until_idle=wait_until_idle)
 
     def move_absolute(self, m, wait_until_idle=False) -> None:
@@ -283,135 +298,13 @@ class GUIController():
         """
         # Get location to move to.
         loc = float(m.move_abs_ent.get())
-        units = self.get_selected_length_unit()
-        self.motor_controller.move_absolute(
+        units = motor_utils.get_selected_length_unit(self.widgets)
+        self.controllers["motor"].move_absolute(
                                 m.id,
                                 loc,
                                 units,
                                 wait_until_idle=wait_until_idle
                                 )
-
-    def save_values(self) -> None:
-        """ Open a dialog and save the current configuration to a JSON file. """
-        print("Save locations")
-        save_file_name = filedialog.asksaveasfilename(
-                    defaultextension=".json",
-                    filetypes=(("JSON file", "*.json"),("All Files", "*.*"))
-                    )
-        if save_file_name:
-            motor_inc_vals = {}
-            move_abs_vals = {}
-            for m_ctrl in self.get_motor_controls():
-                motor_inc_vals[m_ctrl.id] = m_ctrl.inc_ent.get()
-                move_abs_vals[m_ctrl.id] = m_ctrl.move_abs_ent.get()
-            speed_vals = {}
-            for id, speed_widget in enumerate(self.get_motor_speeds()):
-                speed_vals[id] = speed_widget.get()
-            unit_option_val = self.view.unit_option_menu.get()
-            all_data = {"motor_inc_vals": motor_inc_vals,
-                        "move_abs_vals": move_abs_vals,
-                        "unit_option_val": unit_option_val,
-                        "speed_vals": speed_vals
-                       }
-            with open(save_file_name, 'w') as f:
-                json.dump(all_data, f, indent=4)
-
-    def import_saved_values(self) -> None:
-        """ Load saved values from a JSON into the current configuration. """
-        print("Import saved locations")
-        file_path = filedialog.askopenfilename()
-        if file_path:
-            with open(file_path) as f:
-                loaded_data = json.load(f)
-                motor_inc_vals = loaded_data["motor_inc_vals"]
-                for id, val in motor_inc_vals.items():
-                    entry = self.get_motor_controls()[int(id)].inc_ent
-                    entry.insert(tk.END, float(val))
-                move_abs_vals = loaded_data["move_abs_vals"]
-                for id, loc in move_abs_vals.items():
-                    entry = self.get_motor_controls()[int(id)].move_abs_ent
-                    entry.insert(tk.END, float(loc))
-                unit_option_val = loaded_data["unit_option_val"]
-                self.view.unit_option_menu.set_val(unit_option_val)
-                speed_vals = loaded_data["speed_vals"]
-                for id, speed in speed_vals.items():
-                    speed_config = self.get_motor_speeds()[int(id)].set(float(speed))
-
-    def get_motor_controls(self):
-        return self.view.motor_control_widgets
-
-    def get_motor_speeds(self):
-        return self.view.motor_speed_configs
-
-    def get_selected_length_unit(self) -> Units:
-        """ Returns the currently selected length unit in zaber unit form. """
-        unit_str = self.view.unit_option_menu.get()
-        length_unit = self.length_units[unit_str]
-        return length_unit
-
-    def get_selected_velocity_unit(self) -> Units:
-        """ Returns the currently selected length unit in zaber unit form. """
-        unit_str = self.view.unit_option_menu.get()
-        vel_unit = self.velocity_units[unit_str]
-        return vel_unit
-
-    def motor_button_response(self,
-                              m,
-                              reverse=False,
-                              wait_until_idle=False) -> None:
-        """
-        Takes in a motor control widget ID, and tells MotorController which
-        motor to actuate, and with what parameters.
-        The entire control widget is needed so that we know how fast to go,
-        how far to move, and whether to jog or move once.
-
-        Parameters:
-            m - MotorControlWidget associated with the axis to move.
-            reverse - Provides the direction to actuate the stage.
-            wait_until_idle - Whether to use blocking or nonblocking movement.
-        """
-        if m.is_jogging():
-            self.move_jog(m, reverse=reverse, wait_until_idle=wait_until_idle)
-        else:
-            self.move_relative(m, reverse=reverse, wait_until_idle=wait_until_idle)
-
-    def move_jog(self, m, reverse=False, wait_until_idle=False):
-        """
-        Jog an axis, using speeds from the speed config page.
-        """
-        try:
-            speed = float(self.get_motor_speeds()[m.id].get())
-            # Encode direction into speed as well.
-            # Multiply by 1 if reverse = True, -1 otherwise.
-            speed *= (-1)**int(reverse)
-        except ValueError:
-            print("Please enter a float/int for speed.")
-            return
-        self.motor_controller.jog(
-                    m.id,
-                    speed,
-                    units=self.get_selected_velocity_unit()
-                    )
-
-    def move_relative(self, m, reverse=False, wait_until_idle=False) -> None:
-        """
-        Move an axis a relative distance from where it currently is.
-        """
-        try:
-            distance = float(m.inc_ent.get())
-            # Encode direction into distance as well.
-            # Multiply by 1 if reverse = True, -1 otherwise.
-            distance *= (-1)**int(reverse)
-        except ValueError:
-            print("Please enter a float/int for distance.")
-            return
-
-        self.motor_controller.move_relative(
-                    m.id,
-                    distance,
-                    units=self.get_selected_length_unit(),
-                    wait_until_idle=wait_until_idle
-                    )
 
     # def get_serial_ports(self):
     #     """ Lists serial port names

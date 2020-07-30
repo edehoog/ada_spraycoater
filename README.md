@@ -87,9 +87,16 @@ Give an example
 * ~~Tabbed pages.~~
 * ~~Unit selection.~~
 * ~~Save/load current state.~~
-* Hot plate integration.
+* ~~Hot plate integration.~~
 * Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.
 * Move save/load to menubar options.
+
+##Just for me:
+```
+git ls-files | grep "\.py$" | xargs wc -l
+
+```
+Will list all .py files and print the number of lines of code in each.
 
 ## Authors
 
