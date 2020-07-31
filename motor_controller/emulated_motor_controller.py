@@ -36,3 +36,9 @@ class EmulatedMotorController():
         """ Motor stop response """
         print("MotorController::stop()")
         print("id={}".format(id))
+
+    def get_device_names(self):
+        names = []
+        for i in range(self.num_axes):
+            names.append("Axis {}".format(i+1))
+        return names

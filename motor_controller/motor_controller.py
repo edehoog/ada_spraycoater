@@ -2,6 +2,7 @@
 from zaber_motion import Library
 from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
+import re
 
 class MotorController():
     """
@@ -36,6 +37,15 @@ class MotorController():
     def __del__(self) -> None:
         """ Destructor to ensure that the connection is correctly ended. """
         self.connection.close()
+
+    def get_device_names(self):
+        long_names = self.axes_list
+        short_names = []
+        for name in long_names:
+            s = str(name)
+            result = re.search("\(([^\)]+)\)", s)
+            short_names.append(result.group(1))
+        return short_names
 
     def get_num_axes(self) -> int:
         """ Accessor for the number of axes. """

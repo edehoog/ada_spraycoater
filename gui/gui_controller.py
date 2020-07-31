@@ -185,9 +185,10 @@ class GUIController():
                             num_motors=self.controllers["motor"].get_num_axes(),
                             units=motor_utils.length_units
                             )
-        # self.widgets = self.view.widgets
-
         self.set_gui_btn_commands()
+        self.view.set_axis_names(motor_utils.get_device_names(self.controllers["motor"]))
+        # motor_utils.get_device_names(0, self.controllers["motor"])
+
 
     def set_gui_btn_commands(self):
 
@@ -221,7 +222,7 @@ class GUIController():
                                                         hot_plate_utils.set_target_temp(w, c, q)
         w["hot_plate"].set_target_ramp_btn["command"] = lambda w=w, c=c, q=q : \
                                                         hot_plate_utils.set_target_ramp(w, c, q)
-        w["hot_plate"].set_timer_btn["command"] = lambda w=w, c=c, q=q, :
+        w["hot_plate"].set_timer_btn["command"] = lambda w=w, c=c, q=q : \
                                                   hot_plate_utils.set_timer(w, c, q)
         w["hot_plate"].set_unit_btn["command"] = lambda w=w, c=c, q=q : \
                                                  hot_plate_utils.set_unit_hot_plate(w, c, q)

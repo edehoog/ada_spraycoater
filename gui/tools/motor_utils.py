@@ -1,4 +1,5 @@
 from zaber_motion import Units
+# import re #For parsing serial number, device names
 
 velocity_units = {"nm" : Units.VELOCITY_NANOMETRES_PER_SECOND,
                      "um" : Units.VELOCITY_MICROMETRES_PER_SECOND,
@@ -14,6 +15,10 @@ length_units = {"nm" : Units.LENGTH_NANOMETRES,
                      "m" : Units.LENGTH_METRES,
                      "in (sacrilegious)" : Units.LENGTH_INCHES,
                      }
+
+def get_device_names(c) -> str:
+    """ Get the name and SN of the device, given the device ID """
+    return c.get_device_names()
 
 def get_selected_length_unit(widgets) -> Units:
     """ Returns the currently selected length unit in zaber unit form. """

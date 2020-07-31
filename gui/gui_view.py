@@ -30,6 +30,10 @@ class GUIView():
         for page in self.pages.values():
             self.set_grid_weights(page)
 
+    def set_axis_names(self, names):
+        for id, axis in enumerate(self.widgets["motors"]):
+            axis.id_label["text"] = str(id+1)+":"+names[id]
+
     def create_motion_page(self, num_motors):
         self.create_and_add_page(text="Motion")
         self.create_side_widgets()
