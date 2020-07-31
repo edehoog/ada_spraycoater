@@ -17,6 +17,7 @@ from motor_controller import MotorController, EmulatedMotorController
 from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
+from .tools import hot_plate_utils
 
 class GUIController():
     """
@@ -35,7 +36,7 @@ class GUIController():
         self.master = master
 
         self.controllers = {}
-        self.widgets = {} # holds all interactive widgets in self.view.
+        # self.widgets = {} # holds all interactive widgets in self.view.
         self.info_threads = {}
         self.command_queue_dict = defaultdict(list)
         self.init_motors()
@@ -137,8 +138,8 @@ class GUIController():
         """
         self.var_func_map = {}
         hot_plate_pairs = []
-        w = self.widgets["hot_plate"]
-        c = self.hot_plate_controller
+        w = self.view.widgets["hot_plate"]
+        c = self.controllers["hot_plate"]
         hot_plate_pairs.append([w.serial_number_var, c.get_serial_number])
         hot_plate_pairs.append([w.plate_temp_var, c.get_plate_temperature])
         hot_plate_pairs.append([w.probe_temp_var, c.get_probe_temperature])
@@ -154,11 +155,11 @@ class GUIController():
         use an emulated hot plate.
         """
         try:
-            self.hot_plate_controller = HotPlateController()
+            self.controllers["hot_plate"] = HotPlateController()
         except Exception as e:
             print(e)
             print("Continuing using emulated hot plate controller.")
-            self.hot_plate_controller = EmulatedHotPlateController()
+            self.controllers["hot_plate"] = EmulatedHotPlateController()
 
 
     def init_motors(self) -> None:
@@ -184,84 +185,51 @@ class GUIController():
                             num_motors=self.controllers["motor"].get_num_axes(),
                             units=motor_utils.length_units
                             )
-        self.widgets = self.view.widgets
+        # self.widgets = self.view.widgets
+
+        self.set_gui_btn_commands()
+
+    def set_gui_btn_commands(self):
+
+        #alias some commonly used lists for easier typing
+        w = self.view.widgets
 
         #Take care of button mapping to function calls.
         #### Import location button
-        self.widgets["save_btn"]["command"] = lambda w = self.widgets: save_values(w)
-        self.widgets["load_btn"]["command"] = lambda w = self.widgets: load_values(w)
+        w["save_btn"]["command"] = lambda w=w: save_values(w)
+        w["load_btn"]["command"] = lambda w=w: load_values(w)
 
         #### Motor widgets
-        for m in self.widgets["motors"]:
-            m.pos_btn["command"] = lambda m=m, w=self.widgets, c=self.controllers["motor"]: \
+        c = self.controllers["motor"]
+        for m in w["motors"]:
+            m.pos_btn["command"] = lambda m=m, w=w, c=c: \
                                    motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False)
-            m.neg_btn["command"] = lambda m=m, w=self.widgets, c=self.controllers["motor"]: \
+            m.neg_btn["command"] = lambda m=m, w=w, c=c: \
                                    motor_utils.motor_button_response(m, w, c, reverse=True)
-            m.move_abs_btn["command"] = lambda m=m, w=self.widgets, c=self.controllers["motor"]: \
+            m.move_abs_btn["command"] = lambda m=m, w=w, c=c: \
                                         motor_utils.move_absolute(m, w, c, wait_until_idle=False)
-            m.stop_btn["command"] = lambda m=m, c=self.controllers["motor"]: motor_utils.stop(m, c)
-        # self.widgets["move_abs_all_btn"]["command"] = lambda: self.move_absolute_all(wait_until_idle=False)
-        self.widgets["move_abs_all_btn"]["command"] = lambda w=self.widgets, c=self.controllers["motor"]: \
-                                                      motor_utils.move_absolute_all(w, c, wait_until_idle=False)
-        self.widgets["motor_stop_all_btn"]["command"] = lambda w=self.widgets, c=self.controllers["motor"]: \
-                                                        motor_utils.stop_all(w, c)
+            m.stop_btn["command"] = lambda m=m, c=c: motor_utils.stop(m, c)
+        w["move_abs_all_btn"]["command"] = lambda w=w, c=c: \
+                                          motor_utils.move_absolute_all(w, c, wait_until_idle=False)
+        w["motor_stop_all_btn"]["command"] = lambda w=w, c=c: \
+                                             motor_utils.stop_all(w, c)
 
         ####Hot plate widget
-        self.widgets["hot_plate"].set_target_temp_btn["command"] = self.set_target_temp
-        self.widgets["hot_plate"].set_target_ramp_btn["command"] = self.set_target_ramp
-        self.widgets["hot_plate"].set_timer_btn["command"] = self.set_timer
-        self.widgets["hot_plate"].set_all_btn["command"] = self.set_all_hot_plate
-        self.widgets["hot_plate"].stop_btn["command"] = self.stop_hot_plate
-        self.widgets["hot_plate"].set_unit_btn["command"] = self.set_unit_hot_plate
+        c = self.controllers["hot_plate"]
+        q = self.command_queue_dict
+        w["hot_plate"].set_target_temp_btn["command"] = lambda w=w, c=c, q=q : \
+                                                        hot_plate_utils.set_target_temp(w, c, q)
+        w["hot_plate"].set_target_ramp_btn["command"] = lambda w=w, c=c, q=q : \
+                                                        hot_plate_utils.set_target_ramp(w, c, q)
+        w["hot_plate"].set_timer_btn["command"] = lambda w=w, c=c, q=q, :
+                                                  hot_plate_utils.set_timer(w, c, q)
+        w["hot_plate"].set_unit_btn["command"] = lambda w=w, c=c, q=q : \
+                                                 hot_plate_utils.set_unit_hot_plate(w, c, q)
+        w["hot_plate"].stop_btn["command"] = lambda w=w, c=c, q=q : \
+                                             hot_plate_utils.stop_hot_plate(w, c, q)
+        w["hot_plate"].set_all_btn["command"] = lambda w=w, c=c, q=q : \
+                                                hot_plate_utils.set_all(w, c, q)
 
-    def set_unit_hot_plate(self) -> None:
-        unit = self.widgets["hot_plate"].unit_option_menu.get()
-        #Hot plate takes the "C" or "F" to change units.
-        #Use the first letter of the chosen option
-        print(unit[0])
-        self.set_queue(key="hot_plate",
-                       func=self.hot_plate_controller.set_temp_units,
-                       arg=unit[0])
-
-    def stop_hot_plate(self) -> None:
-        self.set_timer(time="0")
-        self.set_target_temp(temp="0")
-
-    def set_heater_off(self) -> None:
-        self.set_queue(key="hot_plate",
-                       func=self.hot_plate_controller.set_heater_off,
-                       arg=None)
-
-    def set_all_hot_plate(self) -> None:
-        self.set_target_temp()
-        self.set_target_ramp()
-        self.set_timer()
-
-    def set_target_temp(self, temp=None) -> None:
-        if temp is None:
-            temp = self.widgets["hot_plate"].set_target_temp_ent.get()
-        temp = temp.zfill(3) #hot plate takes max 3 digit temp
-        self.set_queue(key="hot_plate",
-                       func=self.hot_plate_controller.set_target_temperature,
-                       arg=temp)
-
-    def set_target_ramp(self) -> None:
-        ramp = self.widgets["hot_plate"].set_target_ramp_ent.get()
-        ramp = ramp.zfill(3)
-        self.set_queue(key="hot_plate",
-                       func=self.hot_plate_controller.set_target_ramp,
-                       arg=ramp)
-
-    def set_timer(self, time=None) -> None:
-        if time is None:
-            time = self.widgets["hot_plate"].set_timer_ent.get()
-        time = time.zfill(6)
-        if int(time[-2:]) <= 59:
-            self.set_queue(key="hot_plate",
-                           func=self.hot_plate_controller.set_timer,
-                           arg=time)
-        else:
-            print("Time must be in format HHMMSS, SS < 60.")
 
 
     # def get_serial_ports(self):

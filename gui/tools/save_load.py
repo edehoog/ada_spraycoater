@@ -12,11 +12,11 @@ def save_values(widgets) -> None:
     if save_file_name:
         motor_inc_vals = {}
         move_abs_vals = {}
-        for m in widgets["motor_widgets"]:
+        for m in widgets["motors"]:
             motor_inc_vals[m.id] = m.inc_ent.get()
             move_abs_vals[m.id] = m.move_abs_ent.get()
         speed_vals = {}
-        for id, speed_widget in enumerate(widgets["motor_speed_widgets"]):
+        for id, speed_widget in enumerate(widgets["motor_speeds"]):
             speed_vals[id] = speed_widget.get()
         unit_option_val = widgets["length_unit_opt_menu"].get()
 
@@ -37,14 +37,14 @@ def load_values(widgets) -> None:
             loaded_data = json.load(f)
             motor_inc_vals = loaded_data["motor_inc_vals"]
             for id, val in motor_inc_vals.items():
-                entry = widgets["motor_widgets"][int(id)].inc_ent
+                entry = widgets["motors"][int(id)].inc_ent
                 entry.insert(tk.END, float(val))
             move_abs_vals = loaded_data["move_abs_vals"]
             for id, loc in move_abs_vals.items():
-                entry = widgets["motor_widgets"][int(id)].move_abs_ent
+                entry = widgets["motors"][int(id)].move_abs_ent
                 entry.insert(tk.END, float(loc))
             unit_option_val = loaded_data["unit_option_val"]
             widgets["length_unit_opt_menu"].set_val(unit_option_val)
             speed_vals = loaded_data["speed_vals"]
             for id, speed in speed_vals.items():
-                speed_config = widgets["motor_speed_widgets"][int(id)].set(float(speed))
+                speed_config = widgets["motor_speeds"][int(id)].set(float(speed))
