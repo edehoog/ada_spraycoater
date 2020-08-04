@@ -89,7 +89,8 @@ Give an example
 * ~~Save/load current state.~~
 * ~~Hot plate integration.~~
 * ~~Threaded serial communication to not hold the GUI for extended periods of time.~~
-* Add in positional tracking to the GUI.
+* ~~Add in positional tracking to the GUI.~~
+* Before starting main GUI, ask user to match the controllers to their respective serial ports.
 * Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.
 * Move save/load to menubar options.
 
