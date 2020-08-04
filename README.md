@@ -88,6 +88,8 @@ Give an example
 * ~~Unit selection.~~
 * ~~Save/load current state.~~
 * ~~Hot plate integration.~~
+* ~~Threaded serial communication to not hold the GUI for extended periods of time.~~
+* Add in positional tracking to the GUI.
 * Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.
 * Move save/load to menubar options.
 

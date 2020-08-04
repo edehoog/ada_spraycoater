@@ -1,4 +1,4 @@
-#Python package imports
+"motors"#Python package imports
 import tkinter as tk
 from tkinter import filedialog
 import json
@@ -96,6 +96,14 @@ class GUIController():
         These will likely never be run, but are needed to check thread.is_alive
         in update_info_threads
         """
+        #One for the motor controller
+        key = "motors"
+        self.info_threads[key] = threading.Thread(
+                                 target=self.update_worker,
+                                 args=(key,),
+                                 daemon=True
+                                 )
+
         #One for the hot plate
         key = "hot_plate"
         self.info_threads[key] = threading.Thread(
@@ -111,12 +119,12 @@ class GUIController():
 
         Parameters:
             key - string identifying what this worker is working on.
-                  For example, "hot_plate" will key into the self.var_func_map
+                  For example, "hot_plate" will key into the self.background_update_map
                   and self.setter_threads, so that the appropriate update
                   functions can be run.
-            var_func_pairs - a list which maps variables to their respective
+            set_get_pairs - a list which maps variable setter functions to their respective
                              getter functions, for example the measured
-                             temperature GUI element to the get_temperature()
+                             temperature GUI element set() to the get_temperature()
                              function.
         """
         #Look through the command queue for this key and perform all queued commands.
@@ -126,28 +134,40 @@ class GUIController():
         del self.command_queue_dict[key]
 
         #Update all info/data labels in the GUI with most recent info.
-        var_func_pairs = self.var_func_map[key]
-        for var, func in var_func_pairs:
-            var.set(func())
-
+        set_get_pairs = self.background_update_map[key]
+        for set_func, get_func in set_get_pairs:
+            set_func(get_func())
 
     def map_getters_to_vars(self) -> None:
         """
-        Generate mapping between GUI elements that need to be updated over time
-        and their respective getter functions.
+        Generate mapping between updated GUI elements and info providers
+        by their respective setter and getter functions.
         """
-        self.var_func_map = {}
+        self.background_update_map = {}
+        motor_pairs = []
+        w = self.view.widgets["motors"]
+        c = self.controllers["motors"]
+        #Update the controller with the unit.
+        motor_pairs.append([c.set_units, self.view.get_zaber_unit])
+        motor_pairs.append([self.view.display_motor_positions, c.get_positions])
+        self.background_update_map["motors"] = motor_pairs
+
         hot_plate_pairs = []
         w = self.view.widgets["hot_plate"]
         c = self.controllers["hot_plate"]
-        hot_plate_pairs.append([w.serial_number_var, c.get_serial_number])
-        hot_plate_pairs.append([w.plate_temp_var, c.get_plate_temperature])
-        hot_plate_pairs.append([w.probe_temp_var, c.get_probe_temperature])
-        hot_plate_pairs.append([w.target_temp_var, c.get_target_temperature])
-        hot_plate_pairs.append([w.target_ramp_var, c.get_target_ramp])
-        hot_plate_pairs.append([w.timer_var, c.get_timer])
-        hot_plate_pairs.append([w.unit_var, c.get_temp_units])
-        self.var_func_map["hot_plate"] = hot_plate_pairs
+        hot_plate_pairs.append([w.serial_number_var.set, c.get_serial_number])
+        hot_plate_pairs.append([w.plate_temp_var.set, c.get_plate_temperature])
+        hot_plate_pairs.append([w.probe_temp_var.set, c.get_probe_temperature])
+        hot_plate_pairs.append([w.target_temp_var.set, c.get_target_temperature])
+        hot_plate_pairs.append([w.target_ramp_var.set, c.get_target_ramp])
+        hot_plate_pairs.append([w.timer_var.set, c.get_timer])
+        hot_plate_pairs.append([w.unit_var.set, c.get_temp_units])
+        self.background_update_map["hot_plate"] = hot_plate_pairs
+
+        #need a function that takes no inputs, but returns positions in the
+        #current selected unit.
+        #axis.get_position returns in native units without args.
+        #try tying a new method onto each axis class using types.MethodType?
 
     def init_hot_plate(self) -> None:
         """
@@ -169,11 +189,11 @@ class GUIController():
         """
         try:
             connection = Connection.open_serial_port("/dev/ttyACM0")
-            self.controllers["motor"] = MotorController(connection)
+            self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
             print(e)
             print("Continuing using emulated motor controller.")
-            self.controllers["motor"] = EmulatedMotorController(num_devices=1, num_axes=5)
+            self.controllers["motors"] = EmulatedMotorController(num_devices=1, num_axes=5)
 
     def init_gui(self) -> None:
         """
@@ -182,13 +202,11 @@ class GUIController():
         Also connect all buttons within the GUI to control functions.
         """
         self.view = GUIView(self.master,
-                            num_motors=self.controllers["motor"].get_num_axes(),
+                            num_motors=self.controllers["motors"].get_num_axes(),
                             units=motor_utils.length_units
                             )
         self.set_gui_btn_commands()
-        self.view.set_axis_names(motor_utils.get_device_names(self.controllers["motor"]))
-        # motor_utils.get_device_names(0, self.controllers["motor"])
-
+        self.view.set_axis_names(motor_utils.get_axis_names(self.controllers["motors"]))
 
     def set_gui_btn_commands(self):
 
@@ -201,7 +219,7 @@ class GUIController():
         w["load_btn"]["command"] = lambda w=w: load_values(w)
 
         #### Motor widgets
-        c = self.controllers["motor"]
+        c = self.controllers["motors"]
         for m in w["motors"]:
             m.pos_btn["command"] = lambda m=m, w=w, c=c: \
                                    motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False)

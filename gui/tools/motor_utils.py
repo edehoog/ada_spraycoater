@@ -16,9 +16,13 @@ length_units = {"nm" : Units.LENGTH_NANOMETRES,
                      "in (sacrilegious)" : Units.LENGTH_INCHES,
                      }
 
-def get_device_names(c) -> str:
-    """ Get the name and SN of the device, given the device ID """
-    return c.get_device_names()
+def get_positions(c, units) -> list:
+    """ Get the position of each axis"""
+    return c.get_positions()
+
+def get_axis_names(c) -> list:
+    """ Get the name of the axis, given the device ID """
+    return c.get_axis_names()
 
 def get_selected_length_unit(widgets) -> Units:
     """ Returns the currently selected length unit in zaber unit form. """

@@ -1,5 +1,5 @@
 import tkinter as tk
-from zaber_motion import Units
+# from zaber_motion import Units
 from .widgets import OptionMenuWidget, MotorControlWidget, \
                      MotorSpeedWidget, HotPlateControlWidget
 
@@ -146,6 +146,10 @@ class GUIView():
         self.widgets["motor_stop_all_btn"].grid(row=0, column=1, sticky="NESW")
         self.set_grid_weights(global_button_frame)
 
+    def get_zaber_unit(self):
+        unit_str = self.widgets["length_unit_opt_menu"].get()
+        return self.units[unit_str]
+
     def set_grid_weights(self, frame) -> None:
         """ Set the grid cell weighting, so GUI looks aesthetically balanced. """
         num_cols, num_rows = frame.grid_size()
@@ -153,3 +157,9 @@ class GUIView():
             frame.grid_rowconfigure(r, weight=1)
         for c in range(num_cols):
             frame.grid_columnconfigure(c, weight=1)
+
+    def display_motor_positions(self, positions):
+        for i, pos in enumerate(positions):
+            # float_pos = float(pos)
+            formatted_num = "{:06.3f}".format(float(pos))
+            self.widgets["motors"][i].pos_var.set(formatted_num)

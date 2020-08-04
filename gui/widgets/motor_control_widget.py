@@ -38,6 +38,8 @@ class MotorControlWidget(tk.Frame):
         """
         tk.Frame.__init__(self, master=master, **kwargs)
         self.id = id
+        self.pos_var = tk.StringVar()
+        pos_label = tk.Label(self, textvariable=self.pos_var, justify="center")
         self.validate_command = self.register(self.validate_numeric)
         self.pos_btn = tk.Button(self, text="▲", takefocus=0)
         self.inc_ent = EntryWidget(self,
@@ -62,13 +64,14 @@ class MotorControlWidget(tk.Frame):
         self.move_abs_btn = tk.Button(self, text="Go", takefocus=0)
         self.stop_btn = tk.Button(self, text="STOP", fg="red", takefocus=0)
 
-        self.pos_btn.grid(row=1, column=0, columnspan=2, sticky="NESW")
-        self.inc_ent.grid(row=2, column=0)
-        self.jog_check.grid(row=2, column=1)
-        self.neg_btn.grid(row=3, column=0, columnspan=2, sticky="NESW")
-        self.move_abs_ent.grid(row=4, column=0)
-        self.move_abs_btn.grid(row=4, column=1, sticky="NESW")
-        self.stop_btn.grid(row=5, column=0, columnspan=2, sticky="NESW")
+        pos_label.grid(row=1, column=0, columnspan=2, sticky="NESW")
+        self.pos_btn.grid(row=2, column=0, columnspan=2, sticky="NESW")
+        self.inc_ent.grid(row=3, column=0)
+        self.jog_check.grid(row=3, column=1)
+        self.neg_btn.grid(row=4, column=0, columnspan=2, sticky="NESW")
+        self.move_abs_ent.grid(row=5, column=0)
+        self.move_abs_btn.grid(row=5, column=1, sticky="NESW")
+        self.stop_btn.grid(row=6, column=0, columnspan=2, sticky="NESW")
         #ID label last, so we can center the title over the frame.
         self.id_label.grid(row=0, column=0, columnspan=self.grid_size()[0])
 

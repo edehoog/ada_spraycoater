@@ -1,5 +1,6 @@
 #Zaber imports
 from zaber_motion import Library
+from zaber_motion import Units
 from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
 import re
@@ -23,6 +24,7 @@ class MotorController():
             connection - Zaber connection object for communication.
         """
         self.connection = connection
+        self.units = Units.NATIVE
         Library.enable_device_db_store()
         self.connection.renumber_devices()
         device_list = self.connection.detect_devices()
@@ -38,7 +40,13 @@ class MotorController():
         """ Destructor to ensure that the connection is correctly ended. """
         self.connection.close()
 
-    def get_device_names(self):
+    def get_positions(self):
+        return [axis.get_position(unit=self.units) for axis in self.axes_list]
+
+    def set_units(self, zaber_units):
+        self.units = zaber_units
+
+    def get_axis_names(self):
         long_names = self.axes_list
         short_names = []
         for name in long_names:
