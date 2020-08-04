@@ -1,3 +1,6 @@
+from zaber_motion import Units
+import random
+
 class EmulatedMotorController():
     """
     Class to emulate the motor controller, so that GUI functionality
@@ -12,6 +15,10 @@ class EmulatedMotorController():
         """ Initialize the emulator """
         self.num_devices = num_devices
         self.num_axes = num_axes
+        self.units = Units.NATIVE
+
+    def get_positions(self):
+        return [random.random() for axis in range(self.num_axes)]
 
     def move_relative(self, id, distance, units, wait_until_idle=False) -> None:
         """ Relative movement response """
@@ -26,6 +33,9 @@ class EmulatedMotorController():
     def get_num_axes(self) -> int:
         """ Returns number of detected axes """
         return self.num_axes
+
+    def set_units(self, zaber_units):
+        self.units = zaber_units
 
     def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
         """ Absolute movement response """
