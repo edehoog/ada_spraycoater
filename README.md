@@ -133,10 +133,13 @@ Give an example
 * Move save/load to menubar options.
 
 ##Just for me:
+
+List all .py files and print the number of lines of code in each:
 ```
 git ls-files | grep "\.py$" | xargs wc -l
 ```
-Will list all .py files and print the number of lines of code in each.
+
+Inspiration for running multiple NI-DAQmx tasks at the same time: [link](https://stackoverflow.com/questions/59695813/ni-daqmx-python-sync-analog-inputs)
 
 ## Authors
 
