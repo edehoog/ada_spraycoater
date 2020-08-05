@@ -21,6 +21,11 @@ Refer to [here](https://www.zaber.com/id-mapping?fw=7.12) for peripheral IDs tha
 * Ultrasonic broadband piezo signal generator
 * Syringe pump
 * Hot plate
+    * Here we use the [Torrey Pines Scientific HP60](https://torreypinesscientific.com/product/digital-programmable-hot-plate/).
+    * Features include:
+        * RS232 serial communication
+        * Programmable temperature, ramp rate, timer.
+        * Up to 450 deg C plate temperatures advertised.
 
 <!-- Markdown test for anchors: [click here](#deployment) -->
 ## Getting Started
@@ -32,18 +37,24 @@ Work-in-progress. This section should provide details on how to set up each part
 Add a bit about installing Python 3, and probably an IDE as well for Windows systems. The lab seems to use PyCharm already on some machines.
 Some others might prefer to use a different IDE/editor, and run the scripts from command line. Choice is yours.
 
-```
-Windows install instructions:
-TODO
+**On Windows**:
 
-Other install instructions:
-TODO
-```
+PyCharm can be downloaded from [here](https://www.jetbrains.com/pycharm/download/#section=windows).
+PyCharm installs Python, so you won't have to explicitly install it yourself unless you want to use a different IDE.
+
+**On Ubuntu:**
+
+Python comes pre-installed on Ubuntu. If you're looking for an IDE and aren't already a vim-head, I recommend [Atom](https://atom.io/).
 
 ### Installing
 
 #### Installing pip3
-On Ubuntu:
+**On Windows:**
+
+Dependencies will be installed through PyCharm, skip installing pip3.
+If you want to use a different IDE, you're on your own.
+
+**On Ubuntu:**
 ```
 sudo apt update
 sudo apt install python3-pip
@@ -52,14 +63,41 @@ Then check the installation with:
 ```
 pip3 --version
 ```
+#### Install PySerial for serial communications
+**On Windows:**
 
+Navigate to `File>Settings>Project>Project Interpreter`.
+Click the "+" button right side, and search for `pyserial`, and install the package.
+
+**On Ubuntu:**
+
+```
+pip3 install pyserial
+```
 #### Install Zaber libraries:
-```
-pip3 install --user zaber-motion
+**On Windows:**
+
+Navigate as in the [Pyserial installation step](#install-pyserial-for-serial-communications) and search for `zaber-motion` and `zaber-motion-bindings-windows`.
+
+**On Ubuntu:**
 
 ```
-
+pip3 install zaber-motion
+```
 Add in an example for how to get the stages to move, as a check that everything was done correctly.
+
+#### Install NI-DAQmx
+**On Windows:**
+
+Click [here](https://www.ni.com/en-ca/support/downloads/drivers/download.ni-daqmx.html) to visit National Instrument's NI-DAQmx download page and install NI-DAQmx and the associated toolchain.
+Then, navigate as in the [Pyserial installation step](#install-pyserial-for-serial-communications) and search for `nidaqmx`.
+The Python package relies on the Windows libraries the Windows installation.
+
+**On Ubuntu:**
+
+People have had varying success with NI-DAQmx on anything more recent than Ubuntu 10.04, so much so that it can be considered unsupported for Linux systems. 
+Maybe one day they'll get their head in the game.
+Until then, you can aim your complaints at their [official support page](https://www.ni.com/en-ca/support.html).
 
 ## Running the tests
 
@@ -97,7 +135,6 @@ Give an example
 ##Just for me:
 ```
 git ls-files | grep "\.py$" | xargs wc -l
-
 ```
 Will list all .py files and print the number of lines of code in each.
 

@@ -1,27 +1,38 @@
 import nidaqmx.system
+import time
+import matplotlib.pyplot as plt
+
 system = nidaqmx.system.System.local()
-system.driver_version
-# # DriverVersion(major_version=16L, minor_version=0L, update_version=0L)
-# for device in system.devices:
-# ...     print(device)
-# ...
-# Device(name=Dev1)
-# Device(name=Dev2)
-# Device(name=cDAQ1)
-# import collections
-# isinstance(system.devices, collections.Sequence)
-# True
-# device = system.devices['Dev1']
-# device == nidaqmx.system.Device('Dev1')
-# True
-# isinstance(device.ai_physical_chans, collections.Sequence)
-# True
-# phys_chan = device.ai_physical_chans['ai0']
-# phys_chan
-# PhysicalChannel(name=Dev1/ai0)
-# phys_chan == nidaqmx.system.PhysicalChannel('Dev1/ai0')
-# True
-# phys_chan.ai_term_cfgs
-# [<TerminalConfiguration.RSE: 10083>, <TerminalConfiguration.NRSE: 10078>, <TerminalConfiguration.DIFFERENTIAL: 10106>]
-# from enum import Enum
-# isinstance(phys_chan.ai_term_cfgs[0], Enum)
+print(system.driver_version)
+
+for device in system.devices:
+    print(device)
+
+device = system.devices['cDAQ9188-1B5782A']
+print(device == nidaqmx.system.Device('cDAQ9188-1B5782A'))
+print(device.ai_physical_chans)
+
+with nidaqmx.Task() as task:
+    task.ai_channels.add_ai_thrmcpl_chan("cDAQ9188-1B5782AMod3/ai0",
+                                         name_to_assign_to_channel="thermo0",
+                                         max_val=350, min_val=0,
+                                         units=nidaqmx.constants.TemperatureUnits.DEG_C,
+                                         thermocouple_type=nidaqmx.constants.ThermocoupleType.N)
+    start_time = time.time()
+    x = []
+    y = []
+    plt.ylim(10, 40)
+    plt.title("Thermocouple measurement from NI 9211 via NI cDAQ-9188")
+    plt.ylabel("Temperature (deg C)")
+    plt.xlabel("Time (s)")
+    for _ in range(10):
+        data = task.read(number_of_samples_per_channel=1)
+        print(data)
+        y.append(data)
+        time.sleep(0.3)
+        x.append(time.time() - start_time)
+        plt.plot(x, y, c="k", marker="o")
+        plt.draw()
+        plt.pause(0.001)
+        # plt.show()
+    plt.show()
