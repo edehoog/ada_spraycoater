@@ -50,7 +50,7 @@ class EmulatedHotPlateController():
         return self.send_command("C{}".format(time))
 
     def get_target_ramp(self):
-        return self.ramp_setpoint
+        return str(self.ramp_setpoint)
 
     def set_target_ramp(self, ramp):
         message = self.send_command("D{}".format(ramp))
@@ -58,7 +58,7 @@ class EmulatedHotPlateController():
         return message
 
     def get_target_temperature(self):
-        return self.temp_setpoint
+        return str(self.temp_setpoint)
 
     def set_target_temperature(self, temp):
         message = self.send_command("E{}".format(temp))
