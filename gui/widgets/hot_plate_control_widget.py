@@ -1,133 +1,135 @@
-import tkinter as tk
-from .entry_widget import EntryWidget
-from .option_menu_widget import OptionMenuWidget
+from .line_edits import DoubleLineEdit
+from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
+from PyQt5.QtGui import QIntValidator, QDoubleValidator
+from PyQt5 import QtCore
 
-class HotPlateControlWidget(tk.Frame):
+class HotPlateControlWidget(QWidget):
     def __init__(self, master, **kwargs) -> None:
-        tk.Frame.__init__(self, master=master, **kwargs)
-        self.validate_command = self.register(self.validate_numeric)
-        self.create_info_frame()
-        self.create_control_frame()
-        self.create_global_button_frame()
+        QWidget.__init__(self, master, **kwargs)
+        info_holder = self.create_info_frame()
+        control_holder = self.create_control_frame()
+        top_half_widget = QWidget(self)
+        top_half = QHBoxLayout(top_half_widget)
+        top_half.addWidget(info_holder)
+        top_half.addWidget(control_holder)
+
+        global_button_holder = self.create_global_button_frame()
+
+        v_box = QVBoxLayout(self)
+        v_box.addWidget(top_half_widget)
+        v_box.addWidget(global_button_holder)
 
     def create_info_frame(self):
         # Widget creation
         ## Information display on left side
-        info_frame = tk.Frame(self, padx=5)
-        serial_number_label = tk.Label(info_frame, text="SN: ")
-        self.serial_number_var = tk.StringVar()
-        serial_number_display = tk.Label(info_frame, textvariable=self.serial_number_var)
 
-        unit_label = tk.Label(info_frame, text="Temperature Units: ")
-        self.unit_var = tk.StringVar()
-        unit_display = tk.Label(info_frame, textvariable=self.unit_var)
+        info_holder = QWidget(self)
+        serial_number_label = QLabel(info_holder, text= "SN: ")
+        self.serial_number_display = QLabel(info_holder, text="")
+        sn_box = QHBoxLayout()
+        sn_box.addWidget(serial_number_label)
+        sn_box.addWidget(self.serial_number_display)
 
-        plate_temp_label = tk.Label(info_frame, text="Plate temp (meas.): ")
-        self.plate_temp_var = tk.StringVar()
-        plate_temp_display = tk.Label(info_frame, textvariable=self.plate_temp_var)
+        unit_label = QLabel(info_holder, text = "Temperature Units: ")
+        self.unit_display = QLabel(info_holder, text="")
+        unit_box = QHBoxLayout()
+        unit_box.addWidget(unit_label)
+        unit_box.addWidget(self.unit_display)
 
-        probe_temp_label = tk.Label(info_frame, text="Probe temp (meas.): ")
-        self.probe_temp_var = tk.StringVar()
-        probe_temp_display = tk.Label(info_frame, textvariable=self.probe_temp_var)
+        plate_temp_label = QLabel(info_holder, text="Plate temp (meas.): ")
+        self.plate_temp_display = QLabel(info_holder, text="")
+        plate_box = QHBoxLayout()
+        plate_box.addWidget(plate_temp_label)
+        plate_box.addWidget(self.plate_temp_display)
 
-        current_target_temp_label = tk.Label(info_frame, text="Target temp: ")
-        self.target_temp_var = tk.StringVar()
-        current_target_temp_display = tk.Label(info_frame, textvariable=self.target_temp_var)
+        probe_temp_label = QLabel(info_holder, text="Probe temp (meas.): ")
+        self.probe_temp_display = QLabel(info_holder, text="")
+        probe_box = QHBoxLayout()
+        probe_box.addWidget(probe_temp_label)
+        probe_box.addWidget(self.probe_temp_display)
 
-        current_target_ramp_label = tk.Label(info_frame, text="Target ramp: ")
-        self.target_ramp_var = tk.StringVar()
-        current_target_ramp_display = tk.Label(info_frame, textvariable=self.target_ramp_var)
+        current_target_temp_label = QLabel(info_holder, text="Target temp: ")
+        self.current_target_temp_display = QLabel(info_holder, text="")
+        target_temp_box = QHBoxLayout()
+        target_temp_box.addWidget(current_target_temp_label)
+        target_temp_box.addWidget(self.current_target_temp_display)
 
-        current_timer_label = tk.Label(info_frame, text="Timer: ")
-        self.timer_var = tk.StringVar()
-        current_timer_display = tk.Label(info_frame, textvariable=self.timer_var)
+        current_target_ramp_label = QLabel(info_holder, text="Target ramp: ")
+        self.current_target_ramp_display = QLabel(info_holder, text="")
+        target_ramp_box = QHBoxLayout()
+        target_ramp_box.addWidget(current_target_ramp_label)
+        target_ramp_box.addWidget(self.current_target_ramp_display)
 
-        serial_number_label.grid(row=0, column=0)
-        serial_number_display.grid(row=0, column=1)
-        unit_label.grid(row=1, column=0)
-        unit_display.grid(row=1, column=1)
-        plate_temp_label.grid(row=2, column=0)
-        plate_temp_display.grid(row=2, column=1)
-        probe_temp_label.grid(row=3, column=0)
-        probe_temp_display.grid(row=3, column=1)
-        current_target_temp_label.grid(row=4, column=0)
-        current_target_temp_display.grid(row=4, column=1)
-        current_target_ramp_label.grid(row=5, column=0)
-        current_target_ramp_display.grid(row=5, column=1)
-        current_timer_label.grid(row=6, column=0)
-        current_timer_display.grid(row=6, column=1)
-        info_frame.grid(row=0, column=0)
+        current_timer_label = QLabel(info_holder, text="Timer: ")
+        self.timer_display = QLabel(info_holder, text="")
+        timer_box = QHBoxLayout()
+        timer_box.addWidget(current_timer_label)
+        timer_box.addWidget(self.timer_display)
+
+        v_layout = QVBoxLayout(info_holder)
+        v_layout.addLayout(sn_box)
+        v_layout.addLayout(unit_box)
+        v_layout.addLayout(plate_box)
+        v_layout.addLayout(probe_box)
+        v_layout.addLayout(target_temp_box)
+        v_layout.addLayout(target_ramp_box)
+        v_layout.addLayout(timer_box)
+
+        return info_holder
 
     def create_control_frame(self):
-        ## Control display on right side
-        control_frame = tk.Frame(self, padx=5)
+        control_holder = QWidget(self)
 
-        set_unit_label = tk.Label(control_frame, text="Set units: ")
-        self.unit_option_menu = OptionMenuWidget(control_frame, ["Celcius", "Fahrenheit"])
-        self.set_unit_btn = tk.Button(control_frame, text="Set", takefocus=0)
+        set_unit_label = QLabel(control_holder, text="Set units: ")
+        self.unit_combo_box = QComboBox()
+        self.unit_combo_box.addItems(["Celcius", "Fahrenheit"])
+        self.set_unit_btn = QPushButton(control_holder, text="Set")
+        unit_box = QHBoxLayout()
+        unit_box.addWidget(set_unit_label)
+        unit_box.addWidget(self.unit_combo_box)
+        unit_box.addWidget(self.set_unit_btn)
 
-        set_target_temp_label = tk.Label(control_frame, text="Set temp. (°): ")
-        self.set_target_temp_ent = EntryWidget(control_frame,
-                                               justify="center",
-                                               width=10,
-                                               validate="key",
-                                               validatecommand=(self.validate_command, "%P"))
-        self.set_target_temp_ent.insert(tk.END, 0)
-        self.set_target_temp_btn = tk.Button(control_frame, text="Set", takefocus=0)
+        set_target_temp_label = QLabel(control_holder, text="Set temp. (°): ")
+        self.set_target_temp_le = DoubleLineEdit(control_holder)
+        self.set_target_temp_btn = QPushButton(control_holder, text="Set")
+        temp_box = QHBoxLayout()
+        temp_box.addWidget(set_target_temp_label)
+        temp_box.addWidget(self.set_target_temp_le)
+        temp_box.addWidget(self.set_target_temp_btn)
 
-        set_target_ramp_label = tk.Label(control_frame, text="Set ramp (/hour): ")
-        self.set_target_ramp_ent = EntryWidget(control_frame,
-                                               justify="center",
-                                               width=10,
-                                               validate="key",
-                                               validatecommand=(self.validate_command, "%P"))
-        self.set_target_ramp_ent.insert(tk.END, 0)
-        self.set_target_ramp_btn = tk.Button(control_frame, text="Set", takefocus=0)
+        set_target_ramp_label = QLabel(control_holder, text="Set ramp (°/hour): ")
+        self.set_target_ramp_le = DoubleLineEdit(control_holder)
+        self.set_target_ramp_btn = QPushButton(control_holder, text="Set")
+        ramp_box = QHBoxLayout()
+        ramp_box.addWidget(set_target_ramp_label)
+        ramp_box.addWidget(self.set_target_ramp_le)
+        ramp_box.addWidget(self.set_target_ramp_btn)
 
-        set_timer_label = tk.Label(control_frame, text="Timer (hhmmss): ")
-        self.set_timer_ent = EntryWidget(control_frame,
-                                         justify="center",
-                                         width=10,
-                                         validate="key",
-                                         validatecommand=(self.validate_command, "%P"))
-        self.set_timer_ent.insert(tk.END, 0)
-        self.set_timer_btn = tk.Button(control_frame, text="Set", takefocus=0)
+        set_timer_label = QLabel(control_holder, text="Timer (hhmmss): ")
+        self.set_timer_le = DoubleLineEdit(control_holder)
+        self.set_timer_btn = QPushButton(control_holder, text="Set")
+        timer_box = QHBoxLayout()
+        timer_box.addWidget(set_timer_label)
+        timer_box.addWidget(self.set_timer_le)
+        timer_box.addWidget(self.set_timer_btn)
 
-        set_unit_label.grid(row=0, column=0)
-        self.unit_option_menu.grid(row=0, column=1)
-        self.set_unit_btn.grid(row=0, column=2)
-        set_target_temp_label.grid(row=1, column=0)
-        self.set_target_temp_ent.grid(row=1, column=1)
-        self.set_target_temp_btn.grid(row=1, column=2)
-        set_target_ramp_label.grid(row=2, column=0)
-        self.set_target_ramp_ent.grid(row=2, column=1)
-        self.set_target_ramp_btn.grid(row=2, column=2)
-        set_timer_label.grid(row=3, column=0)
-        self.set_timer_ent.grid(row=3, column=1)
-        self.set_timer_btn.grid(row=3, column=2)
+        vbox = QVBoxLayout(control_holder)
+        vbox.addLayout(unit_box)
+        vbox.addLayout(temp_box)
+        vbox.addLayout(ramp_box)
+        vbox.addLayout(timer_box)
 
-        control_frame.grid(row=0, column=1)
+        return control_holder
 
     def create_global_button_frame(self):
-        global_button_frame = tk.Frame(self, pady=5)
-        self.set_all_btn = tk.Button(global_button_frame, text="Set all", takefocus=0)
-        self.stop_btn = tk.Button(global_button_frame, text="Stop", takefocus=0, fg="red")
+        global_button_holder = QWidget(self)
+        # global_button_frame = tk.Frame(self, pady=5)
+        self.set_all_btn = QPushButton(global_button_holder, text="Set all")
+        self.stop_btn = QPushButton(global_button_holder, text="Stop")
+        self.stop_btn.setStyleSheet('QPushButton {color: red;}')
 
-        self.set_all_btn.grid(row=0, column=0)
-        self.stop_btn.grid(row=0, column=1)
-        global_button_frame.grid(row=1, column=1)
+        h_box = QHBoxLayout(global_button_holder)
+        h_box.addWidget(self.set_all_btn)
+        h_box.addWidget(self.stop_btn)
 
-    def validate_numeric(self, value) -> bool:
-        """
-        Returns True if value can be casted to float, otherwise False.
-
-        Parameters:
-            value - the value to test for float casting.
-        """
-        try:
-            if value == "":
-                return True
-            float(value)
-            return True
-        except ValueError:
-            return False
+        return global_button_holder

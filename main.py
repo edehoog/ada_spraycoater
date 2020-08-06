@@ -1,14 +1,20 @@
-import tkinter as tk
-from tkinter import ttk
+import sys
+from PyQt5.QtWidgets import QMainWindow, QApplication, QPushButton, QWidget, QAction, QTabWidget, QVBoxLayout
+# from PyQt5.QtGui import QIcon
+from PyQt5.QtCore import pyqtSlot
 from gui import GUIController
+from gui.widgets import MainWidget
 
-def main() -> None:
-    """ Main thread for starting GUI. """
-    #Build GUI and start
-    root = tk.Tk()
-    root.title("Boreas v0.1")
-    notebook = ttk.Notebook(root)
-    notebook.pack()
-    controller = GUIController(notebook)
-if __name__ == "__main__":
-    main()
+class App(QMainWindow):
+
+    def __init__(self):
+        QMainWindow.__init__(self)
+        title = "Boreas v0.2"
+        self.setWindowTitle(title)
+        self.controller = GUIController(self)
+        self.show()
+
+if __name__ == '__main__':
+    app = QApplication(sys.argv)
+    app.main_application = App()
+    app.exec()

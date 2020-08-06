@@ -26,20 +26,20 @@ def get_axis_names(c) -> list:
 
 def get_selected_length_unit(widgets) -> Units:
     """ Returns the currently selected length unit in zaber unit form. """
-    unit_str = widgets["length_unit_opt_menu"].get()
+    unit_str = widgets["length_unit_combo_box"].currentText()
     length_unit = length_units[unit_str]
     return length_unit
 
 
 def get_selected_velocity_unit(widgets) -> Units:
     """ Returns the currently selected length unit in zaber unit form. """
-    unit_str = widgets["length_unit_opt_menu"].get()
+    unit_str = widgets["length_unit_combo_box"].currentText()
     vel_unit = velocity_units[unit_str]
     return vel_unit
 
-def motor_button_response(m,
-                          w,
-                          c,
+def motor_button_response(m=0,
+                          w=0,
+                          c=0,
                           reverse=False,
                           wait_until_idle=False) -> None:
     """
@@ -85,7 +85,7 @@ def move_relative(m, w, c, reverse=False, wait_until_idle=False) -> None:
     Move an axis a relative distance from where it currently is.
     """
     try:
-        distance = float(m.inc_ent.get())
+        distance = float(m.inc_le.text())
         # Encode direction into distance as well.
         # Multiply by 1 if reverse = True, -1 otherwise.
         distance *= (-1)**int(reverse)
@@ -105,7 +105,7 @@ def move_absolute(m, w, c, wait_until_idle=False) -> None:
         wait_until_idle - Whether to have blocking movement.
     """
     # Get location to move to.
-    loc = float(m.move_abs_ent.get())
+    loc = float(m.move_abs_le.text())
     units = get_selected_length_unit(w)
     c.move_absolute(m.id, loc, units, wait_until_idle=wait_until_idle)
 

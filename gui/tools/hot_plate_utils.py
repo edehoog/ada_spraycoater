@@ -11,7 +11,7 @@ def set_queue(q, key, func, arg):
 
 
 def set_unit_hot_plate(w, c, q) -> None:
-    unit = w["hot_plate"].unit_option_menu.get()
+    unit = w["hot_plate"].unit_combo_box.currentText()
     #Hot plate takes the "C" or "F" to change units.
     #Use the first letter of the chosen option
     set_queue(q=q,
@@ -21,7 +21,7 @@ def set_unit_hot_plate(w, c, q) -> None:
 
 def set_target_temp(w, c, q, temp=None) -> None:
     if temp is None:
-        temp = w["hot_plate"].set_target_temp_ent.get()
+        temp = w["hot_plate"].set_target_temp_le.text()
     elif temp == "":
         temp = 0
     temp = str(temp).zfill(3) #hot plate takes max 3 digit temp
@@ -31,7 +31,7 @@ def set_target_temp(w, c, q, temp=None) -> None:
               arg=temp)
 
 def set_target_ramp(w, c, q) -> None:
-    ramp = w["hot_plate"].set_target_ramp_ent.get()
+    ramp = w["hot_plate"].set_target_ramp_le.text()
     if ramp == "":
         ramp = 0
     ramp = ramp.zfill(3)
@@ -42,7 +42,7 @@ def set_target_ramp(w, c, q) -> None:
 
 def set_timer(w, c, q, time=None) -> None:
     if time is None:
-        time = w["hot_plate"].set_timer_ent.get()
+        time = w["hot_plate"].set_timer_le.text()
     elif time == "":
         time = 0
     time = str(time).zfill(6)

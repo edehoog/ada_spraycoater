@@ -1,6 +1,4 @@
-"motors"#Python package imports
-import tkinter as tk
-from tkinter import filedialog
+#Python package imports
 import json
 import serial
 import threading
@@ -20,6 +18,7 @@ from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
+from PyQt5.QtCore import QTimer
 
 class GUIController():
     """
@@ -32,8 +31,7 @@ class GUIController():
         Initialise the controller, and start the updating loop.
 
         Parameters:
-            master - Parent to this widget. Will probably be the
-                tk.Root object.
+            master - Parent to this widget. A QWidget.
         """
         self.master = master
 
@@ -44,18 +42,19 @@ class GUIController():
         self.init_motors()
         self.init_hot_plate()
         self.init_gui()
-        self.map_getters_to_vars()
+        self.map_set_to_get()
         self.create_info_threads()
-        self.update()
 
-        self.master.mainloop()
+        self.timer = QTimer(master)
+        self.timer.timeout.connect(self.update)
+        self.timer.start(1000)
 
     def update(self) -> None:
         """
         Place processes that need to be constantly updated in here.
         """
         self.update_info_threads()
-        self.master.after(1000, self.update)
+        self.timer.setInterval(1000)
 
     def update_info_threads(self):
         """
@@ -140,7 +139,7 @@ class GUIController():
         for set_func, get_func in set_get_pairs:
             set_func(get_func())
 
-    def map_getters_to_vars(self) -> None:
+    def map_set_to_get(self) -> None:
         """
         Generate mapping between updated GUI elements and info providers
         by their respective setter and getter functions.
@@ -157,19 +156,14 @@ class GUIController():
         hot_plate_pairs = []
         w = self.view.widgets["hot_plate"]
         c = self.controllers["hot_plate"]
-        hot_plate_pairs.append([w.serial_number_var.set, c.get_serial_number])
-        hot_plate_pairs.append([w.plate_temp_var.set, c.get_plate_temperature])
-        hot_plate_pairs.append([w.probe_temp_var.set, c.get_probe_temperature])
-        hot_plate_pairs.append([w.target_temp_var.set, c.get_target_temperature])
-        hot_plate_pairs.append([w.target_ramp_var.set, c.get_target_ramp])
-        hot_plate_pairs.append([w.timer_var.set, c.get_timer])
-        hot_plate_pairs.append([w.unit_var.set, c.get_temp_units])
+        hot_plate_pairs.append([w.serial_number_display.setText, c.get_serial_number])
+        hot_plate_pairs.append([w.plate_temp_display.setText, c.get_plate_temperature])
+        hot_plate_pairs.append([w.probe_temp_display.setText, c.get_probe_temperature])
+        hot_plate_pairs.append([w.current_target_temp_display.setText, c.get_target_temperature])
+        hot_plate_pairs.append([w.current_target_ramp_display.setText, c.get_target_ramp])
+        hot_plate_pairs.append([w.timer_display.setText, c.get_timer])
+        hot_plate_pairs.append([w.unit_display.setText, c.get_temp_units])
         self.background_update_map["hot_plate"] = hot_plate_pairs
-
-        #need a function that takes no inputs, but returns positions in the
-        #current selected unit.
-        #axis.get_position returns in native units without args.
-        #try tying a new method onto each axis class using types.MethodType?
 
     def init_hot_plate(self) -> None:
         """
@@ -214,39 +208,43 @@ class GUIController():
 
         #alias some commonly used lists for easier typing
         w = self.view.widgets
-
         #Take care of button mapping to function calls.
         #### Import location button
-        w["save_btn"]["command"] = lambda w=w: save_values(w)
-        w["load_btn"]["command"] = lambda w=w: load_values(w)
+        w["save_btn"].clicked.connect(lambda: save_values(self.view.widgets, self.master))
+        # w["load_btn"].clicked.connect(lambda w=w: load_values(w, self.master))
+        w["load_btn"].clicked.connect(lambda: load_values(self.view.widgets, self.master))
 
         #### Motor widgets
         c = self.controllers["motors"]
         for m in w["motors"]:
-            m.pos_btn["command"] = lambda m=m, w=w, c=c: \
-                                   motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False)
-            m.neg_btn["command"] = lambda m=m, w=w, c=c: \
-                                   motor_utils.motor_button_response(m, w, c, reverse=True)
-            m.move_abs_btn["command"] = lambda m=m, w=w, c=c: \
-                                        motor_utils.move_absolute(m, w, c, wait_until_idle=False)
-            m.stop_btn["command"] = lambda m=m, c=c: motor_utils.stop(m, c)
-        w["move_abs_all_btn"]["command"] = lambda w=w, c=c: \
-                                          motor_utils.move_absolute_all(w, c, wait_until_idle=False)
-        w["motor_stop_all_btn"]["command"] = lambda w=w, c=c: \
-                                             motor_utils.stop_all(w, c)
+            # Not entirely sure why, but giving the lambda a single positional argument
+            # prevents scoping issues. Without "dummy", m would always be the last motor widget,
+            # c would be the hot plate controller, etc. Adding the dummy variable
+            # forces the connect to act on the arguments as given, rather than only connecting when clicked() is called.
+            m.pos_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
+                                   motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False))
+            m.neg_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
+                                   motor_utils.motor_button_response(m, w, c, reverse=True))
+            m.move_abs_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
+                                        motor_utils.move_absolute(m, w, c, wait_until_idle=False))
+            m.stop_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.stop(m, c))
+        w["move_abs_all_btn"].clicked.connect(lambda: \
+                                          motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], wait_until_idle=False))
+        w["motor_stop_all_btn"].clicked.connect(lambda: \
+                                             motor_utils.stop_all(self.view.widgets, self.controllers["motors"]))
 
         ####Hot plate widget
         c = self.controllers["hot_plate"]
         q = self.command_queue_dict
-        w["hot_plate"].set_target_temp_btn["command"] = lambda w=w, c=c, q=q : \
-                                                        hot_plate_utils.set_target_temp(w, c, q)
-        w["hot_plate"].set_target_ramp_btn["command"] = lambda w=w, c=c, q=q : \
-                                                        hot_plate_utils.set_target_ramp(w, c, q)
-        w["hot_plate"].set_timer_btn["command"] = lambda w=w, c=c, q=q : \
-                                                  hot_plate_utils.set_timer(w, c, q)
-        w["hot_plate"].set_unit_btn["command"] = lambda w=w, c=c, q=q : \
-                                                 hot_plate_utils.set_unit_hot_plate(w, c, q)
-        w["hot_plate"].stop_btn["command"] = lambda w=w, c=c, q=q : \
-                                             hot_plate_utils.stop_hot_plate(w, c, q)
-        w["hot_plate"].set_all_btn["command"] = lambda w=w, c=c, q=q : \
-                                                hot_plate_utils.set_all(w, c, q)
+        w["hot_plate"].set_target_temp_btn.clicked.connect(lambda: \
+                                                        hot_plate_utils.set_target_temp(self.view.widgets, self.controllers["hot_plate"], q))
+        w["hot_plate"].set_target_ramp_btn.clicked.connect(lambda: \
+                                                        hot_plate_utils.set_target_ramp(self.view.widgets, self.controllers["hot_plate"], q))
+        w["hot_plate"].set_timer_btn.clicked.connect(lambda: \
+                                                  hot_plate_utils.set_timer(self.view.widgets, self.controllers["hot_plate"], q))
+        w["hot_plate"].set_unit_btn.clicked.connect(lambda: \
+                                                 hot_plate_utils.set_unit_hot_plate(self.view.widgets, self.controllers["hot_plate"], q))
+        w["hot_plate"].stop_btn.clicked.connect(lambda: \
+                                             hot_plate_utils.stop_hot_plate(self.view.widgets, self.controllers["hot_plate"], q))
+        w["hot_plate"].set_all_btn.clicked.connect(lambda: \
+                                                hot_plate_utils.set_all(self.view.widgets, self.controllers["hot_plate"], q))

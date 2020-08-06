@@ -1,7 +1,9 @@
-import tkinter as tk
-# from zaber_motion import Units
-from .widgets import OptionMenuWidget, MotorControlWidget, \
+from .widgets import MotorControlWidget, \
                      MotorSpeedWidget, HotPlateControlWidget
+
+from .widgets import MainWidget
+from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
+from PyQt5 import QtCore
 
 class GUIView():
     """
@@ -20,22 +22,27 @@ class GUIView():
         self.master = master
         self.units = units
 
-        self.pages = {} # dictionary to hold all the pages, keyed by tab text.
         self.widgets = {} # dictionary of interactive widgets
+
+        main_widget = MainWidget(master)
+        master.setCentralWidget(main_widget)
+        self.widgets["main_widget"] = main_widget
 
         self.create_motion_page(num_motors)
         self.create_speed_config_page(num_motors)
         self.create_hot_plate_page()
 
-        for page in self.pages.values():
-            self.set_grid_weights(page)
+        master.adjustSize()
 
     def set_axis_names(self, names):
         for id, axis in enumerate(self.widgets["motors"]):
-            axis.id_label["text"] = str(id+1)+":"+names[id]
+            axis.id_label.setText(str(id+1)+": "+names[id])
 
     def create_motion_page(self, num_motors):
-        self.create_and_add_page(text="Motion")
+        # self.create_and_add_page(text="Motion")
+        motor_page = self.widgets["main_widget"].add_tab("Motors")
+        self.widgets["motor_page"] = motor_page
+        motor_page.layout = QHBoxLayout(motor_page)
         self.create_side_widgets()
         self.create_motor_widgets(num_motors)
 
@@ -53,63 +60,63 @@ class GUIView():
         """
         Create and place the hot plate widget on the hot plate page tab.
         """
-        self.create_and_add_page(text="Hot plate")
-        hot_plate_frame = tk.Frame(self.pages["Hot plate"])
-        hot_plate_frame.grid(row=0, column=0)
+        hot_plate_page = self.widgets["main_widget"].add_tab("Hot plate")
 
-        hot_plate_control_widget = HotPlateControlWidget(hot_plate_frame)
-        hot_plate_control_widget.grid(row=0, column=0)
+        hot_plate_control_widget = HotPlateControlWidget(hot_plate_page)
         self.widgets["hot_plate"] = hot_plate_control_widget
-
-        self.set_grid_weights(hot_plate_control_widget)
-        self.set_grid_weights(hot_plate_frame)
 
     def create_speed_config_page(self, num_motors):
         """
         Create the speed configuration widgets, on the speed page of the GUI.
         """
-        self.create_and_add_page(text="Speed")
+        speed_page = self.widgets["main_widget"].add_tab("Speed")
+        self.widgets["speed_page"] = speed_page
 
-        speed_frame = tk.Frame(self.pages["Speed"])
-        speed_frame.grid(row=0, column=0)
+        holder_widget = QWidget(speed_page)
+        label = QLabel(holder_widget, text="Currently selected length scale: ")
+        self.speed_unit_label = QLabel(speed_page, text=self.widgets["length_unit_combo_box"].currentText())
 
-        label_frame = tk.Frame(speed_frame)
-        label = tk.Label(label_frame,
-                         text="Currently selected length scale:"
-                         )
-        unit_label = tk.Label(label_frame,
-                              textvariable=self.widgets["length_unit_opt_menu"].var
-                              )
-        label.grid(row=0, column=0)
-        unit_label.grid(row=0, column=1)
-        label_frame.grid(row=0, column=0)
+        speed_unit_layout = QHBoxLayout(holder_widget)
+        speed_unit_layout.addWidget(label)
+        speed_unit_layout.addWidget(self.speed_unit_label)
+        holder_widget.setFixedWidth(500)
+        # v_layout.addWidget(self.speed_unit_label)
+        v_layout = QVBoxLayout(speed_page)
+        v_layout.addWidget(holder_widget)
 
-        speed_configs_frame = tk.Frame(speed_frame)
+        speed_configs_widget = QWidget(speed_page)
         motor_speed_widgets = []
         for id in range(num_motors):
-            m_speed = MotorSpeedWidget(speed_configs_frame, id)
-            m_speed.grid(row=id, column=0)
+            m_speed = MotorSpeedWidget(speed_configs_widget, id)
+            # m_speed.grid(row=id, column=0)
             motor_speed_widgets.append(m_speed)
+            v_layout.addWidget(m_speed)
         self.widgets["motor_speeds"] = motor_speed_widgets
-        speed_configs_frame.grid(row=1, column=0)
-
 
     def create_side_widgets(self) -> None:
         """
         Create the widgets on the left side of the GUI.
         """
-        page = self.pages["Motion"]
-        side_frame = tk.Frame(page)
-        self.widgets["save_btn"] = tk.Button(side_frame, text="Save As", takefocus=0)
-        self.widgets["load_btn"] = tk.Button(side_frame, text="Load", takefocus=0)
-        self.widgets["length_unit_opt_menu"] = OptionMenuWidget(
-                                side_frame,
-                                list(self.units.keys())
-                                )
-        self.widgets["save_btn"].grid(row=0, column=0)
-        self.widgets["load_btn"].grid(row=1, column=0)
-        self.widgets["length_unit_opt_menu"].grid(row=2, column=0)
-        side_frame.grid(row=0, column=0)
+        motor_page = self.widgets["motor_page"]
+        # print(tab)
+        # side_frame = tk.Frame(page)
+
+        side_widget = QWidget(motor_page)
+        side_widget.setFixedHeight(120)
+        side_widget.setFixedWidth(150)
+        self.widgets["save_btn"] = QPushButton(side_widget, text="Save As")
+        self.widgets["load_btn"] = QPushButton(side_widget, text="Load")
+
+        self.widgets["length_unit_combo_box"] = QComboBox(side_widget)
+        self.widgets["length_unit_combo_box"].addItems(list(self.units.keys()))
+
+        v_layout = QVBoxLayout()
+        v_layout.addWidget(self.widgets["save_btn"])
+        v_layout.addWidget(self.widgets["load_btn"])
+        v_layout.addWidget(self.widgets["length_unit_combo_box"])
+        side_widget.setLayout(v_layout)
+
+        motor_page.layout.addWidget(side_widget)
 
     def create_motor_widgets(self, num_motors) -> None:
         """
@@ -118,36 +125,34 @@ class GUIView():
         Parameters:
             num_motors: the number of control widgets to instantiate.
         """
-        motor_frame = tk.Frame(self.pages["Motion"])
-        motor_frame.grid(row=0, column=1, sticky="NESW")
 
+        motor_page = self.widgets["motor_page"]
+        # main_motor_holder = QWidget(motor_page)
+        # v_layout = QVBoxLayout(main_motor_holder)
+        control_holder = QWidget(motor_page)
         motor_widgets = []
+        control_layout = QVBoxLayout(control_holder)
+        motor_layout = QHBoxLayout()
         for i in range(num_motors):
-            m_ctrl = MotorControlWidget(motor_frame, id=i)
-            m_ctrl.grid(row=0, column=1+i, sticky="NESW")
+            m_ctrl = MotorControlWidget(control_holder, id=i)
+            motor_layout.addWidget(m_ctrl)
             motor_widgets.append(m_ctrl)
+        self.widgets["motor_page"].layout.addWidget(control_holder)
         self.widgets["motors"] = motor_widgets
-        global_button_frame = tk.Frame(motor_frame)
-        global_button_frame.grid(row=1,
-                                 column=0,
-                                 columnspan=motor_frame.grid_size()[0],
-                                 sticky="NESW",
-                                 pady=5
-                                 )
-        self.widgets["move_abs_all_btn"] = tk.Button(global_button_frame,
-                                       text="Go all",
-                                       takefocus=0)
-        self.widgets["motor_stop_all_btn"] = tk.Button(global_button_frame,
-                                         text="STOP ALL",
-                                         fg="red",
-                                         takefocus=0
-                                         )
-        self.widgets["move_abs_all_btn"].grid(row=0, column=0, sticky="NESW")
-        self.widgets["motor_stop_all_btn"].grid(row=0, column=1, sticky="NESW")
-        self.set_grid_weights(global_button_frame)
+
+        self.widgets["move_abs_all_btn"] = QPushButton(control_holder, text="Go all")
+        self.widgets["motor_stop_all_btn"] = QPushButton(control_holder, text="STOP ALL")
+        self.widgets["motor_stop_all_btn"].setStyleSheet('QPushButton {color: red;}')
+
+        global_button_layout = QHBoxLayout()
+        global_button_layout.addWidget(self.widgets["move_abs_all_btn"])
+        global_button_layout.addWidget(self.widgets["motor_stop_all_btn"])
+
+        control_layout.addLayout(motor_layout)
+        control_layout.addLayout(global_button_layout)
 
     def get_zaber_unit(self):
-        unit_str = self.widgets["length_unit_opt_menu"].get()
+        unit_str = self.widgets["length_unit_combo_box"].currentText()
         return self.units[unit_str]
 
     def set_grid_weights(self, frame) -> None:
@@ -162,4 +167,4 @@ class GUIView():
         for i, pos in enumerate(positions):
             # float_pos = float(pos)
             formatted_num = "{:06.3f}".format(float(pos))
-            self.widgets["motors"][i].pos_var.set(formatted_num)
+            self.widgets["motors"][i].position_label.setText(formatted_num)
