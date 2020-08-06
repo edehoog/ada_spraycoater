@@ -1,5 +1,4 @@
 import json
-import tkinter as tk
 from PyQt5.QtWidgets import QFileDialog
 
 def save_values(widgets, master) -> None:

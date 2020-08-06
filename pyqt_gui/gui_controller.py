@@ -1,6 +1,4 @@
-"motors"#Python package imports
-import tkinter as tk
-from tkinter import filedialog
+#Python package imports
 import json
 import serial
 import threading
@@ -50,9 +48,6 @@ class GUIController():
         self.timer = QTimer(master)
         self.timer.timeout.connect(self.update)
         self.timer.start(1000)
-        # self.update()
-
-        # self.master.mainloop()
 
     def update(self) -> None:
         """
@@ -60,7 +55,6 @@ class GUIController():
         """
         self.update_info_threads()
         self.timer.setInterval(1000)
-        # self.master.after(1000, self.update)
 
     def update_info_threads(self):
         """
@@ -171,11 +165,6 @@ class GUIController():
         hot_plate_pairs.append([w.unit_display.setText, c.get_temp_units])
         self.background_update_map["hot_plate"] = hot_plate_pairs
 
-        #need a function that takes no inputs, but returns positions in the
-        #current selected unit.
-        #axis.get_position returns in native units without args.
-        #try tying a new method onto each axis class using types.MethodType?
-
     def init_hot_plate(self) -> None:
         """
         Start the connection to the hot plate. If no hot plate is detected,
@@ -221,7 +210,6 @@ class GUIController():
         w = self.view.widgets
         #Take care of button mapping to function calls.
         #### Import location button
-        # w["save_btn"]["command"] = lambda w=w: save_values(w)
         w["save_btn"].clicked.connect(lambda: save_values(self.view.widgets, self.master))
         # w["load_btn"].clicked.connect(lambda w=w: load_values(w, self.master))
         w["load_btn"].clicked.connect(lambda: load_values(self.view.widgets, self.master))

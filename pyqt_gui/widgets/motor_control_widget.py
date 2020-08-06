@@ -1,6 +1,3 @@
-import tkinter as tk
-from .entry_widget import EntryWidget
-from .check_button_widget import CheckButtonWidget
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
@@ -79,58 +76,6 @@ class MotorControlWidget(QWidget):
         v_layout.addLayout(move_abs_layout)
         v_layout.addWidget(self.stop_btn)
 
-        # self.pos_var = tk.StringVar()
-        # pos_label = tk.Label(self, textvariable=self.pos_var, justify="center")
-        # self.validate_command = self.register(self.validate_numeric)
-        # self.pos_btn = tk.Button(self, text="▲", takefocus=0)
-        # self.inc_ent = EntryWidget(self,
-        #                            justify="center",
-        #                            width=10,
-        #                            validate="key",
-        #                            validatecommand=(self.validate_command, "%P"))
-        # self.inc_ent.insert(tk.END, 0)
-        # self.jog_check = CheckButtonWidget(self, text="Jog", takefocus=0)
-        # self.neg_btn = tk.Button(self, text="▼",takefocus=0)
-        # self.id_label = tk.Label(self,
-        #                          text="Axis {}".format(self.id),
-        #                          justify="center"
-        #                          )
-        # self.move_abs_ent = EntryWidget(self,
-        #                              justify="center",
-        #                              width=10,
-        #                              validate="key",
-        #                              validatecommand=(self.validate_command, "%P"))
-        # self.move_abs_ent.insert(tk.END, 0)
-        #
-        # self.move_abs_btn = tk.Button(self, text="Go", takefocus=0)
-        # self.stop_btn = tk.Button(self, text="STOP", fg="red", takefocus=0)
-        #
-        # pos_label.grid(row=1, column=0, columnspan=2, sticky="NESW")
-        # self.pos_btn.grid(row=2, column=0, columnspan=2, sticky="NESW")
-        # self.inc_ent.grid(row=3, column=0)
-        # self.jog_check.grid(row=3, column=1)
-        # self.neg_btn.grid(row=4, column=0, columnspan=2, sticky="NESW")
-        # self.move_abs_ent.grid(row=5, column=0)
-        # self.move_abs_btn.grid(row=5, column=1, sticky="NESW")
-        # self.stop_btn.grid(row=6, column=0, columnspan=2, sticky="NESW")
-        # #ID label last, so we can center the title over the frame.
-        # self.id_label.grid(row=0, column=0, columnspan=self.grid_size()[0])
-
     def is_jogging(self) -> bool:
         """ Returns the state of the jogging checkbox. """
         return self.jog_check.isChecked()
-
-    # def validate_numeric(self, value) -> bool:
-    #     """
-    #     Returns True if value can be casted to float, otherwise False.
-    #
-    #     Parameters:
-    #         value - the value to test for float casting.
-    #     """
-    #     try:
-    #         if value == "":
-    #             return True
-    #         float(value)
-    #         return True
-    #     except ValueError:
-    #         return False

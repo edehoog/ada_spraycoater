@@ -11,9 +11,6 @@ class App(QMainWindow):
         QMainWindow.__init__(self)
         title = "Boreas v0.2"
         self.setWindowTitle(title)
-
-        # main_widget = MainWidget(self)
-        # self.setCentralWidget(main_widget)
         self.controller = GUIController(self)
         self.show()
 

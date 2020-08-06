@@ -1,6 +1,4 @@
-import tkinter as tk
-# from zaber_motion import Units
-from .widgets import OptionMenuWidget, MotorControlWidget, \
+from .widgets import MotorControlWidget, \
                      MotorSpeedWidget, HotPlateControlWidget
 
 from .widgets import MainWidget
@@ -24,7 +22,6 @@ class GUIView():
         self.master = master
         self.units = units
 
-        # self.pages = {} # dictionary to hold all the pages, keyed by tab text.
         self.widgets = {} # dictionary of interactive widgets
 
         main_widget = MainWidget(master)
@@ -64,16 +61,9 @@ class GUIView():
         Create and place the hot plate widget on the hot plate page tab.
         """
         hot_plate_page = self.widgets["main_widget"].add_tab("Hot plate")
-        # self.create_and_add_page(text="Hot plate")
-        # hot_plate_frame = tk.Frame(self.pages["Hot plate"])
-        # hot_plate_frame.grid(row=0, column=0)
-
 
         hot_plate_control_widget = HotPlateControlWidget(hot_plate_page)
         self.widgets["hot_plate"] = hot_plate_control_widget
-
-        # self.set_grid_weights(hot_plate_control_widget)
-        # self.set_grid_weights(hot_plate_frame)
 
     def create_speed_config_page(self, num_motors):
         """

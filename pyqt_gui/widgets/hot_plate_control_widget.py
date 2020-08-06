@@ -1,6 +1,3 @@
-import tkinter as tk
-from .entry_widget import EntryWidget
-from .option_menu_widget import OptionMenuWidget
 from .line_edits import DoubleLineEdit
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
