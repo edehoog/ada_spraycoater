@@ -48,7 +48,7 @@ class HotPlateController():
         #This will read until we encounter a "\r",
         #or when the serial timeout been reached.
         message = self.hot_plate.read_until(str.encode("\r"))
-        return message.strip()
+        return message.decode().strip()
 
     def get_serial_number(self):
         return self.send_command("v")
@@ -61,7 +61,7 @@ class HotPlateController():
 
     def get_timer(self):
         time = self.send_command("c")
-        time = time.decode()
+        # time = time.decode()
         groups = [time[i:i+2] for i in range(0, len(time), 2)]
         return ":".join(groups)
 
