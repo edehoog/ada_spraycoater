@@ -63,6 +63,7 @@ Then check the installation with:
 ```
 pip3 --version
 ```
+
 #### Install PySerial for serial communications
 **On Windows:**
 
@@ -74,6 +75,17 @@ Click the "+" button right side, and search for `pyserial`, and install the pack
 ```
 pip3 install pyserial
 ```
+
+#### Install PyQt5
+**On Windows:**
+Navigate as in the [Pyserial installation step](#install-pyserial-for-serial-communications) and search for `PyQt5`.
+
+**On Ubuntu**
+```
+pip3 install pyqt5
+pip3 install pyqt5-dev-tools
+```
+
 #### Install Zaber libraries:
 **On Windows:**
 
