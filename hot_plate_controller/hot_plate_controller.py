@@ -6,15 +6,15 @@ import io
 class HotPlateController():
     def __init__(self):
         self.hot_plate = None
-        self.connect()
+        # self.connect()
 
     def __del__(self):
         if self.hot_plate:
             self.hot_plate.close()
 
-    def connect(self):
+    def connect(self, port):
         # attempt to establish a connection.
-        self.hot_plate = serial.Serial('/dev/ttyUSB0',
+        self.hot_plate = serial.Serial(port,
                                   baudrate=9600,
                                   bytesize=serial.EIGHTBITS,
                                   parity=serial.PARITY_NONE,
@@ -26,6 +26,22 @@ class HotPlateController():
         if not "HP" in str(sn.strip()):
             raise ValueError("Unexpected serial number, using emulated hot plate.")
 
+    # def connect(self, port):
+    #     # attempt to establish a connection.
+    #     self.hot_plate = serial.Serial('/dev/ttyUSB0',
+    #                               baudrate=9600,
+    #                               bytesize=serial.EIGHTBITS,
+    #                               parity=serial.PARITY_NONE,
+    #                               stopbits=serial.STOPBITS_ONE,
+    #                               timeout=1,
+    #                               xonxoff=0,
+    #                               rtscts=0)
+    #     sn = self.get_serial_number()
+    #     if not "HP" in str(sn.strip()):
+    #         raise ValueError("Unexpected serial number, using emulated hot plate.")
+
+    def close(self):
+        self.hot_plate.close()
 
     def send_command(self, cmd_str):
         self.hot_plate.write(str.encode("{}\r".format(cmd_str)))

@@ -1,7 +1,8 @@
 import sys
 import glob
+import serial
 
-def get_serial_ports(self):
+def get_serial_ports():
     """ Lists serial port names
 
         :raises EnvironmentError:
@@ -28,3 +29,6 @@ def get_serial_ports(self):
         except (OSError, serial.SerialException):
             pass
     return result
+
+if __name__ == "__main__":
+    print(get_serial_ports())

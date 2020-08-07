@@ -172,6 +172,8 @@ class GUIController():
         """
         try:
             self.controllers["hot_plate"] = HotPlateController()
+            # self.controllers["hot_plate"].connect("/dev/ttyUSB0")
+            self.controllers["hot_plate"].connect("COM4")
         except Exception as e:
             print(e)
             print("Continuing using emulated hot plate controller.")
@@ -184,7 +186,8 @@ class GUIController():
         If no stages are connected, initialise an emulated motor controller.
         """
         try:
-            connection = Connection.open_serial_port("/dev/ttyACM0")
+            connection = Connection.open_serial_port("COM3")
+            # connection = Connection.open_serial_port("/dev/ttyACM0")
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
             print(e)
