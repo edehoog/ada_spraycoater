@@ -15,6 +15,7 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 from .gui_view import GUIView
 from motor_controller import MotorController, EmulatedMotorController
 from hot_plate_controller import HotPlateController, EmulatedHotPlateController
+from nidaq_controller import NIDAQController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
@@ -41,6 +42,7 @@ class GUIController():
         self.command_queue_dict = defaultdict(list)
         self.init_motors()
         self.init_hot_plate()
+        self.init_nidaq()
         self.init_gui()
         self.map_set_to_get()
         self.create_info_threads()
@@ -97,21 +99,28 @@ class GUIController():
         These will likely never be run, but are needed to check thread.is_alive
         in update_info_threads
         """
-        #One for the motor controller
-        key = "motors"
-        self.info_threads[key] = threading.Thread(
-                                 target=self.update_worker,
-                                 args=(key,),
-                                 daemon=True
-                                 )
+        # #One for the motor controller
+        # key = "motors"
+        # self.info_threads[key] = threading.Thread(
+        #                          target=self.update_worker,
+        #                          args=(key,),
+        #                          daemon=True
+        #                          )
+        #
+        # #One for the hot plate
+        # key = "hot_plate"
+        # self.info_threads[key] = threading.Thread(
+        #                          target=self.update_worker,
+        #                          args=(key,),
+        #                          daemon=True
+        #                          )
 
-        #One for the hot plate
-        key = "hot_plate"
-        self.info_threads[key] = threading.Thread(
-                                 target=self.update_worker,
-                                 args=(key,),
-                                 daemon=True
-                                 )
+        for key in self.controllers.keys():
+            self.info_threads[key] = threading.Thread(
+                target=self.update_worker,
+                args=(key,),
+                daemon=True
+            )
 
     def update_worker(self, key):
         """
@@ -139,12 +148,22 @@ class GUIController():
         for set_func, get_func in set_get_pairs:
             set_func(get_func())
 
+    def asdf(self, dummy):
+        print(dummy)
+
     def map_set_to_get(self) -> None:
         """
         Generate mapping between updated GUI elements and info providers
         by their respective setter and getter functions.
         """
         self.background_update_map = {}
+
+        nidaq_pairs = []
+        c = self.controllers["nidaq"]
+        nidaq_pairs.append([c.save_measurement, c.take_temp_measurement])
+        nidaq_pairs.append([self.view.widgets["nidaq"].plot, c.get_temp_data])
+        self.background_update_map["nidaq"] = nidaq_pairs
+
         motor_pairs = []
         w = self.view.widgets["motors"]
         c = self.controllers["motors"]
@@ -164,6 +183,17 @@ class GUIController():
         hot_plate_pairs.append([w.timer_display.setText, c.get_timer])
         hot_plate_pairs.append([w.unit_display.setText, c.get_temp_units])
         self.background_update_map["hot_plate"] = hot_plate_pairs
+
+    def init_nidaq(self) -> None:
+        """
+        Start the connection to the NIDAQ module. If no module is detected,
+        use an emulated module.
+        """
+        try:
+            self.controllers["nidaq"] = NIDAQController()
+        except Exception as e:
+            print(e)
+        self.controllers["nidaq"].take_measurement("thermocouple")
 
     def init_hot_plate(self) -> None:
         """
@@ -214,7 +244,6 @@ class GUIController():
         #Take care of button mapping to function calls.
         #### Import location button
         w["save_btn"].clicked.connect(lambda: save_values(self.view.widgets, self.master))
-        # w["load_btn"].clicked.connect(lambda w=w: load_values(w, self.master))
         w["load_btn"].clicked.connect(lambda: load_values(self.view.widgets, self.master))
 
         #### Motor widgets

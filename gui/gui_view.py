@@ -1,5 +1,6 @@
 from .widgets import MotorControlWidget, \
-                     MotorSpeedWidget, HotPlateControlWidget
+                     MotorSpeedWidget, HotPlateControlWidget, \
+                     NIDAQWidget
 
 from .widgets import MainWidget
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
@@ -31,12 +32,22 @@ class GUIView():
         self.create_motion_page(num_motors)
         self.create_speed_config_page(num_motors)
         self.create_hot_plate_page()
+        self.create_nidaq_page()
 
         master.adjustSize()
 
     def set_axis_names(self, names):
         for id, axis in enumerate(self.widgets["motors"]):
             axis.id_label.setText(str(id+1)+": "+names[id])
+
+    def create_nidaq_page(self):
+        nidaq_page = self.widgets["main_widget"].add_tab("NIDAQ")
+        self.widgets["nidaq_page"] = nidaq_page
+        nidaq_widget = NIDAQWidget(nidaq_page)
+        self.widgets["nidaq"] = nidaq_widget
+        nidaq_page.layout = QVBoxLayout(nidaq_page)
+        nidaq_page.layout.addWidget(nidaq_widget)
+
 
     def create_motion_page(self, num_motors):
         # self.create_and_add_page(text="Motion")
@@ -45,16 +56,6 @@ class GUIView():
         motor_page.layout = QHBoxLayout(motor_page)
         self.create_side_widgets()
         self.create_motor_widgets(num_motors)
-
-    def create_and_add_page(self, text=""):
-        """
-        Creates a page on the tabbed notebook framework, and sets a text field.
-        Assumes that this page's parent is a tk.Notebook.
-        """
-        new_page = tk.Frame(self.master)
-        self.pages[text] = new_page
-        # self.pages.append(new_page)
-        self.master.add(new_page, text=text)
 
     def create_hot_plate_page(self):
         """
@@ -98,8 +99,6 @@ class GUIView():
         Create the widgets on the left side of the GUI.
         """
         motor_page = self.widgets["motor_page"]
-        # print(tab)
-        # side_frame = tk.Frame(page)
 
         side_widget = QWidget(motor_page)
         side_widget.setFixedHeight(120)
@@ -127,8 +126,6 @@ class GUIView():
         """
 
         motor_page = self.widgets["motor_page"]
-        # main_motor_holder = QWidget(motor_page)
-        # v_layout = QVBoxLayout(main_motor_holder)
         control_holder = QWidget(motor_page)
         motor_widgets = []
         control_layout = QVBoxLayout(control_holder)
@@ -165,6 +162,5 @@ class GUIView():
 
     def display_motor_positions(self, positions):
         for i, pos in enumerate(positions):
-            # float_pos = float(pos)
             formatted_num = "{:06.3f}".format(float(pos))
             self.widgets["motors"][i].position_label.setText(formatted_num)

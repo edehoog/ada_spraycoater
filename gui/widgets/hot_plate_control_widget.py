@@ -123,7 +123,6 @@ class HotPlateControlWidget(QWidget):
 
     def create_global_button_frame(self):
         global_button_holder = QWidget(self)
-        # global_button_frame = tk.Frame(self, pady=5)
         self.set_all_btn = QPushButton(global_button_holder, text="Set all")
         self.stop_btn = QPushButton(global_button_holder, text="Stop")
         self.stop_btn.setStyleSheet('QPushButton {color: red;}')

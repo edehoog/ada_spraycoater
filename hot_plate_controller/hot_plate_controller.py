@@ -11,6 +11,7 @@ class HotPlateController():
     def __del__(self):
         if self.hot_plate:
             self.hot_plate.close()
+            print("Closed hot plate connection.")
 
     def connect(self, port):
         # attempt to establish a connection.
@@ -25,20 +26,6 @@ class HotPlateController():
         sn = self.get_serial_number()
         if not "HP" in str(sn.strip()):
             raise ValueError("Unexpected serial number, using emulated hot plate.")
-
-    # def connect(self, port):
-    #     # attempt to establish a connection.
-    #     self.hot_plate = serial.Serial('/dev/ttyUSB0',
-    #                               baudrate=9600,
-    #                               bytesize=serial.EIGHTBITS,
-    #                               parity=serial.PARITY_NONE,
-    #                               stopbits=serial.STOPBITS_ONE,
-    #                               timeout=1,
-    #                               xonxoff=0,
-    #                               rtscts=0)
-    #     sn = self.get_serial_number()
-    #     if not "HP" in str(sn.strip()):
-    #         raise ValueError("Unexpected serial number, using emulated hot plate.")
 
     def close(self):
         self.hot_plate.close()

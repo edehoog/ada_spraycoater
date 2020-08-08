@@ -17,24 +17,23 @@ class MotorControlWidget(QWidget):
       - Stop button
 
     Class attributes:
-        master - Parent to this widget, should be a tk widget.
+        master - Parent to this widget, should be a QWidget.
         id - the ID connected to the motor. Used as an index when looking for
              a specific axis.
-        validate_command - Function used to validate tk.Entry instances.
-        pos_btn - tk.Button for moving in the positive direction.
-        inc_ent - tk.Entry to set increment amounts.
-        jog_check - CheckButton for toggling jogging.
-        neg_btn - tk.Button for moving in the negative direction.
-        move_abs_ent - tk.Entry to set position to move to.
-        move_abs_btn - tk.Button to trigger the absolute move.
-        stop_btn - tk.Button to trigger an axis to stop.
+        pos_btn - QPushButton for moving in the positive direction.
+        inc_le - QLineEdit to set increment amounts.
+        jog_check - QCheckbox for toggling jogging.
+        neg_btn - QPushButton for moving in the negative direction.
+        move_abs_ent - QLineEdit to set position to move to.
+        move_abs_btn - QPushButton to trigger the absolute move.
+        stop_btn - QPushButton to trigger an axis to stop.
     """
     def __init__(self, master, id=0, **kwargs) -> None:
         """
         Initializing the widget, and calling the inherited constructor.
 
         Parameters:
-            master - Parent to this widget, should be a tk widget.
+            master - Parent to this widget, should be a Qwidget.
         """
         QWidget.__init__(self, master, **kwargs)
         self.id = id

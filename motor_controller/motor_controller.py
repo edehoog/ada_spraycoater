@@ -39,6 +39,7 @@ class MotorController():
     def __del__(self) -> None:
         """ Destructor to ensure that the connection is correctly ended. """
         self.connection.close()
+        print("Motor controller connection closed.")
 
     def get_positions(self):
         return [axis.get_position(unit=self.units) for axis in self.axes_list]

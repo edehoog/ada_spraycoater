@@ -97,8 +97,7 @@ def move_relative(m, w, c, reverse=False, wait_until_idle=False) -> None:
 
 def move_absolute(m, w, c, wait_until_idle=False) -> None:
     """
-    Move a specific axes to a location set by the motor widget's
-    tk.Entry().
+    Move a specific axes to a location set by the motor widget.
 
     Parameters:
         m - MotorControlWidget associated with the axis to move.
@@ -130,7 +129,7 @@ def stop_all(w, c) -> None:
 
 def move_absolute_all(w, c, wait_until_idle=False) -> None:
     """
-    Move all axes to the locations set on the tk.Entry's.
+    Move all axes to the locations set on the motor widgets.
 
     Parameters:
         wait_until_idle - Whether to have blocking movement.

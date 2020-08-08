@@ -78,13 +78,20 @@ pip3 install pyserial
 
 #### Install PyQt5
 **On Windows:**
-Navigate as in the [Pyserial installation step](#install-pyserial-for-serial-communications) and search for `PyQt5`.
+Navigate as in the [Pyserial installation step](#install-pyserial-for-serial-communications) and search for `PyQt5`, `pyqtgraph`.
 
 **On Ubuntu**
 ```
 pip3 install pyqt5
 pip3 install pyqt5-dev-tools
 ```
+
+#### Install matplotlib
+**On Windows:**
+Navigate as in the [Pyserial installation step](#install-pyserial-for-serial-communications) and search for `matplotlib`.
+
+**On Ubuntu:**
+It's already installed by default.
 
 #### Install Zaber libraries:
 **On Windows:**
@@ -141,11 +148,13 @@ Give an example
 * ~~Threaded serial communication to not hold the GUI for extended periods of time.~~
 * ~~Add in positional tracking to the GUI.~~
 * Before starting main GUI, ask user to match the controllers to their respective serial ports.
-* Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.
+* ~~Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.~~
 * Move save/load to menubar options.
+* ~~NIDAQ data measurement prototype.~~
+* NIDAQ integration into GUI.
+
 
 ##Just for me:
-
 List all .py files and print the number of lines of code in each:
 ```
 git ls-files | grep "\.py$" | xargs wc -l
