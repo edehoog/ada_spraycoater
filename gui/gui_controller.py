@@ -15,7 +15,7 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 from .gui_view import GUIView
 from motor_controller import MotorController, EmulatedMotorController
 from hot_plate_controller import HotPlateController, EmulatedHotPlateController
-from nidaq_controller import NIDAQController
+from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
@@ -193,7 +193,9 @@ class GUIController():
             self.controllers["nidaq"] = NIDAQController()
         except Exception as e:
             print(e)
-        self.controllers["nidaq"].take_measurement("thermocouple")
+            print("Continuing using emulated NIDAQ controller")
+            self.controllers["nidaq"] = EmulatedNIDAQController()
+        # self.controllers["nidaq"].take_measurement("thermocouple")
 
     def init_hot_plate(self) -> None:
         """

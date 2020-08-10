@@ -7,15 +7,14 @@ import time
 
 class NIDAQController():
     def __init__(self):
-        print("__init__() from NIDAQController")
         self.tasks = {}
         self.num_saved_points = 5
 
         self.saved_data = defaultdict(lambda: defaultdict(list))
         #Initialise the NIDAQ system
         self.system = nidaqmx.system.System.local()
+        print("{} devices detected.".format(len(self.system.devices)))
         print("NIDAQ modules detected: {}".format(self.system.devices))
-
         #Can use one big task to take care of all measurements from the entire DAQ,
         #but should probably separate tasks to take care of a single card each.
 
