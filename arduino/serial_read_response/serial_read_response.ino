@@ -1,0 +1,56 @@
+String       in_string         =     "";        
+boolean      end_input         =  false;  
+int          BUFFER_SIZE       =    200;
+
+void setup() {
+  // initialize serial communication at 115200 bits per second:
+    Serial.begin(115200);
+    while(!Serial){;}
+    in_string.reserve(BUFFER_SIZE);
+    for(int i=22; i<=30; i++) {
+      pinMode(i, OUTPUT);
+      digitalWrite(i, LOW);
+   }
+}
+
+void loop() {
+  serialEvent(); // Check for messages coming in from serial port
+
+  if(end_input){ // If a complete message has been found...
+
+    long numerical_val = 0;
+    char* p_end;
+    
+    char cmd = in_string[0]; // Save the command character.
+    in_string[0] = '+'; // Essentially clear the command character from the obtained string.  
+
+    if (cmd == 's'){ // Set the digital pin output to HIGH.
+      numerical_val = strtol( in_string.c_str(), &p_end, 10);
+      Serial.print("Set HIGH: ");
+      Serial.println(numerical_val, DEC);
+      digitalWrite(numerical_val, HIGH);
+    }
+
+    if (cmd == 'c'){ // Clear the digital pin output to HIGH.
+      numerical_val = strtol( in_string.c_str(), &p_end, 10);
+      Serial.print("Set LOW: ");
+      Serial.println(numerical_val, DEC);
+      digitalWrite(numerical_val, LOW);
+    }
+
+    
+    in_string = ""; // Clear the message buffer
+    end_input = false; // Reset the flag
+  }
+  delay(100);        // delay in between reads for stability
+}
+
+void serialEvent() {
+  while (Serial.available()) {
+    char in_char = (char)Serial.read();
+    in_string += in_char; // Add the character to the string message.
+    if (in_char == '\n') {
+      end_input= true; // Flag saying that the message is ready.
+    }
+  }
+}
