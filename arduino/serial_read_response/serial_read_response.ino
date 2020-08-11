@@ -14,7 +14,7 @@ void setup() {
 }
 
 void loop() {
-  serialEvent(); // Check for messages coming in from serial port
+  serial_event(); // Check for messages coming in from serial port
 
   if(end_input){ // If a complete message has been found...
 
@@ -45,7 +45,7 @@ void loop() {
   delay(100);        // delay in between reads for stability
 }
 
-void serialEvent() {
+void serial_event() {
   while (Serial.available()) {
     char in_char = (char)Serial.read();
     in_string += in_char; // Add the character to the string message.
