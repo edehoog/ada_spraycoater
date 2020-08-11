@@ -48,6 +48,13 @@ Python comes pre-installed on Ubuntu. If you're looking for an IDE and aren't al
 
 ### Installing
 
+#### Installing Arduino IDE
+**Platform Independent:**
+Visit [the Arduino software page](https://www.arduino.cc/en/Main/Software), download the IDE, and install it.
+
+**Ubuntu users:** don't install the one from PPAs, the official page has the most up to date software.
+
+
 #### Installing pip3
 **On Windows:**
 
