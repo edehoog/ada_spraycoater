@@ -2,7 +2,7 @@ from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QCom
 from pyqtgraph import GraphicsLayoutWidget, mkPen
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
-
+import time
 
 # Generally accepted "visually distinct" colour set
 kelly_colours = ['F2F3F4', '222222', 'F3C300', '875692', 'F38400', \
@@ -10,8 +10,8 @@ kelly_colours = ['F2F3F4', '222222', 'F3C300', '875692', 'F38400', \
                 'E68FAC', '0067A5', 'F99379', '604E97', 'F6A600', \
                 'B3446C', 'DCD300', '882D17', '8DB600', '654522', \
                 'E25822', '2B3D26']
-symbols = ['o', 't', 's', 'p', 'h', 'd']
-symbols = {1:'o',2:'t',3:'s',4:'p',5:'h',6:'d'}
+symbols = ['o', 't', 't1', 't2', 't3', 's', 'p', 'h', 'star', '+', 'd']
+# symbols = {1:'o',2:'t',3:'s',4:'p',5:'h',6:'d'}
 
 class NIDAQWidget(QWidget):
     """
@@ -32,13 +32,16 @@ class NIDAQWidget(QWidget):
         self.graph_widget.clear()
         p = self.graph_widget.addPlot()
         self.p = []
-        colours = ["b", "r"]
+        # colours = ["b", "r"]
         # symbols = ["o", "x"]
-        for i in range(len(colours)):
-            self.p.append(p.plot([0], [0], pen=mkPen(kelly_colours[i], width=5, symbol=symbols[i])))
+        for i in range(len(kelly_colours)):
+        # for i in range(2):
+            # self.p.append(p.plot([0], [0], pen=mkPen(kelly_colours[i], width=5, symbol=symbols[i])))
+            self.p.append(p.plot([time.time()], [0], pen=mkPen(kelly_colours[i], width=5)))
 
     def plot(self, data):
         time = data["time"]
         vals = data["measurement"]
-        for i, plot in enumerate(self.p):
-            plot.setData(time, vals[i])
+        # print(vals)
+        for i, val in enumerate(vals):
+            self.p[i].setData(time, val)
