@@ -25,8 +25,18 @@ class NIDAQController():
                                              units=nidaqmx.constants.TemperatureUnits.DEG_C,
                                              thermocouple_type=nidaqmx.constants.ThermocoupleType.N)
         self.tasks["thermocouple"] = task
+        # Take a dummy measurement, and format the data list for the number of points received from this measurement.
         _, data_length, __ = self.take_temp_measurement()
         self.saved_data["thermocouple"]["measurement"] = [[] for _ in range(len(data_length))]
+
+        task = Task()
+        task.ai_channels.add_ai_current_chan("cDAQ9188-1B5782AMod1/ai0:7")
+        task.ai_channels.add_ai_current_chan("cDAQ9188-1B5782AMod2/ai0:7")
+        self.tasks["current"] = task
+        print(self.take_current_measurement())
+
+
+
 
     def __del__(self) -> None:
         """
@@ -38,16 +48,20 @@ class NIDAQController():
 
     def save_measurement(self, measurement):
         module, meas, time_ = measurement
-        #get currently saved data
+        # Get currently saved data
         saved_data = self.saved_data[module]
-        containers = {}
-        containers["time"] = saved_data["time"]
-        containers["time"].append(time_)
-        saved_data["time"] = containers["time"][-self.num_saved_points:]
-        containers["measurement"] = saved_data["measurement"]
+
+        # Save the time data, keeping only the self.num_saved_points most recent samples
+        # Time samples only have 1 data point per sample.
+        saved_data["time"].append(time_)
+        saved_data["time"] = saved_data["time"][-self.num_saved_points:]
+
+
+        # Save the measurement data, keeping only the self.num_saved_points most recent samples
+        # Measurement samples can have mutliple data points per sample.
         for i, m in enumerate(meas):
-            containers["measurement"][i].append(m)
-            saved_data["measurement"][i] = containers["measurement"][i][-self.num_saved_points:]
+            saved_data["measurement"][i].append(m)
+            saved_data["measurement"][i] = saved_data["measurement"][i][-self.num_saved_points:]
 
 
     def take_measurement(self, module):
@@ -63,3 +77,6 @@ class NIDAQController():
 
     def get_temp_data(self):
         return self.saved_data["thermocouple"]
+
+    def take_current_measurement(self):
+        return self.take_measurement("current")

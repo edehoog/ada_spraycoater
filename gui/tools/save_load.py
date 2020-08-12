@@ -5,7 +5,7 @@ def save_values(widgets, master) -> None:
     """ Open a dialog and save the current configuration to a JSON file. """
     print("Save locations")
     save_file_name = QFileDialog.getSaveFileName(master, caption="Save As", filter="JSON file (*.json);;All files (*.*)")
-    if save_file_name[0] is not "":
+    if save_file_name[0] != "":
         motor_inc_vals = {}
         move_abs_vals = {}
         for m in widgets["motors"]:
@@ -29,7 +29,7 @@ def load_values(widgets, master) -> None:
     print("Import saved locations")
     file_path = QFileDialog.getOpenFileName(master, caption="Open", filter="JSON file (*.json)")
 
-    if file_path[0] is not "":
+    if file_path[0] != "":
         with open(file_path[0]) as f:
             loaded_data = json.load(f)
             motor_inc_vals = loaded_data["motor_inc_vals"]

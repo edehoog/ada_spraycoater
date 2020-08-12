@@ -3,6 +3,16 @@ from pyqtgraph import GraphicsLayoutWidget, mkPen
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 
+
+# Generally accepted "visually distinct" colour set
+kelly_colours = ['F2F3F4', '222222', 'F3C300', '875692', 'F38400', \
+                'A1CAF1', 'BE0032', 'C2B280', '848482', '008856', \
+                'E68FAC', '0067A5', 'F99379', '604E97', 'F6A600', \
+                'B3446C', 'DCD300', '882D17', '8DB600', '654522', \
+                'E25822', '2B3D26']
+symbols = ['o', 't', 's', 'p', 'h', 'd']
+symbols = {1:'o',2:'t',3:'s',4:'p',5:'h',6:'d'}
+
 class NIDAQWidget(QWidget):
     """
     Widget containing a QPlot, and probably a QComboBox to shuffle between.
@@ -23,9 +33,9 @@ class NIDAQWidget(QWidget):
         p = self.graph_widget.addPlot()
         self.p = []
         colours = ["b", "r"]
-        symbols = ["o", "x"]
+        # symbols = ["o", "x"]
         for i in range(len(colours)):
-            self.p.append(p.plot([0], [0], pen=mkPen(colours[i], width=5, symbol=symbols[i])))
+            self.p.append(p.plot([0], [0], pen=mkPen(kelly_colours[i], width=5, symbol=symbols[i])))
 
     def plot(self, data):
         time = data["time"]
