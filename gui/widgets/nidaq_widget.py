@@ -5,13 +5,11 @@ from PyQt5 import QtCore
 import time
 
 # Generally accepted "visually distinct" colour set
-kelly_colours = ['F2F3F4', '222222', 'F3C300', '875692', 'F38400', \
+kelly_colours = ['222222', 'F3C300', '875692', 'F38400', \
                 'A1CAF1', 'BE0032', 'C2B280', '848482', '008856', \
                 'E68FAC', '0067A5', 'F99379', '604E97', 'F6A600', \
                 'B3446C', 'DCD300', '882D17', '8DB600', '654522', \
                 'E25822', '2B3D26']
-symbols = ['o', 't', 't1', 't2', 't3', 's', 'p', 'h', 'star', '+', 'd']
-# symbols = {1:'o',2:'t',3:'s',4:'p',5:'h',6:'d'}
 
 class NIDAQWidget(QWidget):
     """
@@ -25,23 +23,43 @@ class NIDAQWidget(QWidget):
         min_w = 500
         self.setMinimumHeight(min_h)
         self.setMinimumWidth(min_w)
-        self.graph_widget = GraphicsLayoutWidget(master)
+        self.graph_widget = GraphicsLayoutWidget(self)
         self.graph_widget.setMinimumHeight(min_h)
         self.graph_widget.setMinimumWidth(min_w)
-        self.graph_widget.setBackground("w")
+        self.graph_widget.setBackground('F2F3F4')
         self.graph_widget.clear()
-        p = self.graph_widget.addPlot()
+        self.graph_widget_plot = self.graph_widget.addPlot()
+
+        self.plot_combo_box = QComboBox(self)
+        self.plot_button = QPushButton(self, text="Set plot")
+
+        plot_select_layout = QHBoxLayout()
+        plot_select_layout.addWidget(self.plot_combo_box)
+        plot_select_layout.addWidget(self.plot_button)
+
+        v_layout = QVBoxLayout(self)
+        v_layout.addWidget(self.graph_widget)
+        v_layout.addLayout(plot_select_layout)
+
+        self.current_plot = ""
         self.p = []
-        # colours = ["b", "r"]
-        # symbols = ["o", "x"]
-        for i in range(len(kelly_colours)):
-        # for i in range(2):
-            # self.p.append(p.plot([0], [0], pen=mkPen(kelly_colours[i], width=5, symbol=symbols[i])))
-            self.p.append(p.plot([time.time()], [0], pen=mkPen(kelly_colours[i], width=5)))
 
     def plot(self, data):
-        time = data["time"]
-        vals = data["measurement"]
-        # print(vals)
-        for i, val in enumerate(vals):
-            self.p[i].setData(time, val)
+        module = self.current_plot
+        time = data[module]["time"]
+        vals = data[module]["measurement"]
+        if len(vals) == len(self.p):
+            for i, val in enumerate(vals):
+                self.p[i].setData(time, val)
+                print(time, val)
+
+    def set_plot_target(self, args):
+        module, n = args
+        self.current_plot = module
+        self.set_num_plots(n)
+
+    def set_num_plots(self, n):
+        self.graph_widget_plot.clear()
+        self.p.clear()
+        for i in range(n):
+            self.p.append(self.graph_widget_plot.plot([], [], pen=mkPen(kelly_colours[i], width=5)))

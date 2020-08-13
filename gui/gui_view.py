@@ -47,10 +47,10 @@ class GUIView():
         self.widgets["nidaq"] = nidaq_widget
         nidaq_page.layout = QVBoxLayout(nidaq_page)
         nidaq_page.layout.addWidget(nidaq_widget)
+        self.widgets["nidaq_plot_combo_box"] = nidaq_widget.plot_combo_box
 
 
     def create_motion_page(self, num_motors):
-        # self.create_and_add_page(text="Motion")
         motor_page = self.widgets["main_widget"].add_tab("Motors")
         self.widgets["motor_page"] = motor_page
         motor_page.layout = QHBoxLayout(motor_page)
@@ -81,7 +81,6 @@ class GUIView():
         speed_unit_layout.addWidget(label)
         speed_unit_layout.addWidget(self.speed_unit_label)
         holder_widget.setFixedWidth(500)
-        # v_layout.addWidget(self.speed_unit_label)
         v_layout = QVBoxLayout(speed_page)
         v_layout.addWidget(holder_widget)
 
@@ -89,7 +88,6 @@ class GUIView():
         motor_speed_widgets = []
         for id in range(num_motors):
             m_speed = MotorSpeedWidget(speed_configs_widget, id)
-            # m_speed.grid(row=id, column=0)
             motor_speed_widgets.append(m_speed)
             v_layout.addWidget(m_speed)
         self.widgets["motor_speeds"] = motor_speed_widgets

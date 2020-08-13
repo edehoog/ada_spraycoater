@@ -19,6 +19,7 @@ from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
+from .tools import nidaq_utils
 from PyQt5.QtCore import QTimer
 
 class GUIController():
@@ -99,22 +100,6 @@ class GUIController():
         These will likely never be run, but are needed to check thread.is_alive
         in update_info_threads
         """
-        # #One for the motor controller
-        # key = "motors"
-        # self.info_threads[key] = threading.Thread(
-        #                          target=self.update_worker,
-        #                          args=(key,),
-        #                          daemon=True
-        #                          )
-        #
-        # #One for the hot plate
-        # key = "hot_plate"
-        # self.info_threads[key] = threading.Thread(
-        #                          target=self.update_worker,
-        #                          args=(key,),
-        #                          daemon=True
-        #                          )
-
         for key in self.controllers.keys():
             self.info_threads[key] = threading.Thread(
                 target=self.update_worker,
@@ -161,7 +146,8 @@ class GUIController():
         nidaq_pairs = []
         c = self.controllers["nidaq"]
         nidaq_pairs.append([c.save_measurement, c.take_temp_measurement])
-        nidaq_pairs.append([self.view.widgets["nidaq"].plot, c.get_temp_data])
+        nidaq_pairs.append([c.save_measurement, c.take_current_measurement])
+        nidaq_pairs.append([self.view.widgets["nidaq"].plot, c.get_data])
         self.background_update_map["nidaq"] = nidaq_pairs
 
         motor_pairs = []
@@ -195,7 +181,6 @@ class GUIController():
             print(e)
             print("Continuing using emulated NIDAQ controller")
             self.controllers["nidaq"] = EmulatedNIDAQController()
-        # self.controllers["nidaq"].take_measurement("thermocouple")
 
     def init_hot_plate(self) -> None:
         """
@@ -204,7 +189,6 @@ class GUIController():
         """
         try:
             self.controllers["hot_plate"] = HotPlateController()
-            # self.controllers["hot_plate"].connect("/dev/ttyUSB0")
             self.controllers["hot_plate"].connect("COM3")
         except Exception as e:
             print(e)
@@ -238,6 +222,10 @@ class GUIController():
                             )
         self.set_gui_btn_commands()
         self.view.set_axis_names(motor_utils.get_axis_names(self.controllers["motors"]))
+        self.view.widgets["nidaq_plot_combo_box"].addItems(self.controllers["nidaq"].tasks.keys())
+        module = self.view.widgets["nidaq_plot_combo_box"].currentText()
+        self.view.widgets["nidaq"].current_plot = module
+        self.view.widgets["nidaq"].set_num_plots(len(self.controllers["nidaq"].saved_data[module]["measurement"]))
 
     def set_gui_btn_commands(self):
 
@@ -282,3 +270,8 @@ class GUIController():
                                              hot_plate_utils.stop_hot_plate(self.view.widgets, self.controllers["hot_plate"], q))
         w["hot_plate"].set_all_btn.clicked.connect(lambda: \
                                                 hot_plate_utils.set_all(self.view.widgets, self.controllers["hot_plate"], q))
+
+        #### NIDAQ widget
+        q = self.command_queue_dict
+        w["nidaq"].plot_button.clicked.connect(lambda: \
+                                                nidaq_utils.set_plot_data_length(self.view.widgets, self.controllers["nidaq"], q))
