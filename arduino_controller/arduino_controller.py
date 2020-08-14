@@ -44,10 +44,6 @@ class ArduinoController():
         cmd_str = "m["+",".join(int_states)+"]" #m for multiple
         self.arduino.write(str.encode(cmd_str+"\n"))
         message = self.arduino.read_until(str.encode("\n"))
-        # print(cmd_str)
-        # for i in range(22, 31):
-        #     self.arduino.write(str.encode("s{}\n".format(i)))
-        #     message = self.arduino.read_until(str.encode("\n"))
 
     def set_high(self, id):
         self.arduino.write(str.encode("s{}\n".format(relay_ports_map[id])))
@@ -67,5 +63,5 @@ class ArduinoController():
         cmd_str = "m["+",".join(int_states)+"]" #m for multiple
         self.arduino.write(str.encode(cmd_str+"\n"))
         message = self.arduino.read_until(str.encode("\n"))
-        print(cmd_str)
+        # print(cmd_str)
         return message

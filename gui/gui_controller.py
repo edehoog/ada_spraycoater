@@ -16,7 +16,7 @@ from .gui_view import GUIView
 from motor_controller import MotorController, EmulatedMotorController
 from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from nidaq_controller import NIDAQController, EmulatedNIDAQController
-from arduino_controller import ArduinoController
+from arduino_controller import ArduinoController, EmulatedArduinoController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
@@ -226,11 +226,11 @@ class GUIController():
             self.controllers["arduino"] = ArduinoController()
             self.controllers["arduino"].connect("COM9")
             self.controllers["arduino"].setup_init()
-            # self.controllers["arduino"].test()
-
         except Exception as e:
             print(e)
             print("No arduino detected.")
+            self.controllers["arduino"] = EmulatedArduinoController()
+
 
     def init_gui(self) -> None:
         """
