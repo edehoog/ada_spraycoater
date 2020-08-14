@@ -1,15 +1,18 @@
 String       in_string         =     "";        
 boolean      end_input         =  false;  
 int          BUFFER_SIZE       =    200;
-
+int          relay_pins[8]     =     {};
 void setup() {
   // initialize serial communication at 115200 bits per second:
     SerialUSB.begin(115200);
     while(!SerialUSB){;}
     in_string.reserve(BUFFER_SIZE);
+    int j = 0;
     for(int i=22; i<=30; i++) {
+      relay_pins[j] = i;
       pinMode(i, OUTPUT);
       digitalWrite(i, HIGH);
+      j++;
    }
 }
 
@@ -39,25 +42,16 @@ void loop() {
     }
 
     if (cmd == 'm') { //Set multiple states
-      int states[8];
-      char s1[100];
-      char s2[100];
-      if ( sscanf(in_string.c_str(), "+[%s][%s]", s1, s2)) {
-        SerialUSB.println(s1); 
-        SerialUSB.println(s2); 
+      int states[8] = {};
+      if ( sscanf(in_string.c_str(), "+[%d,%d,%d,%d,%d,%d,%d,%d]\n", &states[0], &states[1], &states[2], &states[3], &states[4], &states[5], &states[6], &states[7])) {
+        SerialUSB.print("Setting to:");
+        for (int i=0; i<8; i++){
+          SerialUSB.print(states[i]);
+          SerialUSB.print(",");
+          digitalWrite(relay_pins[i], states[i]);
+        }
+      SerialUSB.println("");
       }
-//      if (sscanf(in_string.c_str(), "%d,%d,%d", states[0], states[1], states[2], states[3], states[4], states[5], states[6], states[7])) {
-////        for (int i = 0; i < 8; i++){
-////          
-////        }
-////          SerialUSB.print(r, DEC);
-////          SerialUSB.print(g, DEC);
-////          SerialUSB.println(b, DEC);
-//      }
-//      char* token = strtok(in_string.c_str(), ",");
-//      while (token != NULL) { 
-//        SerialUSB.println(token); 
-//        token = strtok(NULL, ","); 
     }
 
     if (cmd == 'p'){ // Ping

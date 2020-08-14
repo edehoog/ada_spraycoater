@@ -5,7 +5,7 @@ relay_ports = [i for i in range(22, 31)]
 relay_ports_map = {}
 for i, port in enumerate(relay_ports):
     relay_ports_map[i] = port
-state_map = {"High": "s", "Low": "c"}
+state_map = {"High": "1", "Low": "0"}
 
 class ArduinoController():
     def __init__(self):
@@ -40,10 +40,14 @@ class ArduinoController():
         """
         Sets all relays to HIGH for init, so that relays are off. (Active LOW)
         """
-        for i in range(22, 31):
-            self.arduino.write(str.encode("s{}\n".format(i)))
-            message = self.arduino.read_until(str.encode("\n"))
-            # print(i)
+        int_states = [1]*8
+        cmd_str = "m["+",".join(int_states)+"]" #m for multiple
+        self.arduino.write(str.encode(cmd_str+"\n"))
+        message = self.arduino.read_until(str.encode("\n"))
+        # print(cmd_str)
+        # for i in range(22, 31):
+        #     self.arduino.write(str.encode("s{}\n".format(i)))
+        #     message = self.arduino.read_until(str.encode("\n"))
 
     def set_high(self, id):
         self.arduino.write(str.encode("s{}\n".format(relay_ports_map[id])))
@@ -59,7 +63,9 @@ class ArduinoController():
         """
         Set all relays according to the given list of states.
         """
-        for i, s in enumerate(states):
-            self.arduino.write(str.encode("{}{}\n".format(state_map[s], relay_ports_map[i])))
-            message = self.arduino.read_until(str.encode("\n"))
-        print(str(states))
+        int_states = [state_map[s] for s in states]
+        cmd_str = "m["+",".join(int_states)+"]" #m for multiple
+        self.arduino.write(str.encode(cmd_str+"\n"))
+        message = self.arduino.read_until(str.encode("\n"))
+        print(cmd_str)
+        return message
