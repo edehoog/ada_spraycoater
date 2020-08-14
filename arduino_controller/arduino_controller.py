@@ -62,4 +62,4 @@ class ArduinoController():
         for i, s in enumerate(states):
             self.arduino.write(str.encode("{}{}\n".format(state_map[s], relay_ports_map[i])))
             message = self.arduino.read_until(str.encode("\n"))
-
+        print(str(states))

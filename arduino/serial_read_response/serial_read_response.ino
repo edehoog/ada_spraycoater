@@ -38,6 +38,28 @@ void loop() {
       digitalWrite(numerical_val, LOW);
     }
 
+    if (cmd == 'm') { //Set multiple states
+      int states[8];
+      char s1[100];
+      char s2[100];
+      if ( sscanf(in_string.c_str(), "+[%s][%s]", s1, s2)) {
+        SerialUSB.println(s1); 
+        SerialUSB.println(s2); 
+      }
+//      if (sscanf(in_string.c_str(), "%d,%d,%d", states[0], states[1], states[2], states[3], states[4], states[5], states[6], states[7])) {
+////        for (int i = 0; i < 8; i++){
+////          
+////        }
+////          SerialUSB.print(r, DEC);
+////          SerialUSB.print(g, DEC);
+////          SerialUSB.println(b, DEC);
+//      }
+//      char* token = strtok(in_string.c_str(), ",");
+//      while (token != NULL) { 
+//        SerialUSB.println(token); 
+//        token = strtok(NULL, ","); 
+    }
+
     if (cmd == 'p'){ // Ping
       SerialUSB.println("Arduino is active and listening.");
     }
