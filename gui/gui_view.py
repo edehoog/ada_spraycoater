@@ -1,6 +1,6 @@
 from .widgets import MotorControlWidget, \
                      MotorSpeedWidget, HotPlateControlWidget, \
-                     NIDAQWidget
+                     NIDAQWidget, ArduinoWidget
 
 from .widgets import MainWidget
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
@@ -11,7 +11,7 @@ class GUIView():
     Class that handles all of the visuals and grid placements of widgets
     for the GUI.
     """
-    def __init__(self, master=None, num_motors=0, units={}) -> None:
+    def __init__(self, master=None, num_motors=0, num_relays=0, units={}) -> None:
         """
         Initialise the GUI, and make sure that the widgets are spaced and
         laid out properly.
@@ -33,12 +33,18 @@ class GUIView():
         self.create_speed_config_page(num_motors)
         self.create_hot_plate_page()
         self.create_nidaq_page()
+        self.create_arduino_page(num_relays) # 8 relays so far.
 
         master.adjustSize()
 
-    def set_axis_names(self, names):
-        for id, axis in enumerate(self.widgets["motors"]):
-            axis.id_label.setText(str(id+1)+": "+names[id])
+    def create_arduino_page(self, num_relays):
+        arduino_page = self.widgets["main_widget"].add_tab("Arduino")
+        self.widgets["arduino_page"] = arduino_page
+        arduino_widget = ArduinoWidget(arduino_page, num_relays)
+        self.widgets["arduino"] = arduino_widget
+        arduino_page.layout = QHBoxLayout(arduino_page)
+        arduino_page.layout.addWidget(arduino_widget)
+
 
     def create_nidaq_page(self):
         nidaq_page = self.widgets["main_widget"].add_tab("NIDAQ")
@@ -162,3 +168,7 @@ class GUIView():
         for i, pos in enumerate(positions):
             formatted_num = "{:06.3f}".format(float(pos))
             self.widgets["motors"][i].position_label.setText(formatted_num)
+
+    def set_axis_names(self, names):
+        for id, axis in enumerate(self.widgets["motors"]):
+            axis.id_label.setText(str(id+1)+": "+names[id])

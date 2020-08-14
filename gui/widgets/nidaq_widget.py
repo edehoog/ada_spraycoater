@@ -51,7 +51,7 @@ class NIDAQWidget(QWidget):
         if len(vals) == len(self.p):
             for i, val in enumerate(vals):
                 self.p[i].setData(time, val)
-                print(time, val)
+                # print(time, val)
 
     def set_plot_target(self, args):
         module, n = args

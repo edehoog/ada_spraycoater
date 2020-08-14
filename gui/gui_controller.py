@@ -16,10 +16,12 @@ from .gui_view import GUIView
 from motor_controller import MotorController, EmulatedMotorController
 from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from nidaq_controller import NIDAQController, EmulatedNIDAQController
+from arduino_controller import ArduinoController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
 from .tools import nidaq_utils
+from .tools import arduino_utils
 from PyQt5.QtCore import QTimer
 
 class GUIController():
@@ -44,20 +46,23 @@ class GUIController():
         self.init_motors()
         self.init_hot_plate()
         self.init_nidaq()
+        self.init_arduino()
         self.init_gui()
         self.map_set_to_get()
         self.create_info_threads()
 
+
+        self.update_timer_interval = 100
         self.timer = QTimer(master)
         self.timer.timeout.connect(self.update)
-        self.timer.start(1000)
+        self.timer.start(self.update_timer_interval)
 
     def update(self) -> None:
         """
         Place processes that need to be constantly updated in here.
         """
         self.update_info_threads()
-        self.timer.setInterval(1000)
+        self.timer.setInterval(self.update_timer_interval)
 
     def update_info_threads(self):
         """
@@ -81,7 +86,8 @@ class GUIController():
                                   )
                 self.info_threads[key].start()
             else:
-                print("Skipped!")
+                pass
+                # print("Skipped!")
 
     def set_queue(self, key, func, arg):
         """
@@ -170,6 +176,8 @@ class GUIController():
         hot_plate_pairs.append([w.unit_display.setText, c.get_temp_units])
         self.background_update_map["hot_plate"] = hot_plate_pairs
 
+        self.background_update_map["arduino"] = []
+
     def init_nidaq(self) -> None:
         """
         Start the connection to the NIDAQ module. If no module is detected,
@@ -210,6 +218,20 @@ class GUIController():
             print("Continuing using emulated motor controller.")
             self.controllers["motors"] = EmulatedMotorController(num_devices=1, num_axes=5)
 
+    def init_arduino(self) -> None:
+        """
+        Start the arduino serial connection
+        """
+        try:
+            self.controllers["arduino"] = ArduinoController()
+            self.controllers["arduino"].connect("COM9")
+            self.controllers["arduino"].setup_init()
+            # self.controllers["arduino"].test()
+
+        except Exception as e:
+            print(e)
+            print("No arduino detected.")
+
     def init_gui(self) -> None:
         """
         Initialise the GUI view, where all the visuals will be handled.
@@ -218,6 +240,7 @@ class GUIController():
         """
         self.view = GUIView(self.master,
                             num_motors=self.controllers["motors"].get_num_axes(),
+                            num_relays=8,
                             units=motor_utils.length_units
                             )
         self.set_gui_btn_commands()
@@ -236,6 +259,7 @@ class GUIController():
         w["save_btn"].clicked.connect(lambda: save_values(self.view.widgets, self.master))
         w["load_btn"].clicked.connect(lambda: load_values(self.view.widgets, self.master))
 
+        #### Motor and relays should be well-timed, don't let control of those go to side threads. Maybe will change later if it gets too complicated.
         #### Motor widgets
         c = self.controllers["motors"]
         for m in w["motors"]:
@@ -244,16 +268,26 @@ class GUIController():
             # c would be the hot plate controller, etc. Adding the dummy variable
             # forces the connect to act on the arguments as given, rather than only connecting when clicked() is called.
             m.pos_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
-                                   motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False))
+                                      motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False))
             m.neg_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
-                                   motor_utils.motor_button_response(m, w, c, reverse=True))
+                                      motor_utils.motor_button_response(m, w, c, reverse=True))
             m.move_abs_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
-                                        motor_utils.move_absolute(m, w, c, wait_until_idle=False))
+                                           motor_utils.move_absolute(m, w, c, wait_until_idle=False))
             m.stop_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.stop(m, c))
         w["move_abs_all_btn"].clicked.connect(lambda: \
-                                          motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], wait_until_idle=False))
+                                              motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], wait_until_idle=False))
         w["motor_stop_all_btn"].clicked.connect(lambda: \
-                                             motor_utils.stop_all(self.view.widgets, self.controllers["motors"]))
+                                                motor_utils.stop_all(self.view.widgets, self.controllers["motors"]))
+
+
+        #### Arduino widget - buttons for relays.
+        c = self.controllers["arduino"]
+        q = self.command_queue_dict
+        for r in w["arduino"].relays:
+            r.set_push_btn.clicked.connect(lambda dummy, r=r, w=w, c=c, q=q: \
+                                            arduino_utils.set_button_response(r, w, c, q))
+        w["arduino"].set_all_btn.clicked.connect(lambda dummy, w=w, c=c, q=q: \
+                                                 arduino_utils.set_all_button_response(w, c, q))
 
         ####Hot plate widget
         c = self.controllers["hot_plate"]

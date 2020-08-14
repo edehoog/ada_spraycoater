@@ -4,12 +4,12 @@ int          BUFFER_SIZE       =    200;
 
 void setup() {
   // initialize serial communication at 115200 bits per second:
-    Serial.begin(115200);
-    while(!Serial){;}
+    SerialUSB.begin(115200);
+    while(!SerialUSB){;}
     in_string.reserve(BUFFER_SIZE);
     for(int i=22; i<=30; i++) {
       pinMode(i, OUTPUT);
-      digitalWrite(i, LOW);
+      digitalWrite(i, HIGH);
    }
 }
 
@@ -26,18 +26,21 @@ void loop() {
 
     if (cmd == 's'){ // Set the digital pin output to HIGH.
       numerical_val = strtol( in_string.c_str(), &p_end, 10);
-      Serial.print("Set HIGH: ");
-      Serial.println(numerical_val, DEC);
+      SerialUSB.print("Set HIGH: ");
+      SerialUSB.println(numerical_val, DEC);
       digitalWrite(numerical_val, HIGH);
     }
 
     if (cmd == 'c'){ // Clear the digital pin output to HIGH.
       numerical_val = strtol( in_string.c_str(), &p_end, 10);
-      Serial.print("Set LOW: ");
-      Serial.println(numerical_val, DEC);
+      SerialUSB.print("Set LOW: ");
+      SerialUSB.println(numerical_val, DEC);
       digitalWrite(numerical_val, LOW);
     }
 
+    if (cmd == 'p'){ // Ping
+      SerialUSB.println("Arduino is active and listening.");
+    }
     
     in_string = ""; // Clear the message buffer
     end_input = false; // Reset the flag
@@ -46,8 +49,8 @@ void loop() {
 }
 
 void serial_event() {
-  while (Serial.available()) {
-    char in_char = (char)Serial.read();
+  while (SerialUSB.available()) {
+    char in_char = (char)SerialUSB.read();
     in_string += in_char; // Add the character to the string message.
     if (in_char == '\n') {
       end_input= true; // Flag saying that the message is ready.

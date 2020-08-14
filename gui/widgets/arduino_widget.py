@@ -1,0 +1,74 @@
+from .line_edits import DoubleLineEdit
+from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox, QRadioButton
+from PyQt5.QtGui import QIntValidator, QDoubleValidator
+from PyQt5 import QtCore
+
+class ArduinoWidget(QWidget):
+    def __init__(self, master, num_relays=0, **kwargs) -> None:
+        QWidget.__init__(self, master, **kwargs)
+        self.setFixedHeight(200)
+        self.setFixedWidth(800)
+
+        self.relays = []
+        vbox = QVBoxLayout(self)
+        hbox = QHBoxLayout()
+
+        for i in range(num_relays):
+            relay = RelayWidget(self, i)
+            hbox.addWidget(relay)
+            self.relays.append(relay)
+
+        self.set_all_btn = QPushButton(self, text="Set all")
+        vbox.addLayout(hbox)
+        vbox.addWidget(self.set_all_btn)
+
+class RelayWidget(QWidget):
+    """
+    Controls a single relay. Should come with 2 radio buttons, and a push button to set the value.
+    """
+    def __init__(self, master, id, **kwargs):
+        QWidget.__init__(self, master, **kwargs)
+        self.id = id
+        self.label = QLabel(self, text="Relay {}".format(self.id))
+        s_label = QLabel(self, text="Status: ")
+        self.status_label = QLabel(self, text="")
+        label_box = QHBoxLayout()
+        label_box.addWidget(s_label)
+        label_box.addWidget(self.status_label)
+        self.radio_btns = {}
+
+        self.radio_btns["high"] = QRadioButton(self, text="High")
+        # on_radio_btn = QRadioButton(self, text="High")
+        self.radio_btns["high"].toggled.connect(self.update_checked)
+        self.radio_btns["high"].setChecked(True)
+
+        self.radio_btns["low"] = QRadioButton(self, text="Low")
+        self.radio_btns["low"].toggled.connect(self.update_checked)
+
+        # off_radio_btn = QRadioButton(self, text="Low")
+        # off_radio_btn.toggled.connect(self.update_checked)
+        self.set_push_btn = QPushButton(self, text="Set")
+
+
+        vbox = QVBoxLayout(self)
+        vbox.addWidget(self.label)
+        vbox.addLayout(label_box)
+
+        vbox.addWidget(self.radio_btns["high"])
+        vbox.addWidget(self.radio_btns["low"])
+        vbox.addWidget(self.set_push_btn)
+
+        self.update_status_label()
+
+    def update_checked(self, value):
+        radio_button = self.sender()
+        if radio_button.isChecked():
+            pass
+
+    def get_checked_radio_button(self):
+        for btn in self.radio_btns.values():
+            if btn.isChecked():
+                return btn
+
+    def update_status_label(self):
+        self.status_label.setText(self.get_checked_radio_button().text())

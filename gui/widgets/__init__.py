@@ -4,3 +4,4 @@ from .motor_speed_widget import MotorSpeedWidget
 from .main_widget import MainWidget
 from .line_edits import IntLineEdit, DoubleLineEdit
 from .nidaq_widget import NIDAQWidget
+from .arduino_widget import ArduinoWidget

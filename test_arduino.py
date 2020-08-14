@@ -10,16 +10,21 @@ arduino = serial.Serial("COM8",
                         xonxoff=0,
                         rtscts=0)
 
+arduino.write(str.encode("a\n"))
+message = arduino.read_until(str.encode("\n"))
+print(message)
+time.sleep(0.005)
+
 for _ in range(3):
-    arduino.write(str.encode("c22\n"))
+    arduino.write(str.encode("c23\n"))
 
     message = arduino.read_until(str.encode("\n"))
     print(message)
-    time.sleep(1)
+    time.sleep(0.005)
 
-    arduino.write(str.encode("s22\n"))
+    arduino.write(str.encode("s23\n"))
 
     message = arduino.read_until(str.encode("\n"))
     print(message)
 
-    time.sleep(1)
+    time.sleep(0.005)
