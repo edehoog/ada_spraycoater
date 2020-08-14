@@ -40,7 +40,7 @@ class ArduinoController():
         """
         Sets all relays to HIGH for init, so that relays are off. (Active LOW)
         """
-        int_states = [1]*8
+        int_states = ["1"]*8
         cmd_str = "m["+",".join(int_states)+"]" #m for multiple
         self.arduino.write(str.encode(cmd_str+"\n"))
         message = self.arduino.read_until(str.encode("\n"))
