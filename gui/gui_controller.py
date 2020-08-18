@@ -17,6 +17,7 @@ from motor_controller import MotorController, EmulatedMotorController
 from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from arduino_controller import ArduinoController, EmulatedArduinoController
+from peristaltic_controller import PeristalticController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
@@ -47,6 +48,7 @@ class GUIController():
         self.init_hot_plate()
         self.init_nidaq()
         self.init_arduino()
+        self.init_peristaltic()
         self.init_gui()
         self.map_set_to_get()
         self.create_info_threads()
@@ -139,15 +141,12 @@ class GUIController():
         for set_func, get_func in set_get_pairs:
             set_func(get_func())
 
-    def asdf(self, dummy):
-        print(dummy)
-
     def map_set_to_get(self) -> None:
         """
         Generate mapping between updated GUI elements and info providers
         by their respective setter and getter functions.
         """
-        self.background_update_map = {}
+        self.background_update_map = defaultdict(list)
 
         nidaq_pairs = []
         c = self.controllers["nidaq"]
@@ -176,7 +175,9 @@ class GUIController():
         hot_plate_pairs.append([w.unit_display.setText, c.get_temp_units])
         self.background_update_map["hot_plate"] = hot_plate_pairs
 
-        self.background_update_map["arduino"] = []
+        # self.background_update_map["arduino"] = []
+        #
+        # self.background_update_map["arduino"] = []
 
     def init_nidaq(self) -> None:
         """
@@ -217,6 +218,18 @@ class GUIController():
             print(e)
             print("Continuing using emulated motor controller.")
             self.controllers["motors"] = EmulatedMotorController(num_devices=1, num_axes=5)
+
+    def init_peristaltic(self) -> None:
+        """
+        Start the ISMATEC Reglo ICC peristaltic pump connection
+        """
+        try:
+            self.controllers["peristaltic"] = PeristalticController()
+            self.controllers["peristaltic"].connect("COM4")
+            self.controllers["peristaltic"].setup_init()
+
+        except Exception as e:
+            print(e)
 
     def init_arduino(self) -> None:
         """
