@@ -227,7 +227,7 @@ class GUIController():
             self.controllers["peristaltic"] = PeristalticController()
             self.controllers["peristaltic"].connect("COM4")
             self.controllers["peristaltic"].setup_init()
-
+            self.controllers["peristaltic"].test()
         except Exception as e:
             print(e)
 

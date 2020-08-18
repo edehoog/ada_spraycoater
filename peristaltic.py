@@ -13,14 +13,38 @@ peristaltic = serial.Serial("COM4",
 
 peristaltic.write(str.encode("@1\r"))
 message = peristaltic.read_until(str.encode("\n"))
-# print(message)
+print(message)
+time.sleep(0.5)
 
 peristaltic.write(str.encode("1~0\r"))
+peristaltic.flushInput()
 message = peristaltic.read_until(str.encode("\n"))
-# print(message)
+print(message)
+time.sleep(0.5)
+
+peristaltic.write(str.encode("1S000010\r\n"))
+message = peristaltic.read_until(str.encode("\n"))
+peristaltic.flushInput()
+print(message)
+time.sleep(0.5)
+
+peristaltic.write(str.encode("1S011000\r\n"))
+message = peristaltic.read_until(str.encode("\n"))
+peristaltic.flushInput()
+print(message)
+time.sleep(0.5)
+
 
 peristaltic.write(str.encode("1H\r"))
+peristaltic.flushInput()
 message = peristaltic.read_until(str.encode("\n"))
+print(message)
+
+
+peristaltic.write(str.encode("1xe\r"))
+peristaltic.flushInput()
+message = peristaltic.read_until(str.encode("\n"))
+print(message)
 
 # peristaltic.write(str.encode("1xS\r"))
 # message = peristaltic.read_until(str.encode("\n"))
