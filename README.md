@@ -164,7 +164,7 @@ Give an example
 * NIDAQ change x axis into something more meaningful than Unix epoch time.
 * ~~Peristaltic pump controller for move, stop, speed setting.~~ 
 * Peristaltic pump GUI widget. 
-
+* ~~Change the threaded controller function calls to unpack arguments.~~
 
 ##Just for me:
 List all .py files and print the number of lines of code in each:

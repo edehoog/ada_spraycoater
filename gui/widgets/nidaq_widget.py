@@ -53,8 +53,8 @@ class NIDAQWidget(QWidget):
                 self.p[i].setData(time, val)
                 # print(time, val)
 
-    def set_plot_target(self, args):
-        module, n = args
+    def set_plot_target(self, module, n):
+        # module, n = args
         self.current_plot = module
         self.set_num_plots(n)
 

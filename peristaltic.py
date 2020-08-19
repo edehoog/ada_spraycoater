@@ -1,6 +1,11 @@
 import serial
 import time
 
+def add(a, b, c):
+    print(a, b, c)
+
+add(*["111"])
+
 peristaltic = serial.Serial("COM4",
              baudrate=9600,
              bytesize=serial.EIGHTBITS,

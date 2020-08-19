@@ -53,6 +53,7 @@ class GUIView():
         peristaltic_page = self.widgets["main_widget"].add_tab("Peristaltic")
         self.widgets["peristaltic_page"] = peristaltic_page
         peristaltic_widget = PeristalticWidget(peristaltic_page, num_channels)
+        self.widgets["peristaltic"] = peristaltic_widget
         peristaltic_page.layout = QHBoxLayout(peristaltic_page)
         peristaltic_page.layout.addWidget(peristaltic_widget)
 

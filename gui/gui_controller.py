@@ -23,6 +23,7 @@ from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
 from .tools import nidaq_utils
 from .tools import arduino_utils
+from .tools import peristaltic_utils
 from PyQt5.QtCore import QTimer
 
 class GUIController():
@@ -91,16 +92,16 @@ class GUIController():
                 pass
                 # print("Skipped!")
 
-    def set_queue(self, key, func, arg):
-        """
-        Add a command to be run in the queue, keyed by device.
-
-        Parameters:
-            key - typically the device name. For example: "hot_plate"
-            func - the function to be run
-            arg - arguments to feed to func
-        """
-        self.command_queue_dict[key].append([func, arg])
+    # def set_queue(self, key, func, arg):
+    #     """
+    #     Add a command to be run in the queue, keyed by device.
+    #
+    #     Parameters:
+    #         key - typically the device name. For example: "hot_plate"
+    #         func - the function to be run
+    #         arg - arguments to feed to func
+    #     """
+    #     self.command_queue_dict[key].append([func, arg])
 
     def create_info_threads(self):
         """
@@ -133,7 +134,7 @@ class GUIController():
         #Look through the command queue for this key and perform all queued commands.
         queue = self.command_queue_dict[key]
         for func, arg in queue:
-            func(arg)
+            func(*arg)
         del self.command_queue_dict[key]
 
         #Update all info/data labels in the GUI with most recent info.
@@ -292,6 +293,13 @@ class GUIController():
         w["motor_stop_all_btn"].clicked.connect(lambda: \
                                                 motor_utils.stop_all(self.view.widgets, self.controllers["motors"]))
 
+        #### Ismatec peristaltic pump widget
+        c = self.controllers["peristaltic"]
+        q = self.command_queue_dict
+        # print(w["peristaltic"].channels.values())
+        for channel in w["peristaltic"].channels.values():
+            channel.rate_btn.clicked.connect(lambda dummy, channel=channel, w=w, c=c, q=q: \
+                                             peristaltic_utils.set_rate_button_response(channel, w, c, q))
 
         #### Arduino widget - buttons for relays.
         c = self.controllers["arduino"]

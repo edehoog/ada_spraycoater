@@ -1,13 +1,15 @@
-def set_queue(q, key, func, arg):
-    """
-    Add a command to be run in the queue, keyed by device.
+from .common_utils import set_queue
 
-    Parameters:
-        key - typically the device name. For example: "hot_plate"
-        func - the function to be run
-        arg - arguments to feed to func
-    """
-    q[key].append([func, arg])
+# def set_queue(q, key, func, arg):
+#     """
+#     Add a command to be run in the queue, keyed by device.
+#
+#     Parameters:
+#         key - typically the device name. For example: "hot_plate"
+#         func - the function to be run
+#         arg - arguments to feed to func
+#     """
+#     q[key].append([func, arg])
 
 
 def set_unit_hot_plate(w, c, q) -> None:
@@ -17,18 +19,18 @@ def set_unit_hot_plate(w, c, q) -> None:
     set_queue(q=q,
               key="hot_plate",
               func=c.set_temp_units,
-              arg=unit[0])
+              arg=[unit[0]])
 
 def set_target_temp(w, c, q, temp=None) -> None:
     if temp is None:
         temp = w["hot_plate"].set_target_temp_le.text()
     elif temp == "":
         temp = 0
-    temp = str(temp).zfill(3) #hot plate takes max 3 digit temp
+    temp = str(temp).zfill(3) #hot plate takes 3 digit temp
     set_queue(q=q,
               key="hot_plate",
               func=c.set_target_temperature,
-              arg=temp)
+              arg=[temp])
 
 def set_target_ramp(w, c, q) -> None:
     ramp = w["hot_plate"].set_target_ramp_le.text()
@@ -38,7 +40,7 @@ def set_target_ramp(w, c, q) -> None:
     set_queue(q=q,
               key="hot_plate",
               func=c.set_target_ramp,
-              arg=ramp)
+              arg=[ramp])
 
 def set_timer(w, c, q, time=None) -> None:
     if time is None:
@@ -50,7 +52,7 @@ def set_timer(w, c, q, time=None) -> None:
         set_queue(q=q,
                   key="hot_plate",
                   func=c.set_timer,
-                  arg=time)
+                  arg=[time])
     else:
         print("Time must be in format HHMMSS, SS < 60.")
 
