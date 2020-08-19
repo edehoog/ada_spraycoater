@@ -306,6 +306,12 @@ class GUIController():
                                               peristaltic_utils.stop_button_response(channel, c, q))
             channel.direction_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
                                               peristaltic_utils.direction_button_response(channel, c, q))
+            channel.direction_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                              peristaltic_utils.direction_button_response(channel, c, q))
+        w["peristaltic"].start_all_btn.clicked.connect(lambda dummy, c=c, q=q: \
+                                          peristaltic_utils.start_all_button_response(c, q))
+        w["peristaltic"].stop_all_btn.clicked.connect(lambda dummy, c=c, q=q: \
+                                          peristaltic_utils.stop_all_button_response(c, q))
 
         #### Arduino widget - buttons for relays.
         c = self.controllers["arduino"]

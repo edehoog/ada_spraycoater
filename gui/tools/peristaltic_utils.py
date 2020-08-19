@@ -28,3 +28,9 @@ def stop_button_response(channel, c, q):
 
 def direction_button_response(channel, c, q):
     set_queue(q, key, c.set_channel_direction, [channel.id, channel.is_clockwise()])
+
+def start_all_button_response(c, q):
+    set_queue(q, key, c.start_all, [])
+
+def stop_all_button_response(c, q):
+    set_queue(q, key, c.stop_all, [])
