@@ -5,6 +5,7 @@ from PyQt5 import QtCore
 
 flow_rate_units = ["rpm", "uL/min", "mL/min", "L/min"]
 volume_units = ["uL", "mL", "L"]
+direction_bool_map = {"Clockwise": True, "Counter-clockwise": False}
 
 class PeristalticWidget(QWidget):
     def __init__(self, master, num_channels, **kwargs):
@@ -28,15 +29,29 @@ class ChannelWidget(QWidget):
         self.rate_le = DoubleLineEdit(self)
         self.rate_units_combo_box = QComboBox(self)
         self.rate_units_combo_box.addItems(flow_rate_units)
+        self.rate_btn = QPushButton(self, text="Set")
 
         rate_hbox = QHBoxLayout()
         rate_hbox.addWidget(rate_label)
         rate_hbox.addWidget(self.rate_le)
         rate_hbox.addWidget(self.rate_units_combo_box)
+        rate_hbox.addWidget(self.rate_btn)
 
+        self.start_btn = QPushButton(self, text="Start")
+        self.stop_btn = QPushButton(self, text="Stop")
 
+        self.direction_combo_box = QComboBox(self)
+        self.direction_combo_box.addItems(direction_bool_map.keys())
+        self.direction_btn = QPushButton(self, text="Set")
+
+        direction_hbox = QHBoxLayout()
+        direction_hbox.addWidget(self.direction_combo_box)
+        direction_hbox.addWidget(self.direction_btn)
 
         self.layout = QVBoxLayout(self)
         self.layout.addWidget(label)
         self.layout.addLayout(rate_hbox)
+        self.layout.addWidget(self.start_btn)
+        self.layout.addWidget(self.stop_btn)
+        self.layout.addLayout(direction_hbox)
 
