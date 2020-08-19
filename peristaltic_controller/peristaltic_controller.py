@@ -1,5 +1,6 @@
 import serial
 import time
+from gui.tools.dicts_lists import reglo_icc_mode_map
 
 class PeristalticController():
     def __init__(self):
@@ -91,22 +92,23 @@ class PeristalticController():
             message = self.send_command("{}K".format(channel), **kwargs)
         return message
 
-    def set_channel_mode(self, channel=1, mode="rpm", **kwargs):
+    def set_channel_mode(self, channel=1, mode="RPM", **kwargs):
         self.settings["mode"][channel] = mode
-        if mode == "rpm":
-            message = self.send_command("{}L".format(channel), **kwargs)
-        elif mode == "flow_rate":
-            message = self.send_command("{}M".format(channel), **kwargs)
-        elif mode == "volume_at_rate":
-            message = self.send_command("{}O".format(channel), **kwargs)
-        elif mode == "volume_over_time":
-            message = self.send_command("{}G".format(channel), **kwargs)
-        elif mode == "volume_pause":
-            message = self.send_command("{}Q".format(channel), **kwargs)
-        elif mode == "time":
-            message = self.send_command("{}N".format(channel), **kwargs)
-        elif mode == "time_pause":
-            message = self.send_command("{}P".format(channel), **kwargs)
+        message = self.send_command("{}{}".format(channel, reglo_icc_mode_map[mode]), **kwargs)
+        # if mode == "rpm":
+        #     message = self.send_command("{}L".format(channel), **kwargs)
+        # elif mode == "flow_rate":
+        #     message = self.send_command("{}M".format(channel), **kwargs)
+        # elif mode == "volume_at_rate":
+        #     message = self.send_command("{}O".format(channel), **kwargs)
+        # elif mode == "volume_over_time":
+        #     message = self.send_command("{}G".format(channel), **kwargs)
+        # elif mode == "volume_pause":
+        #     message = self.send_command("{}Q".format(channel), **kwargs)
+        # elif mode == "time":
+        #     message = self.send_command("{}N".format(channel), **kwargs)
+        # elif mode == "time_pause":
+        #     message = self.send_command("{}P".format(channel), **kwargs)
         return message
 
     def set_channel_addressing(self, individual=False, **kwargs):

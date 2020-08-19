@@ -17,7 +17,7 @@ reglo_icc_mode_map = {"RPM" : "L",
 reglo_icc_direction_bool_map = {"Clockwise": True, "Counter-clockwise": False}
 reglo_icc_volume_units = ["uL", "mL", "L"]
 reglo_icc_flow_rate_units = ["rpm", "uL/min", "mL/min", "L/min"]
-reglo_icc_flow_rate_units = ["seconds", "minutes"]
+reglo_icc_time_units = ["seconds", "minutes", "hours"]
 
 #Hot plate
 hot_plate_temp_units = ["Celcius", "Fahrenheit"]

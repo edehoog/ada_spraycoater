@@ -6,7 +6,8 @@ from PyQt5 import QtCore
 from gui.tools.dicts_lists import reglo_icc_mode_map, \
                             reglo_icc_direction_bool_map, \
                             reglo_icc_volume_units, \
-                            reglo_icc_flow_rate_units
+                            reglo_icc_flow_rate_units, \
+                            reglo_icc_time_units
 
 class PeristalticWidget(QWidget):
     def __init__(self, master, num_channels, **kwargs):
@@ -40,13 +41,13 @@ class ChannelWidget(QWidget):
         label = QLabel(self, text="Channel {}:".format(self.id))
 
         mode_label = QLabel(self, text="Mode: ")
-        self.mode_units_combo_box = QComboBox(self)
-        self.mode_units_combo_box.addItems(reglo_icc_mode_map.keys())
+        self.mode_combo_box = QComboBox(self)
+        self.mode_combo_box.addItems(reglo_icc_mode_map.keys())
         self.mode_btn = QPushButton(self, text="Set")
 
         mode_hbox = QHBoxLayout()
         mode_hbox.addWidget(mode_label)
-        mode_hbox.addWidget(self.mode_units_combo_box)
+        mode_hbox.addWidget(self.mode_combo_box)
         mode_hbox.addWidget(self.mode_btn)
 
         # Rate related items
@@ -89,10 +90,13 @@ class ChannelWidget(QWidget):
         time_label = QLabel(self, text="Time: ")
         self.time_le = DoubleLineEdit(self)
         self.time_btn = QPushButton(self, text="Set")
+        self.time_combo_box = QComboBox(self)
+        self.time_combo_box.addItems(reglo_icc_time_units)
 
         time_hbox = QHBoxLayout()
         time_hbox.addWidget(time_label)
         time_hbox.addWidget(self.time_le)
+        time_hbox.addWidget(self.time_combo_box)
         time_hbox.addWidget(self.time_btn)
 
         self.layout = QVBoxLayout(self)

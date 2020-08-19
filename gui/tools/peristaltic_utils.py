@@ -34,3 +34,6 @@ def start_all_button_response(c, q):
 
 def stop_all_button_response(c, q):
     set_queue(q, key, c.stop_all, [])
+
+def mode_button_response(channel, c, q):
+    set_queue(q, key, c.set_channel_mode, [channel.id, channel.mode_combo_box.currentText()])

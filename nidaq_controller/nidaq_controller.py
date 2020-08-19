@@ -1,5 +1,3 @@
-# from nidaq import system
-# import nidaqmx.system
 import nidaqmx
 from nidaqmx import Task
 from collections import defaultdict

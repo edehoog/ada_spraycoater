@@ -297,7 +297,6 @@ class GUIController():
         #### Ismatec peristaltic pump widget
         c = self.controllers["peristaltic"]
         q = self.command_queue_dict
-        # print(w["peristaltic"].channels.values())
         for channel in w["peristaltic"].channels.values():
             channel.rate_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
                                              peristaltic_utils.set_rate_button_response(channel, c, q))
@@ -309,6 +308,8 @@ class GUIController():
                                               peristaltic_utils.direction_button_response(channel, c, q))
             channel.direction_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
                                               peristaltic_utils.direction_button_response(channel, c, q))
+            channel.mode_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                             peristaltic_utils.mode_button_response(channel, c, q))
         w["peristaltic"].start_all_btn.clicked.connect(lambda dummy, c=c, q=q: \
                                           peristaltic_utils.start_all_button_response(c, q))
         w["peristaltic"].stop_all_btn.clicked.connect(lambda dummy, c=c, q=q: \
