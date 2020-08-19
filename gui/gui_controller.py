@@ -226,7 +226,8 @@ class GUIController():
         """
         try:
             self.controllers["peristaltic"] = PeristalticController()
-            self.controllers["peristaltic"].connect("COM4")
+            # self.controllers["peristaltic"].connect("COM4")
+            self.controllers["peristaltic"].connect("/dev/ttyUSB0")
             self.controllers["peristaltic"].setup_init()
         except Exception as e:
             print(e)

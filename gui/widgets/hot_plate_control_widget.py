@@ -3,6 +3,8 @@ from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QCom
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 
+from gui.tools.dicts_lists import hot_plate_temp_units
+
 class HotPlateControlWidget(QWidget):
     def __init__(self, master, **kwargs) -> None:
         QWidget.__init__(self, master, **kwargs)
@@ -82,7 +84,8 @@ class HotPlateControlWidget(QWidget):
 
         set_unit_label = QLabel(control_holder, text="Set units: ")
         self.unit_combo_box = QComboBox()
-        self.unit_combo_box.addItems(["Celcius", "Fahrenheit"])
+        # self.unit_combo_box.addItems(["Celcius", "Fahrenheit"])
+        self.unit_combo_box.addItems(hot_plate_temp_units)
         self.set_unit_btn = QPushButton(control_holder, text="Set")
         unit_box = QHBoxLayout()
         unit_box.addWidget(set_unit_label)

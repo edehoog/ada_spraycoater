@@ -10,11 +10,15 @@ class PeristalticController():
         direction = {}
         moving = {}
         rpm = {}
+        mode = {}
+        volume = {}
+        time = {}
         for i in range(1, self.settings["num_channels"]+1):
             mode[i] = "rpm"
             direction[i] = "cw"
             moving[i] = False
             rpm[i] = 0.1
+            mode[i] = "RPM"
         self.settings["mode"] = mode
         self.settings["direction"] = direction
         self.settings["moving"] = moving
