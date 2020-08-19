@@ -148,7 +148,7 @@ class PeristalticController():
         Therefore, we will bound the RPM settings within this range.
         """
         rpm = min(100, max(rpm, 0.1)) # At this point rpm is bounded between 0.1 and 100.
-        rpm_str = str(rpm*100).zfill(6) #Now, format it in units of cRPM (centi-revolutions-per-minute) and width 6.
+        rpm_str = str(int(rpm*100)).zfill(6) #Now, format it in units of cRPM (centi-revolutions-per-minute) and width 6.
         message = self.send_command("{}S{}".format(channel, rpm_str))
         self.settings["rpm"] = rpm
         return message

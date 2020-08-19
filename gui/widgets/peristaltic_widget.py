@@ -55,3 +55,5 @@ class ChannelWidget(QWidget):
         self.layout.addWidget(self.stop_btn)
         self.layout.addLayout(direction_hbox)
 
+    def is_clockwise(self):
+        return direction_bool_map[self.direction_combo_box.currentText()]

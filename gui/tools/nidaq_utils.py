@@ -11,12 +11,13 @@ from .common_utils import set_queue
 #     """
 #     q[key].append([func, arg])
 
+key = "nidaq"
 
 def set_plot_data_length(w, c, q) -> None:
     module = w["nidaq_plot_combo_box"].currentText()
     #Hot plate takes the "C" or "F" to change units.
     #Use the first letter of the chosen option
     set_queue(q=q,
-              key="nidaq",
-              func=w["nidaq"].set_plot_target,
+              key=key,
+              func=w[key].set_plot_target,
               arg=[module, len(c.saved_data[module]["measurement"])])

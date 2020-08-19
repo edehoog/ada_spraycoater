@@ -298,8 +298,14 @@ class GUIController():
         q = self.command_queue_dict
         # print(w["peristaltic"].channels.values())
         for channel in w["peristaltic"].channels.values():
-            channel.rate_btn.clicked.connect(lambda dummy, channel=channel, w=w, c=c, q=q: \
-                                             peristaltic_utils.set_rate_button_response(channel, w, c, q))
+            channel.rate_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                             peristaltic_utils.set_rate_button_response(channel, c, q))
+            channel.start_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                              peristaltic_utils.start_button_response(channel, c, q))
+            channel.stop_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                              peristaltic_utils.stop_button_response(channel, c, q))
+            channel.direction_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                              peristaltic_utils.direction_button_response(channel, c, q))
 
         #### Arduino widget - buttons for relays.
         c = self.controllers["arduino"]

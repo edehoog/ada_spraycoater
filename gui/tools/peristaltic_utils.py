@@ -11,9 +11,20 @@ from .common_utils import set_queue
 #     """
 #     q[key].append([func, arg])
 
-def set_rate_button_response(channel, w, c, q):
+key = "peristaltic"
+
+def set_rate_button_response(channel, c, q):
     """
     Need to set the channel and direction.
+    def set_rpm(self, channel=1, rpm=0.1, **kwargs):
     """
+    set_queue(q, key, c.set_rpm, [channel.id, float(channel.rate_le.text())])
 
-    pass
+def start_button_response(channel, c, q):
+    set_queue(q, key, c.start, [channel.id])
+
+def stop_button_response(channel, c, q):
+    set_queue(q, key, c.stop, [channel.id])
+
+def direction_button_response(channel, c, q):
+    set_queue(q, key, c.set_channel_direction, [channel.id, channel.is_clockwise()])
