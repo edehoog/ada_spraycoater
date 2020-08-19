@@ -154,11 +154,16 @@ Give an example
 * ~~Hot plate integration.~~
 * ~~Threaded serial communication to not hold the GUI for extended periods of time.~~
 * ~~Add in positional tracking to the GUI.~~
+* Condense motor and speed pages into one page.
 * Before starting main GUI, ask user to match the controllers to their respective serial ports.
 * ~~Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.~~
 * Move save/load to menubar options.
 * ~~NIDAQ data measurement prototype.~~
-* NIDAQ integration into GUI.
+* ~~NIDAQ integration into GUI.~~
+* ~~NIDAQ continuous data measurement.~~
+* NIDAQ change x axis into something more meaningful than Unix epoch time.
+* ~~Peristaltic pump controller for move, stop, speed setting.~~ 
+* Peristaltic pump GUI widget. 
 
 
 ##Just for me:

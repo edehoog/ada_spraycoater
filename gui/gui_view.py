@@ -1,6 +1,7 @@
 from .widgets import MotorControlWidget, \
                      MotorSpeedWidget, HotPlateControlWidget, \
-                     NIDAQWidget, ArduinoWidget
+                     NIDAQWidget, ArduinoWidget, \
+                     PeristalticWidget
 
 from .widgets import MainWidget
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
@@ -11,7 +12,9 @@ class GUIView():
     Class that handles all of the visuals and grid placements of widgets
     for the GUI.
     """
-    def __init__(self, master=None, num_motors=0, num_relays=0, units={}) -> None:
+    # def __init__(self, master=None, num_motors=0, num_relays=0, units={}) -> None:
+    def __init__(self, master=None, units={}, **kwargs) -> None:
+
         """
         Initialise the GUI, and make sure that the widgets are spaced and
         laid out properly.
@@ -20,6 +23,7 @@ class GUIView():
             master - Parent widget.
             units - dictionary of units to populate units OptionMenu.
         """
+
         self.master = master
         self.units = units
 
@@ -29,13 +33,28 @@ class GUIView():
         master.setCentralWidget(main_widget)
         self.widgets["main_widget"] = main_widget
 
+        num_motors = kwargs.get("num_motors", 0)
         self.create_motion_page(num_motors)
         self.create_speed_config_page(num_motors)
+
         self.create_hot_plate_page()
+
         self.create_nidaq_page()
+
+        num_relays = kwargs.get("num_relays", 0)
         self.create_arduino_page(num_relays) # 8 relays so far.
 
+        num_peristaltic_channels = kwargs.get("num_peristaltic_channels", 0)
+        self.create_peristaltic_page(num_peristaltic_channels)
+
         master.adjustSize()
+
+    def create_peristaltic_page(self, num_channels):
+        peristaltic_page = self.widgets["main_widget"].add_tab("Peristaltic")
+        self.widgets["peristaltic_page"] = peristaltic_page
+        peristaltic_widget = PeristalticWidget(peristaltic_page, num_channels)
+        peristaltic_page.layout = QHBoxLayout(peristaltic_page)
+        peristaltic_page.layout.addWidget(peristaltic_widget)
 
     def create_arduino_page(self, num_relays):
         arduino_page = self.widgets["main_widget"].add_tab("Arduino")
@@ -45,7 +64,6 @@ class GUIView():
         arduino_page.layout = QHBoxLayout(arduino_page)
         arduino_page.layout.addWidget(arduino_widget)
 
-
     def create_nidaq_page(self):
         nidaq_page = self.widgets["main_widget"].add_tab("NIDAQ")
         self.widgets["nidaq_page"] = nidaq_page
@@ -54,7 +72,6 @@ class GUIView():
         nidaq_page.layout = QVBoxLayout(nidaq_page)
         nidaq_page.layout.addWidget(nidaq_widget)
         self.widgets["nidaq_plot_combo_box"] = nidaq_widget.plot_combo_box
-
 
     def create_motion_page(self, num_motors):
         motor_page = self.widgets["main_widget"].add_tab("Motors")

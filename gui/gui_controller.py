@@ -227,7 +227,6 @@ class GUIController():
             self.controllers["peristaltic"] = PeristalticController()
             self.controllers["peristaltic"].connect("COM4")
             self.controllers["peristaltic"].setup_init()
-            self.controllers["peristaltic"].test()
         except Exception as e:
             print(e)
 
@@ -254,6 +253,7 @@ class GUIController():
         self.view = GUIView(self.master,
                             num_motors=self.controllers["motors"].get_num_axes(),
                             num_relays=8,
+                            num_peristaltic_channels=4,
                             units=motor_utils.length_units
                             )
         self.set_gui_btn_commands()
