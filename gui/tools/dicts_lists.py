@@ -22,6 +22,10 @@ reglo_icc_volume_to_ml_conversion_map= {"uL": 0.001,
                                         }
 reglo_icc_flow_rate_units = ["rpm", "uL/min", "mL/min", "L/min"]
 reglo_icc_time_units = ["seconds", "minutes", "hours"]
+reglo_icc_time_to_seconds_conversion_map = {"seconds": 1,
+                                            "minutes": 60,
+                                            "hours": 3600
+                                            }
 
 #Hot plate
 hot_plate_temp_units = ["Celcius", "Fahrenheit"]

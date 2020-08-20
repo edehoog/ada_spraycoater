@@ -7,7 +7,8 @@ from gui.tools.dicts_lists import reglo_icc_mode_map, \
                             reglo_icc_direction_bool_map, \
                             reglo_icc_volume_units, \
                             reglo_icc_flow_rate_units, \
-                            reglo_icc_time_units
+                            reglo_icc_time_units, \
+                            reglo_icc_time_to_seconds_conversion_map
 
 class PeristalticWidget(QWidget):
     def __init__(self, master, num_channels, **kwargs):
@@ -33,17 +34,113 @@ class PeristalticWidget(QWidget):
         self.layout.addLayout(channel_box)
         self.layout.addLayout(global_hbox)
 
+    def update_mode(self, mode_list):
+        for i, channel in enumerate(self.channels.values()):
+            channel.mode_display.setText(str(mode_list[i]))
+
+    def update_rpm(self, rpm_list):
+        for i, channel in enumerate(self.channels.values()):
+            channel.rpm_display.setText(str(rpm_list[i]))
+
+    def update_direction(self, direction_list):
+        for i, channel in enumerate(self.channels.values()):
+            channel.direction_display.setText(str(direction_list[i]))
+
+    def update_volume(self, volume_list):
+        for i, channel in enumerate(self.channels.values()):
+            channel.volume_display.setText(str(volume_list[i]))
+
+    def update_time(self, time_list):
+        for i, channel in enumerate(self.channels.values()):
+            channel.time_display.setText(str(time_list[i]))
+
+    def update_pause(self, pause_list):
+        for i, channel in enumerate(self.channels.values()):
+            channel.pause_display.setText(str(pause_list[i]))
+
+    def update_cycles(self, cycles_list):
+        for i, channel in enumerate(self.channels.values()):
+            channel.cycles_display.setText(str(cycles_list[i]))
+
+
+    # def update_running(self, running_status_list):
+    #     for i, channel in enumerate(self.channels.values()):
+    #         channel.running_display.setText(str(running_status_list[i]))
+
+    def dummy(self, arg):
+        """
+        Dummy function, in case one of the getter/setters need something
+        """
+        pass
+
+    def set_all(self, *args):
+        for channel in self.channels.values():
+            for button in channel.settings_buttons:
+                button.click()
+
+
 class ChannelWidget(QWidget):
     def __init__(self, master, id=0, **kwargs):
         QWidget.__init__(self, master, **kwargs)
         self.id = id
+        self.settings_buttons = []
 
         label = QLabel(self, text="Channel {}:".format(self.id))
+
+        mode_display_label = QLabel(self, text="Mode: ")
+        self.mode_display = QLabel(self)
+
+        mode_display_hbox = QHBoxLayout()
+        mode_display_hbox.addWidget(mode_display_label)
+        mode_display_hbox.addWidget(self.mode_display)
+
+        rpm_display_label = QLabel(self, text="RPM: ")
+        self.rpm_display = QLabel(self)
+
+        rpm_display_hbox = QHBoxLayout()
+        rpm_display_hbox.addWidget(rpm_display_label)
+        rpm_display_hbox.addWidget(self.rpm_display)
+
+        direction_display_label = QLabel(self, text="Direction: ")
+        self.direction_display = QLabel(self)
+
+        direction_display_hbox = QHBoxLayout()
+        direction_display_hbox.addWidget(direction_display_label)
+        direction_display_hbox.addWidget(self.direction_display)
+
+        volume_display_label = QLabel(self, text="Volume (mL): ")
+        self.volume_display = QLabel(self)
+
+        volume_display_hbox = QHBoxLayout()
+        volume_display_hbox.addWidget(volume_display_label)
+        volume_display_hbox.addWidget(self.volume_display)
+
+        time_display_label = QLabel(self, text="Time: ")
+        self.time_display = QLabel(self)
+
+        time_display_hbox = QHBoxLayout()
+        time_display_hbox.addWidget(time_display_label)
+        time_display_hbox.addWidget(self.time_display)
+
+        pause_display_label = QLabel(self, text="Pause: ")
+        self.pause_display = QLabel(self)
+
+        pause_display_hbox = QHBoxLayout()
+        pause_display_hbox.addWidget(pause_display_label)
+        pause_display_hbox.addWidget(self.pause_display)
+
+        cycles_display_label = QLabel(self, text="Cycles: ")
+        self.cycles_display = QLabel(self)
+
+        cycles_display_hbox = QHBoxLayout()
+        cycles_display_hbox.addWidget(cycles_display_label)
+        cycles_display_hbox.addWidget(self.cycles_display)
 
         mode_label = QLabel(self, text="Mode: ")
         self.mode_combo_box = QComboBox(self)
         self.mode_combo_box.addItems(reglo_icc_mode_map.keys())
         self.mode_btn = QPushButton(self, text="Set")
+        self.settings_buttons.append(self.mode_btn)
 
         mode_hbox = QHBoxLayout()
         mode_hbox.addWidget(mode_label)
@@ -56,6 +153,7 @@ class ChannelWidget(QWidget):
         self.rate_units_combo_box = QComboBox(self)
         self.rate_units_combo_box.addItems(reglo_icc_flow_rate_units)
         self.rate_btn = QPushButton(self, text="Set")
+        self.settings_buttons.append(self.rate_btn)
 
         rate_hbox = QHBoxLayout()
         rate_hbox.addWidget(rate_label)
@@ -70,6 +168,7 @@ class ChannelWidget(QWidget):
         self.direction_combo_box = QComboBox(self)
         self.direction_combo_box.addItems(reglo_icc_direction_bool_map.keys())
         self.direction_btn = QPushButton(self, text="Set")
+        self.settings_buttons.append(self.direction_btn)
 
         direction_hbox = QHBoxLayout()
         direction_hbox.addWidget(self.direction_combo_box)
@@ -80,6 +179,7 @@ class ChannelWidget(QWidget):
         self.volume_combo_box = QComboBox(self)
         self.volume_combo_box.addItems(reglo_icc_volume_units)
         self.volume_btn = QPushButton(self, text="Set")
+        self.settings_buttons.append(self.volume_btn)
 
         volume_hbox = QHBoxLayout()
         volume_hbox.addWidget(volume_label)
@@ -92,6 +192,7 @@ class ChannelWidget(QWidget):
         self.time_btn = QPushButton(self, text="Set")
         self.time_combo_box = QComboBox(self)
         self.time_combo_box.addItems(reglo_icc_time_units)
+        self.settings_buttons.append(self.time_btn)
 
         time_hbox = QHBoxLayout()
         time_hbox.addWidget(time_label)
@@ -99,8 +200,39 @@ class ChannelWidget(QWidget):
         time_hbox.addWidget(self.time_combo_box)
         time_hbox.addWidget(self.time_btn)
 
+        pause_label = QLabel(self, text="Pause: ")
+        self.pause_le = DoubleLineEdit(self)
+        self.pause_btn = QPushButton(self, text="Set")
+        self.pause_combo_box = QComboBox(self)
+        self.pause_combo_box.addItems(reglo_icc_time_units)
+        self.settings_buttons.append(self.pause_btn)
+
+        pause_hbox = QHBoxLayout()
+        pause_hbox.addWidget(pause_label)
+        pause_hbox.addWidget(self.pause_le)
+        pause_hbox.addWidget(self.pause_combo_box)
+        pause_hbox.addWidget(self.pause_btn)
+
+        cycles_label = QLabel(self, text="Cycles: ")
+        self.cycles_le = DoubleLineEdit(self)
+        self.cycles_btn = QPushButton(self, text="Set")
+        self.settings_buttons.append(self.cycles_btn)
+
+        cycles_hbox = QHBoxLayout()
+        cycles_hbox.addWidget(cycles_label)
+        cycles_hbox.addWidget(self.cycles_le)
+        cycles_hbox.addWidget(self.cycles_btn)
+
         self.layout = QVBoxLayout(self)
         self.layout.addWidget(label)
+        # self.layout.addLayout(running_hbox)
+        self.layout.addLayout(mode_display_hbox)
+        self.layout.addLayout(rpm_display_hbox)
+        self.layout.addLayout(direction_display_hbox)
+        self.layout.addLayout(volume_display_hbox)
+        self.layout.addLayout(time_display_hbox)
+        self.layout.addLayout(pause_display_hbox)
+        self.layout.addLayout(cycles_display_hbox)
         self.layout.addLayout(mode_hbox)
         self.layout.addLayout(rate_hbox)
         self.layout.addWidget(self.start_btn)
@@ -108,6 +240,8 @@ class ChannelWidget(QWidget):
         self.layout.addLayout(direction_hbox)
         self.layout.addLayout(volume_hbox)
         self.layout.addLayout(time_hbox)
+        self.layout.addLayout(pause_hbox)
+        self.layout.addLayout(cycles_hbox)
 
     def is_clockwise(self):
         return reglo_icc_direction_bool_map[self.direction_combo_box.currentText()]

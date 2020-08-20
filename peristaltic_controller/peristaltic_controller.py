@@ -3,8 +3,8 @@ import time
 from decimal import Decimal
 
 from gui.tools.dicts_lists import reglo_icc_mode_map, \
-                                  reglo_icc_volume_to_ml_conversion_map
-
+                                  reglo_icc_volume_to_ml_conversion_map, \
+                                  reglo_icc_time_to_seconds_conversion_map
 
 def fexp(number):
     """
@@ -24,22 +24,28 @@ class PeristalticController():
         self.settings = {}
         self.settings["num_channels"] = 4
         self.settings["channel_addressing"] = False
-        mode = {}
         direction = {}
-        moving = {}
         rpm = {}
         mode = {}
         volume = {}
         time = {}
+        pause = {}
+        cycles = {}
         for i in range(1, self.settings["num_channels"]+1):
-            mode[i] = "rpm"
-            direction[i] = "cw"
-            moving[i] = False
+            direction[i] = "Clockwise"
             rpm[i] = 0.1
             mode[i] = "RPM"
+            time[i] = 1 # seconds
+            volume[i] = 1 # mL
+            pause[i] = 1 #seconds
+            cycles[i] = 1
         self.settings["mode"] = mode
         self.settings["direction"] = direction
-        self.settings["moving"] = moving
+        self.settings["rpm"] = rpm
+        self.settings["volume"] = volume
+        self.settings["time"] = time
+        self.settings["pause"] = pause
+        self.settings["cycles"] = cycles
 
     def __del__(self):
         if self.connection:
@@ -102,10 +108,10 @@ class PeristalticController():
     def set_channel_direction(self, channel=1, clockwise=True, **kwargs):
         """ Set the specified channel to cw motion if clockwise is True, ccw otherwise. """
         if clockwise:
-            self.settings["direction"] = "cw"
+            self.settings["direction"][channel] = "Clockwise"
             message = self.send_command("{}J".format(channel), **kwargs)
         else:
-            self.settings["direction"] = "ccw"
+            self.settings["direction"][channel] = "Counter-clockwise"
             message = self.send_command("{}K".format(channel), **kwargs)
         return message
 
@@ -133,7 +139,6 @@ class PeristalticController():
         return message
 
     def stop(self, channel=1, **kwargs):
-        self.settings["moving"][channel] = False
         message = self.send_command("{}I".format(channel), **kwargs)
         return message
 
@@ -142,7 +147,6 @@ class PeristalticController():
             self.stop(channel=i, **kwargs)
 
     def start(self, channel=1, **kwargs):
-        self.settings["moving"][channel] = True
         message = self.send_command("{}H".format(channel), **kwargs)
         return message
 
@@ -159,12 +163,14 @@ class PeristalticController():
         rpm = min(100, max(rpm, 0.1)) # At this point rpm is bounded between 0.1 and 100.
         rpm_str = str(int(rpm*100)).zfill(6) #Now, format it in units of cRPM (centi-revolutions-per-minute) and width 6.
         message = self.send_command("{}S{}".format(channel, rpm_str))
-        self.settings["rpm"] = rpm
+        # message = self.send_command("{}xf{}".format(channel, rpm_str))
+        self.settings["rpm"][channel] = rpm
         return message
 
     def set_channel_volume(self, channel=1, volume=1, unit="mL"):
         #convert volume to mL
         volume_ml = volume * reglo_icc_volume_to_ml_conversion_map[unit]
+        self.settings["volume"][channel] = volume_ml
         #get mantissa and strip decimal place.
         volume_man_str = str(fman(volume_ml)).replace(".", "")
         #take only the first 4 digits of mantissa, fill with 0 if not long enough.
@@ -174,6 +180,73 @@ class PeristalticController():
             volume_exp_sign = "+"
         else:
             volume_exp_sign = "-"
-        print(volume_man_str, volume_exp_sign, volume_exp_str)
+        # print(volume_man_str, volume_exp_sign, volume_exp_str)
         message = self.send_command("{}v{}{}{}".format(channel, volume_man_str, volume_exp_sign, volume_exp_str), response_type="data")
         return message
+
+    def set_channel_time(self, channel=1, time=1, unit="seconds"):
+        #convert time to seconds.
+        time_in_seconds = time * reglo_icc_time_to_seconds_conversion_map[unit]
+        self.settings["time"][channel] = time_in_seconds
+        time_in_deciseconds = time_in_seconds*10
+        #bound time between 0 and 35,964,000
+        time_in_deciseconds = int(min(35964000, max(time_in_deciseconds, 0)))
+        time_str = str(time_in_deciseconds).zfill(8)
+        message = self.send_command("{}xT{}".format(channel, time_str))
+        return message
+
+    def set_channel_pause(self, channel=1, time=1, unit="seconds"):
+        #convert time to seconds.
+        time_in_seconds = time * reglo_icc_time_to_seconds_conversion_map[unit]
+        self.settings["pause"][channel] = time_in_seconds
+        time_in_deciseconds = time_in_seconds*10
+        #bound time between 0 and 35,964,000
+        time_in_deciseconds = int(min(35964000, max(time_in_deciseconds, 0)))
+        time_str = str(time_in_deciseconds).zfill(8)
+        message = self.send_command("{}xP{}".format(channel, time_str))
+        return message
+
+    def set_channel_cycles(self, channel=1, cycles=1):
+        cycles = int(min(9999, max(cycles, 0)))
+        self.settings["cycles"][channel] = cycles
+        cycles_str = str(cycles).zfill(4)
+        message = self.send_command("{}\"{}".format(channel, cycles_str))
+        return message
+
+    def get_mode_settings(self):
+        return list(self.settings["mode"].values())
+
+    def get_rpm_settings(self):
+        return list(self.settings["rpm"].values())
+
+    def get_direction_settings(self):
+        return list(self.settings["direction"].values())
+
+    def get_volume_settings(self):
+        return list(self.settings["volume"].values())
+
+    def get_time_settings(self):
+        return list(self.settings["time"].values())
+
+    def get_pause_settings(self):
+        return list(self.settings["pause"].values())
+
+    def get_cycles_settings(self):
+        return list(self.settings["cycles"].values())
+
+    # The pump is only able to determine if ANY of the channels are running
+    # and is unable to determine if any channel is operating indepedently.
+    # Therefore, the below is_channel_running methods are useless.
+
+    # def is_channel_running(self, channel=1):
+    #     message = self.send_command("{}E".format(channel))
+    #     if message == "+":
+    #         return True
+    #     else:
+    #         return False
+    #
+    # def is_channel_running_all(self):
+    #     is_running = []
+    #     for channel_id in range(1, self.settings["num_channels"]+1):
+    #         is_running.append(self.is_channel_running(channel_id))
+    #     return is_running

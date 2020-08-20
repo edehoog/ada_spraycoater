@@ -149,6 +149,19 @@ class GUIController():
         """
         self.background_update_map = defaultdict(list)
 
+        peristaltic_pairs = []
+        c = self.controllers["peristaltic"]
+        w = self.view.widgets["peristaltic"]
+        peristaltic_pairs.append([w.update_mode, c.get_mode_settings])
+        peristaltic_pairs.append([w.update_rpm, c.get_rpm_settings])
+        peristaltic_pairs.append([w.update_direction, c.get_direction_settings])
+        peristaltic_pairs.append([w.update_volume, c.get_volume_settings])
+        peristaltic_pairs.append([w.update_time, c.get_time_settings])
+        peristaltic_pairs.append([w.update_pause, c.get_pause_settings])
+        peristaltic_pairs.append([w.update_cycles, c.get_cycles_settings])
+        # peristaltic_pairs.append([w.update_running, c.is_channel_running_all])
+        self.background_update_map["peristaltic"] = peristaltic_pairs
+
         nidaq_pairs = []
         c = self.controllers["nidaq"]
         nidaq_pairs.append([c.save_measurement, c.take_temp_measurement])
@@ -312,10 +325,18 @@ class GUIController():
                                              peristaltic_utils.mode_button_response(channel, c, q))
             channel.volume_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
                                              peristaltic_utils.volume_button_response(channel, c, q))
+            channel.time_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                                   peristaltic_utils.time_button_response(channel, c, q))
+            channel.pause_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                                 peristaltic_utils.pause_button_response(channel, c, q))
+            channel.cycles_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                                  peristaltic_utils.cycles_button_response(channel, c, q))
         w["peristaltic"].start_all_btn.clicked.connect(lambda dummy, c=c, q=q: \
                                           peristaltic_utils.start_all_button_response(c, q))
         w["peristaltic"].stop_all_btn.clicked.connect(lambda dummy, c=c, q=q: \
                                           peristaltic_utils.stop_all_button_response(c, q))
+        w["peristaltic"].set_all_btn.clicked.connect(lambda dummy, w=self.view.widgets["peristaltic"],c=c, q=q: \
+                                          peristaltic_utils.set_all_button_response(w, c, q))
 
         #### Arduino widget - buttons for relays.
         c = self.controllers["arduino"]

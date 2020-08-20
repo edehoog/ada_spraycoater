@@ -14,4 +14,4 @@ class DoubleLineEdit(QLineEdit):
         QLineEdit.__init__(self, master, **kwargs)
         self.setAlignment(QtCore.Qt.AlignCenter)
         self.setText("0")
-        self.setValidator(QIntValidator())
+        self.setValidator(QDoubleValidator())

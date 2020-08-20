@@ -42,3 +42,17 @@ def volume_button_response(channel, c, q):
     set_queue(q, key, c.set_channel_volume, \
              [channel.id, float(channel.volume_le.text()), channel.volume_combo_box.currentText()])
 
+def time_button_response(channel, c, q):
+    set_queue(q, key, c.set_channel_time, \
+             [channel.id, float(channel.time_le.text()), channel.time_combo_box.currentText()])
+
+def pause_button_response(channel, c, q):
+    set_queue(q, key, c.set_channel_pause, \
+             [channel.id, float(channel.pause_le.text()), channel.pause_combo_box.currentText()])
+
+def cycles_button_response(channel, c, q):
+    set_queue(q, key, c.set_channel_cycles, \
+             [channel.id, int(channel.cycles_le.text())])
+
+def set_all_button_response(w, c, q):
+    set_queue(q, key, w.set_all, [None])
