@@ -226,8 +226,8 @@ class GUIController():
         """
         try:
             self.controllers["peristaltic"] = PeristalticController()
-            # self.controllers["peristaltic"].connect("COM4")
-            self.controllers["peristaltic"].connect("/dev/ttyUSB0")
+            self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
+            # self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
             self.controllers["peristaltic"].setup_init()
         except Exception as e:
             print(e)
@@ -310,6 +310,8 @@ class GUIController():
                                               peristaltic_utils.direction_button_response(channel, c, q))
             channel.mode_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
                                              peristaltic_utils.mode_button_response(channel, c, q))
+            channel.volume_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
+                                             peristaltic_utils.volume_button_response(channel, c, q))
         w["peristaltic"].start_all_btn.clicked.connect(lambda dummy, c=c, q=q: \
                                           peristaltic_utils.start_all_button_response(c, q))
         w["peristaltic"].stop_all_btn.clicked.connect(lambda dummy, c=c, q=q: \

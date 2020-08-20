@@ -16,6 +16,10 @@ reglo_icc_mode_map = {"RPM" : "L",
                  "Time with pause": "P"}
 reglo_icc_direction_bool_map = {"Clockwise": True, "Counter-clockwise": False}
 reglo_icc_volume_units = ["uL", "mL", "L"]
+reglo_icc_volume_to_ml_conversion_map= {"uL": 0.001,
+                                        "mL": 1,
+                                        "L": 1000
+                                        }
 reglo_icc_flow_rate_units = ["rpm", "uL/min", "mL/min", "L/min"]
 reglo_icc_time_units = ["seconds", "minutes", "hours"]
 

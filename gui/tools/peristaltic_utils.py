@@ -18,7 +18,7 @@ def set_rate_button_response(channel, c, q):
     Need to set the channel and direction.
     def set_rpm(self, channel=1, rpm=0.1, **kwargs):
     """
-    set_queue(q, key, c.set_rpm, [channel.id, float(channel.rate_le.text())])
+    set_queue(q, key, c.set_channel_rpm, [channel.id, float(channel.rate_le.text())])
 
 def start_button_response(channel, c, q):
     set_queue(q, key, c.start, [channel.id])
@@ -37,3 +37,8 @@ def stop_all_button_response(c, q):
 
 def mode_button_response(channel, c, q):
     set_queue(q, key, c.set_channel_mode, [channel.id, channel.mode_combo_box.currentText()])
+
+def volume_button_response(channel, c, q):
+    set_queue(q, key, c.set_channel_volume, \
+             [channel.id, float(channel.volume_le.text()), channel.volume_combo_box.currentText()])
+
