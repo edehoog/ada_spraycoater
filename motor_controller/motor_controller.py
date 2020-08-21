@@ -30,10 +30,14 @@ class MotorController():
         device_list = self.connection.detect_devices()
         print("Found {} devices".format(len(device_list)))
         print("Devices:{}".format(device_list))
+        self.speeds = []
+        self.units = []
         self.axes_list = []
         for device in device_list:
             for i in range(device.axis_count):
                 self.axes_list.append(device.get_axis(i+1))
+                self.speeds.append(1)
+                self.units.append(Units.NATIVE)
         print("Axes:{}".format(self.axes_list))
 
     def __del__(self) -> None:

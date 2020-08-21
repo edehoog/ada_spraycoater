@@ -1,20 +1,21 @@
 from zaber_motion import Units
+from gui.tools.dicts_lists import zaber_length_units, zaber_velocity_units
 # import re #For parsing serial number, device names
 
-velocity_units = {"nm" : Units.VELOCITY_NANOMETRES_PER_SECOND,
-                     "um" : Units.VELOCITY_MICROMETRES_PER_SECOND,
-                     "mm" : Units.VELOCITY_MILLIMETRES_PER_SECOND,
-                     "cm" : Units.VELOCITY_CENTIMETRES_PER_SECOND,
-                     "m" : Units.VELOCITY_METRES_PER_SECOND,
-                     "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
-                     }
-length_units = {"nm" : Units.LENGTH_NANOMETRES,
-                     "um" : Units.LENGTH_MICROMETRES,
-                     "mm" : Units.LENGTH_MILLIMETRES,
-                     "cm" : Units.LENGTH_CENTIMETRES,
-                     "m" : Units.LENGTH_METRES,
-                     "in (sacrilegious)" : Units.LENGTH_INCHES,
-                     }
+# velocity_units = {"nm" : Units.VELOCITY_NANOMETRES_PER_SECOND,
+#                      "um" : Units.VELOCITY_MICROMETRES_PER_SECOND,
+#                      "mm" : Units.VELOCITY_MILLIMETRES_PER_SECOND,
+#                      "cm" : Units.VELOCITY_CENTIMETRES_PER_SECOND,
+#                      "m" : Units.VELOCITY_METRES_PER_SECOND,
+#                      "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
+#                      }
+# length_units = {"nm" : Units.LENGTH_NANOMETRES,
+#                      "um" : Units.LENGTH_MICROMETRES,
+#                      "mm" : Units.LENGTH_MILLIMETRES,
+#                      "cm" : Units.LENGTH_CENTIMETRES,
+#                      "m" : Units.LENGTH_METRES,
+#                      "in (sacrilegious)" : Units.LENGTH_INCHES,
+#                      }
 
 def get_positions(c, units) -> list:
     """ Get the position of each axis"""
@@ -27,13 +28,13 @@ def get_axis_names(c) -> list:
 def get_selected_length_unit(widgets) -> Units:
     """ Returns the currently selected length unit in zaber unit form. """
     unit_str = widgets["length_unit_combo_box"].currentText()
-    length_unit = length_units[unit_str]
+    length_unit = zaber_length_units[unit_str]
     return length_unit
 
 def get_selected_velocity_unit(widgets) -> Units:
     """ Returns the currently selected length unit in zaber unit form. """
     unit_str = widgets["length_unit_combo_box"].currentText()
-    vel_unit = velocity_units[unit_str]
+    vel_unit = zaber_velocity_units[unit_str]
     return vel_unit
 
 def motor_button_response(m=0,
@@ -135,3 +136,8 @@ def move_absolute_all(w, c, wait_until_idle=False) -> None:
     """
     for m in w["motors"]:
         move_absolute(m, w, c, wait_until_idle=wait_until_idle)
+
+def set_speed(m, c):
+    speed = float(m.speed_le.text())
+    unit = zaber_velocity_units[m.length_scale_combo_box.currentText()]
+    c.set_speed(m.id, speed, unit)

@@ -311,6 +311,7 @@ class GUIController():
             m.move_abs_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
                                            motor_utils.move_absolute(m, w, c, wait_until_idle=False))
             m.stop_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.stop(m, c))
+            m.speed_set_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.set_speed(m, c))
         w["motor"].move_abs_all_btn.clicked.connect(lambda: \
                                               motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], wait_until_idle=False))
         w["motor"].stop_all_btn.clicked.connect(lambda: \
