@@ -1,3 +1,4 @@
+from zaber_motion import Units
 #NIDAQ Plot colours
 # Generally accepted "visually distinct" colour set
 kelly_colours = ['222222', 'F3C300', '875692', 'F38400', \
@@ -29,3 +30,19 @@ reglo_icc_time_to_seconds_conversion_map = {"seconds": 1,
 
 #Hot plate
 hot_plate_temp_units = ["Celcius", "Fahrenheit"]
+
+#Zaber
+zaber_velocity_units = {"nm" : Units.VELOCITY_NANOMETRES_PER_SECOND,
+                     "um" : Units.VELOCITY_MICROMETRES_PER_SECOND,
+                     "mm" : Units.VELOCITY_MILLIMETRES_PER_SECOND,
+                     "cm" : Units.VELOCITY_CENTIMETRES_PER_SECOND,
+                     "m" : Units.VELOCITY_METRES_PER_SECOND,
+                     "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
+                     }
+zaber_length_units = {"nm" : Units.LENGTH_NANOMETRES,
+                     "um" : Units.LENGTH_MICROMETRES,
+                     "mm" : Units.LENGTH_MILLIMETRES,
+                     "cm" : Units.LENGTH_CENTIMETRES,
+                     "m" : Units.LENGTH_METRES,
+                     "in (sacrilegious)" : Units.LENGTH_INCHES,
+                     }

@@ -44,7 +44,7 @@ class MotorController():
     def get_positions(self):
         return [axis.get_position(unit=self.units) for axis in self.axes_list]
 
-    def set_units(self, zaber_units):
+    def set_length_units(self, zaber_units):
         self.units = zaber_units
 
     def get_axis_names(self):

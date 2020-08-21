@@ -34,7 +34,7 @@ class EmulatedMotorController():
         """ Returns number of detected axes """
         return self.num_axes
 
-    def set_units(self, zaber_units):
+    def set_length_units(self, zaber_units):
         self.units = zaber_units
 
     def move_absolute(self, id, location, units, wait_until_idle=False) -> None:

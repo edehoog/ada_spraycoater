@@ -165,6 +165,11 @@ Give an example
 * ~~Peristaltic pump controller for move, stop, speed setting.~~ 
 * Peristaltic pump GUI widget. 
 * ~~Change the threaded controller function calls to unpack arguments.~~
+* Move get_zaber_unit() into the MotorControlWidget.
+* Access speeds from MotorControlWidget.
+* Move display_motor_positions into MotorWidget.
+* Convert from length to velocity by using the dicts in dicts_lists.py
+* Save set speed as a class attribute in MotorControlWidget.
 
 ##Just for me:
 List all .py files and print the number of lines of code in each:

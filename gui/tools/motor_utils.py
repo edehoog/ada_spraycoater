@@ -30,7 +30,6 @@ def get_selected_length_unit(widgets) -> Units:
     length_unit = length_units[unit_str]
     return length_unit
 
-
 def get_selected_velocity_unit(widgets) -> Units:
     """ Returns the currently selected length unit in zaber unit form. """
     unit_str = widgets["length_unit_combo_box"].currentText()

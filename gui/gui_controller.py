@@ -173,9 +173,18 @@ class GUIController():
         w = self.view.widgets["motors"]
         c = self.controllers["motors"]
         #Update the controller with the unit.
-        motor_pairs.append([c.set_units, self.view.get_zaber_unit])
+        motor_pairs.append([c.set_length_units, self.view.get_zaber_unit])
+        # motor_pairs.append([c.set_units, self.view.get_zaber_unit])
+        # motor_pairs.append([c.set_units, self.view.get_zaber_unit])
         motor_pairs.append([self.view.display_motor_positions, c.get_positions])
         self.background_update_map["motors"] = motor_pairs
+
+        # motor_speed_pairs = []
+        # w = self.view.widgets["motor_speeds"]
+        # # c = self.controllers["motors"]
+        # #Update the controller with the unit.
+        # motor_speed_pairs.append([c.set_units, self.view.get_zaber_unit])
+        # self.background_update_map["motor_speeds"] = motor_speed_pairs
 
         hot_plate_pairs = []
         w = self.view.widgets["hot_plate"]
@@ -268,8 +277,8 @@ class GUIController():
         self.view = GUIView(self.master,
                             num_motors=self.controllers["motors"].get_num_axes(),
                             num_relays=8,
-                            num_peristaltic_channels=4,
-                            units=motor_utils.length_units
+                            num_peristaltic_channels=4
+                            # units=motor_utils.length_units
                             )
         self.set_gui_btn_commands()
         self.view.set_axis_names(motor_utils.get_axis_names(self.controllers["motors"]))
@@ -302,9 +311,9 @@ class GUIController():
             m.move_abs_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
                                            motor_utils.move_absolute(m, w, c, wait_until_idle=False))
             m.stop_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.stop(m, c))
-        w["move_abs_all_btn"].clicked.connect(lambda: \
+        w["motor"].move_abs_all_btn.clicked.connect(lambda: \
                                               motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], wait_until_idle=False))
-        w["motor_stop_all_btn"].clicked.connect(lambda: \
+        w["motor"].stop_all_btn.clicked.connect(lambda: \
                                                 motor_utils.stop_all(self.view.widgets, self.controllers["motors"]))
 
         #### Ismatec peristaltic pump widget
