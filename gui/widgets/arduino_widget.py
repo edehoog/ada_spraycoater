@@ -22,6 +22,21 @@ class ArduinoWidget(QWidget):
         vbox.addLayout(hbox)
         vbox.addWidget(self.set_all_btn)
 
+    def export_for_save(self):
+        relay_states = {}
+        for i, relay in enumerate(self.relays):
+            relay_states[i] = relay.get_checked_radio_button().text()
+        export_data = {"relay_states": relay_states}
+        return export_data
+
+    def import_data(self, d):
+        for i, relay in enumerate(self.relays):
+            str_i = str(i)
+            state = d["relay_states"][str_i].lower()
+            relay.radio_btns[state].setChecked(True)
+
+
+
 class RelayWidget(QWidget):
     """
     Controls a single relay. Should come with 2 radio buttons, and a push button to set the value.
@@ -45,8 +60,6 @@ class RelayWidget(QWidget):
         self.radio_btns["low"] = QRadioButton(self, text="Low")
         self.radio_btns["low"].toggled.connect(self.update_checked)
 
-        # off_radio_btn = QRadioButton(self, text="Low")
-        # off_radio_btn.toggled.connect(self.update_checked)
         self.set_push_btn = QPushButton(self, text="Set")
 
 

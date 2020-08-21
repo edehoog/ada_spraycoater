@@ -210,8 +210,8 @@ class GUIController():
         If no stages are connected, initialise an emulated motor controller.
         """
         try:
-            # connection = Connection.open_serial_port("COM7") # For spraycoater PC
-            connection = Connection.open_serial_port("COM5") # For imaging station PC
+            connection = Connection.open_serial_port("COM7") # For spraycoater PC
+            # connection = Connection.open_serial_port("COM5") # For imaging station PC
             # connection = Connection.open_serial_port("/dev/ttyACM0")
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
@@ -269,8 +269,9 @@ class GUIController():
         w = self.view.widgets
         #Take care of button mapping to function calls.
         #### Import location button
-        w["save_btn"].clicked.connect(lambda: save_values(self.view.widgets, self.master))
-        w["load_btn"].clicked.connect(lambda: load_values(self.view.widgets, self.master))
+
+        self.view.actions["save"].triggered.connect(lambda: save_values(self.view.widgets, self.master))
+        self.view.actions["load"].triggered.connect(lambda: load_values(self.view.widgets, self.master))
 
         #### Motor and relays should be well-timed, don't let control of those go to side threads. Maybe will change later if it gets too complicated.
         #### Motor widgets

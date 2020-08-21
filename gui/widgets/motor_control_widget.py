@@ -49,6 +49,38 @@ class MotorWidget(QWidget):
             for button in w.settings_buttons:
                 button.click()
 
+    def export_for_save(self):
+        inc = {}
+        abs = {}
+        jog = {}
+        unit = {}
+        speed = {}
+
+        for i, m in enumerate(self.motor_widgets):
+            inc[i] = m.inc_le.text()
+            abs[i] = m.move_abs_le.text()
+            jog[i] = m.is_jogging()
+            unit[i] = m.length_scale_combo_box.currentText()
+            speed[i] = m.speed_le.text()
+
+        export_data = { "inc": inc,
+                        "abs": abs,
+                        "length_scale_unit": unit,
+                        "jog": jog,
+                        "speed": speed
+                      }
+        return export_data
+
+    def import_data(self, d):
+        for ind, m in enumerate(self.motor_widgets):
+            i = str(ind)
+            m.inc_le.setText(d["inc"][i])
+            m.move_abs_le.setText(d["abs"][i])
+            m.length_scale_combo_box.setCurrentText(d["length_scale_unit"][i])
+            m.set_jogging(d["jog"][i])
+            m.speed_le.setText(d["speed"][i])
+        # print(imported_data)
+
 class MotorControlWidget(QWidget):
     """
     Class for the control of a linear stage.
@@ -170,4 +202,8 @@ class MotorControlWidget(QWidget):
     def is_jogging(self) -> bool:
         """ Returns the state of the jogging checkbox. """
         return self.jog_check.isChecked()
+
+    def set_jogging(self, checked=True):
+        self.jog_check.setChecked(checked)
+        # return self.jog_check.isChecked()
 

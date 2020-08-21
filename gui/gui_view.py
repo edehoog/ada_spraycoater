@@ -4,7 +4,7 @@ from .widgets import MotorControlWidget, MotorWidget, \
 
 
 from .widgets import MainWidget
-from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
+from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox, QAction
 from gui.tools.dicts_lists import zaber_length_units
 from PyQt5 import QtCore
 
@@ -28,6 +28,7 @@ class GUIView():
         self.length_units = zaber_length_units
 
         self.widgets = {} # dictionary of interactive widgets
+        self.actions = {}
 
         main_widget = MainWidget(master)
         master.setCentralWidget(main_widget)
@@ -82,7 +83,8 @@ class GUIView():
         self.widgets["motor_page"] = motor_page
         motor_page.layout = QHBoxLayout(motor_page)
         motor_widget = MotorWidget(motor_page, num_motors)
-        self.create_side_widgets()
+        # self.create_side_widgets()
+        self.create_menu_bar()
         self.widgets["motor"] = motor_widget
         self.widgets["motors"] = motor_widget.motor_widgets
         motor_page.layout.addWidget(motor_widget)
@@ -96,24 +98,25 @@ class GUIView():
         hot_plate_control_widget = HotPlateControlWidget(hot_plate_page)
         self.widgets["hot_plate"] = hot_plate_control_widget
 
-    def create_side_widgets(self) -> None:
+    def create_menu_bar(self) -> None:
         """
         Create the widgets on the left side of the GUI.
         """
-        motor_page = self.widgets["motor_page"]
+        self.menu_bar = self.master.menuBar()
 
-        side_widget = QWidget(motor_page)
-        side_widget.setFixedHeight(120)
-        side_widget.setFixedWidth(150)
-        self.widgets["save_btn"] = QPushButton(side_widget, text="Save As")
-        self.widgets["load_btn"] = QPushButton(side_widget, text="Load")
+        file_menu = self.menu_bar.addMenu("&File")
 
-        v_layout = QVBoxLayout()
-        v_layout.addWidget(self.widgets["save_btn"])
-        v_layout.addWidget(self.widgets["load_btn"])
-        side_widget.setLayout(v_layout)
+        save_action = QAction("Save")
+        save_action.setShortcut("Ctrl+S")
+        save_action.setStatusTip("Save fields to file.")
+        self.actions["save"] = save_action
+        file_menu.addAction(save_action)
 
-        motor_page.layout.addWidget(side_widget)
+        load_action = QAction("Load")
+        load_action.setShortcut("Ctrl+O")
+        load_action.setStatusTip("Load fields from file.")
+        self.actions["load"] = load_action
+        file_menu.addAction(load_action)
 
     def create_motor_widgets(self, num_motors) -> None:
         """

@@ -60,3 +60,12 @@ class NIDAQWidget(QWidget):
         self.p.clear()
         for i in range(n):
             self.p.append(self.graph_widget_plot.plot([], [], pen=mkPen(kelly_colours[i], width=5)))
+
+    def export_for_save(self):
+        plot_combo_selection = self.plot_combo_box.currentText()
+
+        export_data = { "plot_combo_selection": plot_combo_selection}
+        return export_data
+
+    def import_data(self, d):
+        self.plot_combo_box.setCurrentText(d["plot_combo_selection"])

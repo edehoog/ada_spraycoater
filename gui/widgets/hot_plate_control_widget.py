@@ -135,3 +135,22 @@ class HotPlateControlWidget(QWidget):
         h_box.addWidget(self.stop_btn)
 
         return global_button_holder
+
+    def export_for_save(self):
+        set_units = self.unit_combo_box.currentText()
+        set_temp = self.set_target_temp_le.text()
+        set_ramp = self.set_target_ramp_le.text()
+        timer = self.set_timer_le.text()
+
+        export_data = { "units": set_units,
+                        "set_temp": set_temp,
+                        "set_ramp": set_ramp,
+                        "set_timer": timer
+                      }
+        return export_data
+
+    def import_data(self, d):
+        self.unit_combo_box.setCurrentText(d["units"])
+        self.set_target_temp_le.setText(d["set_temp"])
+        self.set_target_ramp_le.setText(d["set_ramp"])
+        self.set_timer_le.setText(d["set_timer"])

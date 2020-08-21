@@ -62,10 +62,60 @@ class PeristalticWidget(QWidget):
         for i, channel in enumerate(self.channels.values()):
             channel.cycles_display.setText(str(cycles_list[i]))
 
+    def export_for_save(self):
+        mode = {}
+        rate = {}
+        rate_units = {}
+        direction = {}
+        volume = {}
+        volume_units = {}
+        time = {}
+        time_units = {}
+        pause = {}
+        pause_units = {}
+        cycles = {}
 
-    # def update_running(self, running_status_list):
-    #     for i, channel in enumerate(self.channels.values()):
-    #         channel.running_display.setText(str(running_status_list[i]))
+        for i, channel in self.channels.items():
+            mode[i] = channel.mode_combo_box.currentText()
+            rate[i] = channel.rate_le.text()
+            rate_units[i] = channel.rate_units_combo_box.currentText()
+            direction[i] = channel.direction_combo_box.currentText()
+            volume[i] = channel.volume_le.text()
+            volume_units[i] = channel.volume_combo_box.currentText()
+            time[i] = channel.time_le.text()
+            time_units[i] = channel.time_combo_box.currentText()
+            pause[i] = channel.pause_le.text()
+            pause_units[i] = channel.pause_combo_box.currentText()
+            cycles[i] = channel.cycles_le.text()
+        export_data = { "modes": mode,
+                        "rates": rate,
+                        "rate_units": rate_units,
+                        "directions": direction,
+                        "volume": volume,
+                        "volume_units": volume_units,
+                        "time": time,
+                        "time_units": time_units,
+                        "pause": pause,
+                        "pause_units": pause_units,
+                        "cycles": cycles
+                      }
+        return export_data
+
+    def import_data(self, d):
+        for i, channel in self.channels.items():
+            str_i = str(i)
+            channel.mode_combo_box.setCurrentText(d["modes"][str_i])
+            channel.rate_le.setText(d["rates"][str_i])
+            channel.rate_units_combo_box.setCurrentText(d["rate_units"][str_i])
+            channel.direction_combo_box.setCurrentText(d["directions"][str_i])
+            channel.volume_le.setText(d["volume"][str_i])
+            channel.volume_combo_box.setCurrentText(d["volume_units"][str_i])
+            channel.time_le.setText(d["time"][str_i])
+            channel.time_combo_box.setCurrentText(d["time_units"][str_i])
+            channel.pause_le.setText(d["pause"][str_i])
+            channel.pause_combo_box.setCurrentText(d["pause_units"][str_i])
+            channel.cycles_le.setText(d["cycles"][str_i])
+
 
     def dummy(self, arg):
         """
