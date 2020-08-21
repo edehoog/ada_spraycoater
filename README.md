@@ -154,7 +154,7 @@ Give an example
 * ~~Hot plate integration.~~
 * ~~Threaded serial communication to not hold the GUI for extended periods of time.~~
 * ~~Add in positional tracking to the GUI.~~
-* Condense motor and speed pages into one page.
+* ~~Condense motor and speed pages into one page.~~
 * Before starting main GUI, ask user to match the controllers to their respective serial ports.
 * ~~Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.~~
 * Move save/load to menubar options.
@@ -165,11 +165,11 @@ Give an example
 * ~~Peristaltic pump controller for move, stop, speed setting.~~ 
 * Peristaltic pump GUI widget. 
 * ~~Change the threaded controller function calls to unpack arguments.~~
-* Move get_zaber_unit() into the MotorControlWidget.
-* Access speeds from MotorControlWidget.
-* Move display_motor_positions into MotorWidget.
-* Convert from length to velocity by using the dicts in dicts_lists.py
-* Save set speed as a class attribute in MotorControlWidget.
+* ~~Move get_zaber_unit() into the MotorControlWidget.~~
+* ~~Access speeds from MotorControlWidget.~~
+* ~~Move display_motor_positions into MotorWidget.~~
+* ~~Convert from length to velocity by using the dicts in dicts_lists.py~~
+* ~~Save set speed as a class attribute in MotorControlWidget.~~
 
 ##Just for me:
 List all .py files and print the number of lines of code in each:

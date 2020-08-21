@@ -3,7 +3,9 @@ from zaber_motion import Library
 from zaber_motion import Units
 from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
+from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
+from gui.tools.dicts_lists import zaber_length_units, zaber_velocity_units
 
 class MotorController():
     """
@@ -24,20 +26,19 @@ class MotorController():
             connection - Zaber connection object for communication.
         """
         self.connection = connection
-        self.units = Units.NATIVE
         Library.enable_device_db_store()
         self.connection.renumber_devices()
         device_list = self.connection.detect_devices()
         print("Found {} devices".format(len(device_list)))
         print("Devices:{}".format(device_list))
         self.speeds = []
-        self.units = []
+        self.units_list = []
         self.axes_list = []
         for device in device_list:
             for i in range(device.axis_count):
                 self.axes_list.append(device.get_axis(i+1))
                 self.speeds.append(1)
-                self.units.append(Units.NATIVE)
+                self.units_list.append(list(zaber_length_units.keys())[0])
         print("Axes:{}".format(self.axes_list))
 
     def __del__(self) -> None:
@@ -46,10 +47,19 @@ class MotorController():
         print("Motor controller connection closed.")
 
     def get_positions(self):
-        return [axis.get_position(unit=self.units) for axis in self.axes_list]
+        positions = []
+        for i, axis in enumerate(self.axes_list):
+            positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
+        return positions
 
-    def set_length_units(self, zaber_units):
-        self.units = zaber_units
+    def get_units(self):
+        return self.units_list
+
+    def get_speeds(self):
+        return self.speeds
+
+    def set_length_unit(self, id, unit):
+        self.units_list[id] = unit
 
     def get_axis_names(self):
         long_names = self.axes_list
@@ -76,7 +86,7 @@ class MotorController():
         """
         print("MotorController::move()")
         axis = self.axes_list[id]
-        axis.move_relative(distance, unit=units, wait_until_idle=wait_until_idle)
+        axis.move_relative(distance, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
 
     def jog(self, id, speed, units) -> None:
         """
@@ -90,7 +100,7 @@ class MotorController():
         """
         print("MotorController::jog()")
         axis = self.axes_list[id]
-        axis.move_velocity(speed, unit=units)
+        axis.move_velocity(speed, unit=zaber_velocity_units[units])
 
     def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
         """
@@ -104,7 +114,7 @@ class MotorController():
         """
         print("MotorController::move_absolute()")
         axis = self.axes_list[id]
-        axis.move_absolute(location, unit=units, wait_until_idle=wait_until_idle)
+        axis.move_absolute(location, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
 
     def stop(self, id) -> None:
         """
@@ -115,3 +125,13 @@ class MotorController():
         """
         axis = self.axes_list[id]
         axis.stop()
+
+    def set_speed(self, id=0, speed=0, unit="nm"):
+        try:
+            axis = self.axes_list[id]
+            speed_in_native = axis.settings.convert_to_native_units("maxspeed",
+                                                speed, zaber_velocity_units[unit])
+            axis.settings.set("maxspeed", speed_in_native)
+            self.speeds[id] = speed
+        except CommandFailedException as e:
+            print(e)

@@ -15,15 +15,20 @@ class EmulatedMotorController():
         """ Initialize the emulator """
         self.num_devices = num_devices
         self.num_axes = num_axes
-        self.units = Units.NATIVE
-        self.speeds = [1]*num_devices
-        self.units_list = [Units.NATIVE]*num_devices
+        self.speeds = [1]*num_axes
+        self.units_list = ["nm"]*num_axes
         self.axes_list = []
         for i in range(self.num_axes):
             self.axes_list.append("Axis {}".format(i+1))
 
     def get_positions(self):
         return [random.random() for axis in range(self.num_axes)]
+
+    def get_units(self):
+        return self.units_list
+
+    def get_speeds(self):
+        return self.speeds
 
     def move_relative(self, id, distance, units, wait_until_idle=False) -> None:
         """ Relative movement response """
@@ -39,8 +44,11 @@ class EmulatedMotorController():
         """ Returns number of detected axes """
         return self.num_axes
 
-    def set_length_units(self, zaber_units):
-        self.units = zaber_units
+    # def set_length_units(self, zaber_units):
+    #     self.units = zaber_units
+
+    def set_length_unit(self, id, unit):
+        self.units_list[id] = unit
 
     def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
         """ Absolute movement response """
@@ -55,7 +63,7 @@ class EmulatedMotorController():
     def get_axis_names(self):
         return self.axes_list
 
-    def set_speed(self, id=0, speed=0, unit=Units.NATIVE):
+    def set_speed(self, id=0, speed=0, unit="nm"):
         print("MotorController::set_speed()")
         print("id={}, speed={}, unit={}".format(id, speed, unit))
         self.speeds[id] = speed

@@ -92,17 +92,6 @@ class GUIController():
                 pass
                 # print("Skipped!")
 
-    # def set_queue(self, key, func, arg):
-    #     """
-    #     Add a command to be run in the queue, keyed by device.
-    #
-    #     Parameters:
-    #         key - typically the device name. For example: "hot_plate"
-    #         func - the function to be run
-    #         arg - arguments to feed to func
-    #     """
-    #     self.command_queue_dict[key].append([func, arg])
-
     def create_info_threads(self):
         """
         Creates the first thread in self.info_threads.
@@ -159,7 +148,6 @@ class GUIController():
         peristaltic_pairs.append([w.update_time, c.get_time_settings])
         peristaltic_pairs.append([w.update_pause, c.get_pause_settings])
         peristaltic_pairs.append([w.update_cycles, c.get_cycles_settings])
-        # peristaltic_pairs.append([w.update_running, c.is_channel_running_all])
         self.background_update_map["peristaltic"] = peristaltic_pairs
 
         nidaq_pairs = []
@@ -173,18 +161,10 @@ class GUIController():
         w = self.view.widgets["motors"]
         c = self.controllers["motors"]
         #Update the controller with the unit.
-        motor_pairs.append([c.set_length_units, self.view.get_zaber_unit])
-        # motor_pairs.append([c.set_units, self.view.get_zaber_unit])
-        # motor_pairs.append([c.set_units, self.view.get_zaber_unit])
-        motor_pairs.append([self.view.display_motor_positions, c.get_positions])
+        motor_pairs.append([self.view.widgets["motor"].display_motor_positions, c.get_positions])
+        motor_pairs.append([self.view.widgets["motor"].display_motor_units, c.get_units])
+        motor_pairs.append([self.view.widgets["motor"].display_motor_speeds, c.get_speeds])
         self.background_update_map["motors"] = motor_pairs
-
-        # motor_speed_pairs = []
-        # w = self.view.widgets["motor_speeds"]
-        # # c = self.controllers["motors"]
-        # #Update the controller with the unit.
-        # motor_speed_pairs.append([c.set_units, self.view.get_zaber_unit])
-        # self.background_update_map["motor_speeds"] = motor_speed_pairs
 
         hot_plate_pairs = []
         w = self.view.widgets["hot_plate"]
@@ -197,10 +177,6 @@ class GUIController():
         hot_plate_pairs.append([w.timer_display.setText, c.get_timer])
         hot_plate_pairs.append([w.unit_display.setText, c.get_temp_units])
         self.background_update_map["hot_plate"] = hot_plate_pairs
-
-        # self.background_update_map["arduino"] = []
-        #
-        # self.background_update_map["arduino"] = []
 
     def init_nidaq(self) -> None:
         """
@@ -234,7 +210,8 @@ class GUIController():
         If no stages are connected, initialise an emulated motor controller.
         """
         try:
-            connection = Connection.open_serial_port("COM7")
+            # connection = Connection.open_serial_port("COM7") # For spraycoater PC
+            connection = Connection.open_serial_port("COM5") # For imaging station PC
             # connection = Connection.open_serial_port("/dev/ttyACM0")
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
@@ -278,10 +255,9 @@ class GUIController():
                             num_motors=self.controllers["motors"].get_num_axes(),
                             num_relays=8,
                             num_peristaltic_channels=4
-                            # units=motor_utils.length_units
                             )
         self.set_gui_btn_commands()
-        self.view.set_axis_names(motor_utils.get_axis_names(self.controllers["motors"]))
+        self.view.widgets["motor"].set_axis_names(motor_utils.get_axis_names(self.controllers["motors"]))
         self.view.widgets["nidaq_plot_combo_box"].addItems(self.controllers["nidaq"].tasks.keys())
         module = self.view.widgets["nidaq_plot_combo_box"].currentText()
         self.view.widgets["nidaq"].current_plot = module
@@ -311,7 +287,9 @@ class GUIController():
             m.move_abs_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
                                            motor_utils.move_absolute(m, w, c, wait_until_idle=False))
             m.stop_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.stop(m, c))
+            m.length_scale_set_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.set_length_scale(m, c))
             m.speed_set_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.set_speed(m, c))
+        w["motor"].set_all_btn.clicked.connect(lambda dummy: w["motor"].set_all())
         w["motor"].move_abs_all_btn.clicked.connect(lambda: \
                                               motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], wait_until_idle=False))
         w["motor"].stop_all_btn.clicked.connect(lambda: \

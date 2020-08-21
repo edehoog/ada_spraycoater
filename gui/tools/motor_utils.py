@@ -2,20 +2,6 @@ from zaber_motion import Units
 from gui.tools.dicts_lists import zaber_length_units, zaber_velocity_units
 # import re #For parsing serial number, device names
 
-# velocity_units = {"nm" : Units.VELOCITY_NANOMETRES_PER_SECOND,
-#                      "um" : Units.VELOCITY_MICROMETRES_PER_SECOND,
-#                      "mm" : Units.VELOCITY_MILLIMETRES_PER_SECOND,
-#                      "cm" : Units.VELOCITY_CENTIMETRES_PER_SECOND,
-#                      "m" : Units.VELOCITY_METRES_PER_SECOND,
-#                      "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
-#                      }
-# length_units = {"nm" : Units.LENGTH_NANOMETRES,
-#                      "um" : Units.LENGTH_MICROMETRES,
-#                      "mm" : Units.LENGTH_MILLIMETRES,
-#                      "cm" : Units.LENGTH_CENTIMETRES,
-#                      "m" : Units.LENGTH_METRES,
-#                      "in (sacrilegious)" : Units.LENGTH_INCHES,
-#                      }
 
 def get_positions(c, units) -> list:
     """ Get the position of each axis"""
@@ -24,18 +10,6 @@ def get_positions(c, units) -> list:
 def get_axis_names(c) -> list:
     """ Get the name of the axis, given the device ID """
     return c.get_axis_names()
-
-def get_selected_length_unit(widgets) -> Units:
-    """ Returns the currently selected length unit in zaber unit form. """
-    unit_str = widgets["length_unit_combo_box"].currentText()
-    length_unit = zaber_length_units[unit_str]
-    return length_unit
-
-def get_selected_velocity_unit(widgets) -> Units:
-    """ Returns the currently selected length unit in zaber unit form. """
-    unit_str = widgets["length_unit_combo_box"].currentText()
-    vel_unit = zaber_velocity_units[unit_str]
-    return vel_unit
 
 def motor_button_response(m=0,
                           w=0,
@@ -77,7 +51,7 @@ def move_jog(m, w, c, reverse=False, wait_until_idle=False):
     except ValueError:
         print("Please enter a float/int for speed.")
         return
-    u = get_selected_velocity_unit(w)
+    u = c.units_list[m.id]
     c.jog(m.id, speed, units=u)
 
 def move_relative(m, w, c, reverse=False, wait_until_idle=False) -> None:
@@ -92,7 +66,7 @@ def move_relative(m, w, c, reverse=False, wait_until_idle=False) -> None:
     except ValueError:
         print("Please enter a float/int for distance.")
         return
-    u = get_selected_length_unit(w)
+    u = c.units_list[m.id]
     c.move_relative(m.id, distance, units=u, wait_until_idle=wait_until_idle)
 
 def move_absolute(m, w, c, wait_until_idle=False) -> None:
@@ -105,8 +79,8 @@ def move_absolute(m, w, c, wait_until_idle=False) -> None:
     """
     # Get location to move to.
     loc = float(m.move_abs_le.text())
-    units = get_selected_length_unit(w)
-    c.move_absolute(m.id, loc, units, wait_until_idle=wait_until_idle)
+    u = c.units_list[m.id]
+    c.move_absolute(m.id, loc, u, wait_until_idle=wait_until_idle)
 
 def stop(m, c) -> None:
     """
@@ -139,5 +113,8 @@ def move_absolute_all(w, c, wait_until_idle=False) -> None:
 
 def set_speed(m, c):
     speed = float(m.speed_le.text())
-    unit = zaber_velocity_units[m.length_scale_combo_box.currentText()]
+    unit = c.units_list[m.id]
     c.set_speed(m.id, speed, unit)
+
+def set_length_scale(m, c):
+    c.set_length_unit(m.id, m.length_scale_combo_box.currentText())

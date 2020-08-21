@@ -15,17 +15,39 @@ class MotorWidget(QWidget):
             m_ctrl = MotorControlWidget(self, id=i)
             motor_layout.addWidget(m_ctrl)
             self.motor_widgets.append(m_ctrl)
+        self.set_all_btn = QPushButton(self, text="Set all")
         self.move_abs_all_btn = QPushButton(self, text="Go all")
         self.stop_all_btn = QPushButton(self, text="STOP ALL")
         self.stop_all_btn.setStyleSheet('QPushButton {color: red;}')
 
         global_button_layout = QHBoxLayout()
+        global_button_layout.addWidget(self.set_all_btn)
         global_button_layout.addWidget(self.move_abs_all_btn)
         global_button_layout.addWidget(self.stop_all_btn)
 
         self.layout.addLayout(motor_layout)
         self.layout.addLayout(global_button_layout)
 
+    def display_motor_positions(self, positions):
+        for i, m in enumerate(self.motor_widgets):
+            m.position_display.setText(str(positions[i]))
+
+    def display_motor_units(self, units):
+        for i, m in enumerate(self.motor_widgets):
+            m.unit_display.setText(str(units[i]))
+
+    def display_motor_speeds(self, speeds):
+        for i, m in enumerate(self.motor_widgets):
+            m.speed_display.setText(str(speeds[i]))
+
+    def set_axis_names(self, names):
+        for id, axis in enumerate(self.motor_widgets):
+            axis.id_label.setText(str(id+1)+": "+names[id])
+
+    def set_all(self):
+        for w in self.motor_widgets:
+            for button in w.settings_buttons:
+                button.click()
 
 class MotorControlWidget(QWidget):
     """
@@ -60,12 +82,19 @@ class MotorControlWidget(QWidget):
             master - Parent to this widget, should be a Qwidget.
         """
         QWidget.__init__(self, master, **kwargs)
+        self.settings_buttons = []
         self.id = id
         self.id_label = QLabel(self, text="Axis {}".format(self.id))
 
         position_label = QLabel(self, text="Position: ")
         self.position_display = QLabel(self, text="")
-        self.position_display_unit = QLabel(self, text="")
+
+        speed_display_label = QLabel(self, text="Speed: ")
+        self.speed_display = QLabel(self, text="")
+
+        unit_label = QLabel(self, text="Length scale: ")
+        self.unit_display = QLabel(self, text="")
+
 
         self.pos_btn = QPushButton(self, text="▲")
 
@@ -87,10 +116,12 @@ class MotorControlWidget(QWidget):
         self.length_scale_combo_box = QComboBox(self)
         self.length_scale_combo_box.addItems(zaber_length_units.keys())
         self.length_scale_set_btn = QPushButton(self, text="Set")
+        self.settings_buttons.append(self.length_scale_set_btn)
 
         speed_label = QLabel(self, text="Speed: ")
         self.speed_le = DoubleLineEdit(self)
         self.speed_set_btn = QPushButton(self, text="Set")
+        self.settings_buttons.append(self.speed_set_btn)
 
         self.stop_btn = QPushButton(self, text="STOP")
         self.stop_btn.setStyleSheet('QPushButton {color: red;}')
@@ -100,8 +131,17 @@ class MotorControlWidget(QWidget):
         position_layout = QHBoxLayout()
         position_layout.addWidget(position_label)
         position_layout.addWidget(self.position_display)
-        position_layout.addWidget(self.position_display_unit)
         v_layout.addLayout(position_layout)
+
+        speed_display_layout = QHBoxLayout()
+        speed_display_layout.addWidget(speed_display_label)
+        speed_display_layout.addWidget(self.speed_display)
+        v_layout.addLayout(speed_display_layout)
+
+        unit_layout = QHBoxLayout()
+        unit_layout.addWidget(unit_label)
+        unit_layout.addWidget(self.unit_display)
+        v_layout.addLayout(unit_layout)
         v_layout.addWidget(self.pos_btn)
         le_jog_layout = QHBoxLayout()
         le_jog_layout.addWidget(self.inc_le)
@@ -130,3 +170,4 @@ class MotorControlWidget(QWidget):
     def is_jogging(self) -> bool:
         """ Returns the state of the jogging checkbox. """
         return self.jog_check.isChecked()
+
