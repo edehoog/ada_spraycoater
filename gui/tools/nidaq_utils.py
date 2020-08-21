@@ -14,7 +14,7 @@ from .common_utils import set_queue
 key = "nidaq"
 
 def set_plot_data_length(w, c, q) -> None:
-    module = w["nidaq_plot_combo_box"].currentText()
+    module = w[key].plot_combo_box.currentText()
     #Hot plate takes the "C" or "F" to change units.
     #Use the first letter of the chosen option
     set_queue(q=q,

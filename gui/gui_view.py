@@ -36,9 +36,14 @@ class GUIView():
         num_motors = kwargs.get("num_motors", 0)
         self.create_motion_page(num_motors)
 
+        axis_names = kwargs.get("motor_axis_names")
+        self.widgets["motor"].set_axis_names(axis_names)
+
         self.create_hot_plate_page()
 
-        self.create_nidaq_page()
+        task_keys = kwargs.get("task_keys", [])
+        data_len = kwargs.get("nidaq_data_len", 2)
+        self.create_nidaq_page(task_keys, data_len)
 
         num_relays = kwargs.get("num_relays", 0)
         self.create_arduino_page(num_relays) # 8 relays so far.
@@ -64,14 +69,13 @@ class GUIView():
         arduino_page.layout = QHBoxLayout(arduino_page)
         arduino_page.layout.addWidget(arduino_widget)
 
-    def create_nidaq_page(self):
+    def create_nidaq_page(self, task_keys, data_len):
         nidaq_page = self.widgets["main_widget"].add_tab("NIDAQ")
         self.widgets["nidaq_page"] = nidaq_page
-        nidaq_widget = NIDAQWidget(nidaq_page)
+        nidaq_widget = NIDAQWidget(nidaq_page, task_keys, data_len)
         self.widgets["nidaq"] = nidaq_widget
         nidaq_page.layout = QVBoxLayout(nidaq_page)
         nidaq_page.layout.addWidget(nidaq_widget)
-        self.widgets["nidaq_plot_combo_box"] = nidaq_widget.plot_combo_box
 
     def create_motion_page(self, num_motors):
         motor_page = self.widgets["main_widget"].add_tab("Motors")
@@ -82,7 +86,6 @@ class GUIView():
         self.widgets["motor"] = motor_widget
         self.widgets["motors"] = motor_widget.motor_widgets
         motor_page.layout.addWidget(motor_widget)
-        # self.create_motor_widgets(num_motors)
 
     def create_hot_plate_page(self):
         """
@@ -142,11 +145,3 @@ class GUIView():
 
         control_layout.addLayout(motor_layout)
         control_layout.addLayout(global_button_layout)
-
-    def set_grid_weights(self, frame) -> None:
-        """ Set the grid cell weighting, so GUI looks aesthetically balanced. """
-        num_cols, num_rows = frame.grid_size()
-        for r in range(num_rows):
-            frame.grid_rowconfigure(r, weight=1)
-        for c in range(num_cols):
-            frame.grid_columnconfigure(c, weight=1)

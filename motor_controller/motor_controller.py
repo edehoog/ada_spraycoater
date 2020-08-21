@@ -40,6 +40,9 @@ class MotorController():
                 self.speeds.append(1)
                 self.units_list.append(list(zaber_length_units.keys())[0])
         print("Axes:{}".format(self.axes_list))
+        for i, axis in enumerate(self.axes_list):
+            self.set_speed(i, 5, "cm")
+            axis.move_min(wait_until_idle=False)
 
     def __del__(self) -> None:
         """ Destructor to ensure that the connection is correctly ended. """

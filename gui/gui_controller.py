@@ -250,18 +250,18 @@ class GUIController():
         Initialise the GUI view, where all the visuals will be handled.
         Sets self.widgets to the list of widgets in the GUIView.
         Also connect all buttons within the GUI to control functions.
+        GUI takes in a bunch of keywords for initializing elements.
         """
+        initial_nidaq_data_len = len(self.controllers["nidaq"].saved_data[list(self.controllers["nidaq"].tasks.keys())[0]]["measurement"])
         self.view = GUIView(self.master,
                             num_motors=self.controllers["motors"].get_num_axes(),
+                            motor_axis_names=motor_utils.get_axis_names(self.controllers["motors"]),
+                            task_keys=list(self.controllers["nidaq"].tasks.keys()),
+                            nidaq_data_len=initial_nidaq_data_len,
                             num_relays=8,
                             num_peristaltic_channels=4
                             )
         self.set_gui_btn_commands()
-        self.view.widgets["motor"].set_axis_names(motor_utils.get_axis_names(self.controllers["motors"]))
-        self.view.widgets["nidaq_plot_combo_box"].addItems(self.controllers["nidaq"].tasks.keys())
-        module = self.view.widgets["nidaq_plot_combo_box"].currentText()
-        self.view.widgets["nidaq"].current_plot = module
-        self.view.widgets["nidaq"].set_num_plots(len(self.controllers["nidaq"].saved_data[module]["measurement"]))
 
     def set_gui_btn_commands(self):
 

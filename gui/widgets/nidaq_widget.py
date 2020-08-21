@@ -11,7 +11,7 @@ class NIDAQWidget(QWidget):
     Widget containing a QPlot, and probably a QComboBox to shuffle between.
     """
 
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, task_keys, data_len, **kwargs):
         QWidget.__init__(self, master, **kwargs)
         print("NIDAQWidget created")
         min_h = 500
@@ -26,6 +26,7 @@ class NIDAQWidget(QWidget):
         self.graph_widget_plot = self.graph_widget.addPlot()
 
         self.plot_combo_box = QComboBox(self)
+        self.plot_combo_box.addItems(task_keys)
         self.plot_button = QPushButton(self, text="Set plot")
 
         plot_select_layout = QHBoxLayout()
@@ -36,8 +37,10 @@ class NIDAQWidget(QWidget):
         v_layout.addWidget(self.graph_widget)
         v_layout.addLayout(plot_select_layout)
 
-        self.current_plot = ""
+        module = self.plot_combo_box.currentText()
+        self.current_plot = module
         self.p = []
+        self.set_num_plots(data_len)
 
     def plot(self, data):
         module = self.current_plot
@@ -46,7 +49,6 @@ class NIDAQWidget(QWidget):
         if len(vals) == len(self.p):
             for i, val in enumerate(vals):
                 self.p[i].setData(time, val)
-                # print(time, val)
 
     def set_plot_target(self, module, n):
         # module, n = args
