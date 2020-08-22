@@ -8,11 +8,25 @@ for i, port in enumerate(relay_ports):
 state_map = {"High": "1", "Low": "0"}
 
 class ArduinoController():
+    """
+    Controller for the Arduino DUE. Mainly used to actuate solenoids via relays connected to digital outputs.
+    May be extended in the future to accommodate more pins, functions, etc.
+    Controls Arduino via serial communication.
+    """
     def __init__(self):
+        """
+        Constructor for the ArduinoController. Doesn't need to do too much.
+        """
         self.arduino = None
 
     def connect(self, port):
-        # attempt to establish a connection.
+        """
+        Attempt to establish a connection to the provided serial port.
+
+        Parameters:
+            port - Name of serial port to connect to.
+        """
+
         self.arduino = serial.Serial(port,
                                   baudrate=115200,
                                   bytesize=serial.EIGHTBITS,
@@ -26,6 +40,12 @@ class ArduinoController():
         self.arduino.read_until(str.encode("\n"))
 
     def test(self):
+        """
+        Quick sanity check sequence, will:
+        1. Ping the arduino.
+        2. Clear digital pin 23.
+        3. Set digital pin 23.
+        """
         self.arduino.write(str.encode("p\n"))
         message = self.arduino.read_until(str.encode("\n"))
         print(message)
@@ -38,7 +58,7 @@ class ArduinoController():
 
     def setup_init(self):
         """
-        Sets all relays to HIGH for init, so that relays are off. (Active LOW)
+        Sets all relays to HIGH for initialization, so that relays are off. (Active LOW)
         """
         int_states = ["1"]*8
         cmd_str = "m["+",".join(int_states)+"]" #m for multiple
@@ -46,11 +66,21 @@ class ArduinoController():
         message = self.arduino.read_until(str.encode("\n"))
 
     def set_high(self, id):
+        """
+        Sets a relay to high.
+        Parameters:
+            id - The ID of the relay, from 0~7 inclusive. Will be mapped to the output pins via relay_ports_map
+        """
         self.arduino.write(str.encode("s{}\n".format(relay_ports_map[id])))
         message = self.arduino.read_until(str.encode("\n"))
         return message
 
     def set_low(self, id):
+        """
+        Sets a relay to low.
+        Parameters:
+            id - The ID of the relay, from 0~7 inclusive. Will be mapped to the output pins via relay_ports_map
+        """
         self.arduino.write(str.encode("c{}\n".format(relay_ports_map[id])))
         message = self.arduino.read_until(str.encode("\n"))
         return message
@@ -58,6 +88,9 @@ class ArduinoController():
     def set_all(self, states):
         """
         Set all relays according to the given list of states.
+        Uses the m command as implemented in serial_read_response.ino
+        Parameters:
+            states - a list of states, eg. ['High, 'Low', 'High', ... ]
         """
         int_states = [state_map[s] for s in states]
         cmd_str = "m["+",".join(int_states)+"]" #m for multiple

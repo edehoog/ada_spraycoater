@@ -1,4 +1,9 @@
 from zaber_motion import Units
+
+"""
+Dict and list definitions that are used in more than one module.
+"""
+
 #NIDAQ Plot colours
 # Generally accepted "visually distinct" colour set
 kelly_colours = ['222222', 'F3C300', '875692', 'F38400', \

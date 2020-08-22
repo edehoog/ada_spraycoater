@@ -14,6 +14,9 @@ from .common_utils import set_queue
 key = "hot_plate"
 
 def set_unit_hot_plate(w, c, q) -> None:
+    """
+    Sets the temperature unit of the hot plate to either Celcius or Fahrenheit.
+    """
     unit = w[key].unit_combo_box.currentText()
     #Hot plate takes the "C" or "F" to change units.
     #Use the first letter of the chosen option
@@ -23,6 +26,9 @@ def set_unit_hot_plate(w, c, q) -> None:
               arg=[unit[0]])
 
 def set_target_temp(w, c, q, temp=None) -> None:
+    """
+    Sets the target temperature setpoint.
+    """
     if temp is None:
         temp = w[key].set_target_temp_le.text()
     elif temp == "":
@@ -34,6 +40,9 @@ def set_target_temp(w, c, q, temp=None) -> None:
               arg=[temp])
 
 def set_target_ramp(w, c, q) -> None:
+    """
+    Sets the target temperature ramp setpoint.
+    """
     ramp = w[key].set_target_ramp_le.text()
     if ramp == "":
         ramp = 0
@@ -44,6 +53,9 @@ def set_target_ramp(w, c, q) -> None:
               arg=[ramp])
 
 def set_timer(w, c, q, time=None) -> None:
+    """
+    Sets the timer, after checking for a valid time format.
+    """
     if time is None:
         time = w[key].set_timer_le.text()
     elif time == "":
@@ -58,10 +70,16 @@ def set_timer(w, c, q, time=None) -> None:
         print("Time must be in format HHMMSS, SS < 60.")
 
 def stop_hot_plate(w, c, q) -> None:
+    """
+    Stop heating with the hot plate.
+    """
     set_timer(w, c, q, time=0)
     set_target_temp(w, c, q, temp=0)
 
 def set_all(w, c, q) -> None:
+    """
+    Set all parameters associated with the hot plate.
+    """
     set_unit_hot_plate(w, c, q)
     set_target_temp(w, c, q)
     set_target_ramp(w, c, q)

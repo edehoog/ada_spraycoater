@@ -255,7 +255,8 @@ class GUIController():
         initial_nidaq_data_len = len(self.controllers["nidaq"].saved_data[list(self.controllers["nidaq"].tasks.keys())[0]]["measurement"])
         self.view = GUIView(self.master,
                             num_motors=self.controllers["motors"].get_num_axes(),
-                            motor_axis_names=motor_utils.get_axis_names(self.controllers["motors"]),
+                            motor_axis_names=self.controllers["motors"].get_axis_names(),
+                            # motor_axis_names=motor_utils.get_axis_names(self.controllers["motors"]),
                             task_keys=list(self.controllers["nidaq"].tasks.keys()),
                             nidaq_data_len=initial_nidaq_data_len,
                             num_relays=8,

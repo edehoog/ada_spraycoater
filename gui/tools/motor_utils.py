@@ -2,15 +2,6 @@ from zaber_motion import Units
 from gui.tools.dicts_lists import zaber_length_units, zaber_velocity_units
 # import re #For parsing serial number, device names
 
-
-def get_positions(c, units) -> list:
-    """ Get the position of each axis"""
-    return c.get_positions()
-
-def get_axis_names(c) -> list:
-    """ Get the name of the axis, given the device ID """
-    return c.get_axis_names()
-
 def motor_button_response(m=0,
                           w=0,
                           c=0,
@@ -112,9 +103,15 @@ def move_absolute_all(w, c, wait_until_idle=False) -> None:
         move_absolute(m, w, c, wait_until_idle=wait_until_idle)
 
 def set_speed(m, c):
+    """
+    Sets the speed of the stage, using the correct velocity unit.
+    """
     speed = float(m.speed_le.text())
     unit = c.units_list[m.id]
     c.set_speed(m.id, speed, unit)
 
 def set_length_scale(m, c):
+    """
+    Sets the length scale for the motor. Distances and speeds will both be adjusted to match this length scale.
+    """
     c.set_length_unit(m.id, m.length_scale_combo_box.currentText())

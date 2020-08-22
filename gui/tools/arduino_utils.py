@@ -13,6 +13,9 @@ from .common_utils import set_queue
 key = "arduino"
 
 def set_button_response(r, w, c, q):
+    """
+    Sets a single relay according to ID and the widget's radio button.
+    """
     r.update_status_label()
     if r.status_label.text() == "High":
         set_queue(q, key, c.set_high, [r.id])
@@ -20,6 +23,9 @@ def set_button_response(r, w, c, q):
         set_queue(q, key, c.set_low, [r.id])
 
 def set_all_button_response(w, c, q):
+    """
+    Sets all of the relays simultaneously according to the radio buttons.
+    """
     state_strs = []
     # print(w, c, q)
     for r in w[key].relays:
