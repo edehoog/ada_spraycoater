@@ -6,7 +6,14 @@ from PyQt5 import QtCore
 from gui.tools.dicts_lists import hot_plate_temp_units
 
 class HotPlateControlWidget(QWidget):
+    """
+    Controller for the Torrey-Pines HP60 scientific hot plate.
+    """
     def __init__(self, master, **kwargs) -> None:
+        """
+        Constructor for the HotPlateControlWidget. Creates a info_holder frame and a control_holder frame.
+        info_holder will display the current settings for the hot plate, while control_holder will be used for setting new parameters.
+        """
         QWidget.__init__(self, master, **kwargs)
         info_holder = self.create_info_frame()
         control_holder = self.create_control_frame()
@@ -22,6 +29,10 @@ class HotPlateControlWidget(QWidget):
         v_box.addWidget(global_button_holder)
 
     def create_info_frame(self):
+        """
+        info_holder to display serial number, selected unit, temperature setpoint, ramp setpoint, detected temperatures,
+        and timer details.
+        """
         # Widget creation
         ## Information display on left side
 
@@ -80,6 +91,10 @@ class HotPlateControlWidget(QWidget):
         return info_holder
 
     def create_control_frame(self):
+        """
+        control_holder to display widgets for setting new parameters such as setpoints, units, and timer.
+        """
+
         control_holder = QWidget(self)
 
         set_unit_label = QLabel(control_holder, text="Set units: ")
@@ -125,6 +140,9 @@ class HotPlateControlWidget(QWidget):
         return control_holder
 
     def create_global_button_frame(self):
+        """
+        Global button frame houses set_all and stop buttons.
+        """
         global_button_holder = QWidget(self)
         self.set_all_btn = QPushButton(global_button_holder, text="Set all")
         self.stop_btn = QPushButton(global_button_holder, text="Stop")
@@ -137,6 +155,9 @@ class HotPlateControlWidget(QWidget):
         return global_button_holder
 
     def export_for_save(self):
+        """
+        Return parameter configurations for save.
+        """
         set_units = self.unit_combo_box.currentText()
         set_temp = self.set_target_temp_le.text()
         set_ramp = self.set_target_ramp_le.text()
@@ -150,6 +171,9 @@ class HotPlateControlWidget(QWidget):
         return export_data
 
     def import_data(self, d):
+        """
+        Load parameter configurations from dictionary.
+        """
         self.unit_combo_box.setCurrentText(d["units"])
         self.set_target_temp_le.setText(d["set_temp"])
         self.set_target_ramp_le.setText(d["set_ramp"])

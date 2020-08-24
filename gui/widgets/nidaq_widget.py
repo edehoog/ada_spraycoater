@@ -9,8 +9,11 @@ from gui.tools.dicts_lists import kelly_colours
 class NIDAQWidget(QWidget):
     """
     Widget containing a QPlot, and probably a QComboBox to shuffle between.
+    Plotting is done by setting up the plots once, and then updating the data in place.
+    This reduces the number of times needed to recreate the plot item, and fewer resources on background processes.
+    This method doesn't cause any issues on Windows PyCharm, but will complain about QTimer errors on Ubuntu.
+    Error appears on Ubuntu when switching between plot types.
     """
-
     def __init__(self, master, task_keys, data_len, **kwargs):
         QWidget.__init__(self, master, **kwargs)
         print("NIDAQWidget created")
@@ -43,6 +46,9 @@ class NIDAQWidget(QWidget):
         self.set_num_plots(data_len)
 
     def plot(self, data):
+        """
+        Get the correct data and send update the plots in-place.
+        """
         module = self.current_plot
         time = data[module]["time"]
         vals = data[module]["measurement"]
@@ -51,21 +57,33 @@ class NIDAQWidget(QWidget):
                 self.p[i].setData(time, val)
 
     def set_plot_target(self, module, n):
+        """
+        Switch between different measurement types.
+        """
         # module, n = args
         self.current_plot = module
         self.set_num_plots(n)
 
     def set_num_plots(self, n):
+        """
+        Prepare the plot with the correct number of curves.
+        """
         self.graph_widget_plot.clear()
         self.p.clear()
         for i in range(n):
             self.p.append(self.graph_widget_plot.plot([], [], pen=mkPen(kelly_colours[i], width=5)))
 
     def export_for_save(self):
+        """
+        Return parameter configurations for save.
+        """
         plot_combo_selection = self.plot_combo_box.currentText()
 
         export_data = { "plot_combo_selection": plot_combo_selection}
         return export_data
 
     def import_data(self, d):
+        """
+        Load parameter configurations from a dictionary.
+        """
         self.plot_combo_box.setCurrentText(d["plot_combo_selection"])

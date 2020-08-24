@@ -11,7 +11,15 @@ from gui.tools.dicts_lists import reglo_icc_mode_map, \
                             reglo_icc_time_to_seconds_conversion_map
 
 class PeristalticWidget(QWidget):
+    """
+    Widget to control a peristaltic pump.
+    Most functionality within the Reglo ICC peristaltic pump operating manual is implemented.
+    """
     def __init__(self, master, num_channels, **kwargs):
+        """
+        Creates one control widget for each channel.
+        Also creates global buttons, and deals with widget layouts.
+        """
         QWidget.__init__(self, master, **kwargs)
 
         channel_box = QHBoxLayout()
@@ -35,34 +43,58 @@ class PeristalticWidget(QWidget):
         self.layout.addLayout(global_hbox)
 
     def update_mode(self, mode_list):
+        """
+        Update method for mode label.
+        """
         for i, channel in enumerate(self.channels.values()):
             channel.mode_display.setText(str(mode_list[i]))
 
     def update_rpm(self, rpm_list):
+        """
+        Update method for rpm label.
+        """
         for i, channel in enumerate(self.channels.values()):
             channel.rpm_display.setText(str(rpm_list[i]))
 
     def update_direction(self, direction_list):
+        """
+        Update method for direction label.
+        """
         for i, channel in enumerate(self.channels.values()):
             channel.direction_display.setText(str(direction_list[i]))
 
     def update_volume(self, volume_list):
+        """
+        Update method for volume label.
+        """
         for i, channel in enumerate(self.channels.values()):
             channel.volume_display.setText(str(volume_list[i]))
 
     def update_time(self, time_list):
+        """
+        Update method for time label.
+        """
         for i, channel in enumerate(self.channels.values()):
             channel.time_display.setText(str(time_list[i]))
 
     def update_pause(self, pause_list):
+        """
+        Update method for pause label.
+        """
         for i, channel in enumerate(self.channels.values()):
             channel.pause_display.setText(str(pause_list[i]))
 
     def update_cycles(self, cycles_list):
+        """
+        Update method for cycles label.
+        """
         for i, channel in enumerate(self.channels.values()):
             channel.cycles_display.setText(str(cycles_list[i]))
 
     def export_for_save(self):
+        """
+        Return parameter configurations for save.
+        """
         mode = {}
         rate = {}
         rate_units = {}
@@ -102,6 +134,9 @@ class PeristalticWidget(QWidget):
         return export_data
 
     def import_data(self, d):
+        """
+        Load parameter configurations from dictionary.
+        """
         for i, channel in self.channels.items():
             str_i = str(i)
             channel.mode_combo_box.setCurrentText(d["modes"][str_i])
@@ -124,13 +159,23 @@ class PeristalticWidget(QWidget):
         pass
 
     def set_all(self, *args):
+        """
+        Trigget all settings buttons.
+        """
         for channel in self.channels.values():
             for button in channel.settings_buttons:
                 button.click()
 
 
 class ChannelWidget(QWidget):
+    """
+    Controls an individual channel.
+    Can probably stand to add in some accessor functions for commonly needed element access.
+    """
     def __init__(self, master, id=0, **kwargs):
+        """
+        Does the hard lifting for creating all the GUI elements for a channel widget.
+        """
         QWidget.__init__(self, master, **kwargs)
         self.id = id
         self.settings_buttons = []
@@ -294,4 +339,7 @@ class ChannelWidget(QWidget):
         self.layout.addLayout(cycles_hbox)
 
     def is_clockwise(self):
+        """
+        Convenience method for checking direction of channel.
+        """
         return reglo_icc_direction_bool_map[self.direction_combo_box.currentText()]

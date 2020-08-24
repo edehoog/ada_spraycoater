@@ -50,15 +50,20 @@ class MotorController():
         print("Motor controller connection closed.")
 
     def get_positions(self):
+        """
+        Get the position of all axes, and return them as a list.
+        """
         positions = []
         for i, axis in enumerate(self.axes_list):
             positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
         return positions
 
     def get_units(self):
+        """ Get the selected length scale of each axis as a list """
         return self.units_list
 
     def get_speeds(self):
+        """ Get the selected units of each axis as a list """
         return self.speeds
 
     def set_length_unit(self, id, unit):

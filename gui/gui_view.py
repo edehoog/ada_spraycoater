@@ -63,6 +63,9 @@ class GUIView():
         peristaltic_page.layout.addWidget(peristaltic_widget)
 
     def create_arduino_page(self, num_relays):
+        """
+        Creates the page for the ArduinoWidget and the widget itself, and adds them to self.widgets.
+        """
         arduino_page = self.widgets["main_widget"].add_tab("Arduino")
         self.widgets["arduino_page"] = arduino_page
         arduino_widget = ArduinoWidget(arduino_page, num_relays)
@@ -71,6 +74,9 @@ class GUIView():
         arduino_page.layout.addWidget(arduino_widget)
 
     def create_nidaq_page(self, task_keys, data_len):
+        """
+        Creates the page for the NIDAQWidget and the widget itself, and adds them to self.widgets.
+        """
         nidaq_page = self.widgets["main_widget"].add_tab("NIDAQ")
         self.widgets["nidaq_page"] = nidaq_page
         nidaq_widget = NIDAQWidget(nidaq_page, task_keys, data_len)
@@ -79,6 +85,9 @@ class GUIView():
         nidaq_page.layout.addWidget(nidaq_widget)
 
     def create_motion_page(self, num_motors):
+        """
+        Creates the page for the MotorWidget and the widget itself, and adds them to self.widgets.
+        """
         motor_page = self.widgets["main_widget"].add_tab("Motors")
         self.widgets["motor_page"] = motor_page
         motor_page.layout = QHBoxLayout(motor_page)

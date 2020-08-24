@@ -5,6 +5,11 @@ from PyQt5 import QtCore
 
 class ArduinoWidget(QWidget):
     def __init__(self, master, num_relays=0, **kwargs) -> None:
+        """
+        Constructor for the ArduinoWidget.
+        The sizing is arbitrary, just so it doesn't look too spread out, and has no effect on functionality.
+        Creates a list of relays, as well as the set_all button.
+        """
         QWidget.__init__(self, master, **kwargs)
         self.setFixedHeight(200)
         self.setFixedWidth(800)
@@ -23,6 +28,9 @@ class ArduinoWidget(QWidget):
         vbox.addWidget(self.set_all_btn)
 
     def export_for_save(self):
+        """
+        Return parameter configurations for save.
+        """
         relay_states = {}
         for i, relay in enumerate(self.relays):
             relay_states[i] = relay.get_checked_radio_button().text()
@@ -30,6 +38,9 @@ class ArduinoWidget(QWidget):
         return export_data
 
     def import_data(self, d):
+        """
+        Load parameter configurations from dictionary.
+        """
         for i, relay in enumerate(self.relays):
             str_i = str(i)
             state = d["relay_states"][str_i].lower()
@@ -42,6 +53,9 @@ class RelayWidget(QWidget):
     Controls a single relay. Should come with 2 radio buttons, and a push button to set the value.
     """
     def __init__(self, master, id, **kwargs):
+        """
+        Initialise the status label, radio buttons, and push button.
+        """
         QWidget.__init__(self, master, **kwargs)
         self.id = id
         self.label = QLabel(self, text="Relay {}".format(self.id))
@@ -74,14 +88,23 @@ class RelayWidget(QWidget):
         self.update_status_label()
 
     def update_checked(self, value):
+        """
+        Do something on radio button toggle. Unused for now, may prove useful in the future.
+        """
         radio_button = self.sender()
         if radio_button.isChecked():
             pass
 
     def get_checked_radio_button(self):
+        """
+        Return the checked radio button.
+        """
         for btn in self.radio_btns.values():
             if btn.isChecked():
                 return btn
 
     def update_status_label(self):
+        """
+        Update the status label with the text of the checked radio button.
+        """
         self.status_label.setText(self.get_checked_radio_button().text())

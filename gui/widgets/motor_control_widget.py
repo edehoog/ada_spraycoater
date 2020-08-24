@@ -6,7 +6,17 @@ from gui.tools.dicts_lists import zaber_length_units
 
 
 class MotorWidget(QWidget):
+    """
+    Widget to control the motors.
+    Want to be able to control the motor speed, location, direction.
+    """
     def __init__(self, master, num_motors=0, **kwargs):
+        """
+        Creates the main motor widget, with one MotorControlWidget for each detected zaber stage.
+        So far, only works with linear stages.
+        Will need to append with some angular stage stuff.
+        Maybe make a dictionary of the known angular stages we have, so we can relate their device names to their type.
+        """
         QWidget.__init__(self, master, **kwargs)
         self.motor_widgets = []
         self.layout = QVBoxLayout(self)
@@ -29,27 +39,45 @@ class MotorWidget(QWidget):
         self.layout.addLayout(global_button_layout)
 
     def display_motor_positions(self, positions):
+        """
+        Update method for the position_display labels.
+        """
         for i, m in enumerate(self.motor_widgets):
             m.position_display.setText(str(positions[i]))
 
     def display_motor_units(self, units):
+        """
+        Update method for the unit_display labels.
+        """
         for i, m in enumerate(self.motor_widgets):
             m.unit_display.setText(str(units[i]))
 
     def display_motor_speeds(self, speeds):
+        """
+        Update method for the speed_display labels.
+        """
         for i, m in enumerate(self.motor_widgets):
             m.speed_display.setText(str(speeds[i]))
 
     def set_axis_names(self, names):
+        """z
+        Update method for the name labels.
+        """
         for id, axis in enumerate(self.motor_widgets):
             axis.id_label.setText(str(id+1)+": "+names[id])
 
     def set_all(self):
+        """
+        Triggers all settings buttons on the widget. Useful for batch setting after load.
+        """
         for w in self.motor_widgets:
             for button in w.settings_buttons:
                 button.click()
 
     def export_for_save(self):
+        """
+        Return parameter configurations for save.
+        """
         inc = {}
         abs = {}
         jog = {}
@@ -72,6 +100,9 @@ class MotorWidget(QWidget):
         return export_data
 
     def import_data(self, d):
+        """
+        Load parameter configuration from dictionary.
+        """
         for ind, m in enumerate(self.motor_widgets):
             i = str(ind)
             m.inc_le.setText(d["inc"][i])
@@ -204,6 +235,8 @@ class MotorControlWidget(QWidget):
         return self.jog_check.isChecked()
 
     def set_jogging(self, checked=True):
+        """
+        Sets the state of the jogging checkbox.
+        """
         self.jog_check.setChecked(checked)
         # return self.jog_check.isChecked()
-

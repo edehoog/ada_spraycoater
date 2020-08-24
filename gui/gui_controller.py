@@ -222,6 +222,7 @@ class GUIController():
     def init_peristaltic(self) -> None:
         """
         Start the ISMATEC Reglo ICC peristaltic pump connection
+        TODO: if failed, start an emulated controller.
         """
         try:
             self.controllers["peristaltic"] = PeristalticController()
@@ -233,7 +234,8 @@ class GUIController():
 
     def init_arduino(self) -> None:
         """
-        Start the arduino serial connection
+        Start the arduino serial connection.
+        If failed, use an emulated controller isntead.
         """
         try:
             self.controllers["arduino"] = ArduinoController()
@@ -265,7 +267,9 @@ class GUIController():
         self.set_gui_btn_commands()
 
     def set_gui_btn_commands(self):
-
+        """
+        Connect all the gui buttons to the functions that they should trigger.
+        """
         #alias some commonly used lists for easier typing
         w = self.view.widgets
         #Take care of button mapping to function calls.
