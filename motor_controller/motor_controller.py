@@ -1,7 +1,7 @@
 #Zaber imports
 from zaber_motion import Library
 from zaber_motion import Units
-from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings
+from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings, AxisType
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
 from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
@@ -38,7 +38,10 @@ class MotorController():
             for i in range(device.axis_count):
                 self.axes_list.append(device.get_axis(i+1))
                 self.speeds.append(1)
-                self.units_list.append(list(zaber_length_units.keys())[0])
+                if device.get_axis(i+1).axis_type == AxisType.LINEAR
+                    self.units_list.append(list(zaber_length_units.keys())[0])
+                elif device.get_axis(i+1).axis_type == AxisType.ROTARY
+                    self.units_list.append(list(zaber_ang_pos_units.keys())[0])
         print("Axes:{}".format(self.axes_list))
         for i, axis in enumerate(self.axes_list):
             self.set_speed(i, 5, "cm")
@@ -58,7 +61,7 @@ class MotorController():
             positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
         return positions
 
-    def get_units(self):
+    def get_units(self, axis):
         """ Get the selected length scale of each axis as a list """
         return self.units_list
 
