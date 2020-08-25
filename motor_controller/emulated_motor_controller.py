@@ -1,5 +1,6 @@
 from zaber_motion import Units
 import random
+from zaber_motion.ascii import AxisType
 
 class EmulatedMotorController():
     """
@@ -68,3 +69,9 @@ class EmulatedMotorController():
         print("id={}, speed={}, unit={}".format(id, speed, unit))
         self.speeds[id] = speed
         self.units_list[id] = unit
+
+    def get_axis_types(self):
+        axis_types = []
+        for axis in self.axes_list:
+            axis_types.append(random.randint(1, 2))
+        return axis_types

@@ -83,7 +83,7 @@ class MotorController():
 
     def get_axis_types(self):
         axis_types = []
-        for axis in axes_list:
+        for axis in self.axes_list:
             axis_types.append(axis.axis_type)
         return axis_types
 
