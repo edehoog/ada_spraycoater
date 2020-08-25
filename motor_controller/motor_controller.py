@@ -5,7 +5,7 @@ from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings,
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
 from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
-from gui.tools.dicts_lists import zaber_length_units, zaber_velocity_units
+from gui.tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
 
 class MotorController():
     """
@@ -41,7 +41,7 @@ class MotorController():
                 if device.get_axis(i+1).axis_type == AxisType.LINEAR:
                     self.units_list.append(list(zaber_length_units.keys())[0])
                 elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
-                    self.units_list.append(list(zaber_ang_pos_units.keys())[0])
+                    self.units_list.append(list(zaber_ang_position_units.keys())[0])
         print("Axes:{}".format(self.axes_list))
         for i, axis in enumerate(self.axes_list):
             self.set_speed(i, 5, "cm")

@@ -93,7 +93,7 @@ class GUIView():
         motor_page = self.widgets["main_widget"].add_tab("Motors")
         self.widgets["motor_page"] = motor_page
         motor_page.layout = QHBoxLayout(motor_page)
-        motor_widget = MotorWidget(motor_page, num_motors, motor_types)
+        motor_widget = MotorWidget(motor_page, motor_types, num_motors)
         # self.create_side_widgets()
         self.create_menu_bar()
         self.widgets["motor"] = motor_widget

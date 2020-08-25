@@ -10,7 +10,7 @@ class MotorWidget(QWidget):
     Widget to control the motors.
     Want to be able to control the motor speed, location, direction.
     """
-    def __init__(self, master, num_motors=0, motor_types, **kwargs):
+    def __init__(self, master, motor_types, num_motors=0, **kwargs):
         """
         Creates the main motor widget, with one MotorControlWidget for each detected zaber stage.
         So far, only works with linear stages.
@@ -22,7 +22,7 @@ class MotorWidget(QWidget):
         self.layout = QVBoxLayout(self)
         motor_layout = QHBoxLayout()
         for i in range(num_motors):
-            m_ctrl = MotorControlWidget(self, id=i, motor_types[i])
+            m_ctrl = MotorControlWidget(self, motor_types[i], id=i)
             motor_layout.addWidget(m_ctrl)
             self.motor_widgets.append(m_ctrl)
         self.set_all_btn = QPushButton(self, text="Set all")
@@ -137,7 +137,7 @@ class MotorControlWidget(QWidget):
         move_abs_btn - QPushButton to trigger the absolute move.
         stop_btn - QPushButton to trigger an axis to stop.
     """
-    def __init__(self, master, id=0, motor_type, **kwargs) -> None:
+    def __init__(self, master, motor_type, id=0, **kwargs) -> None:
         """
         Initializing the widget, and calling the inherited constructor.
 
