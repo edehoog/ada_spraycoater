@@ -38,9 +38,9 @@ class MotorController():
             for i in range(device.axis_count):
                 self.axes_list.append(device.get_axis(i+1))
                 self.speeds.append(1)
-                if device.get_axis(i+1).axis_type == AxisType.LINEAR
+                if device.get_axis(i+1).axis_type == AxisType.LINEAR:
                     self.units_list.append(list(zaber_length_units.keys())[0])
-                elif device.get_axis(i+1).axis_type == AxisType.ROTARY
+                elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
                     self.units_list.append(list(zaber_ang_pos_units.keys())[0])
         print("Axes:{}".format(self.axes_list))
         for i, axis in enumerate(self.axes_list):
@@ -80,6 +80,12 @@ class MotorController():
             result = re.search("\(([^\)]+)\)", s)
             short_names.append(result.group(1))
         return short_names
+
+    def get_axis_types(self):
+        axis_types = []
+        for axis in axes_list:
+            axis_types.append(axis.axis_type)
+        return axis_types
 
     def get_num_axes(self) -> int:
         """ Accessor for the number of axes. """

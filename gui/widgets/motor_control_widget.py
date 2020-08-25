@@ -2,7 +2,7 @@ from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QCom
 from .line_edits import DoubleLineEdit
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
-from gui.tools.dicts_lists import zaber_length_units
+from gui.tools.dicts_lists import zaber_length_units, zaber_ang_position_units
 
 
 class MotorWidget(QWidget):
@@ -10,7 +10,7 @@ class MotorWidget(QWidget):
     Widget to control the motors.
     Want to be able to control the motor speed, location, direction.
     """
-    def __init__(self, master, num_motors=0, **kwargs):
+    def __init__(self, master, num_motors=0, motor_types, **kwargs):
         """
         Creates the main motor widget, with one MotorControlWidget for each detected zaber stage.
         So far, only works with linear stages.
@@ -22,7 +22,7 @@ class MotorWidget(QWidget):
         self.layout = QVBoxLayout(self)
         motor_layout = QHBoxLayout()
         for i in range(num_motors):
-            m_ctrl = MotorControlWidget(self, id=i)
+            m_ctrl = MotorControlWidget(self, id=i, motor_types[i])
             motor_layout.addWidget(m_ctrl)
             self.motor_widgets.append(m_ctrl)
         self.set_all_btn = QPushButton(self, text="Set all")
@@ -137,12 +137,13 @@ class MotorControlWidget(QWidget):
         move_abs_btn - QPushButton to trigger the absolute move.
         stop_btn - QPushButton to trigger an axis to stop.
     """
-    def __init__(self, master, id=0, **kwargs) -> None:
+    def __init__(self, master, id=0, motor_type, **kwargs) -> None:
         """
         Initializing the widget, and calling the inherited constructor.
 
         Parameters:
             master - Parent to this widget, should be a Qwidget.
+            motor_type - Type of motor, int (1 = LINEAR, 2 = ROTARY)
         """
         QWidget.__init__(self, master, **kwargs)
         self.settings_buttons = []
@@ -177,7 +178,11 @@ class MotorControlWidget(QWidget):
 
         length_scale_label = QLabel(self, text="Length scale: ")
         self.length_scale_combo_box = QComboBox(self)
-        self.length_scale_combo_box.addItems(zaber_length_units.keys())
+        if motor_type == 1: # 1 = LINEAR
+            self.length_scale_combo_box.addItems(zaber_length_units.keys())
+        elif motor_type == 2: # 2 = ROTARY
+            self.length_scale_combo_box.addItems((zaber_ang_position_units.keys()))
+
         self.length_scale_set_btn = QPushButton(self, text="Set")
         self.settings_buttons.append(self.length_scale_set_btn)
 

@@ -22,6 +22,7 @@ class GUIView():
         Parameters:
             master - Parent widget.
             units - dictionary of units to populate units OptionMenu.
+            motor_axis_types - type of axis for each motor ( 1 = LINEAR, 2 = ROTARY)
         """
 
         self.master = master
@@ -35,7 +36,8 @@ class GUIView():
         self.widgets["main_widget"] = main_widget
 
         num_motors = kwargs.get("num_motors", 0)
-        self.create_motion_page(num_motors)
+        motor_types = kwargs.get("motor_axis_types")
+        self.create_motion_page(num_motors, motor_types)
 
         axis_names = kwargs.get("motor_axis_names")
         self.widgets["motor"].set_axis_names(axis_names)
@@ -84,14 +86,14 @@ class GUIView():
         nidaq_page.layout = QVBoxLayout(nidaq_page)
         nidaq_page.layout.addWidget(nidaq_widget)
 
-    def create_motion_page(self, num_motors):
+    def create_motion_page(self, num_motors, motor_types):
         """
         Creates the page for the MotorWidget and the widget itself, and adds them to self.widgets.
         """
         motor_page = self.widgets["main_widget"].add_tab("Motors")
         self.widgets["motor_page"] = motor_page
         motor_page.layout = QHBoxLayout(motor_page)
-        motor_widget = MotorWidget(motor_page, num_motors)
+        motor_widget = MotorWidget(motor_page, num_motors, motor_types)
         # self.create_side_widgets()
         self.create_menu_bar()
         self.widgets["motor"] = motor_widget
