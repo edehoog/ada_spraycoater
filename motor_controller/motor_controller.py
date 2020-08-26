@@ -42,10 +42,16 @@ class MotorController():
                     self.units_list.append(list(zaber_length_units.keys())[0])
                 elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
+
         print("Axes:{}".format(self.axes_list))
         for i, axis in enumerate(self.axes_list):
-            self.set_speed(i, 5, "cm")
-            axis.move_min(wait_until_idle=False)
+            if axis.axis_type == AxisType.LINEAR:
+                self.set_speed(i, 5, "cm")
+            elif axis.axis_type == AxisType.ROTARY:
+                self.set_speed(i, 5, "deg")
+            # axis.move_min(wait_until_idle=False)
+            axis.home(wait_until_idle=False)
+            #axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=False)
 
     def __del__(self) -> None:
         """ Destructor to ensure that the connection is correctly ended. """
@@ -58,7 +64,10 @@ class MotorController():
         """
         positions = []
         for i, axis in enumerate(self.axes_list):
-            positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
+            if axis.axis_type == AxisType.LINEAR:
+                positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
+            elif axis.axis_type == AxisType.ROTARY:
+                positions.append(axis.get_position(unit=zaber_ang_position_units[self.units_list[i]]))
         return positions
 
     def get_units(self):
@@ -104,7 +113,10 @@ class MotorController():
         """
         print("MotorController::move()")
         axis = self.axes_list[id]
-        axis.move_relative(distance, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
+        if axis.axis_type == AxisType.LINEAR:
+            axis.move_relative(distance, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
+        elif axis.axis_type == AxisType.ROTARY:
+            axis.move_relative(distance, unit=zaber_ang_position_units[units], wait_until_idle=wait_until_idle)
 
     def jog(self, id, speed, units) -> None:
         """
@@ -118,7 +130,10 @@ class MotorController():
         """
         print("MotorController::jog()")
         axis = self.axes_list[id]
-        axis.move_velocity(speed, unit=zaber_velocity_units[units])
+        if axis.axis_type == AxisType.LINEAR:
+            axis.move_velocity(speed, unit=zaber_velocity_units[units])
+        elif axis.axis_type == AxisType.ROTARY:
+            axis.move_velocity(speed, unit=zaber_ang_velocity_units[units])
 
     def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
         """
@@ -132,7 +147,10 @@ class MotorController():
         """
         print("MotorController::move_absolute()")
         axis = self.axes_list[id]
-        axis.move_absolute(location, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
+        if axis.axis_type == AxisType.LINEAR:
+            axis.move_absolute(location, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
+        elif axis.axis_type == AxisType.ROTARY:
+            axis.move_absolute(location, unit=zaber_ang_position_units[units], wait_until_idle=wait_until_idle)
 
     def stop(self, id) -> None:
         """
@@ -147,8 +165,12 @@ class MotorController():
     def set_speed(self, id=0, speed=0, unit="nm"):
         try:
             axis = self.axes_list[id]
-            speed_in_native = axis.settings.convert_to_native_units("maxspeed",
+            if axis.axis_type == AxisType.LINEAR:
+                speed_in_native = axis.settings.convert_to_native_units("maxspeed",
                                                 speed, zaber_velocity_units[unit])
+            elif axis.axis_type == AxisType.ROTARY:
+                speed_in_native = axis.settings.convert_to_native_units("maxspeed",
+                                                speed, zaber_ang_velocity_units[unit])
             axis.settings.set("maxspeed", speed_in_native)
             self.speeds[id] = speed
         except CommandFailedException as e:

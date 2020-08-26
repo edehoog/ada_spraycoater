@@ -1,5 +1,5 @@
 from zaber_motion import Units
-from gui.tools.dicts_lists import zaber_length_units, zaber_velocity_units
+from gui.tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
 # import re #For parsing serial number, device names
 
 def motor_button_response(m=0,
