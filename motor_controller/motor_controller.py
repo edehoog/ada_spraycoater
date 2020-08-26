@@ -193,6 +193,10 @@ class MotorController():
             home_speed - Speed at which the stage will move to home *NOTE: HARD-CODED*
             unit - Units for the homing speed *NOTE: HARD-CODED*
         """
+        # Save existing speed, if any
+        curr_speed = self.speeds[id]
+        curr_unit = self.units_list[id]
+
         # Assign homing speeds and units
         axis = self.axes_list[id]
         if axis.axis_type == AxisType.LINEAR:
@@ -202,14 +206,11 @@ class MotorController():
             home_speed = 5
             unit = "deg"
 
-        # Save existing speed, if any
-        curr_speed = self.speeds[id]
-        curr_unit = self.units_list[id]
-
         # Home axis and move to "0" position
         self.set_speed(id, home_speed, unit)
-        axis.home(wait_until_idle=True)
-        axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=False)
+        axis.home(wait_until_idle=False)
+        axis.wait_until_idle()
+        axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=True)
 
         # Restore speed and unit
         self.set_speed(id, curr_speed, curr_unit)
@@ -226,8 +227,8 @@ class MotorController():
         """
 
         # Preserve existing speed & units
-        curr_speeds = self.speeds
-        curr_units = self.units_list
+        curr_speeds = self.speeds.copy()
+        curr_units = self.units_list.copy()
 
         # Home each axis at homing speed
         for i, axis in enumerate(self.axes_list):
@@ -248,4 +249,5 @@ class MotorController():
 
         # Restore speeds and units
         for i, axis in enumerate(self.axes_list):
+            axis.wait_until_idle()
             self.set_speed(i, curr_speeds[i], curr_units[i])

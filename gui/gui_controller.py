@@ -288,6 +288,8 @@ class GUIController():
             # prevents scoping issues. Without "dummy", m would always be the last motor widget,
             # c would be the hot plate controller, etc. Adding the dummy variable
             # forces the connect to act on the arguments as given, rather than only connecting when clicked() is called.
+            m.home_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
+                                       motor_utils.home_btn_response(m, c))
             m.pos_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
                                       motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False))
             m.neg_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
@@ -302,6 +304,8 @@ class GUIController():
                                               motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], wait_until_idle=False))
         w["motor"].stop_all_btn.clicked.connect(lambda: \
                                                 motor_utils.stop_all(self.view.widgets, self.controllers["motors"]))
+        w["motor"].home_all_btn.clicked.connect(lambda: \
+                                                motor_utils.home_all_btn_response(self.controllers["motors"]))
 
         #### Ismatec peristaltic pump widget
         c = self.controllers["peristaltic"]

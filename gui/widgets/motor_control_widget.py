@@ -3,7 +3,7 @@ from .line_edits import DoubleLineEdit
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 from gui.tools.dicts_lists import zaber_length_units, zaber_ang_position_units
-
+from zaber_motion.ascii import AxisType
 
 class MotorWidget(QWidget):
     """
@@ -29,11 +29,13 @@ class MotorWidget(QWidget):
         self.move_abs_all_btn = QPushButton(self, text="Go all")
         self.stop_all_btn = QPushButton(self, text="STOP ALL")
         self.stop_all_btn.setStyleSheet('QPushButton {color: red;}')
+        self.home_all_btn = QPushButton(self, text="Home all")
 
         global_button_layout = QHBoxLayout()
         global_button_layout.addWidget(self.set_all_btn)
         global_button_layout.addWidget(self.move_abs_all_btn)
         global_button_layout.addWidget(self.stop_all_btn)
+        global_button_layout.addWidget(self.home_all_btn)
 
         self.layout.addLayout(motor_layout)
         self.layout.addLayout(global_button_layout)
@@ -159,6 +161,7 @@ class MotorControlWidget(QWidget):
         unit_label = QLabel(self, text="Length scale: ")
         self.unit_display = QLabel(self, text="")
 
+        self.home_btn = QPushButton(self, text="Home")
 
         self.pos_btn = QPushButton(self, text="▲")
 
@@ -178,10 +181,10 @@ class MotorControlWidget(QWidget):
 
         length_scale_label = QLabel(self, text="Length scale: ")
         self.length_scale_combo_box = QComboBox(self)
-        if motor_type == 1: # 1 = LINEAR
+        if motor_type == AxisType.LINEAR:
             self.length_scale_combo_box.addItems(zaber_length_units.keys())
-        elif motor_type == 2: # 2 = ROTARY
-            self.length_scale_combo_box.addItems((zaber_ang_position_units.keys()))
+        elif motor_type == AxisType.ROTARY:
+            self.length_scale_combo_box.addItems(zaber_ang_position_units.keys())
 
         self.length_scale_set_btn = QPushButton(self, text="Set")
         self.settings_buttons.append(self.length_scale_set_btn)
@@ -210,6 +213,9 @@ class MotorControlWidget(QWidget):
         unit_layout.addWidget(unit_label)
         unit_layout.addWidget(self.unit_display)
         v_layout.addLayout(unit_layout)
+
+        v_layout.addWidget(self.home_btn)
+
         v_layout.addWidget(self.pos_btn)
         le_jog_layout = QHBoxLayout()
         le_jog_layout.addWidget(self.inc_le)

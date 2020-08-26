@@ -116,3 +116,15 @@ def set_length_scale(m, c):
     Sets the length scale for the motor. Distances and speeds will both be adjusted to match this length scale.
     """
     c.set_length_unit(m.id, m.length_scale_combo_box.currentText())
+
+def home_btn_response(m, c):
+    """
+    Homing sequence for a single motor axis
+    """
+    c.home_axis(m.id)
+
+def home_all_btn_response(c):
+    """
+    Homing sequence for all motor axes
+    """
+    c.home_all_axes()

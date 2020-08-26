@@ -75,3 +75,9 @@ class EmulatedMotorController():
         for axis in self.axes_list:
             axis_types.append(random.randint(1, 2))
         return axis_types
+
+    def home_axis(self, id=0):
+        print("Axis ", id+1, "homed")
+
+    def home_all_axes(self):
+        print("All axes homed")
