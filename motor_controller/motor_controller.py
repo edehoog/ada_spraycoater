@@ -1,7 +1,7 @@
 #Zaber imports
 from zaber_motion import Library
 from zaber_motion import Units
-from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings, AxisType
+from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings, AxisType, AllAxes
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
 from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
@@ -44,14 +44,19 @@ class MotorController():
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
 
         print("Axes:{}".format(self.axes_list))
-        for i, axis in enumerate(self.axes_list):
-            if axis.axis_type == AxisType.LINEAR:
-                self.set_speed(i, 5, "cm")
-            elif axis.axis_type == AxisType.ROTARY:
-                self.set_speed(i, 5, "deg")
-            # axis.move_min(wait_until_idle=False)
-            axis.home(wait_until_idle=False)
-            #axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=False)
+        self.home_all_axes()
+        # for i, axis in enumerate(self.axes_list):
+        #     if axis.axis_type == AxisType.LINEAR:
+        #         self.set_speed(i, 5, "cm")
+        #     elif axis.axis_type == AxisType.ROTARY:
+        #         self.set_speed(i, 5, "deg")
+        #     # axis.move_min(wait_until_idle=False)
+        #     axis.home(wait_until_idle=False)
+        #
+        # for axis in self.axes_list:
+        #     axis.wait_until_idle()
+        #     axis.move_absolute(0,unit=Units.NATIVE,wait_until_idle=False)
+
 
     def __del__(self) -> None:
         """ Destructor to ensure that the connection is correctly ended. """
@@ -175,3 +180,72 @@ class MotorController():
             self.speeds[id] = speed
         except CommandFailedException as e:
             print(e)
+
+    def home_axis(self, id=0):
+        """
+        Homing sequence for single axis at preset homing speed. Moves stage to home limit sensor, then to "0" position.
+        Existing motor speed value will be preserved and rewritten to the motor after the homing sequence.
+
+        Parameters:
+            id - Motor ID associated with axis to be homed
+
+            INTERNAL:
+            home_speed - Speed at which the stage will move to home *NOTE: HARD-CODED*
+            unit - Units for the homing speed *NOTE: HARD-CODED*
+        """
+        # Assign homing speeds and units
+        axis = self.axes_list[id]
+        if axis.axis_type == AxisType.LINEAR:
+            home_speed = 5
+            unit = "cm"
+        elif axis.axis_type == AxisType.ROTARY:
+            home_speed = 5
+            unit = "deg"
+
+        # Save existing speed, if any
+        curr_speed = self.speeds[id]
+        curr_unit = self.units_list[id]
+
+        # Home axis and move to "0" position
+        self.set_speed(id, home_speed, unit)
+        axis.home(wait_until_idle=True)
+        axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=False)
+
+        # Restore speed and unit
+        self.set_speed(id, curr_speed, curr_unit)
+
+    def home_all_axes(self):
+        """
+        Homing sequence for ALL axes at homing speed.  Moves each stage to home limit sensor, then to "0" position.
+        Preserves and restores pre-existing motor speed and unit values.
+
+        Parameters:
+            INTERNAL:
+            home_speed - Speed at which the stage will move to home *NOTE: HARD-CODED*
+            unit - Units for the homing speed *NOTE: HARD-CODED*
+        """
+
+        # Preserve existing speed & units
+        curr_speeds = self.speeds
+        curr_units = self.units_list
+
+        # Home each axis at homing speed
+        for i, axis in enumerate(self.axes_list):
+            # Assign homing speeds and units
+            if axis.axis_type == AxisType.LINEAR:
+                home_speed = 5
+                unit = "cm"
+            elif axis.axis_type == AxisType.ROTARY:
+                home_speed = 5
+                unit = "deg"
+            self.set_speed(i, home_speed, unit)
+            axis.home(wait_until_idle=False)
+
+        # Move to 0 position
+        for axis in self.axes_list:
+            axis.wait_until_idle()      # ensures that move to 0 occurs AFTER full homing
+            axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=False)
+
+        # Restore speeds and units
+        for i, axis in enumerate(self.axes_list):
+            self.set_speed(i, curr_speeds[i], curr_units[i])

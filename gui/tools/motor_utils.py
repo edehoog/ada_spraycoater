@@ -35,7 +35,8 @@ def move_jog(m, w, c, reverse=False, wait_until_idle=False):
         c - Motor controller
     """
     try:
-        speed = float(w["motor_speeds"][m.id].get())
+        speed = float(c.speeds[m.id])
+        # speed = float(w["motor_speeds"][m.id].get())
         # Encode direction into speed as well.
         # Multiply by 1 if reverse = True, -1 otherwise.
         speed *= (-1)**int(reverse)
