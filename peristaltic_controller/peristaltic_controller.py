@@ -21,6 +21,9 @@ def fman(number):
 
 class PeristalticController():
     def __init__(self):
+        """
+        Constructor for the Reglo ICC peristaltic pump.
+        """
         self.settings = {}
         self.settings["num_channels"] = 4
         self.settings["channel_addressing"] = False
@@ -48,10 +51,14 @@ class PeristalticController():
         self.settings["cycles"] = cycles
 
     def __del__(self):
+        """
+        Destructor for the peristaltic pump.
+        """
         if self.connection:
             self.connection.close()
 
     def connect(self, port):
+        """ Attempts to establish a connection with the Reglo ICC pump, and check its serial number. """
         # attempt to establish a connection.
         self.connection = serial.Serial(port,
                                   baudrate=9600,
@@ -87,14 +94,23 @@ class PeristalticController():
             return
 
     def setup_init(self):
+        """
+        Initial setup, only has to be run on power on.
+        """
         self.send_command("@1") # Set the only pump we have as Pump 1.
-        self.set_channel_addressing(True) # Set to all channel addressing. It's worth it to iterate over
+        self.set_channel_addressing(True) # Set to individual channel addressing.
         self.stop_all() # Halt all channels.
         for i in range(1,self.settings["num_channels"]+1): # Set initial directions to clockwise.
             self.set_channel_direction(channel=i, clockwise=True)
         print("Inital settings: {}".format(self.settings))
 
     def test(self):
+        """
+        Test sequence.
+        First, set channels to different RPMs, clockwise.
+        Second, set channels to different RPMs, counterclockwise.
+        Finally, stop.
+        """
         for i in range(1,self.settings["num_channels"]+1):
             self.set_rpm(channel=i, rpm=i)
             self.start(channel=i)
@@ -116,6 +132,9 @@ class PeristalticController():
         return message
 
     def set_channel_mode(self, channel=1, mode="RPM", **kwargs):
+        """
+        Set the operating mode of the channel, eg. RPM, Volume, etc.
+        """
         self.settings["mode"][channel] = mode
         message = self.send_command("{}{}".format(channel, reglo_icc_mode_map[mode]), **kwargs)
         return message
@@ -131,26 +150,44 @@ class PeristalticController():
         return message
 
     def get_channel_addressing(self, **kwargs):
+        """
+        Return the addressing mode of the device.
+        """
         message = self.send_command("1~", response_type="data", **kwargs)
         return int(message)
 
     def get_serial_number(self, **kwargs):
+        """
+        Return the serial number of the device.
+        """
         message = self.send_command("1xS", response_type="data", **kwargs)
         return message
 
     def stop(self, channel=1, **kwargs):
+        """
+        Stop a given channel by index.
+        """
         message = self.send_command("{}I".format(channel), **kwargs)
         return message
 
     def stop_all(self, **kwargs):
+        """
+        Stop all channels.
+        """
         for i in range(1,self.settings["num_channels"]+1):
             self.stop(channel=i, **kwargs)
 
     def start(self, channel=1, **kwargs):
+        """
+        Start a given channel by index.
+        """
         message = self.send_command("{}H".format(channel), **kwargs)
         return message
 
     def start_all(self, **kwargs):
+        """
+        Start all channels
+        """
         for i in range(1,self.settings["num_channels"]+1):
             self.start(channel=i, **kwargs)
 
@@ -168,6 +205,9 @@ class PeristalticController():
         return message
 
     def set_channel_volume(self, channel=1, volume=1, unit="mL"):
+        """
+        Sets the volume of the selected channel, for use in dispensing modes.
+        """
         #convert volume to mL
         volume_ml = volume * reglo_icc_volume_to_ml_conversion_map[unit]
         self.settings["volume"][channel] = volume_ml
@@ -185,6 +225,9 @@ class PeristalticController():
         return message
 
     def set_channel_time(self, channel=1, time=1, unit="seconds"):
+        """
+        Sets the operating time of the channel, for use in timed operating modes.
+        """
         #convert time to seconds.
         time_in_seconds = time * reglo_icc_time_to_seconds_conversion_map[unit]
         self.settings["time"][channel] = time_in_seconds
@@ -196,6 +239,9 @@ class PeristalticController():
         return message
 
     def set_channel_pause(self, channel=1, time=1, unit="seconds"):
+        """
+        Sets the pause time of the channel, for use in cyclic operating modes.
+        """
         #convert time to seconds.
         time_in_seconds = time * reglo_icc_time_to_seconds_conversion_map[unit]
         self.settings["pause"][channel] = time_in_seconds
@@ -207,6 +253,9 @@ class PeristalticController():
         return message
 
     def set_channel_cycles(self, channel=1, cycles=1):
+        """
+        Sets the number of cycles for the channel, for use in cyclic operating modes.
+        """
         cycles = int(min(9999, max(cycles, 0)))
         self.settings["cycles"][channel] = cycles
         cycles_str = str(cycles).zfill(4)
@@ -214,24 +263,45 @@ class PeristalticController():
         return message
 
     def get_mode_settings(self):
+        """
+        Returns saved mode settings.
+        """
         return list(self.settings["mode"].values())
 
     def get_rpm_settings(self):
+        """
+        Returns saved RPM settings.
+        """
         return list(self.settings["rpm"].values())
 
     def get_direction_settings(self):
+        """
+        Returns saved direction settings.
+        """
         return list(self.settings["direction"].values())
 
     def get_volume_settings(self):
+        """
+        Returns saved volume settings.
+        """
         return list(self.settings["volume"].values())
 
     def get_time_settings(self):
+        """
+        Returns saved time settings.
+        """
         return list(self.settings["time"].values())
 
     def get_pause_settings(self):
+        """
+        Returns saved pause settings.
+        """
         return list(self.settings["pause"].values())
 
     def get_cycles_settings(self):
+        """
+        Returns saved cycle settings.
+        """
         return list(self.settings["cycles"].values())
 
     # The pump is only able to determine if ANY of the channels are running

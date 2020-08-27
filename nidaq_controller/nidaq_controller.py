@@ -5,6 +5,11 @@ import time
 
 class NIDAQController():
     def __init__(self):
+        """
+        Constructor for the NIDAQController.
+        Will create separate tasks for each measurement type (thermal, electric current, etc.).
+        Measurements will also be saved to their own individual data save slots.
+        """
         self.tasks = {}
         self.num_saved_points = 5
 
@@ -43,6 +48,9 @@ class NIDAQController():
         print("NIDAQ tasks closed.")
 
     def save_measurement(self, measurement):
+        """
+        Save the measurement to the local dict, making sure to save the time as well.
+        """
         module, meas, time_ = measurement
         # Get currently saved data
         saved_data = self.saved_data[module]
@@ -58,7 +66,6 @@ class NIDAQController():
             saved_data["measurement"][i].append(m)
             saved_data["measurement"][i] = saved_data["measurement"][i][-self.num_saved_points:]
 
-
     def take_measurement(self, module):
         """
         Take a measurement, using the task keyed by module.
@@ -68,13 +75,19 @@ class NIDAQController():
         return [module, data, time_]
 
     def take_temp_measurement(self):
+        """
+        Convenience function to take a temperature measurement.
+        """
         return self.take_measurement("thermocouple")
 
     def get_temp_data(self):
+        """ Return the temperature saved data. """
         return self.saved_data["thermocouple"]
 
     def take_current_measurement(self):
+        """ Convenience function to take a current measurement. """
         return self.take_measurement("current")
 
     def get_data(self):
+        """ Return the electric current saved data. """
         return self.saved_data
