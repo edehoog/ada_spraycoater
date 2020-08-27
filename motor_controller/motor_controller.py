@@ -63,13 +63,15 @@ class MotorController():
         return self.units_list
 
     def get_speeds(self):
-        """ Get the selected units of each axis as a list """
+        """ Get the selected speeds of each axis as a list """
         return self.speeds
 
     def set_length_unit(self, id, unit):
+        """ Set the length unit of a specific axis """
         self.units_list[id] = unit
 
     def get_axis_names(self):
+        """ Get the names of the axes as a list. """
         long_names = self.axes_list
         short_names = []
         for name in long_names:
@@ -135,6 +137,12 @@ class MotorController():
         axis.stop()
 
     def set_speed(self, id=0, speed=0, unit="nm"):
+        """
+        Set the speed of the motor, via the maxspeed setting.
+
+        Parameters:
+            id - The id of the axis to actuate.
+        """
         try:
             axis = self.axes_list[id]
             speed_in_native = axis.settings.convert_to_native_units("maxspeed",
