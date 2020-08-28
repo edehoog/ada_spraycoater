@@ -7,6 +7,7 @@ logo_arr = np.array(logo_image)
 
 for row in logo_arr:
     for col in row:
+        # if sum(col)/len(col) < 128:
         if col[0] == 0:
             col[0] = 255
             col[1] = 255

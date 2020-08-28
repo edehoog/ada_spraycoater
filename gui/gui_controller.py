@@ -54,11 +54,15 @@ class GUIController():
         self.map_set_to_get()
         self.create_info_threads()
 
-
         self.update_timer_interval = 100
         self.timer = QTimer(master)
         self.timer.timeout.connect(self.update)
         self.timer.start(self.update_timer_interval)
+        print("Start first move")
+        self.controllers["motors"].move_absolute(0, 5, "cm", False)
+        while self.controllers["motors"].is_busy_any():
+            print("Moving 1")
+        self.controllers["motors"].move_absolute(0, 0, "cm", False)
 
     def update(self) -> None:
         """
@@ -162,6 +166,7 @@ class GUIController():
         c = self.controllers["motors"]
         #Update the controller with the unit.
         motor_pairs.append([self.view.widgets["motor"].display_motor_positions, c.get_positions])
+        motor_pairs.append([self.view.widgets["motor"].display_motor_busy, c.get_busy_list])
         motor_pairs.append([self.view.widgets["motor"].display_motor_units, c.get_units])
         motor_pairs.append([self.view.widgets["motor"].display_motor_speeds, c.get_speeds])
         self.background_update_map["motors"] = motor_pairs
@@ -210,10 +215,10 @@ class GUIController():
         If no stages are connected, initialise an emulated motor controller.
         """
         try:
-            connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
+            # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
             # connection = Connection.open_serial_port("COM7") # For spraycoater PC
             # connection = Connection.open_serial_port("COM5") # For imaging station PC
-            # connection = Connection.open_serial_port("/dev/ttyACM0")
+            connection = Connection.open_serial_port("/dev/ttyACM0")
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
             print(e)

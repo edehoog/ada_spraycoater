@@ -13,6 +13,10 @@ class MotorController():
     can still be tested when not connected to any stages.
     Devices to axes relationship is 1-to-many.
 
+    TODO:
+    Add in a wait_until_idle option in the GUI, and make use of axis.is_busy
+    or the all_axes.is_busy methods to do a sequenced move.
+
     Class attributes:
         axes_list - list of connected axes. Typically commands will be
         issued through here, looking for the correct axis be indexing.
@@ -37,7 +41,7 @@ class MotorController():
         for device in device_list:
             for i in range(device.axis_count):
                 self.axes_list.append(device.get_axis(i+1))
-                self.speeds.append(1)
+                self.speeds.append(1E6) #1mm/s starting speed. Maybe get this from a config file later on.
                 if device.get_axis(i+1).axis_type == AxisType.LINEAR:
                     self.units_list.append(list(zaber_length_units.keys())[0])
                 elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
@@ -45,18 +49,6 @@ class MotorController():
 
         print("Axes:{}".format(self.axes_list))
         self.home_all_axes()
-        # for i, axis in enumerate(self.axes_list):
-        #     if axis.axis_type == AxisType.LINEAR:
-        #         self.set_speed(i, 5, "cm")
-        #     elif axis.axis_type == AxisType.ROTARY:
-        #         self.set_speed(i, 5, "deg")
-        #     # axis.move_min(wait_until_idle=False)
-        #     axis.home(wait_until_idle=False)
-        #
-        # for axis in self.axes_list:
-        #     axis.wait_until_idle()
-        #     axis.move_absolute(0,unit=Units.NATIVE,wait_until_idle=False)
-
 
     def __del__(self) -> None:
         """ Destructor to ensure that the connection is correctly ended. """
@@ -76,13 +68,20 @@ class MotorController():
         return positions
 
     def get_units(self):
-        # def get_units(self, axis):
         """ Get the selected length scale of each axis as a list """
         return self.units_list
 
     def get_speeds(self):
-        """ Get the selected units of each axis as a list """
-        return self.speeds
+        """ Get the selected speeds of each axis as a list """
+        speeds = []
+        for i, axis in enumerate(self.axes_list):
+            # Get the speed in device native units, convert to the ones we want to use.
+            unit = self.units_list[i]
+            if axis.axis_type == AxisType.LINEAR:
+                speeds.append(axis.settings.get("maxspeed", unit=zaber_velocity_units[unit]))
+            elif axis.axis_type == AxisType.ROTARY:
+                speeds.append(axis.settings.get("maxspeed", unit=zaber_ang_velocity_units[unit]))
+        return speeds
 
     def set_length_unit(self, id, unit):
         self.units_list[id] = unit
@@ -251,3 +250,12 @@ class MotorController():
         for i, axis in enumerate(self.axes_list):
             axis.wait_until_idle()
             self.set_speed(i, curr_speeds[i], curr_units[i])
+
+    def is_busy(self, axis_ind):
+        return self.axes_list[axis_ind].is_busy()
+
+    def is_busy_any(self):
+        return any(self.get_busy_list())
+
+    def get_busy_list(self):
+        return [self.is_busy(i) for i in range(len(self.axes_list))]
