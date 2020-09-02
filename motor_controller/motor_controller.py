@@ -39,24 +39,12 @@ class MotorController():
                 self.axes_list.append(device.get_axis(i+1))
                 self.speeds.append(1)
                 if device.get_axis(i+1).axis_type == AxisType.LINEAR:
-                    self.units_list.append(list(zaber_length_units.keys())[0])
+                    self.units_list.append(list(zaber_length_units.keys())[2]) # initialize with mm units
                 elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
 
         print("Axes:{}".format(self.axes_list))
         self.home_all_axes()
-        # for i, axis in enumerate(self.axes_list):
-        #     if axis.axis_type == AxisType.LINEAR:
-        #         self.set_speed(i, 5, "cm")
-        #     elif axis.axis_type == AxisType.ROTARY:
-        #         self.set_speed(i, 5, "deg")
-        #     # axis.move_min(wait_until_idle=False)
-        #     axis.home(wait_until_idle=False)
-        #
-        # for axis in self.axes_list:
-        #     axis.wait_until_idle()
-        #     axis.move_absolute(0,unit=Units.NATIVE,wait_until_idle=False)
-
 
     def __del__(self) -> None:
         """ Destructor to ensure that the connection is correctly ended. """
@@ -179,7 +167,7 @@ class MotorController():
             axis.settings.set("maxspeed", speed_in_native)
             self.speeds[id] = speed
         except CommandFailedException as e:
-            print(e)
+            print("Set speed failed")
 
     def home_axis(self, id=0):
         """
@@ -234,8 +222,8 @@ class MotorController():
         for i, axis in enumerate(self.axes_list):
             # Assign homing speeds and units
             if axis.axis_type == AxisType.LINEAR:
-                home_speed = 5
-                unit = "cm"
+                home_speed = 10
+                unit = "mm"
             elif axis.axis_type == AxisType.ROTARY:
                 home_speed = 5
                 unit = "deg"
