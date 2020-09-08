@@ -210,10 +210,10 @@ class GUIController():
         If no stages are connected, initialise an emulated motor controller.
         """
         try:
-            connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
+            # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
             # connection = Connection.open_serial_port("COM7") # For spraycoater PC
             # connection = Connection.open_serial_port("COM5") # For imaging station PC
-            # connection = Connection.open_serial_port("/dev/ttyACM0")
+            connection = Connection.open_serial_port("/dev/ttyACM0")
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
             print(e)

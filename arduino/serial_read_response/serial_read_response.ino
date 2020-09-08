@@ -3,6 +3,9 @@ String       in_string         =     "";
 boolean      end_input         =  false;  
 int          BUFFER_SIZE       =    200;
 int          relay_pins[8]     =     {};
+float        humidity          =      0;
+float        temperatureC      =      0;
+ 
 void setup() {
   // initialize serial communication at 115200 bits per second:
     SerialUSB.begin(115200);
@@ -16,33 +19,37 @@ void setup() {
       j++;
    }
    //humidifier
-   Wire.begin();
-   
+   Wire.begin();   
+//   Wire.beginTransmission(40);
+//   Wire.write(0x80);
+//   Wire.write(0);
+//   Wire.write(0);
+//   Wire.endTransmission();
   
 }
 
 void loop() {
-  serial_event(); // Check for messages coming in from serial port
-
-  Wire.beginTransmission(40);
+  Wire.beginTransmission(0x28);
   Wire.write(0);
   Wire.endTransmission();
+  delay(300);
+  uint8_t rht[4]= {0,0,0,0};
+  Wire.requestFrom(40, 4, true);
+  rht[0] = Wire.read();
+  rht[1] = Wire.read();
+  rht[2] = Wire.read();
+  rht[3] = Wire.read();  
+//  Wire.endTransmission();
+  humidity = (((rht[0] & 63) << 8) + rht[1]) / 163.84;
+  temperatureC = (((rht[2] << 6) + (rht[3] / 4)) / 99.29) - 40; 
+  SerialUSB.print(humidity);
+  SerialUSB.print(", ");
+  SerialUSB.println(temperatureC);
+//  temperatureF = temperatureC * 1.8 + 32;
 
-  delay(500);
-
-  Wire.beginTransmission(40);
-  Wire.write(1);
-  Wire.endTransmission();
   
-  delay(500);
-  Wire.requestFrom(40, 2, true);
-  while (Wire.available()) { // slave may send less than requested
-    char c = Wire.read(); // receive a byte as character
-    SerialUSB.print(c);         // print the character
-  }
-  SerialUSB.println("");         // print the character
+  serial_event(); // Check for messages coming in from serial port  
 
-  delay(500);
   if(end_input){ // If a complete message has been found...
 
     long numerical_val = 0;
