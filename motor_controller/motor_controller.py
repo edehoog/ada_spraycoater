@@ -43,7 +43,7 @@ class MotorController():
                 self.axes_list.append(device.get_axis(i+1))
                 self.speeds.append(1E6) #1mm/s starting speed. Maybe get this from a config file later on.
                 if device.get_axis(i+1).axis_type == AxisType.LINEAR:
-                    self.units_list.append(list(zaber_length_units.keys())[0])
+                    self.units_list.append(list(zaber_length_units.keys())[2]) # initialize with mm units
                 elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
 
@@ -187,7 +187,7 @@ class MotorController():
             axis.settings.set("maxspeed", speed_in_native)
             self.speeds[id] = speed
         except CommandFailedException as e:
-            print(e)
+            print("Set speed failed")
 
     def home_axis(self, id=0):
         """
@@ -242,8 +242,8 @@ class MotorController():
         for i, axis in enumerate(self.axes_list):
             # Assign homing speeds and units
             if axis.axis_type == AxisType.LINEAR:
-                home_speed = 5
-                unit = "cm"
+                home_speed = 10
+                unit = "mm"
             elif axis.axis_type == AxisType.ROTARY:
                 home_speed = 5
                 unit = "deg"
