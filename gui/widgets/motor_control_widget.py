@@ -61,6 +61,13 @@ class MotorWidget(QWidget):
         for i, m in enumerate(self.motor_widgets):
             m.speed_display.setText(str(speeds[i]))
 
+    def display_motor_busy(self, busy_state_list):
+        """
+        Update method for the speed_display labels.
+        """
+        for i, m in enumerate(self.motor_widgets):
+            m.busy_display.setText(str(busy_state_list[i]))
+
     def set_axis_names(self, names):
         """z
         Update method for the name labels.
@@ -161,6 +168,10 @@ class MotorControlWidget(QWidget):
         unit_label = QLabel(self, text="Length scale: ")
         self.unit_display = QLabel(self, text="")
 
+        busy_label = QLabel(self, text="Busy: ")
+        self.busy_display = QLabel(self, text="")
+
+
         self.home_btn = QPushButton(self, text="Home")
 
         self.pos_btn = QPushButton(self, text="▲")
@@ -213,6 +224,11 @@ class MotorControlWidget(QWidget):
         unit_layout.addWidget(unit_label)
         unit_layout.addWidget(self.unit_display)
         v_layout.addLayout(unit_layout)
+
+        busy_layout = QHBoxLayout()
+        busy_layout.addWidget(busy_label)
+        busy_layout.addWidget(self.busy_display)
+        v_layout.addLayout(busy_layout)
 
         v_layout.addWidget(self.home_btn)
 
