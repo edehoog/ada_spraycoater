@@ -1,3 +1,4 @@
+#include <Wire.h>
 String       in_string         =     "";        
 boolean      end_input         =  false;  
 int          BUFFER_SIZE       =    200;
@@ -8,17 +9,40 @@ void setup() {
     while(!SerialUSB){;}
     in_string.reserve(BUFFER_SIZE);
     int j = 0;
-    for(int i=22; i<=30; i++) {
+    for(int i=22; i<30; i++) {
       relay_pins[j] = i;
       pinMode(i, OUTPUT);
       digitalWrite(i, HIGH);
       j++;
    }
+   //humidifier
+   Wire.begin();
+   
+  
 }
 
 void loop() {
   serial_event(); // Check for messages coming in from serial port
 
+  Wire.beginTransmission(40);
+  Wire.write(0);
+  Wire.endTransmission();
+
+  delay(500);
+
+  Wire.beginTransmission(40);
+  Wire.write(1);
+  Wire.endTransmission();
+  
+  delay(500);
+  Wire.requestFrom(40, 2, true);
+  while (Wire.available()) { // slave may send less than requested
+    char c = Wire.read(); // receive a byte as character
+    SerialUSB.print(c);         // print the character
+  }
+  SerialUSB.println("");         // print the character
+
+  delay(500);
   if(end_input){ // If a complete message has been found...
 
     long numerical_val = 0;
