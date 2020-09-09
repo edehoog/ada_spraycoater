@@ -49,6 +49,7 @@ class MotorController():
 
         print("Axes:{}".format(self.axes_list))
         self.home_all_axes()
+        # print(self.get_serial_numbers())
 
     def __del__(self) -> None:
         """ Destructor to ensure that the connection is correctly ended. """
@@ -66,6 +67,13 @@ class MotorController():
             elif axis.axis_type == AxisType.ROTARY:
                 positions.append(axis.get_position(unit=zaber_ang_position_units[self.units_list[i]]))
         return positions
+
+    # def get_serial_numbers(self):
+    #     serial_nums = []
+    #     for i, axis in enumerate(self.axes_list):
+    #         serial_nums.append(axis.settings.get("system.serial"))
+    #     return serial_nums
+
 
     def get_units(self):
         """ Get the selected length scale of each axis as a list """
@@ -218,12 +226,12 @@ class MotorController():
         self.set_speed(id, home_speed, unit)
         axis.home(wait_until_idle=False)
         axis.wait_until_idle()
-        axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=True)
+        # axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=False)
 
         # Restore speed and unit
-        self.set_speed(id, curr_speed, curr_unit)
+        # self.set_speed(id, curr_speed, curr_unit)
 
-    def home_all_axes(self):
+    def home_all_axes(self, *args):
         """
         Homing sequence for ALL axes at homing speed.  Moves each stage to home limit sensor, then to "0" position.
         Preserves and restores pre-existing motor speed and unit values.

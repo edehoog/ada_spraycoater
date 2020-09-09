@@ -54,15 +54,15 @@ class GUIController():
         self.map_set_to_get()
         self.create_info_threads()
 
-        self.update_timer_interval = 100
+        self.update_timer_interval = 50
         self.timer = QTimer(master)
         self.timer.timeout.connect(self.update)
         self.timer.start(self.update_timer_interval)
-        print("Start first move")
-        self.controllers["motors"].move_absolute(0, 5, "cm", False)
-        while self.controllers["motors"].is_busy_any():
-            print("Moving 1")
-        self.controllers["motors"].move_absolute(0, 0, "cm", False)
+        # print("Start first move")
+        # self.controllers["motors"].move_absolute(0, 5, "cm", False)
+        # while self.controllers["motors"].is_busy_any():
+        #     print("Moving 1")
+        # self.controllers["motors"].move_absolute(0, 0, "cm", False)
 
     def update(self) -> None:
         """
@@ -232,8 +232,8 @@ class GUIController():
         """
         try:
             self.controllers["peristaltic"] = PeristalticController()
-            self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
-            # self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
+            # self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
+            self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
             self.controllers["peristaltic"].setup_init()
         except Exception as e:
             print(e)
@@ -288,29 +288,30 @@ class GUIController():
         #### Motor and relays should be well-timed, don't let control of those go to side threads. Maybe will change later if it gets too complicated.
         #### Motor widgets
         c = self.controllers["motors"]
+        q = self.command_queue_dict
         for m in w["motors"]:
             # Not entirely sure why, but giving the lambda a single positional argument
             # prevents scoping issues. Without "dummy", m would always be the last motor widget,
             # c would be the hot plate controller, etc. Adding the dummy variable
             # forces the connect to act on the arguments as given, rather than only connecting when clicked() is called.
-            m.home_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
-                                       motor_utils.home_btn_response(m, c))
-            m.pos_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
-                                      motor_utils.motor_button_response(m, w, c, reverse=False, wait_until_idle=False))
-            m.neg_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
-                                      motor_utils.motor_button_response(m, w, c, reverse=True))
-            m.move_abs_btn.clicked.connect(lambda dummy, m=m, w=w, c=c: \
-                                           motor_utils.move_absolute(m, w, c, wait_until_idle=False))
-            m.stop_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.stop(m, c))
-            m.length_scale_set_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.set_length_scale(m, c))
-            m.speed_set_btn.clicked.connect(lambda dummy, m=m, c=c: motor_utils.set_speed(m, c))
-        w["motor"].set_all_btn.clicked.connect(lambda dummy: w["motor"].set_all())
-        w["motor"].move_abs_all_btn.clicked.connect(lambda: \
-                                              motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], wait_until_idle=False))
-        w["motor"].stop_all_btn.clicked.connect(lambda: \
-                                                motor_utils.stop_all(self.view.widgets, self.controllers["motors"]))
-        w["motor"].home_all_btn.clicked.connect(lambda: \
-                                                motor_utils.home_all_btn_response(self.controllers["motors"]))
+            m.home_btn.clicked.connect(lambda dummy, m=m, w=w, c=c, q=q: \
+                                       motor_utils.home_btn_response(m, c, q))
+            m.pos_btn.clicked.connect(lambda dummy, m=m, w=w, c=c, q=q: \
+                                      motor_utils.motor_button_response(m, w, c, q, reverse=False, wait_until_idle=False))
+            m.neg_btn.clicked.connect(lambda dummy, m=m, w=w, c=c, q=q: \
+                                      motor_utils.motor_button_response(m, w, c, q, reverse=True))
+            m.move_abs_btn.clicked.connect(lambda dummy, m=m, w=w, c=c, q=q: \
+                                           motor_utils.move_absolute(m, w, c, q, wait_until_idle=False))
+            m.stop_btn.clicked.connect(lambda dummy, m=m, c=c, q=q: motor_utils.stop(m, c, q))
+            m.length_scale_set_btn.clicked.connect(lambda dummy, m=m, c=c, q=q: motor_utils.set_length_scale(m, c, q))
+            m.speed_set_btn.clicked.connect(lambda dummy, m=m, c=c, q=q: motor_utils.set_speed(m, c, q))
+        w["motor"].set_all_btn.clicked.connect(lambda dummy, q=q: w["motor"].set_all())
+        w["motor"].move_abs_all_btn.clicked.connect(lambda dummy, q=q: \
+                                              motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], q, wait_until_idle=False))
+        w["motor"].stop_all_btn.clicked.connect(lambda dummy, q=q: \
+                                                motor_utils.stop_all(self.view.widgets, self.controllers["motors"], q))
+        w["motor"].home_all_btn.clicked.connect(lambda dummy, q=q: \
+                                                motor_utils.home_all_btn_response(self.controllers["motors"], q))
 
         #### Ismatec peristaltic pump widget
         c = self.controllers["peristaltic"]
