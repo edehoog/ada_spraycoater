@@ -1,4 +1,5 @@
 from zaber_motion import Units
+from zaber_motion.ascii import AxisType
 
 """
 Dict and list definitions that are used in more than one module.
@@ -56,4 +57,10 @@ zaber_ang_velocity_units = { "deg" : Units.ANGULAR_VELOCITY_DEGREES_PER_SECOND,
                            }
 zaber_ang_position_units = {"deg" : Units.ANGLE_DEGREES,
                             "rad" : Units.ANGLE_RADIANS
+                           }
+zaber_axis_coordinate_map = {"0" : "z1",
+                            "1" : "z2",
+                            "2" : "x",
+                            "3" : "z",
+                            "4" : "y"
                            }

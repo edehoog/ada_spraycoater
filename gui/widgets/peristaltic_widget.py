@@ -3,7 +3,7 @@ from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QCom
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 
-from gui.tools.dicts_lists import reglo_icc_mode_map, \
+from tools.dicts_lists import reglo_icc_mode_map, \
                             reglo_icc_direction_bool_map, \
                             reglo_icc_volume_units, \
                             reglo_icc_flow_rate_units, \

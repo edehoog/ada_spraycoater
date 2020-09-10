@@ -81,3 +81,12 @@ class EmulatedMotorController():
 
     def home_all_axes(self):
         print("All axes homed")
+
+    def is_busy(self, axis_ind):
+        return self.axes_list[axis_ind].is_busy()
+
+    def is_busy_any(self):
+        return any(self.get_busy_list())
+
+    def get_busy_list(self):
+        return [False for i in range(len(self.axes_list))]

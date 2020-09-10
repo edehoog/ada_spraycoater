@@ -5,7 +5,7 @@ from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings,
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
 from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
-from gui.tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
+from tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
 
 class MotorController():
     """
@@ -91,10 +91,10 @@ class MotorController():
                 speeds.append(axis.settings.get("maxspeed", unit=zaber_ang_velocity_units[unit]))
         return speeds
 
-
     def set_length_unit(self, id, unit):
         """ Set the length unit of a specific axis """
         self.units_list[id] = unit
+        self.set_speed(id, self.get_speeds()[id], unit)
 
     def get_axis_names(self):
         """ Get the names of the axes as a list. """

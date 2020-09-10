@@ -5,6 +5,7 @@ import threading
 from collections import defaultdict
 import sys
 import glob
+import time
 
 #Zaber imports
 from zaber_motion import Units
@@ -12,21 +13,13 @@ from zaber_motion.ascii import Connection
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
 
 #Local imports
-# from .gui_view import GUIView
 from motor_controller import MotorController, EmulatedMotorController
 from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from arduino_controller import ArduinoController, EmulatedArduinoController
 from peristaltic_controller import PeristalticController
-# from .tools import save_values, load_values
-# from .tools import motor_utils # motor movement functions
-# from .tools import hot_plate_utils
-# from .tools import nidaq_utils
-# from .tools import arduino_utils
-# from .tools import peristaltic_utils
-# from PyQt5.QtCore import QTimer
 
-class Spraycoater():
+class SpraycoaterController():
     """
     Main class for spraycoater control, based on GUIController, but
     without all the fuss for starting and maintaining an active GUI.
@@ -110,3 +103,24 @@ class Spraycoater():
             print(e)
             print("No arduino detected.")
             self.controllers["arduino"] = EmulatedArduinoController()
+
+    def test_sequence(self) -> None:
+        self.controllers["motors"].move_absolute(0, 5, "cm", wait_until_idle=False)
+        self.controllers["peristaltic"].set_channel_mode(1, "RPM")
+        self.controllers["peristaltic"].set_channel_rpm(1, 50)
+        self.controllers["peristaltic"].start(1)
+        while(self.controllers["motors"].is_busy(0)):
+            print(self.controllers["motors"].get_positions()[0])
+        self.controllers["peristaltic"].stop(1)
+        time.sleep(1)
+        self.controllers["peristaltic"].set_channel_mode(1, "Volume (fixed rate)")
+        self.controllers["peristaltic"].set_channel_volume(1, 10, "uL")
+        self.controllers["peristaltic"].start(1)
+        self.controllers["motors"].move_absolute(0, 2.5, "cm", wait_until_idle=False)
+        while(self.controllers["peristaltic"].is_busy_any()):
+            print("Dispensing...")
+        self.controllers["peristaltic"].stop(1)
+        time.sleep(1)
+        self.controllers["motors"].home_axis(id=0)
+        print("Finished sequence.")
+        return

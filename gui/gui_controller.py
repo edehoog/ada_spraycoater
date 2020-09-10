@@ -218,7 +218,7 @@ class GUIController():
             # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
             # connection = Connection.open_serial_port("COM7") # For spraycoater PC
             # connection = Connection.open_serial_port("COM5") # For imaging station PC
-            connection = Connection.open_serial_port("/dev/ttyACM0")
+            connection = Connection.open_serial_port("/dev/ttyACM1")
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
             print(e)
@@ -232,8 +232,8 @@ class GUIController():
         """
         try:
             self.controllers["peristaltic"] = PeristalticController()
-            # self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
-            self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
+            self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
+            # self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
             self.controllers["peristaltic"].setup_init()
         except Exception as e:
             print(e)
@@ -245,7 +245,8 @@ class GUIController():
         """
         try:
             self.controllers["arduino"] = ArduinoController()
-            self.controllers["arduino"].connect("COM9")
+            # self.controllers["arduino"].connect("COM9")
+            self.controllers["arduino"].connect("/dev/ttyACM0")
             self.controllers["arduino"].setup_init()
         except Exception as e:
             print(e)

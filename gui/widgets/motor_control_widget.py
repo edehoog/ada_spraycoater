@@ -2,7 +2,7 @@ from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QCom
 from .line_edits import DoubleLineEdit
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
-from gui.tools.dicts_lists import zaber_length_units, zaber_ang_position_units
+from tools.dicts_lists import zaber_length_units, zaber_ang_position_units, zaber_axis_coordinate_map
 from zaber_motion.ascii import AxisType
 
 class MotorWidget(QWidget):
@@ -69,11 +69,22 @@ class MotorWidget(QWidget):
             m.busy_display.setText(str(busy_state_list[i]))
 
     def set_axis_names(self, names):
-        """z
+        """
         Update method for the name labels.
         """
         for id, axis in enumerate(self.motor_widgets):
             axis.id_label.setText(str(id+1)+": "+names[id])
+
+    def set_axis_types(self, types):
+        for id, axis in enumerate(self.motor_widgets):
+            axis.type_display.setText(str(types[id]))
+
+    def set_axis_coordinates(self):
+        try:
+            for id, axis in enumerate(self.motor_widgets):
+                axis.coordinate_display.setText(zaber_axis_coordinate_map[str(id)])
+        except:
+            print("Axis coordinate mismatch. Check if axis assembly is consistent with zaber_axis_coordinate_map.")
 
     def set_all(self):
         """
@@ -159,6 +170,12 @@ class MotorControlWidget(QWidget):
         self.id = id
         self.id_label = QLabel(self, text="Axis {}".format(self.id))
 
+        coordinate_label = QLabel(self, text="Axis coordinate: ")
+        self.coordinate_display = QLabel(self, text="")
+
+        type_label = QLabel(self, text="Axis type: ")
+        self.type_display = QLabel(self, text="")
+
         position_label = QLabel(self, text="Position: ")
         self.position_display = QLabel(self, text="")
 
@@ -210,6 +227,17 @@ class MotorControlWidget(QWidget):
 
         v_layout = QVBoxLayout(self)
         v_layout.addWidget(self.id_label)
+
+        coordinate_layout = QHBoxLayout()
+        coordinate_layout.addWidget(coordinate_label)
+        coordinate_layout.addWidget(self.coordinate_display)
+        v_layout.addLayout(coordinate_layout)
+
+        type_layout = QHBoxLayout()
+        type_layout.addWidget(type_label)
+        type_layout.addWidget(self.type_display)
+        v_layout.addLayout(type_layout)
+
         position_layout = QHBoxLayout()
         position_layout.addWidget(position_label)
         position_layout.addWidget(self.position_display)

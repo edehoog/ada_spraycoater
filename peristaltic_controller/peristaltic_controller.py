@@ -2,7 +2,7 @@ import serial
 import time
 from decimal import Decimal
 
-from gui.tools.dicts_lists import reglo_icc_mode_map, \
+from tools.dicts_lists import reglo_icc_mode_map, \
                                   reglo_icc_volume_to_ml_conversion_map, \
                                   reglo_icc_time_to_seconds_conversion_map
 
@@ -56,6 +56,7 @@ class PeristalticController():
         """
         if self.connection:
             self.connection.close()
+            print("Peristaltic connection closed.")
 
     def connect(self, port):
         """ Attempts to establish a connection with the Reglo ICC pump, and check its serial number. """
@@ -112,12 +113,12 @@ class PeristalticController():
         Finally, stop.
         """
         for i in range(1,self.settings["num_channels"]+1):
-            self.set_rpm(channel=i, rpm=i)
+            self.set_channel_rpm(channel=i, rpm=i)
             self.start(channel=i)
         time.sleep(2)
         for i in range(1,self.settings["num_channels"]+1):
             self.set_channel_direction(channel=i, clockwise=False)
-            self.set_rpm(channel=i, rpm=i*20)
+            self.set_channel_rpm(channel=i, rpm=i*20)
         time.sleep(2)
         self.stop_all()
 
@@ -308,15 +309,9 @@ class PeristalticController():
     # and is unable to determine if any channel is operating indepedently.
     # Therefore, the below is_channel_running methods are useless.
 
-    # def is_channel_running(self, channel=1):
-    #     message = self.send_command("{}E".format(channel))
-    #     if message == "+":
-    #         return True
-    #     else:
-    #         return False
-    #
-    # def is_channel_running_all(self):
-    #     is_running = []
-    #     for channel_id in range(1, self.settings["num_channels"]+1):
-    #         is_running.append(self.is_channel_running(channel_id))
-    #     return is_running
+    def is_busy_any(self, channel=1):
+        message = self.send_command("{}E".format(channel))
+        if message == "+":
+            return True
+        else:
+            return False

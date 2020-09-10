@@ -5,7 +5,7 @@ from .widgets import MotorControlWidget, MotorWidget, \
 
 from .widgets import MainWidget
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox, QAction
-from gui.tools.dicts_lists import zaber_length_units
+from tools.dicts_lists import zaber_length_units
 from PyQt5 import QtCore
 
 class GUIView():
@@ -38,9 +38,12 @@ class GUIView():
         num_motors = kwargs.get("num_motors", 0)
         motor_types = kwargs.get("motor_axis_types")
         self.create_motion_page(num_motors, motor_types)
+        self.widgets["motor"].set_axis_types(motor_types)
 
         axis_names = kwargs.get("motor_axis_names")
         self.widgets["motor"].set_axis_names(axis_names)
+
+        self.widgets["motor"].set_axis_coordinates()
 
         self.create_hot_plate_page()
 
