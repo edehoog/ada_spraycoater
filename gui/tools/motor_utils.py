@@ -139,5 +139,4 @@ def home_all_btn_response(c, q):
     Homing sequence for all motor axes
     """
     # c.home_all_axes()
-    print(q, key)
     set_queue(q, key, c.home_all_axes, [None])

@@ -217,8 +217,9 @@ class GUIController():
         try:
             # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
             # connection = Connection.open_serial_port("COM7") # For spraycoater PC
+            connection = Connection.open_serial_port("COM15") # For spraycoater PC, anker hub #2
             # connection = Connection.open_serial_port("COM5") # For imaging station PC
-            connection = Connection.open_serial_port("/dev/ttyACM1")
+            # connection = Connection.open_serial_port("/dev/ttyACM1")
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
             print(e)
@@ -245,8 +246,8 @@ class GUIController():
         """
         try:
             self.controllers["arduino"] = ArduinoController()
-            # self.controllers["arduino"].connect("COM9")
-            self.controllers["arduino"].connect("/dev/ttyACM0")
+            self.controllers["arduino"].connect("COM13") #Spraycoater PC, anker HUB #4
+            # self.controllers["arduino"].connect("/dev/ttyACM0")
             self.controllers["arduino"].setup_init()
         except Exception as e:
             print(e)

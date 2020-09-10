@@ -17,36 +17,10 @@ void setup() {
       pinMode(i, OUTPUT);
       digitalWrite(i, HIGH);
       j++;
-   }
-   //humidifier
-   Wire.begin();   
-//   Wire.beginTransmission(40);
-//   Wire.write(0x80);
-//   Wire.write(0);
-//   Wire.write(0);
-//   Wire.endTransmission();
-  
+   }  
 }
 
 void loop() {
-  Wire.beginTransmission(0x28);
-  Wire.write(0);
-  Wire.endTransmission();
-  delay(300);
-  uint8_t rht[4]= {0,0,0,0};
-  Wire.requestFrom(40, 4, true);
-  rht[0] = Wire.read();
-  rht[1] = Wire.read();
-  rht[2] = Wire.read();
-  rht[3] = Wire.read();  
-//  Wire.endTransmission();
-  humidity = (((rht[0] & 63) << 8) + rht[1]) / 163.84;
-  temperatureC = (((rht[2] << 6) + (rht[3] / 4)) / 99.29) - 40; 
-  SerialUSB.print(humidity);
-  SerialUSB.print(", ");
-  SerialUSB.println(temperatureC);
-//  temperatureF = temperatureC * 1.8 + 32;
-
   
   serial_event(); // Check for messages coming in from serial port  
 
