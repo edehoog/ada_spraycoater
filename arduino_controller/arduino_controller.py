@@ -64,6 +64,7 @@ class ArduinoController():
         cmd_str = "m["+",".join(int_states)+"]" #m for multiple
         self.arduino.write(str.encode(cmd_str+"\n"))
         message = self.arduino.read_until(str.encode("\n"))
+        print("Arduino setup complete.")
 
     def set_high(self, id):
         """

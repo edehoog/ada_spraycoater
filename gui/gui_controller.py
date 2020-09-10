@@ -13,11 +13,12 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 
 #Local imports
 from .gui_view import GUIView
-from motor_controller import MotorController, EmulatedMotorController
-from hot_plate_controller import HotPlateController, EmulatedHotPlateController
-from nidaq_controller import NIDAQController, EmulatedNIDAQController
-from arduino_controller import ArduinoController, EmulatedArduinoController
-from peristaltic_controller import PeristalticController
+# from motor_controller import MotorController, EmulatedMotorController
+# from hot_plate_controller import HotPlateController, EmulatedHotPlateController
+# from nidaq_controller import NIDAQController, EmulatedNIDAQController
+# from arduino_controller import ArduinoController, EmulatedArduinoController
+# from peristaltic_controller import PeristalticController
+from central_controller import CentralController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
@@ -41,15 +42,12 @@ class GUIController():
         """
         self.master = master
 
-        self.controllers = {}
-        # self.widgets = {} # holds all interactive widgets in self.view.
         self.info_threads = {}
         self.command_queue_dict = defaultdict(list)
-        self.init_motors()
-        self.init_hot_plate()
-        self.init_nidaq()
-        self.init_arduino()
-        self.init_peristaltic()
+        self.cc = CentralController()
+        self.cc.init_all()
+        self.controllers = self.cc.controllers
+
         self.init_gui()
         self.map_set_to_get()
         self.create_info_threads()
@@ -58,11 +56,6 @@ class GUIController():
         self.timer = QTimer(master)
         self.timer.timeout.connect(self.update)
         self.timer.start(self.update_timer_interval)
-        # print("Start first move")
-        # self.controllers["motors"].move_absolute(0, 5, "cm", False)
-        # while self.controllers["motors"].is_busy_any():
-        #     print("Moving 1")
-        # self.controllers["motors"].move_absolute(0, 0, "cm", False)
 
     def update(self) -> None:
         """
@@ -183,76 +176,76 @@ class GUIController():
         hot_plate_pairs.append([w.unit_display.setText, c.get_temp_units])
         self.background_update_map["hot_plate"] = hot_plate_pairs
 
-    def init_nidaq(self) -> None:
-        """
-        Start the connection to the NIDAQ module. If no module is detected,
-        use an emulated module.
-        """
-        try:
-            self.controllers["nidaq"] = NIDAQController()
-        except Exception as e:
-            print(e)
-            print("Continuing using emulated NIDAQ controller")
-            self.controllers["nidaq"] = EmulatedNIDAQController()
-
-    def init_hot_plate(self) -> None:
-        """
-        Start the connection to the hot plate. If no hot plate is detected,
-        use an emulated hot plate.
-        """
-        try:
-            self.controllers["hot_plate"] = HotPlateController()
-            self.controllers["hot_plate"].connect("COM3")
-        except Exception as e:
-            print(e)
-            print("Continuing using emulated hot plate controller.")
-            self.controllers["hot_plate"] = EmulatedHotPlateController()
-
-
-    def init_motors(self) -> None:
-        """
-        Start the Zaber connection, and initialise the motor controller.
-        If no stages are connected, initialise an emulated motor controller.
-        """
-        try:
-            # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
-            # connection = Connection.open_serial_port("COM7") # For spraycoater PC
-            connection = Connection.open_serial_port("COM15") # For spraycoater PC, anker hub #2
-            # connection = Connection.open_serial_port("COM5") # For imaging station PC
-            # connection = Connection.open_serial_port("/dev/ttyACM1")
-            self.controllers["motors"] = MotorController(connection)
-        except ConnectionFailedException as e:
-            print(e)
-            print("Continuing using emulated motor controller.")
-            self.controllers["motors"] = EmulatedMotorController(num_devices=1, num_axes=5)
-
-    def init_peristaltic(self) -> None:
-        """
-        Start the ISMATEC Reglo ICC peristaltic pump connection
-        TODO: if failed, start an emulated controller.
-        """
-        try:
-            self.controllers["peristaltic"] = PeristalticController()
-            self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
-            # self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
-            self.controllers["peristaltic"].setup_init()
-        except Exception as e:
-            print(e)
-
-    def init_arduino(self) -> None:
-        """
-        Start the arduino serial connection.
-        If failed, use an emulated controller isntead.
-        """
-        try:
-            self.controllers["arduino"] = ArduinoController()
-            self.controllers["arduino"].connect("COM13") #Spraycoater PC, anker HUB #4
-            # self.controllers["arduino"].connect("/dev/ttyACM0")
-            self.controllers["arduino"].setup_init()
-        except Exception as e:
-            print(e)
-            print("No arduino detected.")
-            self.controllers["arduino"] = EmulatedArduinoController()
+    # def init_nidaq(self) -> None:
+    #     """
+    #     Start the connection to the NIDAQ module. If no module is detected,
+    #     use an emulated module.
+    #     """
+    #     try:
+    #         self.controllers["nidaq"] = NIDAQController()
+    #     except Exception as e:
+    #         print(e)
+    #         print("Continuing using emulated NIDAQ controller")
+    #         self.controllers["nidaq"] = EmulatedNIDAQController()
+    #
+    # def init_hot_plate(self) -> None:
+    #     """
+    #     Start the connection to the hot plate. If no hot plate is detected,
+    #     use an emulated hot plate.
+    #     """
+    #     try:
+    #         self.controllers["hot_plate"] = HotPlateController()
+    #         self.controllers["hot_plate"].connect("COM3")
+    #     except Exception as e:
+    #         print(e)
+    #         print("Continuing using emulated hot plate controller.")
+    #         self.controllers["hot_plate"] = EmulatedHotPlateController()
+    #
+    #
+    # def init_motors(self) -> None:
+    #     """
+    #     Start the Zaber connection, and initialise the motor controller.
+    #     If no stages are connected, initialise an emulated motor controller.
+    #     """
+    #     try:
+    #         # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
+    #         # connection = Connection.open_serial_port("COM7") # For spraycoater PC
+    #         connection = Connection.open_serial_port("COM15") # For spraycoater PC, anker hub #2
+    #         # connection = Connection.open_serial_port("COM5") # For imaging station PC
+    #         # connection = Connection.open_serial_port("/dev/ttyACM1")
+    #         self.controllers["motors"] = MotorController(connection)
+    #     except ConnectionFailedException as e:
+    #         print(e)
+    #         print("Continuing using emulated motor controller.")
+    #         self.controllers["motors"] = EmulatedMotorController(num_devices=1, num_axes=5)
+    #
+    # def init_peristaltic(self) -> None:
+    #     """
+    #     Start the ISMATEC Reglo ICC peristaltic pump connection
+    #     TODO: if failed, start an emulated controller.
+    #     """
+    #     try:
+    #         self.controllers["peristaltic"] = PeristalticController()
+    #         self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
+    #         # self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
+    #         self.controllers["peristaltic"].setup_init()
+    #     except Exception as e:
+    #         print(e)
+    #
+    # def init_arduino(self) -> None:
+    #     """
+    #     Start the arduino serial connection.
+    #     If failed, use an emulated controller isntead.
+    #     """
+    #     try:
+    #         self.controllers["arduino"] = ArduinoController()
+    #         self.controllers["arduino"].connect("COM13") #Spraycoater PC, anker HUB #4
+    #         # self.controllers["arduino"].connect("/dev/ttyACM0")
+    #         self.controllers["arduino"].setup_init()
+    #     except Exception as e:
+    #         print(e)
+    #         print("No arduino detected.")
+    #         self.controllers["arduino"] = EmulatedArduinoController()
 
 
     def init_gui(self) -> None:
