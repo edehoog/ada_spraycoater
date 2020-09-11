@@ -2,7 +2,7 @@ from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QCom
 from .line_edits import DoubleLineEdit
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
-from tools.dicts_lists import zaber_length_units, zaber_ang_position_units, zaber_axis_coordinate_map
+from tools.dicts_lists import zaber_length_units, zaber_ang_position_units
 from zaber_motion.ascii import AxisType
 
 class MotorWidget(QWidget):
@@ -78,13 +78,6 @@ class MotorWidget(QWidget):
     def set_axis_types(self, types):
         for id, axis in enumerate(self.motor_widgets):
             axis.type_display.setText(str(types[id]))
-
-    def set_axis_coordinates(self):
-        try:
-            for id, axis in enumerate(self.motor_widgets):
-                axis.coordinate_display.setText(zaber_axis_coordinate_map[str(id)])
-        except:
-            print("Axis coordinate mismatch. Check if axis assembly is consistent with zaber_axis_coordinate_map.")
 
     def set_all(self):
         """
@@ -170,9 +163,6 @@ class MotorControlWidget(QWidget):
         self.id = id
         self.id_label = QLabel(self, text="Axis {}".format(self.id))
 
-        coordinate_label = QLabel(self, text="Axis coordinate: ")
-        self.coordinate_display = QLabel(self, text="")
-
         type_label = QLabel(self, text="Axis type: ")
         self.type_display = QLabel(self, text="")
 
@@ -227,11 +217,6 @@ class MotorControlWidget(QWidget):
 
         v_layout = QVBoxLayout(self)
         v_layout.addWidget(self.id_label)
-
-        coordinate_layout = QHBoxLayout()
-        coordinate_layout.addWidget(coordinate_label)
-        coordinate_layout.addWidget(self.coordinate_display)
-        v_layout.addLayout(coordinate_layout)
 
         type_layout = QHBoxLayout()
         type_layout.addWidget(type_label)

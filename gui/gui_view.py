@@ -43,8 +43,6 @@ class GUIView():
         axis_names = kwargs.get("motor_axis_names")
         self.widgets["motor"].set_axis_names(axis_names)
 
-        self.widgets["motor"].set_axis_coordinates()
-
         self.create_hot_plate_page()
 
         task_keys = kwargs.get("task_keys", [])

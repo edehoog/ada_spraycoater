@@ -87,9 +87,9 @@ class CentralController():
         """
         try:
             self.controllers["peristaltic"] = PeristalticController()
-            # self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
+            self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
             # self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
-            self.controllers["peristaltic"].setup_init()
+            # self.controllers["peristaltic"].setup_init()
         except Exception as e:
             print(e)
             print("No peristaltic detected.")
@@ -108,24 +108,3 @@ class CentralController():
             print(e)
             print("No arduino detected.")
             self.controllers["arduino"] = EmulatedArduinoController()
-
-    # def test_sequence(self) -> None:
-    #     self.controllers["motors"].move_absolute(0, 5, "cm", wait_until_idle=False)
-    #     self.controllers["peristaltic"].set_channel_mode(1, "RPM")
-    #     self.controllers["peristaltic"].set_channel_rpm(1, 50)
-    #     self.controllers["peristaltic"].start(1)
-    #     while(self.controllers["motors"].is_busy(0)):
-    #         print(self.controllers["motors"].get_positions()[0])
-    #     self.controllers["peristaltic"].stop(1)
-    #     time.sleep(1)
-    #     self.controllers["peristaltic"].set_channel_mode(1, "Volume (fixed rate)")
-    #     self.controllers["peristaltic"].set_channel_volume(1, 10, "uL")
-    #     self.controllers["peristaltic"].start(1)
-    #     self.controllers["motors"].move_absolute(0, 2.5, "cm", wait_until_idle=False)
-    #     while(self.controllers["peristaltic"].is_busy_any()):
-    #         print("Dispensing...")
-    #     self.controllers["peristaltic"].stop(1)
-    #     time.sleep(1)
-    #     self.controllers["motors"].home_axis(id=0)
-    #     print("Finished sequence.")
-    #     return

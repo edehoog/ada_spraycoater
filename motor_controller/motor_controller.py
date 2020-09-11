@@ -68,13 +68,6 @@ class MotorController():
                 positions.append(axis.get_position(unit=zaber_ang_position_units[self.units_list[i]]))
         return positions
 
-    # def get_serial_numbers(self):
-    #     serial_nums = []
-    #     for i, axis in enumerate(self.axes_list):
-    #         serial_nums.append(axis.settings.get("system.serial"))
-    #     return serial_nums
-
-
     def get_units(self):
         """ Get the selected length scale of each axis as a list """
         return self.units_list
