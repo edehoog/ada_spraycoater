@@ -48,8 +48,14 @@ class MotorController():
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
 
         print("Axes:{}".format(self.axes_list))
-        self.home_all_axes()
-        # print(self.get_serial_numbers())
+        # self.home_all_axes()
+        # for axis in self.axes_list:
+        #     # min = axis.settings.get("limit.min")
+        #     # speed_in_native = axis.settings.convert_to_native_units("maxspeed",
+        #     #                                                         speed, zaber_velocity_units[unit])
+        #     max = axis.settings.get("limit.max")
+        #     print(axis.settings.convert_from_native_units("limit.max", max, zaber_length_units["mm"]))
+        # # print(self.get_serial_numbers())
 
     def __del__(self) -> None:
         """ Destructor to ensure that the connection is correctly ended. """
@@ -167,6 +173,7 @@ class MotorController():
         Parameters:
             id - The id of the axis to actuate.
         """
+        print("MotorController::stop()")
         axis = self.axes_list[id]
         axis.stop()
 
@@ -190,7 +197,7 @@ class MotorController():
         except CommandFailedException as e:
             print("Set speed failed, speed: {}, unit: {}".format(speed, unit))
 
-    def home_axis(self, id=0):
+    def home_axis(self, id=0, wait_until_idle=False):
         """
         Homing sequence for single axis at preset homing speed. Moves stage to home limit sensor, then to "0" position.
         Existing motor speed value will be preserved and rewritten to the motor after the homing sequence.
@@ -217,8 +224,8 @@ class MotorController():
 
         # Home axis and move to "0" position
         self.set_speed(id, home_speed, unit)
-        axis.home(wait_until_idle=False)
-        axis.wait_until_idle()
+        axis.home(wait_until_idle=wait_until_idle)
+        # axis.wait_until_idle()
         # axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=False)
 
         # Restore speed and unit

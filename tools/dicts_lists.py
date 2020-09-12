@@ -58,10 +58,28 @@ zaber_ang_velocity_units = { "deg" : Units.ANGULAR_VELOCITY_DEGREES_PER_SECOND,
 zaber_ang_position_units = {"deg" : Units.ANGLE_DEGREES,
                             "rad" : Units.ANGLE_RADIANS
                            }
-zaber_axis_coordinate_map_spraycoater = {
+
+spraycoater_maps = {
+                        "coordinates" : {
                                 "z1" : 0,
                                 "z2" : 1,
                                 "x" : 2,
                                 "z" : 3,
                                 "y" : 4
-                           }
+                        },
+                        "min_limits_mm": {
+                            "z1": 0,
+                            "z2": 0,
+                            "x": 0,
+                            "z": 0,
+                            "y": 0
+                        },
+                        "max_limits_mm" : {
+                                "z1" : 101,
+                                "z2" : 101,
+                                "x" : 555,
+                                "z" : 75,
+                                "y" : 320
+                        }
+
+                   }

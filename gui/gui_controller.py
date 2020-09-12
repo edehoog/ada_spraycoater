@@ -27,7 +27,7 @@ from .tools import arduino_utils
 from .tools import peristaltic_utils
 from PyQt5.QtCore import QTimer
 
-class GUIController():
+class GUIController(CentralController):
     """
     This class will be the brains behind the GUI. It should take care of logic
     as well as send signals in response to GUI actions, but it should not be
@@ -44,9 +44,12 @@ class GUIController():
 
         self.info_threads = {}
         self.command_queue_dict = defaultdict(list)
-        self.cc = CentralController()
-        self.cc.init_all()
-        self.controllers = self.cc.controllers
+        CentralController.__init__(self)
+        self.init_all()
+
+        # self.cc = CentralController()
+        # self.cc.init_all()
+        # self.controllers = self.cc.controllers
 
         self.init_gui()
         self.map_set_to_get()
@@ -119,8 +122,13 @@ class GUIController():
         """
         #Look through the command queue for this key and perform all queued commands.
         queue = self.command_queue_dict[key]
-        for func, arg in queue:
-            func(*arg)
+        # for func, arg in queue:
+        while queue:
+            func, arg = queue.pop(0)
+            try:
+                func(*arg)
+            except Exception as e:
+                print(e)
         del self.command_queue_dict[key]
 
         #Update all info/data labels in the GUI with most recent info.
