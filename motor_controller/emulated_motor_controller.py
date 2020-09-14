@@ -21,7 +21,10 @@ class EmulatedMotorController():
         self.units_list = ["nm"]*num_axes
         self.axes_list = []
         for i in range(self.num_axes):
-            self.axes_list.append("Axis {}".format(i+1))
+            self.axes_list.append(EmulatedAxis(i))
+            # self.axes_list.append("Axis {}".format(i+1))
+            # self.axes_list.append("Axis {}".format(i+1))
+        print(self.get_axis_names())
 
     def get_positions(self):
         return [random.random() for axis in range(self.num_axes)]
@@ -63,7 +66,8 @@ class EmulatedMotorController():
         print("id={}".format(id))
 
     def get_axis_names(self):
-        return self.axes_list
+        return [axis.name for axis in self.axes_list]
+        # return self.axes_list
 
     def set_speed(self, id=0, speed=0, unit="nm"):
         print("MotorController::set_speed()")
@@ -103,3 +107,10 @@ class EmulatedMotorController():
 
     def get_max_limit(self, id=0):
         return 100
+
+class EmulatedAxis():
+    def __init__(self, id):
+        self.name = "Axis {}".format(id)
+
+    def wait_until_idle(self):
+        pass
