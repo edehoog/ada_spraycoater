@@ -29,12 +29,13 @@ class MotorController():
         Parameters:
             connection - Zaber connection object for communication.
         """
+        print("Initialise motors...")
         self.connection = connection
         Library.enable_device_db_store()
         self.connection.renumber_devices()
         device_list = self.connection.detect_devices()
-        print("Found {} devices".format(len(device_list)))
-        print("Devices:{}".format(device_list))
+        # print("Found {} devices".format(len(device_list)))
+        print("{} motor devices:{}".format(len(device_list), device_list))
         self.speeds = []
         self.units_list = []
         self.axes_list = []
@@ -47,7 +48,7 @@ class MotorController():
                 elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
 
-        print("Axes:{}".format(self.axes_list))
+        print("{} motor axes:{}".format(len(self.axes_list), self.axes_list))
         # self.home_all_axes()
         # for axis in self.axes_list:
         #     # min = axis.settings.get("limit.min")

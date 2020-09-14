@@ -1,6 +1,17 @@
 from tools.dicts_lists import spraycoater_maps, zaber_length_units
 from collections import defaultdict
 
+
+def coord_to_motor_position(axis="x", coord=0):
+    """
+    Convert coordinate on a given axis to motor position.
+    Units do not change.
+    coeffs maps the axis name to a boolean for whether to reverse the movement or not.
+    """
+    coeff = spraycoater_maps["coord_direction"][axis]
+    return coeff * coord
+
+
 class SpraycoaterMotionWrapper():
     """
     The motion wrapper for spraycoater. SpraycoaterController will inherit this class for the motion control.
@@ -17,15 +28,6 @@ class SpraycoaterMotionWrapper():
     'home_axis', 'is_busy', 'is_busy_any', 'jog',
     'move_absolute', 'move_relative', 'set_length_unit', 'set_speed', 'stop'
     """
-
-    def coord_to_motor_position(self, axis="x", coord=0):
-        """
-        Convert coordinate on a given axis to motor position.
-        Units do not change.
-        coeffs maps the axis name to a boolean for whether to reverse the movement or not.
-        """
-        coeff = spraycoater_maps["coord_direction"][axis]
-        return coeff*coord
 
     def restore_limits(self):
         """
@@ -69,39 +71,39 @@ class SpraycoaterMotionWrapper():
         """
         return spraycoater_maps["coordinates"][coordinate]
 
-    def move_by(self, axes=["x","y","z","z1","z2"], dists=[0]*5, units=["mm"]*5, wait_until_idle=False):
+    def move_by(self, axes=["x", "y", "z", "z1", "z2"], dists=[0] * 5, units=["mm"] * 5, wait_until_idle=False):
         """
         Moves the nozzle by x, y, z, z1, z2.
         If no axes are given, assumes the order given by axes.
         Only iterates as far as the shortest list between axes, dists, units.
         """
         for a, d, u in zip(axes, dists, units):
-            d_adj = self.coord_to_motor_position(a, d)# map the coordinate to motor position.
+            d_adj = coord_to_motor_position(a, d)  # map the coordinate to motor position.
             self.controllers["motors"].move_relative(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
             # self.controllers["motors"].move_relative(self.get_axis_ind(a), d, u, wait_until_idle=False)
         if wait_until_idle:
             self.wait_until_idle(axes)
 
-    def move_to(self, axes=["x","y","z","z1","z2"], locs=[0]*5, units=["mm"]*5, wait_until_idle=False):
+    def move_to(self, axes=["x", "y", "z", "z1", "z2"], locs=[0] * 5, units=["mm"] * 5, wait_until_idle=False):
         """
         Moves the nozzle to a specified location.
         If no axes are given, assumes the order given by axes.
         Only iterates as far as the shortest list between axes, locs, units.
         """
         for a, d, u in zip(axes, locs, units):
-            d_adj = self.coord_to_motor_position(a, d)# map the coordinate to motor position.
+            d_adj = coord_to_motor_position(a, d)  # map the coordinate to motor position.
             self.controllers["motors"].move_absolute(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
             # self.controllers["motors"].move_absolute(self.get_axis_ind(a), d, u, wait_until_idle=False)
         if wait_until_idle:
             self.wait_until_idle(axes)
 
-    def home(self, axes=["x","y","z","z1","z2"], wait_until_idle=False):
+    def home(self, axes=["x", "y", "z", "z1", "z2"], wait_until_idle=False):
         """
         Homes the given axes to their home positions.
         First homes the z-axis, to prevent any crashes, then homes in both x and y.
         Calling without any arguments will home all stages.
         """
-        homing_order = [[],[]]
+        homing_order = [[], []]
         for a in axes:
             if "z" in a:
                 homing_order[0].append(a)
@@ -113,7 +115,7 @@ class SpraycoaterMotionWrapper():
             if wait_until_idle:
                 self.wait_until_idle(homing_set)
 
-    def wait_until_idle(self, axes=["x","y","z","z1","z2"]):
+    def wait_until_idle(self, axes=["x", "y", "z", "z1", "z2"]):
         """
         Wait for axes to go idle.
         WARNING, WHEN WAITING FOR IDLE, STOPS CANNOT BE ISSUED.
@@ -121,7 +123,7 @@ class SpraycoaterMotionWrapper():
         for a in axes:
             self.get_axis_obj(a).wait_until_idle()
 
-    def stop(self, axes=["x","y","z","z1","z2"]):
+    def stop(self, axes=["x", "y", "z", "z1", "z2"]):
         """
         Stops the given axes.
         Calling without argument will stop all axes.
@@ -129,7 +131,7 @@ class SpraycoaterMotionWrapper():
         for a in axes:
             self.controllers["motors"].stop(self.get_axis_ind(a))
 
-    def is_busy_motors(self, axes=["x","y","z","z1","z2"]):
+    def is_busy_motors(self, axes=["x", "y", "z", "z1", "z2"]):
         """
         Returns whether any of the given axes are busy.
         """
@@ -138,7 +140,7 @@ class SpraycoaterMotionWrapper():
                 return True
         return False
 
-    def get_positions(self, axes=["x","y","z","z1","z2"]):
+    def get_positions(self, axes=["x", "y", "z", "z1", "z2"]):
         """
         Return positions of given axes.
         """

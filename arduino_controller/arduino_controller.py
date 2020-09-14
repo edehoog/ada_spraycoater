@@ -18,6 +18,15 @@ class ArduinoController():
         Constructor for the ArduinoController. Doesn't need to do too much.
         """
         self.arduino = None
+        print("Setting up Arduino...")
+
+    def __del__(self):
+        """
+        Destructor for the Arduino connection.
+        """
+        if self.arduino:
+            self.arduino.close()
+            print("Arduino connection closed.")
 
     def connect(self, port):
         """
@@ -26,7 +35,7 @@ class ArduinoController():
         Parameters:
             port - Name of serial port to connect to.
         """
-
+        print("Connecting to Arduino over serial.")
         self.arduino = serial.Serial(port,
                                   baudrate=115200,
                                   bytesize=serial.EIGHTBITS,
