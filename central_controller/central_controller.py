@@ -89,7 +89,7 @@ class CentralController():
             self.controllers["peristaltic"] = PeristalticController()
             self.controllers["peristaltic"].connect("COM4") # On AdaMEA PC with RS232 card.
             # self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
-            # self.controllers["peristaltic"].setup_init()
+            self.controllers["peristaltic"].setup_init()
         except Exception as e:
             print(e)
             print("No peristaltic detected.")

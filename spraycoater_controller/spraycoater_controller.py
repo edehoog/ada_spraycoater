@@ -11,14 +11,14 @@ class SpraycoaterController(CentralController, SpraycoaterMotionWrapper):
     def __init__(self):
         CentralController.__init__(self)
         self.init_motors()
-        self.init_hot_plate()
-        self.init_nidaq()
-        self.init_arduino()
+        # self.init_hot_plate()
+        # self.init_nidaq()
+        # self.init_arduino()
         self.init_peristaltic()
 
     def __del__(self):
         print("Cleaning up spraycoater.")
-        SpraycoaterMotionWrapper.restore_limits(self)
+        SpraycoaterMotionWrapper.__del__(self)
         # CentralController.__del__(self)
 
     def init_motors(self):
