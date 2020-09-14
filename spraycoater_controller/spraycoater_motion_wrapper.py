@@ -18,17 +18,32 @@ class SpraycoaterMotionWrapper():
     'move_absolute', 'move_relative', 'set_length_unit', 'set_speed', 'stop'
     """
 
-    def __del__(self):
+    def restore_limits(self):
         """
-        Return motor limits to original values.
-        Only works if we make it to the end without interruptions!
+        Return motor limits to its original values.
         """
         print("Returning motors to old limit values.")
         c = self.controllers["motors"]
+        print(self.original_motor_settings)
         for key, val in spraycoater_maps["coordinates"].items():
-            axis = c.axes_list[val]
-            axis.settings.set("limit.min", self.original_motor_settings["limit_min"][key])
-            axis.settings.set("limit.max", self.original_motor_settings["limit_max"][key])
+            c.set_min_limit(val, self.original_motor_settings["limit_min"][key])
+            c.set_max_limit(val, self.original_motor_settings["limit_max"][key])
+            # axis = c.axes_list[val]
+            # axis.settings.set("limit.min", self.original_motor_settings["limit_min"][key])
+            # axis.settings.set("limit.max", self.original_motor_settings["limit_max"][key])
+
+
+    # def __del__(self):
+    #     """
+    #     Return motor limits to original values.
+    #     Only works if we make it to the end without interruptions!
+    #     """
+    #     print("Returning motors to old limit values.")
+    #     c = self.controllers["motors"]
+    #     for key, val in spraycoater_maps["coordinates"].items():
+    #         axis = c.axes_list[val]
+    #         axis.settings.set("limit.min", self.original_motor_settings["limit_min"][key])
+    #         axis.settings.set("limit.max", self.original_motor_settings["limit_max"][key])
 
     def init_motors(self):
         """
@@ -37,13 +52,17 @@ class SpraycoaterMotionWrapper():
         self.original_motor_settings = defaultdict(dict)  # Native units
         c = self.controllers["motors"]
         for key, val in spraycoater_maps["coordinates"].items():
-            axis = c.axes_list[val]
+            # axis = c.axes_list[val]
 
-            self.original_motor_settings["limit_min"][key] = axis.settings.get("limit.min")
-            axis.settings.set("limit.min", spraycoater_maps["min_limits_mm"][key], zaber_length_units["mm"])
+            # self.original_motor_settings["limit_min"][key] = axis.settings.get("limit.min")
+            self.original_motor_settings["limit_min"][key] = c.get_min_limit(val)
+            c.set_min_limit(val, spraycoater_maps["min_limits_mm"][key], zaber_length_units["mm"])
+            # axis.settings.set("limit.min", spraycoater_maps["min_limits_mm"][key], zaber_length_units["mm"])
 
-            self.original_motor_settings["limit_max"][key] = axis.settings.get("limit.max")
-            axis.settings.set("limit.max", spraycoater_maps["max_limits_mm"][key], zaber_length_units["mm"])
+            self.original_motor_settings["limit_max"][key] = c.get_max_limit(val)
+            # self.original_motor_settings["limit_max"][key] = axis.settings.get("limit.max")
+            # axis.settings.set("limit.max", spraycoater_maps["max_limits_mm"][key], zaber_length_units["mm"])
+            c.set_max_limit(val, spraycoater_maps["max_limits_mm"][key], zaber_length_units["mm"])
 
     def get_axis_obj(self, coordinate):
         """

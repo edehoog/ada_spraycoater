@@ -1,6 +1,7 @@
 from zaber_motion import Units
 import random
 from zaber_motion.ascii import AxisType
+from tools.dicts_lists import spraycoater_maps, zaber_length_units
 
 class EmulatedMotorController():
     """
@@ -90,3 +91,15 @@ class EmulatedMotorController():
 
     def get_busy_list(self):
         return [False for i in range(len(self.axes_list))]
+
+    def set_min_limit(self, id=0, limit=0, units=Units.NATIVE):
+        print("Set id {} minimum to {} {}.".format(id, limit, units))
+
+    def set_max_limit(self, id=0, limit=0, units=Units.NATIVE):
+        print("Set id {} maximum to {} {}.".format(id, limit, units))
+
+    def get_min_limit(self, id=0):
+        return 0
+
+    def get_max_limit(self, id=0):
+        return 100

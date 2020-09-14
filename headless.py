@@ -4,7 +4,7 @@ from zaber_motion.ascii import AxisType
 
 def main():
     sc = SpraycoaterController()
-    sc.test_sequence()
+    # sc.test_sequence()
     print("Finished")
     # print(str(AxisType.LINEAR)=="AxisType.LINEAR")
 

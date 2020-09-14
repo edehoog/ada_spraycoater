@@ -276,3 +276,19 @@ class MotorController():
 
     def get_busy_list(self):
         return [self.is_busy(i) for i in range(len(self.axes_list))]
+
+    def set_min_limit(self, id=0, limit=0, units=Units.NATIVE):
+        axis = self.axes_list[id]
+        axis.settings.set("limit.min", limit, units)
+
+    def set_max_limit(self, id=0, limit=0, units=Units.NATIVE):
+        axis = self.axes_list[id]
+        axis.settings.set("limit.max", limit, units)
+
+    def get_min_limit(self, id=0):
+        axis = self.axes_list[id]
+        return axis.settings.get("limit.min")
+
+    def get_max_limit(self, id=0):
+        axis = self.axes_list[id]
+        return axis.settings.get("limit.max")

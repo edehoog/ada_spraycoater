@@ -18,7 +18,9 @@ class SpraycoaterController(CentralController, SpraycoaterMotionWrapper):
 
     def __del__(self):
         print("Cleaning up spraycoater.")
-        SpraycoaterMotionWrapper.__del__(self)
+        SpraycoaterMotionWrapper.restore_limits(self)
+        # CentralController.__del__(self)
+
     def init_motors(self):
         CentralController.init_motors(self)
         SpraycoaterMotionWrapper.init_motors(self)
@@ -48,4 +50,3 @@ class SpraycoaterController(CentralController, SpraycoaterMotionWrapper):
         self.home(wait_until_idle=True)
         print("Finished sequence.")
         return
-
