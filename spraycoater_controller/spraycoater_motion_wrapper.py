@@ -18,6 +18,15 @@ class SpraycoaterMotionWrapper():
     'move_absolute', 'move_relative', 'set_length_unit', 'set_speed', 'stop'
     """
 
+    def coord_to_motor_position(self, axis="x", coord=0):
+        """
+        Convert coordinate on a given axis to motor position.
+        Units do not change.
+        coeffs maps the axis name to a boolean for whether to reverse the movement or not.
+        """
+        coeff = spraycoater_maps["coord_direction"][axis]
+        return coeff*coord
+
     def restore_limits(self):
         """
         Return motor limits to its original values.
@@ -67,7 +76,9 @@ class SpraycoaterMotionWrapper():
         Only iterates as far as the shortest list between axes, dists, units.
         """
         for a, d, u in zip(axes, dists, units):
-            self.controllers["motors"].move_relative(self.get_axis_ind(a), d, u, wait_until_idle=False)
+            d_adj = self.coord_to_motor_position(a, d)# map the coordinate to motor position.
+            self.controllers["motors"].move_relative(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
+            # self.controllers["motors"].move_relative(self.get_axis_ind(a), d, u, wait_until_idle=False)
         if wait_until_idle:
             self.wait_until_idle(axes)
 
@@ -78,7 +89,9 @@ class SpraycoaterMotionWrapper():
         Only iterates as far as the shortest list between axes, locs, units.
         """
         for a, d, u in zip(axes, locs, units):
-            self.controllers["motors"].move_absolute(self.get_axis_ind(a), d, u, wait_until_idle=False)
+            d_adj = self.coord_to_motor_position(a, d)# map the coordinate to motor position.
+            self.controllers["motors"].move_absolute(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
+            # self.controllers["motors"].move_absolute(self.get_axis_ind(a), d, u, wait_until_idle=False)
         if wait_until_idle:
             self.wait_until_idle(axes)
 

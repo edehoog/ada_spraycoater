@@ -80,6 +80,12 @@ spraycoater_maps = {
                                 "x" : 555,
                                 "z" : 75,
                                 "y" : 320
+                        },
+                        "coord_direction" : {
+                            "z1": -1,
+                            "z2": -1,
+                            "x": 1,
+                            "z": -1,
+                            "y": -1
                         }
-
                    }

@@ -13,7 +13,7 @@ class SpraycoaterController(CentralController, SpraycoaterMotionWrapper):
         self.init_motors()
         # self.init_hot_plate()
         # self.init_nidaq()
-        # self.init_arduino()
+        self.init_arduino()
         self.init_peristaltic()
 
     def __del__(self):
@@ -25,13 +25,17 @@ class SpraycoaterController(CentralController, SpraycoaterMotionWrapper):
         CentralController.init_motors(self)
         SpraycoaterMotionWrapper.init_motors(self)
 
+    def init_arduino(self) -> None:
+        CentralController.init_arduino(self)
+
+
     def test_sequence(self) -> None:
         # self.move_by(["x"], [600], ["mm"]) # Should fail
         self.home(wait_until_idle=True)
         self.move_by(["x"], [555], ["mm"])  # Should succeed
         self.stop(["x"]) # Immediately stop to make sure the motors respond to stop commands.
-        self.move_by(["z", "y", "z2"], [5, 5, 10], ["cm", "cm", "mm"], wait_until_idle=True)
-        self.move_to(["z1"], [5], ["cm"])
+        self.move_by(["z", "y", "z2"], [-5, -5, -10], ["cm", "cm", "mm"], wait_until_idle=True)
+        self.move_to(["z1"], [-5], ["cm"])
         self.controllers["peristaltic"].set_channel_mode(1, "RPM")
         self.controllers["peristaltic"].set_channel_rpm(1, 50)
         self.controllers["peristaltic"].start(1)
@@ -42,7 +46,7 @@ class SpraycoaterController(CentralController, SpraycoaterMotionWrapper):
         self.controllers["peristaltic"].set_channel_mode(1, "Volume (fixed rate)")
         self.controllers["peristaltic"].set_channel_volume(1, 5, "uL")
         self.controllers["peristaltic"].start(1)
-        self.move_to(["z1"], [2.5], ["cm"])
+        self.move_to(["z1"], [-2.5], ["cm"])
         while(self.controllers["peristaltic"].is_busy_any()):
             print("Dispensing...")
         self.controllers["peristaltic"].stop(1)
