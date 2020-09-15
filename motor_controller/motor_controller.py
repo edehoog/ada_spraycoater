@@ -58,10 +58,16 @@ class MotorController():
         #     print(axis.settings.convert_from_native_units("limit.max", max, zaber_length_units["mm"]))
         # # print(self.get_serial_numbers())
 
-    def __del__(self) -> None:
-        """ Destructor to ensure that the connection is correctly ended. """
+    def close(self):
+        """
+        Close the connection
+        """
         self.connection.close()
-        print("Motor controller connection closed.")
+    # def __del__(self) -> None:
+    #     """ Destructor to ensure that the connection is correctly ended. """
+    #     self.connection.close()
+    #     time.sleep(0.5)
+    #     print("Motor controller connection closed.")
 
     def get_positions(self):
         """

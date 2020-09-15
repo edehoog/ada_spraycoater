@@ -59,6 +59,7 @@ class CentralController():
         try:
             self.controllers["hot_plate"] = HotPlateController()
             self.controllers["hot_plate"].connect("COM3")
+            return self.controllers["hot_plate"]
         except Exception as e:
             print(e)
             print("Continuing using emulated hot plate controller.")
@@ -105,6 +106,7 @@ class CentralController():
             # self.controllers["arduino"].connect("COM9")
             self.controllers["arduino"].connect("COM13")  # Spraycoater PC, anker HUB #4
             self.controllers["arduino"].setup_init()
+            return self.controllers["arduino"]
         except Exception as e:
             print(e)
             print("No arduino detected.")

@@ -34,10 +34,9 @@ class SpraycoaterMotionWrapper():
         Return motor limits to its original values.
         """
         print("Returning motors to old limit values.")
-        c = self.controllers["motors"]
         for key, val in spraycoater_maps["coordinates"].items():
-            c.set_min_limit(val, self.original_motor_settings["limit_min"][key])
-            c.set_max_limit(val, self.original_motor_settings["limit_max"][key])
+            self.motors.set_min_limit(val, self.original_motor_settings["limit_min"][key])
+            self.motors.set_max_limit(val, self.original_motor_settings["limit_max"][key])
 
     def __del__(self):
         """
@@ -46,24 +45,27 @@ class SpraycoaterMotionWrapper():
         Only works if we make it to the end without interruptions!
         """
         self.restore_limits()
+        self.motors.close()
 
-    def init_motors(self):
+    def __init__(self, motors=None):
         """
         Save the old limits, and set limits appropriate for the spraycoater.
         """
+        if motors is None:
+            raise ValueError("No Arduino controller provided.")
+        self.motors = motors
         self.original_motor_settings = defaultdict(dict)  # Native units
-        c = self.controllers["motors"]
         for key, val in spraycoater_maps["coordinates"].items():
-            self.original_motor_settings["limit_min"][key] = c.get_min_limit(val)
-            c.set_min_limit(val, spraycoater_maps["min_limits_mm"][key], zaber_length_units["mm"])
-            self.original_motor_settings["limit_max"][key] = c.get_max_limit(val)
-            c.set_max_limit(val, spraycoater_maps["max_limits_mm"][key], zaber_length_units["mm"])
+            self.original_motor_settings["limit_min"][key] = self.motors.get_min_limit(val)
+            self.motors.set_min_limit(val, spraycoater_maps["min_limits_mm"][key], zaber_length_units["mm"])
+            self.original_motor_settings["limit_max"][key] = self.motors.get_max_limit(val)
+            self.motors.set_max_limit(val, spraycoater_maps["max_limits_mm"][key], zaber_length_units["mm"])
 
     def get_axis_obj(self, coordinate):
         """
         Convenience function to map coordinate letter (e.g. "x", "y", etc.) to the axis object.
         """
-        return self.controllers["motors"].axes_list[self.get_axis_ind(coordinate)]
+        return self.motors.axes_list[self.get_axis_ind(coordinate)]
 
     def get_axis_ind(self, coordinate):
         """
@@ -79,8 +81,8 @@ class SpraycoaterMotionWrapper():
         """
         for a, d, u in zip(axes, dists, units):
             d_adj = coord_to_motor_position(a, d)  # map the coordinate to motor position.
-            self.controllers["motors"].move_relative(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
-            # self.controllers["motors"].move_relative(self.get_axis_ind(a), d, u, wait_until_idle=False)
+            self.motors.move_relative(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
+            # self.motors.move_relative(self.get_axis_ind(a), d, u, wait_until_idle=False)
         if wait_until_idle:
             self.wait_until_idle(axes)
 
@@ -92,8 +94,8 @@ class SpraycoaterMotionWrapper():
         """
         for a, d, u in zip(axes, locs, units):
             d_adj = coord_to_motor_position(a, d)  # map the coordinate to motor position.
-            self.controllers["motors"].move_absolute(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
-            # self.controllers["motors"].move_absolute(self.get_axis_ind(a), d, u, wait_until_idle=False)
+            self.motors.move_absolute(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
+            # self.motors.move_absolute(self.get_axis_ind(a), d, u, wait_until_idle=False)
         if wait_until_idle:
             self.wait_until_idle(axes)
 
@@ -111,7 +113,7 @@ class SpraycoaterMotionWrapper():
                 homing_order[1].append(a)
         for homing_set in homing_order:
             for a in homing_set:
-                self.controllers["motors"].home_axis(self.get_axis_ind(a))
+                self.motors.home_axis(self.get_axis_ind(a))
             if wait_until_idle:
                 self.wait_until_idle(homing_set)
 
@@ -129,7 +131,7 @@ class SpraycoaterMotionWrapper():
         Calling without argument will stop all axes.
         """
         for a in axes:
-            self.controllers["motors"].stop(self.get_axis_ind(a))
+            self.motors.stop(self.get_axis_ind(a))
 
     def is_busy_motors(self, axes=["x", "y", "z", "z1", "z2"]):
         """
@@ -144,5 +146,5 @@ class SpraycoaterMotionWrapper():
         """
         Return positions of given axes.
         """
-        positions = self.controllers["motors"].getpositions()
+        positions = self.motors.getpositions()
         return [positions[self.get_axis_ind(a)] for a in axes]
