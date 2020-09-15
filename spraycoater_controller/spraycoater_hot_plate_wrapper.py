@@ -1,9 +1,12 @@
-class SpraycoaterArduinoWrapper():
+class SpraycoaterHotPlateWrapper():
     """
     Hot plate wrapper for spraycoater. Spraycoater will inherit this class for hot plate control.
     """
     is_active = False
     is_timed = False
+
+    def __del__(self):
+        print("Closing hot plate.")
 
     def init_hot_plate(self):
         self.stop_hot_plate()
@@ -19,6 +22,7 @@ class SpraycoaterArduinoWrapper():
     def stop_hot_plate(self):
         self.controllers["hot_plate"].set_heater_off()
         self.is_active = False
+        self.is_timed = False
 
     def set_hot_plate_ramp(self, ramp):
         """
@@ -32,6 +36,7 @@ class SpraycoaterArduinoWrapper():
 
     def set_hot_plate_timer(self, time):
         if time == 0:
+            self.is_timed = False
             return
         time = str(time).zfill(6)
         if int(time[-2:]) <= 59 and int(time[-4:3]) <= 59:
