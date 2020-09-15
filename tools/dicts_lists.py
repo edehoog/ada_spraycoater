@@ -13,6 +13,13 @@ kelly_colours = ['222222', 'F3C300', '875692', 'F38400', \
                 'B3446C', 'DCD300', '882D17', '8DB600', '654522', \
                 'E25822', '2B3D26']
 
+#Arduino
+arduino_relay_ports = [i for i in range(22, 31)]
+arduino_relay_ports_map = {}
+for i, port in enumerate(arduino_relay_ports):
+    arduino_relay_ports_map[i] = port
+arduino_state_map = {"High": "1", "Low": "0"}
+
 #Reglo ICC peristaltic pump
 reglo_icc_mode_map = {"RPM" : "L",
                  "Flow rate": "M",
@@ -89,3 +96,4 @@ spraycoater_maps = {
                             "y": -1
                         }
                    }
+

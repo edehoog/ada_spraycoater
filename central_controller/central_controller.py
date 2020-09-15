@@ -25,12 +25,12 @@ class CentralController():
     Main class for central control, based on the old GUIController, but
     without all the fuss for starting and maintaining an active GUI.
     """
-
-    def __init__(self) -> None:
-        """
-        Initialise the various controllers.
-        """
-        self.controllers = {}
+    controllers = {}
+    # def __init__(self) -> None:
+    #     """
+    #     Initialise the various controllers.
+    #     """
+    #
 
     def init_all(self) -> None:
         self.init_motors()

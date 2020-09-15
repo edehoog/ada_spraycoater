@@ -1,3 +1,5 @@
+import time
+
 class SpraycoaterArduinoWrapper():
     """
     Arduino wrapper for spraycoater. Spraycoater will inherit this class for arduino control.
@@ -7,6 +9,17 @@ class SpraycoaterArduinoWrapper():
     nozzle_plunger_index = 5
 
     def __del__(self):
+        self.retract_nozzle()
+
+    def test_arduino(self):
+        """
+        Test for sanity check of Arduino.
+
+        First extends the nozzle head.
+        2 seconds later, retracts the nozzle head.
+        """
+        self.extend_nozzle()
+        time.sleep(2)
         self.retract_nozzle()
 
     def init_arduino(self):

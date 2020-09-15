@@ -1,3 +1,5 @@
+import time
+
 class SpraycoaterHotPlateWrapper():
     """
     Hot plate wrapper for spraycoater. Spraycoater will inherit this class for hot plate control.
@@ -7,6 +9,38 @@ class SpraycoaterHotPlateWrapper():
 
     def __del__(self):
         print("Closing hot plate.")
+
+    def test_hot_plate(self) -> None:
+        """
+        Test for sanity check of hot plate.
+        THIS WILL SOUND THE HOT PLATE ALARM. CAN ONLY BE TURNED OFF BY MANUAL INTERVENTION.
+
+        Activates the hot plate with a 25 deg setpoint, with auto-off feature ON.
+        After 20 seconds, timer expires and hot plate begins to beep.
+        Hot plate is then activated, with 20 deg setpoint, and stops it after 5 seconds.
+        """
+        print("Setting hot plate auto-off feature ON.")
+        self.set_hot_plate_auto_off(True)
+        print("is_hot_plate_busy: {}".format(self.is_busy_hot_plate()))
+        time.sleep(2)
+        temp = 25
+        on_time = 20
+        print("Activating hot plate at {} degrees for {} seconds.".format(temp, on_time))
+        self.start_hot_plate(temp=temp, time=on_time)
+        print("is_hot_plate_busy: {}".format(self.is_busy_hot_plate()))
+        while self.is_busy_hot_plate():
+            pass
+        print("is_hot_plate_busy: {}".format(self.is_busy_hot_plate()))
+        time.sleep(2)
+        temp = 20
+        on_time = 0
+        print("Activating hot plate at {} degrees for {} seconds.".format(temp, on_time))
+        self.start_hot_plate(temp=temp, time=on_time)
+        print("is_hot_plate_busy: {}".format(self.is_busy_hot_plate()))
+        time.sleep(5)
+        print("Stopping hot plate.")
+        self.stop_hot_plate()
+        print("is_hot_plate_busy: {}".format(self.is_busy_hot_plate()))
 
     def init_hot_plate(self):
         self.stop_hot_plate()

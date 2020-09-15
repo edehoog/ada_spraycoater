@@ -18,8 +18,10 @@ The nozzle will be able to position itself (*within an enclosure?*) above a subs
 Refer to [here](https://www.zaber.com/id-mapping?fw=7.12) for peripheral IDs that should be set during first-time setup.
 
 * Piezoelectric nozzle
+* Arduino
+    * In the lab we use the Arduino DUE, with a relay module on pins 22-29 inclusive.
 * Ultrasonic broadband piezo signal generator
-* Syringe pump
+* TECAN syringe pumps
 * Hot plate
     * Here we use the [Torrey Pines Scientific HP60](https://torreypinesscientific.com/product/digital-programmable-hot-plate/).
     * Features include:
@@ -53,7 +55,6 @@ Python comes pre-installed on Ubuntu. If you're looking for an IDE and aren't al
 Visit [the Arduino software page](https://www.arduino.cc/en/Main/Software), download the IDE, and install it.
 
 **Ubuntu users:** don't install the one from PPAs, the official page has the most up to date software.
-
 
 #### Installing pip3
 **On Windows:**
@@ -127,10 +128,9 @@ Until then, you can aim your complaints at their [official support page](https:/
 
 ## Running the tests
 
-Add in some sanity check routine to make sure that each component works.
-Maybe some movement pattern that will check if all stages are working correctly?
+For simply checking if each item works, you can use the test sequences found in SpraycoaterController.
 
-### Break down into end to end tests
+### The tests:
 
 Explain what these tests do and why
 
@@ -143,7 +143,6 @@ Give an example
 >TODO: Will need to fill this out after setting up lab spraycoater PC, and after getting initial setup done with Zaber stages.
 
 ## Ideas list:
-
 * ~~Create a GUI, may be useful for system diagnosis? Will definitely help get stages coordinated and set up.~~
 * ~~Autodetect devices.~~
 * ~~Emulated motor controller for GUI functionality testing.~~
@@ -163,7 +162,7 @@ Give an example
 * ~~NIDAQ continuous data measurement.~~
 * NIDAQ change x axis into something more meaningful than Unix epoch time.
 * ~~Peristaltic pump controller for move, stop, speed setting.~~ 
-* Peristaltic pump GUI widget. 
+* ~~Peristaltic pump GUI widget.~~ 
 * ~~Change the threaded controller function calls to unpack arguments.~~
 * ~~Move get_zaber_unit() into the MotorControlWidget.~~
 * ~~Access speeds from MotorControlWidget.~~

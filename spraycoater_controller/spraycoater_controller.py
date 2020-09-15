@@ -10,13 +10,17 @@ class SpraycoaterController(CentralController,
                             SpraycoaterMotionWrapper,
                             SpraycoaterArduinoWrapper,
                             SpraycoaterHotPlateWrapper):
+    """
+    Controller for the Spraycoater. Don't worry about multi-threading, just make use of the is_busy signals to
+    coordinate movements and actions.
+    """
 
     def __init__(self):
-        CentralController.__init__(self)
-        self.init_hot_plate()
+        # CentralController.__init__(self)
+        # self.init_hot_plate()
         # self.init_nidaq()
         self.init_arduino()
-        self.init_peristaltic()
+        # self.init_peristaltic()
         # self.init_motors() #This should go last, because this is when things move and might crash.
 
     def __del__(self):
@@ -35,22 +39,6 @@ class SpraycoaterController(CentralController,
     def init_arduino(self) -> None:
         CentralController.init_arduino(self)
         SpraycoaterArduinoWrapper.init_arduino(self)
-
-    def test_hot_plate(self) -> None:
-        self.set_hot_plate_auto_off(True)
-        print(self.is_busy_hot_plate())
-        self.start_hot_plate(temp=25, time=20)
-        print(self.is_busy_hot_plate())
-        while self.is_busy_hot_plate():
-            print("Hot plate is busy...")
-            time.sleep(2)
-        print("Hot plate no longer busy.")
-        time.sleep(5)
-        self.start_hot_plate(temp=20, time=0)
-        print(self.is_busy_hot_plate())
-        time.sleep(20)
-        self.stop_hot_plate()
-        print(self.is_busy_hot_plate())
 
     def test_sequence(self) -> None:
         # self.move_by(["x"], [600], ["mm"]) # Should fail
