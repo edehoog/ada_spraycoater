@@ -58,6 +58,9 @@ class SpraycoaterController(CentralController):
         iter_offset = {"x": 10, "y": -10, "z": 0, "z1": 0, "z2": 0}
         # self.nozzle.move_to(locs=[50]*6, units=["mm"]*6, wait_until_idle=True)
 
+        self.nozzle.move_by(["x", "y", "z", "z1", "z2"], [20, -20, -50, -50, -50], ["mm"]*6, safe=False, wait_until_idle=True)
+        self.nozzle.move_by(["x", "y", "z", "z1", "z2"], [20, -20, -60, -75, -75], ["mm"]*6, safe=True)
+
         for i in range(3):
             p0_offset = {k:p0[k]+iter_offset[k]*i for k in p0}
             p1_offset = {k:p1[k]+iter_offset[k]*i for k in p1}
@@ -73,4 +76,3 @@ class SpraycoaterController(CentralController):
             self.nozzle.extend()
             self.nozzle.move_to(axes=p1_offset.keys(), locs=p1_offset.values(), units=["mm"]*6, safe=True)
             self.nozzle.retract()
-
