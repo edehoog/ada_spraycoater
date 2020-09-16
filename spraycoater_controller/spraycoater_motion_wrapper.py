@@ -1,7 +1,8 @@
 from tools.dicts_lists import spraycoater_maps, zaber_length_units
 from collections import defaultdict
 
-
+# For now, these two conversion functions do the same thing.
+# If we want to add an offset to the origin, then these two will need to be modified.
 def coord_to_motor_position(axis="x", coord=0):
     """
     Convert coordinate on a given axis to motor position.
@@ -11,6 +12,14 @@ def coord_to_motor_position(axis="x", coord=0):
     coeff = spraycoater_maps["coord_direction"][axis]
     return coeff * coord
 
+def motor_position_to_coord(axis="x", pos=0):
+    """
+    Convert motor positions to coordinates.
+    Units do not change.
+    coeffs maps the axis name to a boolean for whether to reverse the movement or not.
+    """
+    coeff = spraycoater_maps["coord_direction"][axis]
+    return coeff * pos
 
 class SpraycoaterMotionWrapper():
     """
@@ -73,6 +82,22 @@ class SpraycoaterMotionWrapper():
         """
         return spraycoater_maps["coordinates"][coordinate]
 
+    def move_safe_height(self):
+        """
+        Move the nozzle to a safe height, and then return the original position of the motors as a dict.
+        """
+        prev_pos = self.get_positions(units="mm")
+        v_axes = spraycoater_maps["v_axes"]
+        safe_height = spraycoater_maps["safe_height_mm"]
+        min_step = spraycoater_maps["min_step_mm"]
+        for a in v_axes:
+            #if any of the vertical axes are LOWER than safe_height by more than a step, bring them up to safe_height.
+            if prev_pos[a] - safe_height[a] < -min_step[a]:
+                self.move_abs(axes=[a], locs=[safe_height[a]], units=["mm"])
+        self.wait_until_idle(v_axes)
+        return prev_pos
+
+
     def move_by(self, axes=["x", "y", "z", "z1", "z2"], dists=[0] * 5, units=["mm"] * 5, wait_until_idle=False):
         """
         Moves the nozzle by x, y, z, z1, z2.
@@ -82,11 +107,25 @@ class SpraycoaterMotionWrapper():
         for a, d, u in zip(axes, dists, units):
             d_adj = coord_to_motor_position(a, d)  # map the coordinate to motor position.
             self.motors.move_relative(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
-            # self.motors.move_relative(self.get_axis_ind(a), d, u, wait_until_idle=False)
         if wait_until_idle:
             self.wait_until_idle(axes)
 
-    def move_to(self, axes=["x", "y", "z", "z1", "z2"], locs=[0] * 5, units=["mm"] * 5, wait_until_idle=False):
+    def move_to(self,
+                axes=["x", "y", "z", "z1", "z2"],
+                locs=[0] * 5,
+                units=["mm"] * 5,
+                wait_until_idle=False,
+                safe=True):
+        if safe:
+            self.move_abs_safe(axes, locs, units)
+        else:
+            self.move_abs(axes, locs, units, wait_until_idle)
+
+    def move_abs(self,
+                axes=["x", "y", "z", "z1", "z2"],
+                locs=[0] * 5,
+                units=["mm"] * 5,
+                wait_until_idle=False):
         """
         Moves the nozzle to a specified location.
         If no axes are given, assumes the order given by axes.
@@ -95,9 +134,44 @@ class SpraycoaterMotionWrapper():
         for a, d, u in zip(axes, locs, units):
             d_adj = coord_to_motor_position(a, d)  # map the coordinate to motor position.
             self.motors.move_absolute(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
-            # self.motors.move_absolute(self.get_axis_ind(a), d, u, wait_until_idle=False)
         if wait_until_idle:
             self.wait_until_idle(axes)
+
+    def move_abs_safe(self,
+                axes=["x", "y", "z", "z1", "z2"],
+                locs=[0] * 5,
+                units=["mm"] * 5,
+                ):
+        """
+        Moves the nozzle to a specified location.
+        If no axes are given, assumes the order given by axes.
+        Only iterates as far as the shortest list between axes, locs, units.
+        """
+        prev_pos = self.move_safe_height()
+        v_axes = spraycoater_maps["v_axes"]
+
+        #clean the inputs so they are lists.
+        axes = list(axes)
+        locs = list(locs)
+
+        # move only the horizontal components
+        for a, d, u in zip(axes, locs, units):
+            if a not in v_axes: # should always be true if v_axes is empty.
+                d_adj = coord_to_motor_position(a, d)  # map the coordinate to motor position.
+                self.motors.move_absolute(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
+        self.wait_until_idle()
+
+        # move vertical components to their previous location or to their new locations.
+        for axis in v_axes:
+            unit = "mm"
+            loc = prev_pos[axis]
+            if axis in axes:
+                # print("HELLO")
+                unit = units[axes.index(axis)]
+                loc = locs[axes.index(axis)]
+            loc_adj = coord_to_motor_position(axis, loc)  # map the coordinate to motor position.
+            self.motors.move_absolute(self.get_axis_ind(axis), loc_adj, unit, wait_until_idle=False)
+        self.wait_until_idle()
 
     def home(self, axes=["x", "y", "z", "z1", "z2"], wait_until_idle=False):
         """
@@ -105,17 +179,18 @@ class SpraycoaterMotionWrapper():
         First homes the z-axis, to prevent any crashes, then homes in both x and y.
         Calling without any arguments will home all stages.
         """
-        homing_order = [[], []]
+        homing_order = [[],[]]
+        v_axes = spraycoater_maps["v_axes"]
         for a in axes:
-            if "z" in a:
+            if a in v_axes:
                 homing_order[0].append(a)
             else:
                 homing_order[1].append(a)
-        for homing_set in homing_order:
-            for a in homing_set:
+        for homing_list in homing_order:
+            for a in homing_list:
                 self.motors.home_axis(self.get_axis_ind(a))
             if wait_until_idle:
-                self.wait_until_idle(homing_set)
+                self.wait_until_idle(homing_list)
 
     def wait_until_idle(self, axes=["x", "y", "z", "z1", "z2"]):
         """
@@ -142,9 +217,12 @@ class SpraycoaterMotionWrapper():
                 return True
         return False
 
-    def get_positions(self, axes=["x", "y", "z", "z1", "z2"]):
+    def get_positions(self, axes=["x", "y", "z", "z1", "z2"], units="native"):
         """
-        Return positions of given axes.
+        Return positions of given axes. With no argument, returns positions in device native units.
         """
-        positions = self.motors.getpositions()
-        return [positions[self.get_axis_ind(a)] for a in axes]
+        positions = self.motors.get_positions(units=units)
+        coord_positions = [motor_position_to_coord(a, p) for a, p in zip(axes, positions)]
+        # return [positions[self.get_axis_ind(a)] for a in axes]
+        return {a: coord_positions[self.get_axis_ind(a)] for a in axes}
+

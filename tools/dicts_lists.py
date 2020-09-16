@@ -50,14 +50,16 @@ zaber_velocity_units = {"nm" : Units.VELOCITY_NANOMETRES_PER_SECOND,
                      "mm" : Units.VELOCITY_MILLIMETRES_PER_SECOND,
                      "cm" : Units.VELOCITY_CENTIMETRES_PER_SECOND,
                      "m" : Units.VELOCITY_METRES_PER_SECOND,
-                     "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND
+                     "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
+                     "native" : Units.NATIVE
                      }
 zaber_length_units = {"nm" : Units.LENGTH_NANOMETRES,
                      "um" : Units.LENGTH_MICROMETRES,
                      "mm" : Units.LENGTH_MILLIMETRES,
                      "cm" : Units.LENGTH_CENTIMETRES,
                      "m" : Units.LENGTH_METRES,
-                     "in (sacrilegious)" : Units.LENGTH_INCHES
+                     "in (sacrilegious)" : Units.LENGTH_INCHES,
+                     "native" : Units.NATIVE
                      }
 zaber_ang_velocity_units = { "deg" : Units.ANGULAR_VELOCITY_DEGREES_PER_SECOND,
                              "rad" : Units.ANGULAR_VELOCITY_RADIANS_PER_SECOND
@@ -94,6 +96,23 @@ spraycoater_maps = {
                             "x": 1,
                             "z": -1,
                             "y": -1
+                        },
+                        "v_axes" : { # dictionary for quick search on which axes are vertical.
+                            "z": None,
+                            "z1": None,
+                            "z2": None
+                        },
+                        "safe_height_mm": { # safe height in mm.
+                            "z1": -50,
+                            "z2": -50,
+                            "z": -25,
+                        },
+                        "min_step_mm": {
+                            "z1": 0.012192, #LSM100B-E03T4
+                            "z2": 0.012192, #LSM100B-E03T4
+                            "x": 0.127, #X-LRQ600DP-E01C
+                            "z": 0.127, #X-LRQ075DP-E01C
+                            "y": 0.127, #X-LRQ450DP-E01C
                         }
-                   }
+    }
 

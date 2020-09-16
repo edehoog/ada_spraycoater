@@ -69,16 +69,22 @@ class MotorController():
     #     time.sleep(0.5)
     #     print("Motor controller connection closed.")
 
-    def get_positions(self):
+    def get_positions(self, units=None):
         """
         Get the position of all axes, and return them as a list.
         """
+        if units is None:
+            units_list = self.units_list
+        else:
+            units_list = [units]*len(self.axes_list)
         positions = []
         for i, axis in enumerate(self.axes_list):
             if axis.axis_type == AxisType.LINEAR:
-                positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
+                # positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
+                positions.append(axis.get_position(unit=zaber_length_units[units_list[i]]))
             elif axis.axis_type == AxisType.ROTARY:
-                positions.append(axis.get_position(unit=zaber_ang_position_units[self.units_list[i]]))
+                positions.append(axis.get_position(unit=zaber_ang_position_units[units_list[i]]))
+                # positions.append(axis.get_position(unit=zaber_ang_position_units[self.units_list[i]]))
         return positions
 
     def get_units(self):
