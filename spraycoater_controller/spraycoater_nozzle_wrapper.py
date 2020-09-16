@@ -23,7 +23,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         self.retract()
         self.motors = motors
         SpraycoaterMotionWrapper.__init__(self, self.motors)
-        self.home()
+        self.home(wait_until_idle=True)
 
     def test(self):
         """

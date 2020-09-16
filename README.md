@@ -132,7 +132,18 @@ For simply checking if each item works, you can use the test sequences found in 
 
 ### The tests:
 
-Explain what these tests do and why
+#### Nozzle test
+
+This tests the extension and retraction capabilities of the nozzle, as well as motor access of the nozzle object.
+TODO: piezoelectric generator.
+
+#### Hot plate test
+
+Turns the hot plate to 25 degrees, with a 20 second timer.
+When the timer expires, the hot plate will begin to beep.
+The hot plate is then activated again, at a 20 degree setpoint, and stopped after 5 seconds.
+
+**SOUND WARNING - the hot plate will continue to beep at an annoying pitch and rate until manual intervention.**
 
 ```
 Give an example
@@ -156,7 +167,7 @@ Give an example
 * ~~Condense motor and speed pages into one page.~~
 * Before starting main GUI, ask user to match the controllers to their respective serial ports.
 * ~~Consider porting the TKinter GUI over to PyQt5, so that we have a unified GUI framework in the lab.~~
-* Move save/load to menubar options.
+* ~~Move save/load to menubar options.~~
 * ~~NIDAQ data measurement prototype.~~
 * ~~NIDAQ integration into GUI.~~
 * ~~NIDAQ continuous data measurement.~~
@@ -169,6 +180,13 @@ Give an example
 * ~~Move display_motor_positions into MotorWidget.~~
 * ~~Convert from length to velocity by using the dicts in dicts_lists.py~~
 * ~~Save set speed as a class attribute in MotorControlWidget.~~
+* Safe height for motor movement.
+* ~~Test array movement for spraycoater assembly.~~
+* TECAN syringe pumps - RS485
+* Mass flow controllers - 40-20mA
+* Humidity sensors - I2C
+* Arduino control of piezoelectric nozzle.
+* Checkpoints on the working area, e.g. slide position, handoff position, etc.
 
 ##Just for me:
 List all .py files and print the number of lines of code in each:
