@@ -5,7 +5,7 @@ from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .spraycoater_hot_plate_wrapper import SpraycoaterHotPlateWrapper
 from .point import Point
 from central_controller import CentralController
-from tools.dicts_lists import zaber_length_units, spraycoater_maps
+from tools.dicts_lists import zaber_length_units
 
 
 class SpraycoaterController(CentralController):

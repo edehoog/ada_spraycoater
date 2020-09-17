@@ -1,7 +1,8 @@
 from zaber_motion import Units
 import random
 from zaber_motion.ascii import AxisType
-from tools.dicts_lists import spraycoater_maps, zaber_length_units
+from tools.dicts_lists import zaber_length_units
+
 
 class EmulatedMotorController():
     """

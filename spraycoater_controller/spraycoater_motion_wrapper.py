@@ -1,4 +1,5 @@
-from tools.dicts_lists import spraycoater_maps, zaber_length_units
+from tools.dicts_lists import zaber_length_units
+from .dicts_lists import spraycoater_maps
 from collections import defaultdict
 from .point import Point
 
@@ -45,7 +46,7 @@ class SpraycoaterMotionWrapper():
         Return motor limits to its original values.
         """
         print("Returning motors to old limit values.")
-        for key, val in spraycoater_maps["coordinates"].items():
+        for key, val in spraycoater_maps["axis_order"].items():
             self.motors.set_min_limit(val, self.original_motor_settings["limit_min"][key])
             self.motors.set_max_limit(val, self.original_motor_settings["limit_max"][key])
 
@@ -66,23 +67,23 @@ class SpraycoaterMotionWrapper():
             raise ValueError("No Arduino controller provided.")
         self.motors = motors
         self.original_motor_settings = defaultdict(dict)  # Native units
-        for key, val in spraycoater_maps["coordinates"].items():
+        for key, val in spraycoater_maps["axis_order"].items():
             self.original_motor_settings["limit_min"][key] = self.motors.get_min_limit(val)
             self.motors.set_min_limit(val, spraycoater_maps["min_limits_mm"][key], zaber_length_units["mm"])
             self.original_motor_settings["limit_max"][key] = self.motors.get_max_limit(val)
             self.motors.set_max_limit(val, spraycoater_maps["max_limits_mm"][key], zaber_length_units["mm"])
 
-    def get_axis_obj(self, coordinate):
+    def get_axis_obj(self, axis):
         """
         Convenience function to map coordinate letter (e.g. "x", "y", etc.) to the axis object.
         """
-        return self.motors.axes_list[self.get_axis_ind(coordinate)]
+        return self.motors.axes_list[self.get_axis_ind(axis)]
 
-    def get_axis_ind(self, coordinate):
+    def get_axis_ind(self, axis):
         """
         Convenience function to map coordinate letter (e.g. "x", "y", etc.) to the axis index.
         """
-        return spraycoater_maps["coordinates"][coordinate]
+        return spraycoater_maps["axis_order"][axis]
 
     def move_safe_height(self):
         """
@@ -314,4 +315,3 @@ class SpraycoaterMotionWrapper():
         # return [positions[self.get_axis_ind(a)] for a in axes]
         return dict(zip(axes, coord_positions))
         # return {a: coord_positions[self.get_axis_ind(a)] for a in axes}
-

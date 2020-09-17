@@ -68,51 +68,54 @@ zaber_ang_position_units = {"deg" : Units.ANGLE_DEGREES,
                             "rad" : Units.ANGLE_RADIANS
                            }
 
-spraycoater_maps = {
-                        "coordinates" : {
-                                "z1" : 0,
-                                "z2" : 1,
-                                "x" : 2,
-                                "z" : 3,
-                                "y" : 4
-                        },
-                        "min_limits_mm": {
-                            "z1": 0,
-                            "z2": 0,
-                            "x": 0,
-                            "z": 0,
-                            "y": 0
-                        },
-                        "max_limits_mm" : {
-                                "z1" : 101,
-                                "z2" : 101,
-                                "x" : 555,
-                                "z" : 75,
-                                "y" : 320
-                        },
-                        "coord_direction" : {
-                            "z1": -1,
-                            "z2": -1,
-                            "x": 1,
-                            "z": -1,
-                            "y": -1
-                        },
-                        "v_axes" : { # dictionary for quick search on which axes are vertical.
-                            "z": None,
-                            "z1": None,
-                            "z2": None
-                        },
-                        "safe_height_mm": { # safe height in mm.
-                            "z1": -10,
-                            "z2": -10,
-                            "z": -10
-                        },
-                        "min_step_mm": {
-                            "z1": 0.012192, #LSM100B-E03T4
-                            "z2": 0.012192, #LSM100B-E03T4
-                            "x": 0.127, #X-LRQ600DP-E01C
-                            "z": 0.127, #X-LRQ075DP-E01C
-                            "y": 0.127  #X-LRQ450DP-E01C
-                        }
-    }
-
+# spraycoater_maps = {
+#                         "axis_order" : {
+#                                 "z1" : 0,
+#                                 "z2" : 1,
+#                                 "x" : 2,
+#                                 "z" : 3,
+#                                 "y" : 4
+#                         },
+#                         "min_limits_mm": {
+#                             "z1": 0,
+#                             "z2": 0,
+#                             "x": 0,
+#                             "z": 0,
+#                             "y": 0
+#                         },
+#                         "max_limits_mm" : {
+#                                 "z1" : 101,
+#                                 "z2" : 101,
+#                                 "x" : 555,
+#                                 "z" : 75,
+#                                 "y" : 320
+#                         },
+#                         "coord_direction" : {
+#                             "z1": -1,
+#                             "z2": -1,
+#                             "x": 1,
+#                             "z": -1,
+#                             "y": -1
+#                         },
+#                         "v_axes" : { # dictionary for quick search on which axes are vertical.
+#                             "z": None,
+#                             "z1": None,
+#                             "z2": None
+#                         },
+#                         "safe_height_mm": { # safe height in mm.
+#                             "z1": -10,
+#                             "z2": -10,
+#                             "z": -10
+#                         },
+#                         "min_step_mm": {
+#                             "z1": 0.012192, #LSM100B-E03T4
+#                             "z2": 0.012192, #LSM100B-E03T4
+#                             "x": 0.127, #X-LRQ600DP-E01C
+#                             "z": 0.127, #X-LRQ075DP-E01C
+#                             "y": 0.127  #X-LRQ450DP-E01C
+#                         },
+#                         # "slide_locations": [
+#                         #     Point()
+#                         # ]
+#                         #
+#     }
