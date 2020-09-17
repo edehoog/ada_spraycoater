@@ -1,5 +1,7 @@
 from tools.dicts_lists import spraycoater_maps, zaber_length_units
 from collections import defaultdict
+from .point import Point
+
 
 # For now, these two conversion functions do the same thing.
 # If we want to add an offset to the origin, then these two will need to be modified.
@@ -99,15 +101,34 @@ class SpraycoaterMotionWrapper():
         return prev_pos
 
     def move_by(self,
-                axes=["x", "y", "z", "z1", "z2"],
-                locs=[0] * 5,
-                units=["mm"] * 5,
+                point=None,
                 wait_until_idle=False,
                 safe=True):
+        """
+        This is the function the user should use for relative movement.
+        Translate between the Point() and axes, locs, units
+        """
+        if point is None:
+            raise ValueError("No point supplied to move_by()")
+        axes = point.p.keys()
+        dists = point.p.values()
+        # axes, dists = point.p.items()
+        units = [point.units]*len(axes)
         if safe:
-            self.move_rel_safe(axes, locs, units)
+            self.move_rel_safe(axes, dists, units)
         else:
-            self.move_rel(axes, locs, units, wait_until_idle)
+            self.move_rel(axes, dists, units, wait_until_idle)
+
+    # def move_by(self,
+    #             axes=["x", "y", "z", "z1", "z2"],
+    #             locs=[0] * 5,
+    #             units=["mm"] * 5,
+    #             wait_until_idle=False,
+    #             safe=True):
+    #     if safe:
+    #         self.move_rel_safe(axes, locs, units)
+    #     else:
+    #         self.move_rel(axes, locs, units, wait_until_idle)
 
     def move_rel(self,
                  axes=["x", "y", "z", "z1", "z2"],
@@ -161,15 +182,31 @@ class SpraycoaterMotionWrapper():
         self.wait_until_idle()
 
     def move_to(self,
-                axes=["x", "y", "z", "z1", "z2"],
-                locs=[0] * 5,
-                units=["mm"] * 5,
+                point=None,
                 wait_until_idle=False,
                 safe=True):
+        if point is None:
+            raise ValueError("No point supplied to move_to()")
+        axes = point.p.keys()
+        locs = point.p.values()
+        # axes, locs = point.p.items()
+        units = [point.units]*len(axes)
         if safe:
             self.move_abs_safe(axes, locs, units)
         else:
             self.move_abs(axes, locs, units, wait_until_idle)
+
+
+    # def move_to(self,
+    #             axes=["x", "y", "z", "z1", "z2"],
+    #             locs=[0] * 5,
+    #             units=["mm"] * 5,
+    #             wait_until_idle=False,
+    #             safe=True):
+    #     if safe:
+    #         self.move_abs_safe(axes, locs, units)
+    #     else:
+    #         self.move_abs(axes, locs, units, wait_until_idle)
 
     def move_abs(self,
                 axes=["x", "y", "z", "z1", "z2"],

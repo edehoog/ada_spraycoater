@@ -12,31 +12,31 @@ convert_from_meter = { "nm" : 1E9,
 
 class Point():
 
-    def __init__(self, in_point=None, unit=None):
+    def __init__(self, in_point=None, units=None):
         self.p = {"x": 0,
                   "y": 0,
                   "z": 0,
                   "z1": 0,
                   "z2": 0}
-        self.unit = "mm"
+        self.units = "mm"
         if in_point:
             for key in in_point:
                 self.p[key] += in_point[key]
-        if unit:
-            self.unit = unit
+        if units:
+            self.units = units
 
     def point_in_meters(self):
         new_point = Point()
         for key in self.p:
-            new_point.p[key] = self.p[key] * convert_to_meter[self.unit]
-        new_point.unit = "m"
+            new_point.p[key] = self.p[key] * convert_to_meter[self.units]
+        new_point.units = "m"
         return new_point
 
     def __mul__(self, other):
         new_point = Point()
         for key in self.p:
             new_point.p[key] = self.p[key] * other
-        new_point.unit = self.unit
+        new_point.units = self.units
         return new_point
 
     def __rmul__(self, other):
@@ -48,8 +48,8 @@ class Point():
         p1 = other.point_in_meters()
         for key in self.p:
             new_point.p[key] = p0.p[key] + p1.p[key]
-        new_point.unit = self.unit
-        new_point = new_point*convert_from_meter[self.unit]
+        new_point.units = self.units
+        new_point = new_point*convert_from_meter[self.units]
         return new_point
 
     def __sub__(self, other):
@@ -58,8 +58,8 @@ class Point():
         p1 = other.point_in_meters()
         for key in self.p:
             new_point.p[key] = p0.p[key] - p1.p[key]
-        new_point.unit = self.unit
-        new_point = new_point*convert_from_meter[self.unit]
+        new_point.units = self.units
+        new_point = new_point*convert_from_meter[self.units]
         return new_point
 
     def __repr__(self):
@@ -91,4 +91,5 @@ if __name__ == "__main__":
     print(a + b)
     print(a - b)
     print(2*a)
+    print(a*2)
     print(a.point_in_meters())
