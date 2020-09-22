@@ -5,7 +5,7 @@ from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .spraycoater_hot_plate_wrapper import SpraycoaterHotPlateWrapper
 from .point import Point
 from central_controller import CentralController
-from tools.dicts_lists import zaber_length_units
+from .dicts_lists import spraycoater_maps
 
 
 class SpraycoaterController(CentralController):
@@ -13,11 +13,12 @@ class SpraycoaterController(CentralController):
     Controller for the Spraycoater. Don't worry about multi-threading, just make use of the is_busy signals to
     coordinate movements and actions.
     """
-    nozzle = None
-
     def __init__(self):
+        self.nozzle = None
+        self.hot_plate = None
+
         self.init_nozzle()
-        self.init_hot_plate()
+        # self.init_hot_plate()
         # self.init_nidaq()
         self.init_arduino()
         # self.init_peristaltic()
@@ -25,9 +26,11 @@ class SpraycoaterController(CentralController):
 
     def __del__(self):
         print("Cleaning up spraycoater.")
-        self.nozzle.retract()
-        self.nozzle.home(wait_until_idle=True)
-        self.hot_plate.stop()
+        if self.nozzle:
+            self.nozzle.retract()
+            self.nozzle.home(wait_until_idle=True)
+        if self.hot_plate:
+            self.hot_plate.stop()
 
     def init_nozzle(self):
         """
@@ -54,20 +57,25 @@ class SpraycoaterController(CentralController):
         1. Move to p0 + offset
         2. Move to p1 + offset
         """
-        p0 = Point({"x": 50, "y": -50, "z": -75, "z1": -100, "z2": -100}, units="mm")
-        p1 = Point({"x": 100, "y": -100, "z": -75, "z1": -100, "z2": -100}, units="mm")
-        iter_offset = Point({"x": 10, "y": -10}, units="mm")
 
-        # self.nozzle.move_by(Point({"x": 400, "y": -200, "z": -60, "z1": -75, "z2": -75}, units="mm"), safe=True)
+        # p0 = Point({"x": 50, "y": -50, "z": -75, "z1": -100, "z2": -100}, units="mm")
+        # p1 = Point({"x": 100, "y": -100, "z": -75, "z1": -100, "z2": -100}, units="mm")
+        for slide_loc in spraycoater_maps["slide_locations"]:
+            p0 = slide_loc
+            line_travel = Point({"x": 5}, units="cm")
+            iter_offset = Point({"y": 2}, units="cm")
 
-        self.nozzle.move_to(point=p0, safe=True)
+            # self.nozzle.move_by(Point({"x": 400, "y": -200, "z": -60, "z1": -75, "z2": -75}, units="mm"), safe=True)
+            # print(p0)
+            self.nozzle.move_to(point=p0, safe=True)
 
-        for i in range(3):
-            p0_offset = p0 + i*iter_offset
-            p1_offset = p1 + i*iter_offset
-            self.nozzle.move_to(point=p0_offset, safe=False, wait_until_idle=True)
             self.nozzle.extend()
-            self.nozzle.move_to(point=p1_offset, safe=False, wait_until_idle=True)
+            for i in range(5):
+                direction = (-1)**i
+                # p0_offset = p0 + i*iter_offset
+                if i > 0:
+                    self.nozzle.move_by(point=iter_offset, safe=False, wait_until_idle=True)
+                self.nozzle.move_by(point=direction*line_travel, safe=False, wait_until_idle=True)
             self.nozzle.retract()
 
         self.nozzle.move_to(Point(), safe=True)
