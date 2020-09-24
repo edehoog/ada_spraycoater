@@ -200,7 +200,8 @@ class GUIController(CentralController):
                             task_keys=list(self.controllers["nidaq"].tasks.keys()),
                             nidaq_data_len=initial_nidaq_data_len,
                             num_relays=8,
-                            num_peristaltic_channels=4
+                            num_peristaltic_channels=4,
+                            num_cavro_pumps=1
                             )
         self.set_gui_btn_commands()
 

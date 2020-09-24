@@ -6,6 +6,7 @@ from collections import defaultdict
 import sys
 import glob
 import time
+from ftdi_serial import Serial as FTDISerial
 
 # Zaber imports
 from zaber_motion import Units
@@ -18,7 +19,7 @@ from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from arduino_controller import ArduinoController, EmulatedArduinoController
 from peristaltic_controller import PeristalticController
-
+from cavro_controller import CavroController
 
 class CentralController():
     """
@@ -38,6 +39,20 @@ class CentralController():
         self.init_nidaq()
         self.init_arduino()
         self.init_peristaltic()
+        self.init_cavro()
+
+    def init_cavro(self) -> None:
+        """
+        Start the ocnnection to the Cavro pump(s). If no connection is created, do not create a CavroController.
+        """
+    try:
+        serial = FTDISerial(baudrate=9600)
+        cavro = CavroController(serial)
+        cavro.home()
+    except Exception as e:
+        print(e)
+
+
 
     def init_nidaq(self) -> None:
         """

@@ -50,6 +50,22 @@ Python comes pre-installed on Ubuntu. If you're looking for an IDE and aren't al
 
 ### Installing
 
+####TL;DR
+
+```
+PyQt5=5.15.0
+QyPt5-sip=12.8.0
+ftdi-serial=0.1.9
+nidaqmx=0.5.7
+north_devices=0.3.5
+north_utils=0.0.13
+pyqtgraph=0.11.0
+pyserial=3.4
+zaber-motion=1.4.4
+zaber-motion-bindings-windows=1.4.4
+```
+
+
 #### Installing Arduino IDE
 **Platform Independent:**
 Visit [the Arduino software page](https://www.arduino.cc/en/Main/Software), download the IDE, and install it.
