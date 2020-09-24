@@ -65,6 +65,7 @@ class GUIView():
         cavro_page = self.widgets["main_widget"].add_tab("Cavro")
         self.widgets["cavro_page"] = cavro_page
         cavro_widget = CavroWidget(cavro_page, num_cavro)
+        self.widgets["cavro"] =
 
     def create_peristaltic_page(self, num_channels):
         peristaltic_page = self.widgets["main_widget"].add_tab("Peristaltic")

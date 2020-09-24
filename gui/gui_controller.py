@@ -305,3 +305,7 @@ class GUIController(CentralController):
         q = self.command_queue_dict
         w["nidaq"].plot_button.clicked.connect(lambda: \
                                                 nidaq_utils.set_plot_data_length(self.view.widgets, self.controllers["nidaq"], q))
+
+        #### Tecan Cavro widget
+        q = self.command_queue_dict
+        w[""]

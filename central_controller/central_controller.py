@@ -45,12 +45,13 @@ class CentralController():
         """
         Start the ocnnection to the Cavro pump(s). If no connection is created, do not create a CavroController.
         """
-    try:
-        serial = FTDISerial(baudrate=9600)
-        cavro = CavroController(serial)
-        cavro.home()
-    except Exception as e:
-        print(e)
+        try:
+            s = FTDISerial(baudrate=9600)
+            self.controllers["cavro"] = CavroController(s)
+            # cavro = CavroController(serial)
+            # cavro.home()
+        except Exception as e:
+            print(e)
 
 
 
