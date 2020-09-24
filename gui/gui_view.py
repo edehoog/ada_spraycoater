@@ -65,7 +65,8 @@ class GUIView():
         cavro_page = self.widgets["main_widget"].add_tab("Cavro")
         self.widgets["cavro_page"] = cavro_page
         cavro_widget = CavroWidget(cavro_page, num_cavro)
-        self.widgets["cavro"] =
+        self.widgets["cavro"] = cavro_widget
+        self.widgets["cavros"] = cavro_widget.cavro_widgets
 
     def create_peristaltic_page(self, num_channels):
         peristaltic_page = self.widgets["main_widget"].add_tab("Peristaltic")
@@ -140,33 +141,33 @@ class GUIView():
         self.actions["load"] = load_action
         file_menu.addAction(load_action)
 
-    def create_motor_widgets(self, num_motors) -> None:
-        """
-        Create the motor control widgets, and the global "Go", "Stop" buttons.
-
-        Parameters:
-            num_motors: the number of control widgets to instantiate.
-        """
-
-        motor_page = self.widgets["motor_page"]
-        control_holder = QWidget(motor_page)
-        motor_widgets = []
-        control_layout = QVBoxLayout(control_holder)
-        motor_layout = QHBoxLayout()
-        for i in range(num_motors):
-            m_ctrl = MotorControlWidget(control_holder, id=i)
-            motor_layout.addWidget(m_ctrl)
-            motor_widgets.append(m_ctrl)
-        self.widgets["motor_page"].layout.addWidget(control_holder)
-        self.widgets["motors"] = motor_widgets
-
-        self.widgets["move_abs_all_btn"] = QPushButton(control_holder, text="Go all")
-        self.widgets["motor_stop_all_btn"] = QPushButton(control_holder, text="STOP ALL")
-        self.widgets["motor_stop_all_btn"].setStyleSheet('QPushButton {color: red;}')
-
-        global_button_layout = QHBoxLayout()
-        global_button_layout.addWidget(self.widgets["move_abs_all_btn"])
-        global_button_layout.addWidget(self.widgets["motor_stop_all_btn"])
-
-        control_layout.addLayout(motor_layout)
-        control_layout.addLayout(global_button_layout)
+    # def create_motor_widgets(self, num_motors) -> None:
+    #     """
+    #     Create the motor control widgets, and the global "Go", "Stop" buttons.
+    #
+    #     Parameters:
+    #         num_motors: the number of control widgets to instantiate.
+    #     """
+    #
+    #     motor_page = self.widgets["motor_page"]
+    #     control_holder = QWidget(motor_page)
+    #     motor_widgets = []
+    #     control_layout = QVBoxLayout(control_holder)
+    #     motor_layout = QHBoxLayout()
+    #     for i in range(num_motors):
+    #         m_ctrl = MotorControlWidget(control_holder, id=i)
+    #         motor_layout.addWidget(m_ctrl)
+    #         motor_widgets.append(m_ctrl)
+    #     self.widgets["motor_page"].layout.addWidget(control_holder)
+    #     self.widgets["motors"] = motor_widgets
+    #
+    #     self.widgets["move_abs_all_btn"] = QPushButton(control_holder, text="Go all")
+    #     self.widgets["motor_stop_all_btn"] = QPushButton(control_holder, text="STOP ALL")
+    #     self.widgets["motor_stop_all_btn"].setStyleSheet('QPushButton {color: red;}')
+    #
+    #     global_button_layout = QHBoxLayout()
+    #     global_button_layout.addWidget(self.widgets["move_abs_all_btn"])
+    #     global_button_layout.addWidget(self.widgets["motor_stop_all_btn"])
+    #
+    #     control_layout.addLayout(motor_layout)
+    #     control_layout.addLayout(global_button_layout)

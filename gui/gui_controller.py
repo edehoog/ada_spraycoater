@@ -308,4 +308,8 @@ class GUIController(CentralController):
 
         #### Tecan Cavro widget
         q = self.command_queue_dict
-        w[""]
+        c = self.controllers["cavro"]
+        for cavro in w["cavros"]
+            cavro.home_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                       cavro_utils.home_btn_response(m, c, q))
+        # w["cavro"].home_btn.clicked.connect(lambda: \)
