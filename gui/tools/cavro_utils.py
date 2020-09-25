@@ -20,7 +20,7 @@ def home_btn_response(cavro_widget, c, q):
     # c.home_axis(m.id)
     set_queue(q, key, c.home, [None])
 
-def cavro_button_response(m=0,
+def cavro_button_response(cavro=0,
                           w=0,
                           c=0,
                           q=0,
@@ -43,4 +43,5 @@ def cavro_button_response(m=0,
     #     move_jog(m, w, c, q, reverse=reverse, wait_until_idle=wait_until_idle)
     # else:
     #     move_relative(m, w, c, q, reverse=reverse, wait_until_idle=wait_until_idle)
+    print(cavro.move_rel_unit)
     set_queue(q, key, c.move, [None])

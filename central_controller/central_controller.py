@@ -19,7 +19,10 @@ from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from arduino_controller import ArduinoController, EmulatedArduinoController
 from peristaltic_controller import PeristalticController
-from cavro_controller import CavroController
+try:
+    from cavro_controller import CavroController
+except Exception as e:
+    from cavro_controller import EmulatedCavroController
 
 class CentralController():
     """
@@ -52,8 +55,7 @@ class CentralController():
             # cavro.home()
         except Exception as e:
             print(e)
-
-
+            self.controllers["cavro"] = EmulatedCavroController()
 
     def init_nidaq(self) -> None:
         """
