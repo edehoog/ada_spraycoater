@@ -25,6 +25,7 @@ from .tools import hot_plate_utils
 from .tools import nidaq_utils
 from .tools import arduino_utils
 from .tools import peristaltic_utils
+from .tools import cavro_utils
 from PyQt5.QtCore import QTimer
 
 class GUIController(CentralController):
@@ -309,7 +310,9 @@ class GUIController(CentralController):
         #### Tecan Cavro widget
         q = self.command_queue_dict
         c = self.controllers["cavro"]
-        for cavro in w["cavros"]
+        for cavro in w["cavros"]:
             cavro.home_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
-                                       cavro_utils.home_btn_response(m, c, q))
+                                       cavro_utils.home_btn_response(cavro, c, q))
+            cavro.pos_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                      cavro_utils.cavro_button_response(cavro, w, c, q, reverse=False))
         # w["cavro"].home_btn.clicked.connect(lambda: \)

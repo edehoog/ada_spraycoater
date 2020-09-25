@@ -28,13 +28,17 @@ class CavroController(TecanCavro):
             print(e)
             print("No CavroController will be instantiated.")
 
-    def home(self):
+    def home(self, *args):
         self.command_request("Z", batch=False)
         self.wait_for_ready()
 
     def velocity_ml_to_count(self, velocity_ml):
         velocity_counts = velocity_ml/self.syringe_volume_ml*self.counts_per_stroke
         return velocity_counts
+
+    def move(self, *args):
+        self.move_absolute_ml(500, velocity_ml=500*60)
+        self.wait_for_ready()
 
 if __name__ == "__main__":
     serial = Serial(baudrate=9600)
