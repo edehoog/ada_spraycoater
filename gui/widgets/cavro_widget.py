@@ -49,6 +49,7 @@ class CavroControlWidget(QWidget):
             master - Parent to this widget, should be a Qwidget.
             motor_type - Type of motor, int (1 = LINEAR, 2 = ROTARY)
         """
+        self.id = id
         QWidget.__init__(self, master, **kwargs)
         self.settings_buttons = []
 
@@ -62,7 +63,7 @@ class CavroControlWidget(QWidget):
         self.inc_le.setValidator(QDoubleValidator())
         self.inc_combo_box = QComboBox(self)
         self.inc_combo_box.addItems(cavro_units)
-        self.jog_check = QCheckBox(self, text="Jog")
+        # self.jog_check = QCheckBox(self, text="Jog")
 
         self.neg_btn = QPushButton(self, text="▼")
 
@@ -87,6 +88,12 @@ class CavroControlWidget(QWidget):
         self.speed_set_btn = QPushButton(self, text="Set")
         self.settings_buttons.append(self.speed_set_btn)
 
+        valve_label = QLabel(self, text="Valve: ")
+        self.valve_combo_box = QComboBox(self)
+        self.valve_combo_box.addItems(["1", "2", "3", "4"])
+        self.valve_set_btn = QPushButton(self, text="Go")
+        self.settings_buttons.append(self.valve_set_btn)
+
         self.stop_btn = QPushButton(self, text="STOP")
         self.stop_btn.setStyleSheet('QPushButton {color: red;}')
 
@@ -97,7 +104,7 @@ class CavroControlWidget(QWidget):
         le_jog_layout = QHBoxLayout()
         le_jog_layout.addWidget(self.inc_le)
         le_jog_layout.addWidget(self.inc_combo_box)
-        le_jog_layout.addWidget(self.jog_check)
+        # le_jog_layout.addWidget(self.jog_check)
         v_layout.addLayout(le_jog_layout)
         v_layout.addWidget(self.neg_btn)
         move_abs_layout = QHBoxLayout()
@@ -118,16 +125,23 @@ class CavroControlWidget(QWidget):
         speed_layout.addWidget(self.speed_combo_box)
         speed_layout.addWidget(self.speed_set_btn)
 
+        valve_layout = QHBoxLayout()
+        valve_layout.addWidget(valve_label)
+        valve_layout.addWidget(self.valve_combo_box)
+        valve_layout.addWidget(self.valve_set_btn)
+
+
         v_layout.addLayout(speed_layout)
+        v_layout.addLayout(valve_layout)
         v_layout.addWidget(self.stop_btn)
 
-    def is_jogging(self) -> bool:
-        """ Returns the state of the jogging checkbox. """
-        return self.jog_check.isChecked()
-
-    def set_jogging(self, checked=True):
-        """
-        Sets the state of the jogging checkbox.
-        """
-        self.jog_check.setChecked(checked)
-        # return self.jog_check.isChecked()
+    # def is_jogging(self) -> bool:
+    #     """ Returns the state of the jogging checkbox. """
+    #     return self.jog_check.isChecked()
+    #
+    # def set_jogging(self, checked=True):
+    #     """
+    #     Sets the state of the jogging checkbox.
+    #     """
+    #     self.jog_check.setChecked(checked)
+    #     # return self.jog_check.isChecked()

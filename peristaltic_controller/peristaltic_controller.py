@@ -64,24 +64,17 @@ class PeristalticController():
     def connect(self, port):
         """ Attempts to establish a connection with the Reglo ICC pump, and check its serial number. """
         # attempt to establish a connection.
-        try:
-            self.connection = serial.Serial(port,
-                                      baudrate=9600,
-                                      bytesize=serial.EIGHTBITS,
-                                      parity=serial.PARITY_NONE,
-                                      stopbits=serial.STOPBITS_ONE,
-                                      timeout=1,
-                                      xonxoff=0,
-                                      rtscts=0)
-            sn = self.get_serial_number()
-            if not "D20000709" in sn.strip():
-                raise ValueError("Unexpected serial number.")
-        except Exception as e:
-            print("PeristalticController::{}".format(e))
-            print("Using emulated peristaltic pump.")
-
-
-
+        self.connection = serial.Serial(port,
+                                  baudrate=9600,
+                                  bytesize=serial.EIGHTBITS,
+                                  parity=serial.PARITY_NONE,
+                                  stopbits=serial.STOPBITS_ONE,
+                                  timeout=1,
+                                  xonxoff=0,
+                                  rtscts=0)
+        sn = self.get_serial_number()
+        if not "D20000709" in sn.strip():
+            raise ValueError("Unexpected serial number.")
 
     def send_command(self, cmd_str, **kwargs):
         """

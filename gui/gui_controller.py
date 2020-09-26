@@ -125,9 +125,9 @@ class GUIController(CentralController):
         queue = self.command_queue_dict[key]
         # for func, arg in queue:
         while queue:
-            func, arg = queue.pop(0)
+            func, arg, kwarg = queue.pop(0)
             try:
-                func(*arg)
+                func(*arg, **kwarg)
             except Exception as e:
                 print(e)
         del self.command_queue_dict[key]
@@ -315,4 +315,9 @@ class GUIController(CentralController):
                                        cavro_utils.home_btn_response(cavro, c, q))
             cavro.pos_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
                                       cavro_utils.cavro_button_response(cavro, w, c, q, reverse=False))
-        # w["cavro"].home_btn.clicked.connect(lambda: \)
+            cavro.neg_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                              cavro_utils.cavro_button_response(cavro, w, c, q, reverse=True))
+            cavro.move_abs_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                           cavro_utils.move_absolute(cavro, w, c, q, wait_until_idle=False))
+            cavro.stop_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.stop(cavro, c, q))
+            cavro.valve_set_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.move_valve(cavro, c, q))
