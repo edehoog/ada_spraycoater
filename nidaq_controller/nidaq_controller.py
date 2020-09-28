@@ -56,7 +56,7 @@ class NIDAQController():
         saved_data = self.saved_data[module]
 
         if module == "thermocouple":
-            f = open("hot_plate_test.txt", "a+")
+            f = open("saved_data/hot_plate_test.txt", "a+")
             f.write("{} {}\n".format(meas, time.ctime()))
             f.close()
 
