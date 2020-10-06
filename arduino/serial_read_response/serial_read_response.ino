@@ -51,7 +51,14 @@ void loop() {
       SerialUSB.println(numerical_val, DEC);
       analogWrite(DAC0, numerical_val);
     }
-    
+
+    if (cmd == 'e'){ //Write to DAC1.
+      numerical_val = strtol( in_string.c_str(), &p_end, 10);
+      SerialUSB.print("Set DAC1 to: ");
+      SerialUSB.println(numerical_val, DEC);
+      analogWrite(DAC1, numerical_val);
+    }
+
     if (cmd == 'm') { //Set multiple states
       int states[8] = {};
       if ( sscanf(in_string.c_str(), "+[%d,%d,%d,%d,%d,%d,%d,%d]\n", &states[0], &states[1], &states[2], &states[3], &states[4], &states[5], &states[6], &states[7])) {
