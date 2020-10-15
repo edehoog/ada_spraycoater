@@ -46,7 +46,11 @@ class ArduinoWidget(QWidget):
             state = d["relay_states"][str_i].lower()
             relay.radio_btns[state].setChecked(True)
 
-
+class PWMWidget(QWidget):
+    def __init__(self, master, id, **kwargs):
+        QWidget.__init__(self, master, **kwargs)
+        self.id = id
+        self.label = QLabel(self, text="PWM{}".format(self.id))
 
 class RelayWidget(QWidget):
     """

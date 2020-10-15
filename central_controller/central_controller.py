@@ -122,7 +122,7 @@ class CentralController():
         try:
             self.controllers["arduino"] = ArduinoController()
             # self.controllers["arduino"].connect("COM9")
-            self.controllers["arduino"].connect("COM13")  # Spraycoater PC, anker HUB #4
+            self.controllers["arduino"].connect("COM20")  # Spraycoater PC, anker HUB #4
             self.controllers["arduino"].setup_init()
             return self.controllers["arduino"]
         except Exception as e:

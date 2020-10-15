@@ -21,11 +21,15 @@ class CavroController():
             self.cavro_list.append(TecanCavro(
                                 connection,
                                 address=0,
-                                syringe_volume_ml=1000,
+                                # syringe_volume_ml=1000,
+                                syringe_volume_ml=2.5,
                                 counts_per_stroke=181490,
                                 # counts_per_stroke=3000,
-                                total_valve_positions=4))
-            self.cavro_list[0].configure_pump(TecanCavro.VALVE_4_PORT)
+                                total_valve_positions=3))
+                                # total_valve_positions=4))
+            # self.cavro_list[0].configure_pump(TecanCavro.VALVE_4_PORT)
+            # self.cavro_list[0].configure_pump(TecanCavro.VALVE_3_PORT_DIST)
+            self.cavro_list[0].configure_pump(11)
         except Exception as e:
             print(e)
             print("No CavroController will be instantiated.")
