@@ -283,6 +283,9 @@ class GUIController(CentralController):
         for r in w["arduino"].relays:
             r.set_push_btn.clicked.connect(lambda dummy, r=r, w=w, c=c, q=q: \
                                             arduino_utils.set_button_response(r, w, c, q))
+        for p in w["arduino"].pwms:
+            p.set_push_btn.clicked.connect(lambda dummy, p=p, w=w, c=c, q=q: \
+                                            arduino_utils.pwm_set_button_response(p, w, c, q))
         w["arduino"].set_all_btn.clicked.connect(lambda dummy, w=w, c=c, q=q: \
                                                  arduino_utils.set_all_button_response(w, c, q))
 
