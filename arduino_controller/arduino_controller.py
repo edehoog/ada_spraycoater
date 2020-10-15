@@ -109,3 +109,17 @@ class ArduinoController():
         message = self.arduino.read_until(str.encode("\n"))
         # print(cmd_str)
         return message
+
+    def set_PWM0(self, pwm_val):
+        """
+        """
+        self.arduino.write(str.encode("d{}\n".format(pwm_val)))
+        message = self.arduino.read_until(str.encode("\n"))
+        return message
+
+    def set_PWM1(self, pwm_val):
+        """
+        """
+        self.arduino.write(str.encode("e{}\n".format(pwm_val)))
+        message = self.arduino.read_until(str.encode("\n"))
+        return message
