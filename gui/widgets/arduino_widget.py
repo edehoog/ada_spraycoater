@@ -11,8 +11,6 @@ class ArduinoWidget(QWidget):
         Creates a list of relays, as well as the set_all button.
         """
         QWidget.__init__(self, master, **kwargs)
-        # self.setFixedHeight(800)
-        # self.setFixedWidth(800)
 
         self.relays = []
         self.pwms = []
@@ -69,7 +67,6 @@ class PWMWidget(QWidget):
         h_box.addWidget(self.pwm_le)
 
 
-
 class RelayWidget(QWidget):
     """
     Controls a single relay. Should come with 2 radio buttons, and a push button to set the value.
@@ -89,7 +86,6 @@ class RelayWidget(QWidget):
         self.radio_btns = {}
 
         self.radio_btns["high"] = QRadioButton(self, text="High")
-        # on_radio_btn = QRadioButton(self, text="High")
         self.radio_btns["high"].toggled.connect(self.update_checked)
         self.radio_btns["high"].setChecked(True)
 

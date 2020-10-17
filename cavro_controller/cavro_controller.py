@@ -2,6 +2,9 @@ from ftdi_serial import Serial
 from north_devices.pumps.tecan_cavro import TecanCavro
 import time
 
+WATER_PORT = 3
+WASTE_PORT = 1
+NOZZLE_PORT = 2
 
 class CavroController():
     """
@@ -30,27 +33,45 @@ class CavroController():
             # self.cavro_list[0].configure_pump(TecanCavro.VALVE_4_PORT)
             # self.cavro_list[0].configure_pump(TecanCavro.VALVE_3_PORT_DIST)
             self.cavro_list[0].configure_pump(11)
+            self.speeds = [c.counts_per_stroke/5 for c in self.cavro_list]
         except Exception as e:
             print(e)
             print("No CavroController will be instantiated.")
+
+    def set_speed(self, id, speed_in_ml=None, speed_in_counts=None):
+        c = self.cavro_list[id]
+        # Set the speed, and make keep track of it as an object.
+        if speed_in_ml is None and speed_in_counts is None:
+            raise ValueError("No speed specified in set_speed().")
+        else:
+            if speed_in_ml is not None:
+                self.speed(velocity_ml=speed_in_ml)
+                self.speeds[id] = self.get_in_counts(c, speed_in_ml, prev_type="mL")
+            elif speed_in_counts is not None:
+                self.speed(velocity_counts=speed_in_counts)
+                self.speeds[id] = speed_in_counts
 
     def home(self, i, *args):
         self.cavro_list[i].command_request("Z", batch=False)
         self.cavro_list[i].wait_for_ready()
 
-    def velocity_ml_to_count(self, velocity_ml):
-        c = self.cavro_list[0]
-        velocity_counts = velocity_ml/c.syringe_volume_ml*c.counts_per_stroke
-        return velocity_counts
+    # def velocity_ml_to_count(self, velocity_ml):
+    #     c = self.cavro_list[0]
+    #     velocity_counts = velocity_ml/c.syringe_volume_ml*c.counts_per_stroke
+    #     return velocity_counts
 
 
     #### These methods are mostly for GUI use.
     #### When running headless, try to use the library's functions for more freedon.
-    def move_rel_counts(self, i, d_counts, speed_in_counts, *args):
+    def move_rel_counts(self, i, d_counts, speed_in_counts=None, *args):
         c = self.cavro_list[i]
+        if speed_in_counts is None:
+            speed_in_counts = self.speeds[i]
         c.move_relative_counts(d_counts, velocity_counts=speed_in_counts)
 
-    def move_abs_counts(self, i, d_counts, speed_in_counts, *args):
+    def move_abs_counts(self, i, d_counts, speed_in_counts=None, *args):
+        if speed_in_counts is None:
+            speed_in_counts = self.speeds[i]
         c = self.cavro_list[i]
         c.move_absolute_counts(d_counts, velocity_counts=speed_in_counts)
 
@@ -71,10 +92,32 @@ class CavroController():
         elif prev_type == "mL":
             val_counts = value / syringe.syringe_volume_ml * syringe.counts_per_stroke
             return val_counts
+        elif prev_type == "uL":
+            val_counts = value / controller.syringe_volume_ml * controller.counts_per_stroke / 1000
+            return val_counts
         elif prev_type == "%":
             val_counts = value/100*syringe.counts_per_stroke
             return val_counts
 
+    def draw_water(self, i, volume=0, unit="counts", return_after_draw=False):
+        c = self.cavro_list[i]
+        volume_in_counts = self.get_in_counts(c, volume, unit)
+
+        # save the port to return to, if requested
+        if return_after_draw:
+            return_pos = self.valve_position
+        else:
+            return_pos = None
+
+        # move to water port
+        c.switch_valve(WATER_PORT)
+        # load the requested amount of water
+        self.move_rel_counts(i, volume_in_counts)
+        c.wait_for_ready()
+
+        # return to original valve position if requested
+        if return_pos is not None:
+            c.switch_valve(return_pos)
 
 if __name__ == "__main__":
     serial = Serial(baudrate=9600)

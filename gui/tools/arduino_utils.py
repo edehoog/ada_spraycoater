@@ -27,7 +27,6 @@ def set_all_button_response(w, c, q):
     Sets all of the relays simultaneously according to the radio buttons.
     """
     state_strs = []
-    # print(w, c, q)
     for r in w[key].relays:
         state_strs.append(r.get_checked_radio_button().text())
     set_queue(q, key, c.set_all, [state_strs])
@@ -45,11 +44,3 @@ def pwm_set_button_response(p, w, c, q):
         set_queue(q, key, c.set_PWM0, [pwm_val])
     elif p.id == 1:
         set_queue(q, key, c.set_PWM1, [pwm_val])
-    # r.update_status_label()
-    # if r.status_label.text() == "High":
-    #     set_queue(q, key, c.set_high, [r.id])
-    # else:
-    #     set_queue(q, key, c.set_low, [r.id])
-
-                # p.set_push_btn.clicked.connect(lambda dummy, p=p, w=w, c=c, q=q: \
-                #                                 arduino_utils.pwm_set_button_response(p, w, c, q))

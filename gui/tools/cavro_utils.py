@@ -51,10 +51,10 @@ def move_relative(cavro, w, c, q, reverse=False, wait_until_idle=False) -> None:
         # Encode direction into distance as well.
         # Multiply by 1 if reverse = True, -1 otherwise.
         distance *= (-1)**int(reverse)
-        distance_in_counts = get_in_counts(c.cavro_list[cavro.id], distance, distance_unit)
+        distance_in_counts = c.get_in_counts(c.cavro_list[cavro.id], distance, distance_unit)
         speed = float(cavro.speed_le.text())
         speed_unit = cavro.speed_combo_box.currentText()
-        speed_in_counts = get_in_counts(c.cavro_list[cavro.id], speed, speed_unit)
+        speed_in_counts = c.get_in_counts(c.cavro_list[cavro.id], speed, speed_unit)
 
     except ValueError:
         print("Please enter a float/int for distance.")
@@ -71,10 +71,10 @@ def move_absolute(cavro, w, c, q, reverse=False, wait_until_idle=False) -> None:
         # Encode direction into distance as well.
         # Multiply by 1 if reverse = True, -1 otherwise.
         loc *= (-1)**int(reverse)
-        loc_in_counts = get_in_counts(c.cavro_list[cavro.id], loc, loc_unit)
+        loc_in_counts = c.get_in_counts(c.cavro_list[cavro.id], loc, loc_unit)
         speed = float(cavro.speed_le.text())
         speed_unit = cavro.speed_combo_box.currentText()
-        speed_in_counts = get_in_counts(c.cavro_list[cavro.id], speed, speed_unit)
+        speed_in_counts = c.get_in_counts(c.cavro_list[cavro.id], speed, speed_unit)
 
     except ValueError:
         print("Please enter a float/int for distance.")
@@ -96,15 +96,34 @@ def move_valve(cavro, c, q) -> None:
     """
     set_queue(q, key, c.move_valve, [cavro.id, int(cavro.valve_combo_box.currentText())])
 
-def get_in_counts(controller, value=0, prev_type="mL"):
+def set_speed(cavro, w, c, q) -> None:
+    speed = float(cavro.speed_le.text())
+    speed_unit = cavro.speed_combo_box.currentText()
+    speed_in_counts = c.get_in_counts(c.cavro_list[cavro.id], speed, speed_unit)
+    set_queue(q, key, c.set_speed, [cavro.id, None, speed_in_counts])
+
+def draw_water(cavro, c, q) -> None:
     """
-    Translates from mL or % to counts speed.
+    Load water into the syringe.
     """
-    if prev_type == "counts":
-        return value
-    elif prev_type == "mL":
-        val_counts = value / controller.syringe_volume_ml * controller.counts_per_stroke
-        return val_counts
-    elif prev_type == "%":
-        val_counts = value/100*controller.counts_per_stroke
-        return val_counts
+    volume = cavro.load_water_le.text()
+    volume_unit = cavro.load_water_combo_box.currentText()
+    speed = float(cavro.speed_le.text())
+    speed_unit = cavro.speed_combo_box.currentText()
+    set_queue(q, key, c.draw_water, [cavro.id, volume, volume_unit, True])
+
+# def get_in_counts(controller, value=0, prev_type="mL"):
+#     """
+#     Translates from mL or % to counts speed.
+#     """
+#     if prev_type == "counts":
+#         return value
+#     elif prev_type == "mL":
+#         val_counts = value / controller.syringe_volume_ml * controller.counts_per_stroke
+#         return val_counts
+#     elif prev_type == "uL":
+#         val_counts = value / controller.syringe_volume_ml * controller.counts_per_stroke / 1000
+#         return val_counts
+#     elif prev_type == "%":
+#         val_counts = value/100*controller.counts_per_stroke
+#         return val_counts

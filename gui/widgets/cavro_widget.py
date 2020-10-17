@@ -63,7 +63,6 @@ class CavroControlWidget(QWidget):
         self.inc_le.setValidator(QDoubleValidator())
         self.inc_combo_box = QComboBox(self)
         self.inc_combo_box.addItems(cavro_units)
-        # self.jog_check = QCheckBox(self, text="Jog")
 
         self.neg_btn = QPushButton(self, text="▼")
 
@@ -74,12 +73,6 @@ class CavroControlWidget(QWidget):
         self.move_abs_combo_box = QComboBox(self)
         self.move_abs_combo_box.addItems(cavro_units)
         self.move_abs_btn = QPushButton(self, text="Go")
-
-        # length_scale_label = QLabel(self, text="Length scale: ")
-        # self.length_scale_combo_box = QComboBox(self)
-        #
-        # self.length_scale_set_btn = QPushButton(self, text="Set")
-        # self.settings_buttons.append(self.length_scale_set_btn)
 
         speed_label = QLabel(self, text="Speed: ")
         self.speed_le = DoubleLineEdit(self)
@@ -97,6 +90,13 @@ class CavroControlWidget(QWidget):
         self.stop_btn = QPushButton(self, text="STOP")
         self.stop_btn.setStyleSheet('QPushButton {color: red;}')
 
+        self.load_water_le = DoubleLineEdit(self)
+        self.load_water_btn = QPushButton(self, text="Load water")
+        self.load_water_combo_box = QComboBox(self)
+        self.load_water_combo_box.addItems(cavro_units)
+
+
+
         v_layout = QVBoxLayout(self)
         v_layout.addWidget(self.home_btn)
 
@@ -104,7 +104,7 @@ class CavroControlWidget(QWidget):
         le_jog_layout = QHBoxLayout()
         le_jog_layout.addWidget(self.inc_le)
         le_jog_layout.addWidget(self.inc_combo_box)
-        # le_jog_layout.addWidget(self.jog_check)
+
         v_layout.addLayout(le_jog_layout)
         v_layout.addWidget(self.neg_btn)
         move_abs_layout = QHBoxLayout()
@@ -112,12 +112,6 @@ class CavroControlWidget(QWidget):
         move_abs_layout.addWidget(self.move_abs_combo_box)
         move_abs_layout.addWidget(self.move_abs_btn)
         v_layout.addLayout(move_abs_layout)
-
-        # length_scale_layout = QHBoxLayout()
-        # length_scale_layout.addWidget(length_scale_label)
-        # length_scale_layout.addWidget(self.length_scale_combo_box)
-        # length_scale_layout.addWidget(self.length_scale_set_btn)
-        # v_layout.addLayout(length_scale_layout)
 
         speed_layout = QHBoxLayout()
         speed_layout.addWidget(speed_label)
@@ -133,15 +127,12 @@ class CavroControlWidget(QWidget):
 
         v_layout.addLayout(speed_layout)
         v_layout.addLayout(valve_layout)
-        v_layout.addWidget(self.stop_btn)
 
-    # def is_jogging(self) -> bool:
-    #     """ Returns the state of the jogging checkbox. """
-    #     return self.jog_check.isChecked()
-    #
-    # def set_jogging(self, checked=True):
-    #     """
-    #     Sets the state of the jogging checkbox.
-    #     """
-    #     self.jog_check.setChecked(checked)
-    #     # return self.jog_check.isChecked()
+        load_water_layout = QHBoxLayout()
+        load_water_layout.addWidget(self.load_water_le)
+        load_water_layout.addWidget(self.load_water_combo_box)
+        load_water_layout.addWidget(self.load_water_btn)
+        # v_layout.addWidget(self.load_water_btn)
+        v_layout.addLayout(load_water_layout)
+
+        v_layout.addWidget(self.stop_btn)

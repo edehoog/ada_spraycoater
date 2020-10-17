@@ -68,4 +68,4 @@ zaber_ang_position_units = {"deg" : Units.ANGLE_DEGREES,
                             "rad" : Units.ANGLE_RADIANS
                            }
 
-cavro_units = ["mL", "counts", "%"]
+cavro_units = ["mL", "uL", "counts", "%"]

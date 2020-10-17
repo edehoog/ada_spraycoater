@@ -322,5 +322,8 @@ class GUIController(CentralController):
                                               cavro_utils.cavro_button_response(cavro, w, c, q, reverse=True))
             cavro.move_abs_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
                                            cavro_utils.move_absolute(cavro, w, c, q, wait_until_idle=False))
+            cavro.speed_set_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                            cavro_utils.set_speed(cavro, w, c, q))
             cavro.stop_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.stop(cavro, c, q))
+            cavro.load_water_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.draw_water(cavro, c, q))
             cavro.valve_set_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.move_valve(cavro, c, q))
