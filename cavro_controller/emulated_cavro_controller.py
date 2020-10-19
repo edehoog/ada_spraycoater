@@ -1,12 +1,99 @@
+from types import SimpleNamespace
+
+WATER_PORT = 3
+WASTE_PORT = 1
+NOZZLE_PORT = 2
 
 class EmulatedCavroController():
     def __init__(self):
         print("Initialising EmulatedCavroController")
+        self.syringe = SimpleNamespace()
+        self.syringe.syringe_volume_ml = 2.5
+        self.syringe.counts_per_stroke = 181490
+        self.syringe.valve_position = 1
+        self.cavro_list = [self.syringe]
+        self.speeds = [c.counts_per_stroke/5 for c in self.cavro_list]
 
     def home(self, *args):
         print("EmulatedCavroController::Homing")
 
-    def move(self, *args):
-        print("EmulatedCavroController::Moving")
+    def move_abs_counts(self, id, counts, *args):
+        print("EmulatedCavroController::Moving to {}".format(counts))
 
-    
+    def move_rel_counts(self, id, counts, *args):
+        print("EmulatedCavroController::Moving {}".format(counts))
+
+    def move_valve(self, i, valve_pos, *args):
+        print("EmulatedCavroController::Switch to valve {}".format(valve_pos))
+        self.syringe.valve_position = valve_pos
+
+    def stop(self, *args):
+        print("EmulatedCavroController::Stop")
+
+    def get_in_counts(self, i, value=0, prev_type="mL"):
+        """
+        Translates from mL or % to counts speed.
+        """
+        c = self.cavro_list[i]
+        if prev_type == "counts":
+            return value
+        elif prev_type == "mL":
+            val_counts = value / c.syringe_volume_ml * c.counts_per_stroke
+            return val_counts
+        elif prev_type == "uL":
+            val_counts = value / c.syringe_volume_ml * c.counts_per_stroke / 1000
+            return val_counts
+        elif prev_type == "%":
+            val_counts = value/100*c.counts_per_stroke
+            return val_counts
+
+    def set_speed(self, id, speed_in_ml=None, speed_in_counts=None):
+        c = self.cavro_list[id]
+        # Set the speed, and make keep track of it as an object.
+        if speed_in_ml is None and speed_in_counts is None:
+            raise ValueError("No speed specified in set_speed().")
+        else:
+            if speed_in_ml is not None:
+                print("EmulatedCavroController::Set speed to {} mL/s".format(speed_in_ml))
+            elif speed_in_counts is not None:
+                print("EmulatedCavroController::Set speed to {} counts/s".format(speed_in_counts))
+
+    def load_water(self, i, volume=0, unit="counts", return_after_draw=False):
+        c = self.cavro_list[i]
+        volume_in_counts = self.get_in_counts(i, volume, unit)
+
+        # save the port to return to, if requested
+        if return_after_draw:
+            return_pos = c.valve_position
+        else:
+            return_pos = None
+
+        # move to water port
+        self.move_valve(i, WATER_PORT)
+
+        # load the requested amount of water
+        self.move_rel_counts(i, volume_in_counts)
+        # c.wait_for_ready()
+
+        # return to original valve position if requested
+        if return_pos is not None:
+            self.move_valve(i, return_pos)
+
+    def purge_to_waste(self, i, return_after=False):
+        """
+        Move valve to waste position, expel all.
+        Optionally return to start position
+        """
+        c = self.cavro_list[i]
+        # save the port to return to, if requested
+        if return_after:
+            return_pos = c.valve_position
+        else:
+            return_pos = None
+        # move to water port
+        self.move_valve(i, WASTE_PORT)
+        # purge all
+        self.move_abs_counts(i, 0)
+        # return to original valve position if requested
+        if return_pos is not None:
+            self.move_valve(i, return_pos)

@@ -46,7 +46,7 @@ class CavroController():
         else:
             if speed_in_ml is not None:
                 self.speed(velocity_ml=speed_in_ml)
-                self.speeds[id] = self.get_in_counts(c, speed_in_ml, prev_type="mL")
+                self.speeds[id] = self.get_in_counts(i, speed_in_ml, prev_type="mL")
             elif speed_in_counts is not None:
                 self.speed(velocity_counts=speed_in_counts)
                 self.speeds[id] = speed_in_counts
@@ -83,41 +83,63 @@ class CavroController():
         c = self.cavro_list[i]
         c.switch_valve(valve_pos)
 
-    def get_in_counts(self, syringe, value=0, prev_type="mL"):
+    def get_in_counts(self, i, value=0, prev_type="mL"):
         """
         Translates from mL or % to counts speed.
         """
+        c = self.cavro_list[i]
         if prev_type == "counts":
             return value
         elif prev_type == "mL":
-            val_counts = value / syringe.syringe_volume_ml * syringe.counts_per_stroke
+            val_counts = value / c.syringe_volume_ml * c.counts_per_stroke
             return val_counts
         elif prev_type == "uL":
-            val_counts = value / controller.syringe_volume_ml * controller.counts_per_stroke / 1000
+            val_counts = value / c.syringe_volume_ml * c.counts_per_stroke / 1000
             return val_counts
         elif prev_type == "%":
-            val_counts = value/100*syringe.counts_per_stroke
+            val_counts = value/100*c.counts_per_stroke
             return val_counts
 
-    def draw_water(self, i, volume=0, unit="counts", return_after_draw=False):
+    def load_water(self, i, volume=0, unit="counts", return_after=False):
+        """
+        Move valve to water reservoir position, load a specified amount of water.
+        Optionally return to start position
+        """
         c = self.cavro_list[i]
-        volume_in_counts = self.get_in_counts(c, volume, unit)
-
+        volume_in_counts = self.get_in_counts(i, volume, unit)
         # save the port to return to, if requested
-        if return_after_draw:
-            return_pos = self.valve_position
+        if return_after:
+            return_pos = c.valve_position
         else:
             return_pos = None
-
         # move to water port
-        c.switch_valve(WATER_PORT)
+        self.move_valve(i, WATER_PORT)
         # load the requested amount of water
         self.move_rel_counts(i, volume_in_counts)
         c.wait_for_ready()
-
         # return to original valve position if requested
         if return_pos is not None:
-            c.switch_valve(return_pos)
+            self.move_valve(i, return_pos)
+
+    def purge_to_waste(self, i, return_after=False):
+        """
+        Move valve to waste position, expel all.
+        Optionally return to start position
+        """
+        c = self.cavro_list[i]
+        # save the port to return to, if requested
+        if return_after:
+            return_pos = c.valve_position
+        else:
+            return_pos = None
+        # move to water port
+        self.move_valve(i, WASTE_PORT)
+        # purge all
+        self.move_abs_counts(i, 0)
+        c.wait_for_ready()
+        # return to original valve position if requested
+        if return_pos is not None:
+            self.move_valve(i, return_pos)
 
 if __name__ == "__main__":
     serial = Serial(baudrate=9600)

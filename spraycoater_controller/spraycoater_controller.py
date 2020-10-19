@@ -59,12 +59,12 @@ class SpraycoaterController(CentralController):
 
         s = cavro.cavro_list[0]
         print("Hi")
-        cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 100, "%"), velocity_counts=cavro.get_in_counts(s, 20, "%"), wait=True)
-        cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(s, 50, "%"), wait=True)
+        cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 100, "%"), velocity_counts=cavro.get_in_counts(0, 20, "%"), wait=True)
+        cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(0, 50, "%"), wait=True)
         print("Hi")
         for i in range(5):
-            cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, (i+1)*10, "%"), velocity_counts=cavro.get_in_counts(s, (i+1)*10, "%"), wait=True)
-            cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(s, (i+1)*10, "%"), wait=True)
+            cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, (i+1)*10, "%"), velocity_counts=cavro.get_in_counts(0, (i+1)*10, "%"), wait=True)
+            cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(0, (i+1)*10, "%"), wait=True)
 
     def test_array(self) -> None:
         """
