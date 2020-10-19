@@ -52,18 +52,24 @@ void loop() {
 
     if (cmd == 'd'){ //Write to pin 2.
       numerical_val = strtol( in_string.c_str(), &p_end, 10);
-      Serial.print("Set PIN 4 to: ");
+      Serial.print("Set PIN 2 to: ");
       Serial.println(numerical_val, DEC);
-      analogWrite(4, numerical_val);
+      analogWrite(2, numerical_val);
     }
 
     if (cmd == 'e'){ //Write to pin 3.
       numerical_val = strtol( in_string.c_str(), &p_end, 10);
-      Serial.print("Set PIN 13 to: ");
+      Serial.print("Set PIN 3 to: ");
       Serial.println(numerical_val, DEC);
-      analogWrite(13, numerical_val);
+      analogWrite(3, numerical_val);
     }
-
+    
+    if (cmd == 'f'){ //Write to pin 4.
+      numerical_val = strtol( in_string.c_str(), &p_end, 10);
+      Serial.print("Set PIN 4 to: ");
+      Serial.println(numerical_val, DEC);
+      analogWrite(4, numerical_val);
+    }
     if (cmd == 'm') { //Set multiple states
       int states[8] = {};
       if ( sscanf(in_string.c_str(), "+[%d,%d,%d,%d,%d,%d,%d,%d]\n", &states[0], &states[1], &states[2], &states[3], &states[4], &states[5], &states[6], &states[7])) {
