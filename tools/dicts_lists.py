@@ -19,6 +19,8 @@ arduino_relay_ports_map = {}
 for i, port in enumerate(arduino_relay_ports):
     arduino_relay_ports_map[i] = port
 arduino_state_map = {"High": "1", "Low": "0"}
+arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4 }
+
 
 #Reglo ICC peristaltic pump
 reglo_icc_mode_map = {"RPM" : "L",

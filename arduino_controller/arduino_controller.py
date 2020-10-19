@@ -1,6 +1,9 @@
 import serial
 import time
-from tools.dicts_lists import arduino_relay_ports, arduino_relay_ports_map, arduino_state_map
+from tools.dicts_lists import arduino_relay_ports, \
+                              arduino_relay_ports_map, \
+                              arduino_state_map, \
+                              arduino_pwm_id_to_pin \
 
 # arduino_relay_ports = [i for i in range(22, 31)]
 # arduino_relay_ports_map = {}
@@ -110,16 +113,11 @@ class ArduinoController():
         # print(cmd_str)
         return message
 
-    def set_PWM0(self, pwm_val):
+    def set_pwm(self, id, pwm_val):
         """
+        Set PWM value to PWM pin.
         """
-        self.arduino.write(str.encode("d{}\n".format(pwm_val)))
-        message = self.arduino.read_until(str.encode("\n"))
-        return message
-
-    def set_PWM1(self, pwm_val):
-        """
-        """
-        self.arduino.write(str.encode("e{}\n".format(pwm_val)))
+        pin_num = arduino_pwm_id_to_pin[id]
+        self.arduino.write(str.encode("d{},{}\n".format(pin_num, pwm_val)))
         message = self.arduino.read_until(str.encode("\n"))
         return message

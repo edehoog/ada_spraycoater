@@ -24,7 +24,8 @@ class ArduinoWidget(QWidget):
 
         phbox = QHBoxLayout()
 
-        for i in range(2):
+        num_pwm = 3
+        for i in range(num_pwm):
             pwm = PWMWidget(self, i)
             phbox.addWidget(pwm)
             self.pwms.append(pwm)
