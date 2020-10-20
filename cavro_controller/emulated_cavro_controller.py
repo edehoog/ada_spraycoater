@@ -32,7 +32,7 @@ class EmulatedCavroController():
 
     def get_in_counts(self, i, value=0, prev_type="mL"):
         """
-        Translates from mL or % to counts speed.
+        Translates from mL or % to counts.
         """
         c = self.cavro_list[i]
         if prev_type == "counts":
@@ -47,6 +47,23 @@ class EmulatedCavroController():
             val_counts = value/100*c.counts_per_stroke
             return val_counts
 
+    def get_in_ml(self, i, value=0, prev_type="mL"):
+        """
+        Translates from from other units to mL.
+        """
+        c = self.cavro_list[i]
+        if prev_type == "mL":
+            return value
+        elif prev_type == "counts":
+            val_counts = value / c.counts_per_stroke * c.syringe_volume_ml
+            return
+        elif prev_type == "uL":
+            val_counts = value / 1000
+            return val_counts
+        elif prev_type == "%":
+            val_counts = value/100*c.syringe_volume_ml
+            return val_counts
+
     def set_speed(self, id, speed_in_ml=None, speed_in_counts=None):
         c = self.cavro_list[id]
         # Set the speed, and make keep track of it as an object.
@@ -59,6 +76,10 @@ class EmulatedCavroController():
                 print("EmulatedCavroController::Set speed to {} counts/s".format(speed_in_counts))
 
     def load_water(self, i, volume=0, unit="counts", return_after_draw=False):
+        """
+        Move valve to reservoir position, draw up requested amount of water.
+        Optionally return to start position
+        """
         c = self.cavro_list[i]
         volume_in_counts = self.get_in_counts(i, volume, unit)
 
@@ -94,6 +115,23 @@ class EmulatedCavroController():
         self.move_valve(i, WASTE_PORT)
         # purge all
         self.move_abs_counts(i, 0)
+        # return to original valve position if requested
+        if return_pos is not None:
+            self.move_valve(i, return_pos)
+
+    def rinse(self, i, volume, volume_unit, return_after=False):
+        """
+        Draw from reservoir and eject out of nozzle.
+        Optinally return to start position.
+        """
+        c = self.cavro_list[i]
+        volume_ml = self.get_in_ml(i, volume, volume_unit)
+        # save the port to return to, if requested
+        if return_after:
+            return_pos = c.valve_position
+        else:
+            return_pos = None
+        print(f"Flow {volume_ml} mL from port {WATER_PORT} to {NOZZLE_PORT}.")
         # return to original valve position if requested
         if return_pos is not None:
             self.move_valve(i, return_pos)

@@ -1,7 +1,7 @@
 from .widgets import MotorControlWidget, MotorWidget, \
                      PeristalticWidget, HotPlateControlWidget, \
                      NIDAQWidget, ArduinoWidget, \
-                     CavroWidget
+                     CavroWidget, ComboWidget
 
 
 from .widgets import MainWidget
@@ -57,9 +57,16 @@ class GUIView():
         self.create_peristaltic_page(num_peristaltic_channels)
 
         self.create_cavro_page(kwargs.get("num_cavro_pumps", 0))
+        self.create_combo_page()
 
 
         master.adjustSize()
+
+    def create_combo_page(self):
+        combo_page = self.widgets["main_widget"].add_tab("Combo")
+        self.widgets["combo_page"] = combo_page
+        combo_widget = ComboWidget(combo_page)
+        self.widgets["combo"] = combo_widget
 
     def create_cavro_page(self, num_cavro):
         cavro_page = self.widgets["main_widget"].add_tab("Cavro")

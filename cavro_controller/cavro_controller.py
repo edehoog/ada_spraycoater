@@ -100,6 +100,23 @@ class CavroController():
             val_counts = value/100*c.counts_per_stroke
             return val_counts
 
+    def get_in_ml(self, i, value=0, prev_type="mL"):
+        """
+        Translates from from other units to mL.
+        """
+        c = self.cavro_list[i]
+        if prev_type == "mL":
+            return value
+        elif prev_type == "counts":
+            val_counts = value / c.counts_per_stroke * c.syringe_volume_ml
+            return
+        elif prev_type == "uL":
+            val_counts = value / 1000
+            return val_counts
+        elif prev_type == "%":
+            val_counts = value/100*c.syringe_volume_ml
+            return val_counts
+
     def load_water(self, i, volume=0, unit="counts", return_after=False):
         """
         Move valve to water reservoir position, load a specified amount of water.
@@ -136,6 +153,25 @@ class CavroController():
         self.move_valve(i, WASTE_PORT)
         # purge all
         self.move_abs_counts(i, 0)
+        c.wait_for_ready()
+        # return to original valve position if requested
+        if return_pos is not None:
+            self.move_valve(i, return_pos)
+
+    def rinse(self, i, volume, volume_unit, return_after=False):
+        """
+        Draw from reservoir and eject out of nozzle.
+        Optinally return to start position.
+        """
+        c = self.cavro_list[i]
+        volume_ml = self.get_in_ml(i, volume, volume_unit)
+        # save the port to return to, if requested
+        if return_after:
+            return_pos = c.valve_position
+        else:
+            return_pos = None
+        # use TecanCavro.dispense_ml method. Will perform multi-cycle if needed.
+        c.dispense_ml(volume_ml=volume_ml, from_port=WATER_PORT, to_port=NOZZLE_PORT)
         c.wait_for_ready()
         # return to original valve position if requested
         if return_pos is not None:

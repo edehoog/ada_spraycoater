@@ -97,6 +97,11 @@ class CavroControlWidget(QWidget):
 
         self.purge_btn = QPushButton(self, text="Purge to waste")
 
+        self.rinse_le = DoubleLineEdit(self)
+        self.rinse_btn = QPushButton(self, text="Rinse")
+        self.rinse_combo_box = QComboBox(self)
+        self.rinse_combo_box.addItems(cavro_units)
+
         v_layout = QVBoxLayout(self)
         v_layout.addWidget(self.home_btn)
 
@@ -132,9 +137,16 @@ class CavroControlWidget(QWidget):
         load_water_layout.addWidget(self.load_water_le)
         load_water_layout.addWidget(self.load_water_combo_box)
         load_water_layout.addWidget(self.load_water_btn)
-        # v_layout.addWidget(self.load_water_btn)
+
         v_layout.addLayout(load_water_layout)
 
         v_layout.addWidget(self.purge_btn)
+
+        rinse_layout = QHBoxLayout()
+        rinse_layout.addWidget(self.rinse_le)
+        rinse_layout.addWidget(self.rinse_combo_box)
+        rinse_layout.addWidget(self.rinse_btn)
+
+        v_layout.addLayout(rinse_layout)
 
         v_layout.addWidget(self.stop_btn)

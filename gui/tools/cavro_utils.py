@@ -106,7 +106,8 @@ def set_speed(cavro, w, c, q) -> None:
 
 def load_water(cavro, c, q) -> None:
     """
-    Load water into the syringe.
+    Move valve to reservoir position, draw up requested amount of water.
+    Optionally return to start position
     """
     volume = float(cavro.load_water_le.text())
     volume_unit = cavro.load_water_combo_box.currentText()
@@ -116,11 +117,22 @@ def load_water(cavro, c, q) -> None:
 
 def purge_to_waste(cavro, c, q) -> None:
     """
-    Load water into the syringe.
+    Move valve to waste position, expel all.
+    Optionally return to start position
     """
     speed = float(cavro.speed_le.text())
     speed_unit = cavro.speed_combo_box.currentText()
     set_queue(q, key, c.purge_to_waste, [cavro.id, True])
+
+def rinse(cavro, c, q) -> None:
+    """
+    Draw from reservoir and eject out of nozzle.
+    """
+    volume = float(cavro.rinse_le.text())
+    volume_unit = cavro.rinse_combo_box.currentText()
+    set_queue(q, key, c.rinse, [cavro.id, volume, volume_unit, True])
+
+
 # def get_in_counts(controller, value=0, prev_type="mL"):
 #     """
 #     Translates from mL or % to counts speed.

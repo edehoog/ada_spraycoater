@@ -6,3 +6,4 @@ from .nidaq_widget import NIDAQWidget
 from .arduino_widget import ArduinoWidget
 from .peristaltic_widget import PeristalticWidget
 from .cavro_widget import CavroWidget
+from .combo_widget import ComboWidget
