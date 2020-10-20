@@ -329,3 +329,8 @@ class GUIController(CentralController):
             cavro.rinse_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.rinse(cavro, c, q))
             cavro.load_water_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.load_water(cavro, c, q))
             cavro.valve_set_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.move_valve(cavro, c, q))
+
+        # TODO : Add in a combo_controller to control many systems at once. Maybe takes in controller objects to manipulate and offload work to?
+        # q = self.command_queue_dict
+        # c = self.controllers
+        # w["combo"].draw_nozzle_btn.clicked.connect(lambda dummy, c=c, q=q: )

@@ -16,7 +16,7 @@ class IntLineEdit(QLineEdit):
 class DoubleLineEdit(QLineEdit):
     """
     Convenience class.
-    A line edit that only allows integer input.
+    A line edit that only allows double input.
     """
     def __init__(self, master, **kwargs):
         QLineEdit.__init__(self, master, **kwargs)

@@ -57,19 +57,13 @@ class CavroControlWidget(QWidget):
 
         self.pos_btn = QPushButton(self, text="▲")
 
-        self.inc_le = QLineEdit(self)
-        self.inc_le.setAlignment(QtCore.Qt.AlignCenter)
-        self.inc_le.setText("0")
-        self.inc_le.setValidator(QDoubleValidator())
+        self.inc_le = DoubleLineEdit(self)
         self.inc_combo_box = QComboBox(self)
         self.inc_combo_box.addItems(cavro_units)
 
         self.neg_btn = QPushButton(self, text="▼")
 
-        self.move_abs_le = QLineEdit(self)
-        self.move_abs_le.setAlignment(QtCore.Qt.AlignCenter)
-        self.move_abs_le.setText("0")
-        self.move_abs_le.setValidator(QDoubleValidator())
+        self.move_abs_le = DoubleLineEdit(self)
         self.move_abs_combo_box = QComboBox(self)
         self.move_abs_combo_box.addItems(cavro_units)
         self.move_abs_btn = QPushButton(self, text="Go")
