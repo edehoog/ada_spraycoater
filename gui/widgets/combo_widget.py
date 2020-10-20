@@ -13,7 +13,7 @@ class ComboWidget(QWidget):
         self.layout = QVBoxLayout(self)
 
         self.draw_nozzle_le = DoubleLineEdit(self)
-        self.draw_nozzle_btn = QPushButton(self, text="Rinse")
+        self.draw_nozzle_btn = QPushButton(self, text="Draw from nozzle")
         self.draw_nozzle_combo_box = QComboBox(self)
         self.draw_nozzle_combo_box.addItems(cavro_units)
 

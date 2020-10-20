@@ -62,7 +62,16 @@ class CavroController():
 
 
     #### These methods are mostly for GUI use.
-    #### When running headless, try to use the library's functions for more freedon.
+    #### When running headless, try to use the library's functions for more freedom.
+
+    def move_abs(self, i=0, val=0, unit="mL", speed_in_counts=None *args):
+        val_counts = self.get_in_counts(i, val, unit)
+        self.move_abs_counts(i, val_counts)
+
+    def move_rel(self, i=0, val=0, unit="mL", speed_in_counts=None *args):
+        val_counts = self.get_in_counts(i, val, unit)
+        self.move_rel_counts(i, val_counts)
+
     def move_rel_counts(self, i, d_counts, speed_in_counts=None, *args):
         c = self.cavro_list[i]
         if speed_in_counts is None:

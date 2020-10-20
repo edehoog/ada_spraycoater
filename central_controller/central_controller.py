@@ -19,6 +19,8 @@ from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from arduino_controller import ArduinoController, EmulatedArduinoController
 from peristaltic_controller import PeristalticController
+from combo_controller import ComboController, EmulatedComboController
+
 try:
     from cavro_controller import CavroController
 except Exception as e:
@@ -43,10 +45,20 @@ class CentralController():
         self.init_arduino()
         self.init_peristaltic()
         self.init_cavro()
+        self.init_combo()
+
+    def init_combo(self) -> None:
+        """
+        Start the combo_controller, a container that has access to all other instantiated controllers.
+            ...including itself. Be careful here!
+        """
+        # ComboController doesn't do any connecting so it shouldn't fail.
+        # No need for try/except
+        self.controllers["combo"] = ComboController(self.controllers)
 
     def init_cavro(self) -> None:
         """
-        Start the ocnnection to the Cavro pump(s). If no connection is created, do not create a CavroController.
+        Start the connection to the Cavro pump(s). If no connection is created, do not create a CavroController.
         """
         try:
             s = FTDISerial(baudrate=9600)
