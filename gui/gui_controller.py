@@ -26,6 +26,7 @@ from .tools import nidaq_utils
 from .tools import arduino_utils
 from .tools import peristaltic_utils
 from .tools import cavro_utils
+from .tools import combo_utils
 from PyQt5.QtCore import QTimer
 
 class GUIController(CentralController):

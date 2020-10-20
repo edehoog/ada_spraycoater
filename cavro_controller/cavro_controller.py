@@ -1,10 +1,7 @@
 from ftdi_serial import Serial
 from north_devices.pumps.tecan_cavro import TecanCavro
 import time
-
-WATER_PORT = 3
-WASTE_PORT = 1
-NOZZLE_PORT = 2
+from tools.dicts_lists import cavro_ports as port
 
 class CavroController():
     """
@@ -64,13 +61,17 @@ class CavroController():
     #### These methods are mostly for GUI use.
     #### When running headless, try to use the library's functions for more freedom.
 
-    def move_abs(self, i=0, val=0, unit="mL", speed_in_counts=None *args):
+    def move_abs(self, i=0, val=0, unit=None, speed_in_counts=None, *args):
+        if unit is None:
+            raise ValueError("move_abs() requires a unit.")
         val_counts = self.get_in_counts(i, val, unit)
-        self.move_abs_counts(i, val_counts)
+        self.move_abs_counts(i, val_counts, speed_in_counts)
 
-    def move_rel(self, i=0, val=0, unit="mL", speed_in_counts=None *args):
+    def move_rel(self, i=0, val=0, unit=None, speed_in_counts=None, *args):
+        if unit is None:
+            raise ValueError("move_rel() requires a unit.")
         val_counts = self.get_in_counts(i, val, unit)
-        self.move_rel_counts(i, val_counts)
+        self.move_rel_counts(i, val_counts, speed_in_counts)
 
     def move_rel_counts(self, i, d_counts, speed_in_counts=None, *args):
         c = self.cavro_list[i]
@@ -139,7 +140,7 @@ class CavroController():
         else:
             return_pos = None
         # move to water port
-        self.move_valve(i, WATER_PORT)
+        self.move_valve(i, port["WATER"])
         # load the requested amount of water
         self.move_rel_counts(i, volume_in_counts)
         c.wait_for_ready()
@@ -158,8 +159,8 @@ class CavroController():
             return_pos = c.valve_position
         else:
             return_pos = None
-        # move to water port
-        self.move_valve(i, WASTE_PORT)
+        # move to waste port
+        self.move_valve(i, port["WASTE"])
         # purge all
         self.move_abs_counts(i, 0)
         c.wait_for_ready()
@@ -180,7 +181,7 @@ class CavroController():
         else:
             return_pos = None
         # use TecanCavro.dispense_ml method. Will perform multi-cycle if needed.
-        c.dispense_ml(volume_ml=volume_ml, from_port=WATER_PORT, to_port=NOZZLE_PORT)
+        c.dispense_ml(volume_ml=volume_ml, from_port=port["WATER"], to_port=port["NOZZLE"])
         c.wait_for_ready()
         # return to original valve position if requested
         if return_pos is not None:

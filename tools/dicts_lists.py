@@ -71,3 +71,6 @@ zaber_ang_position_units = {"deg" : Units.ANGLE_DEGREES,
                            }
 
 cavro_units = ["mL", "uL", "counts", "%"]
+cavro_ports = { "WATER": 3,
+                "WASTE": 1,
+                "NOZZLE": 2 }

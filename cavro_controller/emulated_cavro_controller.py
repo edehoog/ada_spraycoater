@@ -1,8 +1,5 @@
 from types import SimpleNamespace
-
-WATER_PORT = 3
-WASTE_PORT = 1
-NOZZLE_PORT = 2
+from tools.dicts_lists import cavro_ports as port
 
 class EmulatedCavroController():
     def __init__(self):
@@ -16,6 +13,18 @@ class EmulatedCavroController():
 
     def home(self, *args):
         print("EmulatedCavroController::Homing")
+
+    def move_abs(self, i=0, val=0, unit=None, speed_in_counts=None, *args):
+        if unit is None:
+            raise ValueError("move_abs() requires a unit.")
+        val_counts = self.get_in_counts(i, val, unit)
+        self.move_abs_counts(i, val_counts, speed_in_counts)
+
+    def move_rel(self, i=0, val=0, unit=None, speed_in_counts=None, *args):
+        if unit is None:
+            raise ValueError("move_rel() requires a unit.")
+        val_counts = self.get_in_counts(i, val, unit)
+        self.move_rel_counts(i, val_counts, speed_in_counts)
 
     def move_abs_counts(self, id, counts, *args):
         print("EmulatedCavroController::Moving to {}".format(counts))
@@ -90,7 +99,7 @@ class EmulatedCavroController():
             return_pos = None
 
         # move to water port
-        self.move_valve(i, WATER_PORT)
+        self.move_valve(i, port["WATER"])
 
         # load the requested amount of water
         self.move_rel_counts(i, volume_in_counts)
@@ -111,8 +120,8 @@ class EmulatedCavroController():
             return_pos = c.valve_position
         else:
             return_pos = None
-        # move to water port
-        self.move_valve(i, WASTE_PORT)
+        # move to waste port
+        self.move_valve(i, port["WASTE"])
         # purge all
         self.move_abs_counts(i, 0)
         # return to original valve position if requested
@@ -131,7 +140,7 @@ class EmulatedCavroController():
             return_pos = c.valve_position
         else:
             return_pos = None
-        print(f"Flow {volume_ml} mL from port {WATER_PORT} to {NOZZLE_PORT}.")
+        print(f"Flow {volume_ml} mL from port {port['WATER']} to {port['NOZZLE']}.")
         # return to original valve position if requested
         if return_pos is not None:
             self.move_valve(i, return_pos)
