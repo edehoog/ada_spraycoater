@@ -1,4 +1,5 @@
 from tools.dicts_lists import cavro_ports
+import time
 
 class ComboController():
     def __init__(self, controllers):
@@ -20,7 +21,8 @@ class ComboController():
                         valve_pos=cavro_ports["NOZZLE"])
 
         # extend nozzle.
-        ard.set_low(id=0)
+        ard.set_low(id=1)
+        time.sleep(0.1)
 
         # fill syringe with requested volume
         try:
@@ -29,7 +31,7 @@ class ComboController():
             print(e)
 
         # extend nozzle.
-        ard.set_high(id=0)
+        ard.set_high(id=1)
 
         # return to original valve position if requested
         if return_pos is not None:

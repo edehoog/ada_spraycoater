@@ -3,6 +3,8 @@ from north_devices.pumps.tecan_cavro import TecanCavro
 import time
 from tools.dicts_lists import cavro_ports as port
 
+
+# TODO: shutdown sequence
 class CavroController():
     """
     Class for controlling the Tecan Cavro syringe pumps, in particular the Centris line of pumps.
@@ -139,6 +141,7 @@ class CavroController():
             return_pos = c.valve_position
         else:
             return_pos = None
+        print(return_pos)
         # move to water port
         self.move_valve(i, port["WATER"])
         # load the requested amount of water
