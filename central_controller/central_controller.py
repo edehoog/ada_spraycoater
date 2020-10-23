@@ -20,7 +20,6 @@ from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from arduino_controller import ArduinoController, EmulatedArduinoController
 from peristaltic_controller import PeristalticController
 from spraycoater_controller import SpraycoaterController
-from combo_controller import ComboController, EmulatedComboController
 
 try:
     from cavro_controller import CavroController
