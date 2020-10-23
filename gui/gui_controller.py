@@ -26,7 +26,7 @@ from .tools import nidaq_utils
 from .tools import arduino_utils
 from .tools import peristaltic_utils
 from .tools import cavro_utils
-from .tools import combo_utils
+from .tools import spraycoater_utils
 from PyQt5.QtCore import QTimer
 
 class GUIController(CentralController):
@@ -332,7 +332,7 @@ class GUIController(CentralController):
             cavro.valve_set_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.move_valve(cavro, c, q))
 
         q = self.command_queue_dict
-        c = self.controllers["combo"]
-        combo_widget = w["combo"]
-        w["combo"].draw_nozzle_btn.clicked.connect(lambda dummy, combo=combo_widget, c=c, q=q: combo_utils.draw_nozzle(combo, c, q))
-        w["combo"].mist_btn.clicked.connect(lambda dummy, combo=combo_widget, c=c, q=q: combo_utils.spray_mist(combo, c, q))
+        c = self.controllers["spraycoater"]
+        sc_widget = w["spraycoater"]
+        w["spraycoater"].draw_nozzle_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.draw_nozzle(sc, c, q))
+        w["spraycoater"].mist_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.spray_mist(sc, c, q))

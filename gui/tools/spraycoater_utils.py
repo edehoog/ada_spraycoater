@@ -11,14 +11,14 @@ from .common_utils import set_queue
 #     """
 #     q[key].append([func, arg])
 
-key = "combo"
+key = "spraycoater"
 
-def draw_nozzle(combo_widget, c, q):
-    volume = float(combo_widget.draw_nozzle_le.text())
-    volume_unit = combo_widget.draw_nozzle_combo_box.currentText()
+def draw_nozzle(sc_widget, c, q):
+    volume = float(sc_widget.draw_nozzle_le.text())
+    volume_unit = sc_widget.draw_nozzle_combo_box.currentText()
     set_queue(q, key, c.draw_nozzle, [volume, volume_unit, True])
 
-def spray_mist(combo_widget, c, q):
-    volume = float(combo_widget.mist_le.text())
-    volume_unit = combo_widget.mist_combo_box.currentText()
+def spray_mist(sc_widget, c, q):
+    volume = float(sc_widget.mist_le.text())
+    volume_unit = sc_widget.mist_combo_box.currentText()
     set_queue(q, key, c.mist, [volume, volume_unit, True])

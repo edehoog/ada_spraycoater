@@ -18,7 +18,10 @@ arduino_relay_ports = [i for i in range(22, 31)]
 arduino_relay_ports_map = {}
 for i, port in enumerate(arduino_relay_ports):
     arduino_relay_ports_map[i] = port
+# just a regular reverse dictionary...nothing to see here...
 arduino_pin_to_relay_id = {v: k for k, v in arduino_relay_ports_map.items()}
+
+
 arduino_state_map = {"High": "1", "Low": "0"}
 arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4 }
 arduino_digital_device_to_pin = { "nozzle_solenoid" : 23,

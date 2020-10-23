@@ -4,7 +4,7 @@ from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 from tools.dicts_lists import cavro_units
 
-class ComboWidget(QWidget):
+class SpraycoaterWidget(QWidget):
     """
     This should house the sequences that require more than one controller.
     """

@@ -52,9 +52,9 @@ class CentralController():
         Start the spraycoater_controller, a container that has access to all other instantiated controllers.
             ...including itself. Be careful here!
         """
-        # ComboController doesn't do any connecting so it shouldn't fail.
+        # SpraycoaterController doesn't do any connecting so it shouldn't fail.
         # No need for try/except
-        self.controllers["combo"] = SpraycoaterController(self.controllers)
+        self.controllers["spraycoater"] = SpraycoaterController(self.controllers)
 
     def init_cavro(self) -> None:
         """
