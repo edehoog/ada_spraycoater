@@ -1,6 +1,9 @@
 from .spraycoater_motion_wrapper import SpraycoaterMotionWrapper
 from .spraycoater_arduino_wrapper import SpraycoaterArduinoWrapper
-
+from tools.dicts_lists import arduino_digital_device_to_pin, \
+                              arduino_analog_device_to_pin, \
+                              arduino_pin_to_relay_id, \
+                              cavro_ports
 import time
 
 class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
@@ -11,9 +14,6 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
     Depends on motors and the arduino.
     Keep in mind that the relays are ACTIVE LOW.
     """
-    is_extended = False
-    nozzle_plunger_index = 5
-
     def __init__(self, arduino=None, motors=None):
         """
         Save the handle to the Arduino, and make sure the nozzle is retracted.
@@ -23,7 +23,11 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         self.retract()
         self.motors = motors
         SpraycoaterMotionWrapper.__init__(self, self.motors)
-        self.home(wait_until_idle=True)
+        # self.home(wait_until_idle=True)
+        nozzle_plunger_pin = arduino_digital_device_to_pin["nozzle_solenoid"]
+        self.nozzle_plunger_index = arduino_pin_to_relay_id[nozzle_plunger_pin]
+        self.is_extended = False
+        self.retract()
 
     def test(self):
         """

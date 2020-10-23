@@ -335,3 +335,4 @@ class GUIController(CentralController):
         c = self.controllers["combo"]
         combo_widget = w["combo"]
         w["combo"].draw_nozzle_btn.clicked.connect(lambda dummy, combo=combo_widget, c=c, q=q: combo_utils.draw_nozzle(combo, c, q))
+        w["combo"].mist_btn.clicked.connect(lambda dummy, combo=combo_widget, c=c, q=q: combo_utils.spray_mist(combo, c, q))

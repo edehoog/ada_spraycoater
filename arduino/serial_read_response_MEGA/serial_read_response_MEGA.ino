@@ -51,8 +51,8 @@ void loop() {
     }
     if (cmd == 'd'){ //Write to analog pin.
       int pin = 2;
-      float pwm_val = 0.0;
-      if ( sscanf(in_string.c_str(), "+%d,%f\n", &pin, &float)) {
+      int pwm_val = 0.0;
+      if ( sscanf(in_string.c_str(), "+%d,%d\n", &pin, &pwm_val)) {
         Serial.print("Set PIN ");
         Serial.print(pin);
         Serial.print(" to: ");
@@ -100,7 +100,7 @@ void loop() {
         Serial.print(i);
         Serial.print(": ");
 //        analogRead(i);
-        Serial.print(analogRead(i));
+        Serial.print(float(analogRead(i))/1024.0*5.0);
         Serial.println("V.");
       }
     }

@@ -1,5 +1,6 @@
 from ftdi_serial import Serial
 from north_devices.pumps.tecan_cavro import TecanCavro
+from .tecan_cavro_centris import TecanCavroCentris
 import time
 from tools.dicts_lists import cavro_ports as port
 
@@ -20,8 +21,9 @@ class CavroController():
             if connection is None:
                 raise ValueError("No serial connection found for Cavro pump.")
             # 181490 counts for total 30mm travel distance for Centris
-            self.cavro_list.append(TecanCavro(
-                                connection,
+            # self.cavro_list.append(TecanCavro(
+            self.cavro_list.append(TecanCavroCentris(
+                    connection,
                                 address=0,
                                 # syringe_volume_ml=1000,
                                 syringe_volume_ml=2.5,
@@ -44,15 +46,16 @@ class CavroController():
             raise ValueError("No speed specified in set_speed().")
         else:
             if speed_in_ml is not None:
-                self.speed(velocity_ml=speed_in_ml)
-                self.speeds[id] = self.get_in_counts(i, speed_in_ml, prev_type="mL")
+                c.speed(velocity_ml=speed_in_ml)
+                self.speeds[id] = self.get_in_counts(id, speed_in_ml, prev_type="mL")
             elif speed_in_counts is not None:
-                self.speed(velocity_counts=speed_in_counts)
+                c.speed(velocity_counts=speed_in_counts)
                 self.speeds[id] = speed_in_counts
 
     def home(self, i, *args):
-        self.cavro_list[i].command_request("Z", batch=False)
-        self.cavro_list[i].wait_for_ready()
+        self.cavro_list[i].home()
+        # self.cavro_list[i].command_request("Z", batch=False)
+        # self.cavro_list[i].wait_for_ready()
 
     # def velocity_ml_to_count(self, velocity_ml):
     #     c = self.cavro_list[0]
@@ -143,7 +146,7 @@ class CavroController():
             return_pos = None
         print(return_pos)
         # move to water port
-        self.move_valve(i, port["WATER"])
+        self.move_valve(i, port["water"])
         # load the requested amount of water
         self.move_rel_counts(i, volume_in_counts)
         c.wait_for_ready()
@@ -163,7 +166,7 @@ class CavroController():
         else:
             return_pos = None
         # move to waste port
-        self.move_valve(i, port["WASTE"])
+        self.move_valve(i, port["waste"])
         # purge all
         self.move_abs_counts(i, 0)
         c.wait_for_ready()
@@ -184,7 +187,7 @@ class CavroController():
         else:
             return_pos = None
         # use TecanCavro.dispense_ml method. Will perform multi-cycle if needed.
-        c.dispense_ml(volume_ml=volume_ml, from_port=port["WATER"], to_port=port["NOZZLE"])
+        c.dispense_ml(volume_ml=volume_ml, from_port=port["water"], to_port=port["nozzle"])
         c.wait_for_ready()
         # return to original valve position if requested
         if return_pos is not None:

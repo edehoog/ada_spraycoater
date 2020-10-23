@@ -99,7 +99,7 @@ class EmulatedCavroController():
             return_pos = None
 
         # move to water port
-        self.move_valve(i, port["WATER"])
+        self.move_valve(i, port["water"])
 
         # load the requested amount of water
         self.move_rel_counts(i, volume_in_counts)
@@ -121,7 +121,7 @@ class EmulatedCavroController():
         else:
             return_pos = None
         # move to waste port
-        self.move_valve(i, port["WASTE"])
+        self.move_valve(i, port["waste"])
         # purge all
         self.move_abs_counts(i, 0)
         # return to original valve position if requested
@@ -140,7 +140,7 @@ class EmulatedCavroController():
             return_pos = c.valve_position
         else:
             return_pos = None
-        print(f"Flow {volume_ml} mL from port {port['WATER']} to {port['NOZZLE']}.")
+        print(f"Flow {volume_ml} mL from port {port['water']} to {port['nozzle']}.")
         # return to original valve position if requested
         if return_pos is not None:
             self.move_valve(i, return_pos)

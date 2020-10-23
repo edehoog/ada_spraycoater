@@ -118,6 +118,6 @@ class ArduinoController():
         Set PWM value to PWM pin.
         """
         pin_num = arduino_pwm_id_to_pin[id]
-        self.arduino.write(str.encode("d{},{}\n".format(pin_num, pwm_val)))
+        self.arduino.write(str.encode("d{},{}\n".format(int(pin_num), int(pwm_val))))
         message = self.arduino.read_until(str.encode("\n"))
         return message

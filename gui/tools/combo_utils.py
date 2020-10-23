@@ -17,3 +17,8 @@ def draw_nozzle(combo_widget, c, q):
     volume = float(combo_widget.draw_nozzle_le.text())
     volume_unit = combo_widget.draw_nozzle_combo_box.currentText()
     set_queue(q, key, c.draw_nozzle, [volume, volume_unit, True])
+
+def spray_mist(combo_widget, c, q):
+    volume = float(combo_widget.mist_le.text())
+    volume_unit = combo_widget.mist_combo_box.currentText()
+    set_queue(q, key, c.mist, [volume, volume_unit, True])

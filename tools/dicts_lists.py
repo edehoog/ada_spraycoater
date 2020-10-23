@@ -18,8 +18,15 @@ arduino_relay_ports = [i for i in range(22, 31)]
 arduino_relay_ports_map = {}
 for i, port in enumerate(arduino_relay_ports):
     arduino_relay_ports_map[i] = port
+arduino_pin_to_relay_id = {v: k for k, v in arduino_relay_ports_map.items()}
 arduino_state_map = {"High": "1", "Low": "0"}
 arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4 }
+arduino_digital_device_to_pin = { "nozzle_solenoid" : 23,
+                                  "air_solenoid": 22,
+                                  "generator_trigger": 24 }
+arduino_analog_device_to_pin = { "air_mfc": 2,
+                                 "air_regulator": 3,
+                                 "generator_control": 4 }
 
 
 #Reglo ICC peristaltic pump
@@ -71,6 +78,9 @@ zaber_ang_position_units = {"deg" : Units.ANGLE_DEGREES,
                            }
 
 cavro_units = ["mL", "uL", "counts", "%"]
-cavro_ports = { "WATER": 3,
-                "WASTE": 1,
-                "NOZZLE": 2 }
+cavro_ports = { "water": 3,
+                "waste": 1,
+                "nozzle": 2 }
+cavro_port_code = { "i": 1,
+                    "e": 2,
+                    "o": 3 }

@@ -64,7 +64,7 @@ class SpraycoaterMotionWrapper():
         Save the old limits, and set limits appropriate for the spraycoater.
         """
         if motors is None:
-            raise ValueError("No Arduino controller provided.")
+            raise ValueError("No motor controller provided.")
         self.motors = motors
         self.original_motor_settings = defaultdict(dict)  # Native units
         for key, val in spraycoater_maps["axis_order"].items():

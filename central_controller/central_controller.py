@@ -19,6 +19,7 @@ from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from arduino_controller import ArduinoController, EmulatedArduinoController
 from peristaltic_controller import PeristalticController
+from spraycoater_controller import SpraycoaterController
 from combo_controller import ComboController, EmulatedComboController
 
 try:
@@ -45,16 +46,16 @@ class CentralController():
         self.init_arduino()
         self.init_peristaltic()
         self.init_cavro()
-        self.init_combo()
+        self.init_spraycoater()
 
-    def init_combo(self) -> None:
+    def init_spraycoater(self) -> None:
         """
-        Start the combo_controller, a container that has access to all other instantiated controllers.
+        Start the spraycoater_controller, a container that has access to all other instantiated controllers.
             ...including itself. Be careful here!
         """
         # ComboController doesn't do any connecting so it shouldn't fail.
         # No need for try/except
-        self.controllers["combo"] = ComboController(self.controllers)
+        self.controllers["combo"] = SpraycoaterController(self.controllers)
 
     def init_cavro(self) -> None:
         """

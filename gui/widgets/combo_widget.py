@@ -11,14 +11,31 @@ class ComboWidget(QWidget):
     def __init__(self, master):
         QWidget.__init__(self, master)
         self.layout = QVBoxLayout(self)
+        self.layouts = []
 
         self.draw_nozzle_le = DoubleLineEdit(self)
         self.draw_nozzle_btn = QPushButton(self, text="Draw from nozzle")
         self.draw_nozzle_combo_box = QComboBox(self)
         self.draw_nozzle_combo_box.addItems(cavro_units)
+        self.createLayout([self.draw_nozzle_le, self.draw_nozzle_combo_box, self.draw_nozzle_btn])
 
-        self.draw_nozzle_layout = QHBoxLayout()
-        self.draw_nozzle_layout.addWidget(self.draw_nozzle_le)
-        self.draw_nozzle_layout.addWidget(self.draw_nozzle_combo_box)
-        self.draw_nozzle_layout.addWidget(self.draw_nozzle_btn)
-        self.layout.addLayout(self.draw_nozzle_layout)
+        self.mist_le = DoubleLineEdit(self)
+        self.mist_btn = QPushButton(self, text="Spray mist")
+        self.mist_combo_box = QComboBox(self)
+        self.mist_combo_box.addItems(cavro_units)
+        self.createLayout([self.mist_le, self.mist_combo_box, self.mist_btn])
+
+        # self.draw_nozzle_layout = QHBoxLayout()
+        # self.draw_nozzle_layout.addWidget(self.draw_nozzle_le)
+        # self.draw_nozzle_layout.addWidget(self.draw_nozzle_combo_box)
+        # self.draw_nozzle_layout.addWidget(self.draw_nozzle_btn)
+        # self.layout.addLayout(self.draw_nozzle_layout)
+
+        for l in self.layouts:
+            self.layout.addLayout(l)
+
+    def createLayout(self, widgets):
+        new_layout = QHBoxLayout()
+        for w in widgets:
+            new_layout.addWidget(w)
+        self.layouts.append(new_layout)
