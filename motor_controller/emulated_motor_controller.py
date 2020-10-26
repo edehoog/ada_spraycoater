@@ -27,7 +27,7 @@ class EmulatedMotorController():
             # self.axes_list.append("Axis {}".format(i+1))
         print(self.get_axis_names())
 
-    def get_positions(self):
+    def get_positions(self, units="native"):
         return [random.random() for axis in range(self.num_axes)]
 
     def get_units(self):

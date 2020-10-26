@@ -1,6 +1,6 @@
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
 from .line_edits import DoubleLineEdit
-from PyQt5.QtGui import QIntValidator, QDoubleValidator
+# from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 from tools.dicts_lists import cavro_units, zaber_length_units
 
@@ -40,6 +40,9 @@ class SpraycoaterWidget(QWidget):
 
         for l in self.layouts:
             self.layout.addLayout(l)
+
+        # l = QHBoxLayout()
+        # l.addWidget(self.drop_and_extend_le)
 
     def createLayout(self, widgets):
         new_layout = QHBoxLayout()

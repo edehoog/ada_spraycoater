@@ -19,13 +19,13 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         Save the handle to the Arduino, and make sure the nozzle is retracted.
         """
         self.arduino = arduino
+        nozzle_plunger_pin = arduino_digital_device_to_pin["nozzle_solenoid"]
+        self.nozzle_plunger_index = arduino_pin_to_relay_id[nozzle_plunger_pin]
         SpraycoaterArduinoWrapper.__init__(self, self.arduino)
         self.retract()
         self.motors = motors
         SpraycoaterMotionWrapper.__init__(self, self.motors)
         # self.home(wait_until_idle=True)
-        nozzle_plunger_pin = arduino_digital_device_to_pin["nozzle_solenoid"]
-        self.nozzle_plunger_index = arduino_pin_to_relay_id[nozzle_plunger_pin]
         self.is_extended = False
         self.retract()
 
@@ -56,5 +56,3 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         """
         self.arduino.set_high(self.nozzle_plunger_index)
         self.is_extended = False
-
-

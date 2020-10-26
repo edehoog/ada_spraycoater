@@ -167,7 +167,7 @@ class SpraycoaterMotionWrapper():
         for a, d, u in zip(axes, locs, units):
             if a not in v_axes: # should always be true if v_axes is empty.
                 d_adj = coord_to_motor_position(a, d)  # map the coordinate to motor position.
-                self.motors.move_absolute(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
+                self.motors.move_relative(self.get_axis_ind(a), d_adj, u, wait_until_idle=False)
         self.wait_until_idle()
 
         # move vertical components to their previous location or to their new locations.
@@ -179,7 +179,7 @@ class SpraycoaterMotionWrapper():
                 unit = units[axes.index(axis)]
                 loc = locs[axes.index(axis)]
             loc_adj = coord_to_motor_position(axis, loc)  # map the coordinate to motor position.
-            self.motors.move_absolute(self.get_axis_ind(axis), loc_adj, unit, wait_until_idle=False)
+            self.motors.move_relative(self.get_axis_ind(axis), loc_adj, unit, wait_until_idle=False)
         self.wait_until_idle()
 
     def move_to(self,

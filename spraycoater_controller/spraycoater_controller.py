@@ -16,6 +16,7 @@ class SpraycoaterController():
     """
     def __init__(self, controllers):
         self._controllers = controllers
+        self.init_nozzle()
 
     # def __del__(self):
     #     print("Cleaning up spraycoater.")
@@ -29,7 +30,8 @@ class SpraycoaterController():
         m = self._controllers["motors"]
         ard = self._controllers["arduino"]
         p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
-        print(drop_len, drop_unit)
+        self.nozzle.move_by(p, safe=True)
+        # print(drop_len, drop_unit)
         self.nozzle.extend()
         # self.move_by(p, safe=True)
         # m.move_relative(self, id, distance, units, wait_until_idle=False)
@@ -102,11 +104,14 @@ class SpraycoaterController():
         Check if the arduino has already been initialized.
         If it hasn't, initialise it.
         """
-        if "arduino" not in self.controllers:
-            raise ValueError("No arduino controller provided to spraycoater_controller")
-        if "motors" not in self.controllers:
-            raise ValueError("No motor controller provided to spraycoater_controller")
-        self.nozzle = SpraycoaterNozzleWrapper(self.controllers["arduino"], self.controllers["motors"])
+        try:
+            if "arduino" not in self._controllers:
+                raise ValueError("No arduino controller provided to spraycoater_controller")
+            if "motors" not in self._controllers:
+                raise ValueError("No motor controller provided to spraycoater_controller")
+            self.nozzle = SpraycoaterNozzleWrapper(self._controllers["arduino"], self._controllers["motors"])
+        except Exception as e:
+            print(e)
     #
     # def init_hot_plate(self):
     #     """
