@@ -8,7 +8,7 @@ import re
 from tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
 
 # TODO keyboard control of motor movement
-
+# TODO initial length scale unit to mm
 class MotorController():
     """
     Class to emulate the motor controller, so that GUI functionality

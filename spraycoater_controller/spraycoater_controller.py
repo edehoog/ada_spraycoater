@@ -25,6 +25,16 @@ class SpraycoaterController():
     #     if self.hot_plate:
     #         self.hot_plate.stop()
 
+    def drop_and_extend(self, drop_len, drop_unit):
+        m = self._controllers["motors"]
+        ard = self._controllers["arduino"]
+        p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
+        print(drop_len, drop_unit)
+        self.nozzle.extend()
+        # self.move_by(p, safe=True)
+        # m.move_relative(self, id, distance, units, wait_until_idle=False)
+
+
     def draw_nozzle(self, volume, volume_unit, return_after=False):
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]

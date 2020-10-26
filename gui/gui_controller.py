@@ -336,3 +336,4 @@ class GUIController(CentralController):
         sc_widget = w["spraycoater"]
         w["spraycoater"].draw_nozzle_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.draw_nozzle(sc, c, q))
         w["spraycoater"].mist_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.spray_mist(sc, c, q))
+        w["spraycoater"].drop_and_extend_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.drop_and_extend(sc, c, q))

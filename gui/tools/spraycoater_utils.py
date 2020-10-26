@@ -22,3 +22,8 @@ def spray_mist(sc_widget, c, q):
     volume = float(sc_widget.mist_le.text())
     volume_unit = sc_widget.mist_combo_box.currentText()
     set_queue(q, key, c.mist, [volume, volume_unit, True])
+
+def drop_and_extend(sc_widget, c, q):
+    drop_length = sc_widget.drop_and_extend_le.text()
+    drop_unit = sc_widget.drop_and_extend_combo_box.currentText()
+    set_queue(q, key, c.drop_and_extend, [drop_length, drop_unit])

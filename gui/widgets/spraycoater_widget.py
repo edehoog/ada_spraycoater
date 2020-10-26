@@ -2,7 +2,7 @@ from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QCom
 from .line_edits import DoubleLineEdit
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
-from tools.dicts_lists import cavro_units
+from tools.dicts_lists import cavro_units, zaber_length_units
 
 class SpraycoaterWidget(QWidget):
     """
@@ -24,6 +24,13 @@ class SpraycoaterWidget(QWidget):
         self.mist_combo_box = QComboBox(self)
         self.mist_combo_box.addItems(cavro_units)
         self.createLayout([self.mist_le, self.mist_combo_box, self.mist_btn])
+
+        self.drop_and_extend_le = DoubleLineEdit(self)
+        self.drop_and_extend_btn = QPushButton(self, text="Drop and extend")
+        self.drop_and_extend_combo_box = QComboBox(self)
+        self.drop_and_extend_combo_box.addItems(zaber_length_units.keys())
+        self.createLayout([self.drop_and_extend_le, self.drop_and_extend_combo_box, self.drop_and_extend_btn])
+        # ["nm", "um", ...]
 
         # self.draw_nozzle_layout = QHBoxLayout()
         # self.draw_nozzle_layout.addWidget(self.draw_nozzle_le)
