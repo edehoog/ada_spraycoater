@@ -112,6 +112,10 @@ class SpraycoaterController():
             self.nozzle = SpraycoaterNozzleWrapper(self._controllers["arduino"], self._controllers["motors"])
         except Exception as e:
             print(e)
+
+    def move_to_slide(self, id):
+        p = spraycoater_maps["slide_locations"][id]
+        self.nozzle.move_to(point=p, safe=True)
     #
     # def init_hot_plate(self):
     #     """

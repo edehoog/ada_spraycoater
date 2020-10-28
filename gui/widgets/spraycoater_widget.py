@@ -30,7 +30,16 @@ class SpraycoaterWidget(QWidget):
         self.drop_and_extend_combo_box = QComboBox(self)
         self.drop_and_extend_combo_box.addItems(zaber_length_units.keys())
         self.createLayout([self.drop_and_extend_le, self.drop_and_extend_combo_box, self.drop_and_extend_btn])
-        # ["nm", "um", ...]
+
+        self.slide_loc_btns = []
+        slide_loc_layout = QHBoxLayout()
+        for i in range(3):
+            btn = QPushButton(self, text=f"Move to slide {i}")
+            btn.id = i
+            # self.slide_loc_btns.append(QPushButton(self, text=f"Move to slide {i}"))
+            slide_loc_layout.addWidget(btn)
+            self.slide_loc_btns.append(btn)
+        self.layouts.append(slide_loc_layout)
 
         # self.draw_nozzle_layout = QHBoxLayout()
         # self.draw_nozzle_layout.addWidget(self.draw_nozzle_le)
