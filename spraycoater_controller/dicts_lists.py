@@ -48,23 +48,23 @@ spraycoater_maps = {
                         },
                         "slide_locations": [ #indexed slide locations
                             Point({
-                                "x": 10,
-                                "y": -20,
+                                "x": 26,
+                                "y": -15,
                                 "z": -7.5,
-                                "z1": -10,
-                                "z2": -10}, units="cm"),
+                                "z1": 0,
+                                "z2": -8.5}, units="cm"),
                             Point({
-                                "x": 20,
-                                "y": -20,
+                                "x": 26+3.75,
+                                "y": -15,
                                 "z": -7.5,
-                                "z1": -10,
-                                "z2": -10}, units="cm"),
+                                "z1": 0,
+                                "z2": -8.5}, units="cm"),
                             Point({
-                                "x": 30,
-                                "y": -20,
+                                "x": 26+3.75+3.75,
+                                "y": -15,
                                 "z": -7.5,
-                                "z1": -10,
-                                "z2": -10}, units="cm"),
+                                "z1": 0,
+                                "z2": -8.5}, units="cm"),
                         ]
 
     }

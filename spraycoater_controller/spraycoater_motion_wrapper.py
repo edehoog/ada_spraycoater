@@ -3,7 +3,8 @@ from .dicts_lists import spraycoater_maps
 from collections import defaultdict
 from .point import Point
 
-
+#TODO: save coordinates
+#TODO: lag after mist problem
 # For now, these two conversion functions do the same thing.
 # If we want to add an offset to the origin, then these two will need to be modified.
 def coord_to_motor_position(axis="x", coord=0):
