@@ -19,7 +19,6 @@ void setup() {
       j++;
    }  
 }
-
 void loop() {
   
   serial_event(); // Check for messages coming in from serial port  
@@ -44,6 +43,20 @@ void loop() {
       SerialUSB.print("Set LOW: ");
       SerialUSB.println(numerical_val, DEC);
       digitalWrite(numerical_val, LOW);
+    }
+
+    if (cmd == 'd'){ //Write to DAC0.
+      numerical_val = strtol( in_string.c_str(), &p_end, 10);
+      SerialUSB.print("Set DAC0 to: ");
+      SerialUSB.println(numerical_val, DEC);
+      analogWrite(DAC0, numerical_val);
+    }
+
+    if (cmd == 'e'){ //Write to DAC1.
+      numerical_val = strtol( in_string.c_str(), &p_end, 10);
+      SerialUSB.print("Set DAC1 to: ");
+      SerialUSB.println(numerical_val, DEC);
+      analogWrite(DAC1, numerical_val);
     }
 
     if (cmd == 'm') { //Set multiple states

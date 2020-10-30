@@ -25,6 +25,8 @@ from .tools import hot_plate_utils
 from .tools import nidaq_utils
 from .tools import arduino_utils
 from .tools import peristaltic_utils
+from .tools import cavro_utils
+from .tools import spraycoater_utils
 from PyQt5.QtCore import QTimer
 
 class GUIController(CentralController):
@@ -124,9 +126,9 @@ class GUIController(CentralController):
         queue = self.command_queue_dict[key]
         # for func, arg in queue:
         while queue:
-            func, arg = queue.pop(0)
+            func, arg, kwarg = queue.pop(0)
             try:
-                func(*arg)
+                func(*arg, **kwarg)
             except Exception as e:
                 print(e)
         del self.command_queue_dict[key]
@@ -200,7 +202,8 @@ class GUIController(CentralController):
                             task_keys=list(self.controllers["nidaq"].tasks.keys()),
                             nidaq_data_len=initial_nidaq_data_len,
                             num_relays=8,
-                            num_peristaltic_channels=4
+                            num_peristaltic_channels=4,
+                            num_cavro_pumps=1
                             )
         self.set_gui_btn_commands()
 
@@ -281,6 +284,9 @@ class GUIController(CentralController):
         for r in w["arduino"].relays:
             r.set_push_btn.clicked.connect(lambda dummy, r=r, w=w, c=c, q=q: \
                                             arduino_utils.set_button_response(r, w, c, q))
+        for p in w["arduino"].pwms:
+            p.set_push_btn.clicked.connect(lambda dummy, p=p, w=w, c=c, q=q: \
+                                            arduino_utils.pwm_set_button_response(p, w, c, q))
         w["arduino"].set_all_btn.clicked.connect(lambda dummy, w=w, c=c, q=q: \
                                                  arduino_utils.set_all_button_response(w, c, q))
 
@@ -304,3 +310,32 @@ class GUIController(CentralController):
         q = self.command_queue_dict
         w["nidaq"].plot_button.clicked.connect(lambda: \
                                                 nidaq_utils.set_plot_data_length(self.view.widgets, self.controllers["nidaq"], q))
+
+        #### Tecan Cavro widget
+        q = self.command_queue_dict
+        c = self.controllers["cavro"]
+        for cavro in w["cavros"]:
+            cavro.home_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                       cavro_utils.home_btn_response(cavro, c, q))
+            cavro.pos_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                      cavro_utils.cavro_button_response(cavro, w, c, q, reverse=False))
+            cavro.neg_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                              cavro_utils.cavro_button_response(cavro, w, c, q, reverse=True))
+            cavro.move_abs_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                           cavro_utils.move_absolute(cavro, w, c, q, wait_until_idle=False))
+            cavro.speed_set_btn.clicked.connect(lambda dummy, cavro=cavro, w=w, c=c, q=q: \
+                                            cavro_utils.set_speed(cavro, w, c, q))
+            cavro.stop_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.stop(cavro, c, q))
+            cavro.purge_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.purge_to_waste(cavro, c, q))
+            cavro.rinse_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.rinse(cavro, c, q))
+            cavro.load_water_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.load_water(cavro, c, q))
+            cavro.valve_set_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.move_valve(cavro, c, q))
+
+        q = self.command_queue_dict
+        c = self.controllers["spraycoater"]
+        sc_widget = w["spraycoater"]
+        w["spraycoater"].draw_nozzle_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.draw_nozzle(sc, c, q))
+        w["spraycoater"].mist_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.spray_mist(sc, c, q))
+        w["spraycoater"].drop_and_extend_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.drop_and_extend(sc, c, q))
+        for btn in w["spraycoater"].slide_loc_btns:
+            btn.clicked.connect(lambda dummy, id=btn.id, sc=sc_widget, c=c, q=q: spraycoater_utils.move_to_slide(id, sc, c, q))

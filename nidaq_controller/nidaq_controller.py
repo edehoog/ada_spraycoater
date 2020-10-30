@@ -12,7 +12,6 @@ class NIDAQController():
         """
         self.tasks = {}
         self.num_saved_points = 5
-
         self.saved_data = defaultdict(lambda: defaultdict(list))
         #Initialise the NIDAQ system
         self.system = nidaqmx.system.System.local()
@@ -43,6 +42,7 @@ class NIDAQController():
         """
         Destructor to ensure that all tasks are closed.
         """
+        print("NIDAQ file closed.")
         for task in self.tasks.values():
             task.close()
         print("NIDAQ tasks closed.")
@@ -55,11 +55,15 @@ class NIDAQController():
         # Get currently saved data
         saved_data = self.saved_data[module]
 
+        if module == "thermocouple":
+            f = open("saved_data/hot_plate_test.txt", "a+")
+            f.write("{} {}\n".format(meas, time.ctime()))
+            f.close()
+
         # Save the time data, keeping only the self.num_saved_points most recent samples
         # Time samples only have 1 data point per sample.
         saved_data["time"].append(time_)
         saved_data["time"] = saved_data["time"][-self.num_saved_points:]
-
         # Save the measurement data, keeping only the self.num_saved_points most recent samples
         # Measurement samples can have mutliple data points per sample.
         for i, m in enumerate(meas):
@@ -78,7 +82,11 @@ class NIDAQController():
         """
         Convenience function to take a temperature measurement.
         """
-        return self.take_measurement("thermocouple")
+        measurement = self.take_measurement("thermocouple")
+        module, data, time_ = measurement
+        # self.file.write("{} {}\n".format(data, time_))
+        # return self.take_measurement("thermocouple")
+        return measurement
 
     def get_temp_data(self):
         """ Return the temperature saved data. """

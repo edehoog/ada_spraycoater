@@ -108,3 +108,13 @@ class HotPlateController():
         stopping the heating process.
         """
         return self.send_command("K")
+
+    def set_auto_off(self, auto_off=True):
+        """
+        Whether the hot plate should shut off after timer countdown to 0.
+        """
+        if auto_off:
+            state = 1
+        else:
+            state = 0
+        return self.send_command("I{}".format(state))

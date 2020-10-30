@@ -27,7 +27,23 @@ def set_all_button_response(w, c, q):
     Sets all of the relays simultaneously according to the radio buttons.
     """
     state_strs = []
-    # print(w, c, q)
     for r in w[key].relays:
         state_strs.append(r.get_checked_radio_button().text())
     set_queue(q, key, c.set_all, [state_strs])
+
+def pwm_set_button_response(p, w, c, q):
+    """
+    Sets a PWM pin based on the line edit.
+    """
+    pwm_val = float(p.pwm_le.text())
+    pwm_val = int(pwm_val/100*255)    # Convert % to 0-255 range.
+    pwm_val = min(pwm_val, 255)
+    pwm_val = max(pwm_val, 0)
+    print(p.id, pwm_val)
+    set_queue(q, key, c.set_pwm, [p.id, pwm_val])
+
+    # print(p.id, pwm_val)
+    # if p.id == 0:
+    #     set_queue(q, key, c.set_PWM0, [pwm_val])
+    # elif p.id == 1:
+    #     set_queue(q, key, c.set_PWM1, [pwm_val])

@@ -1,6 +1,10 @@
 import serial
 import time
-
+from tools.dicts_lists import arduino_relay_ports, \
+                              arduino_relay_ports_map, \
+                              arduino_state_map, \
+                              arduino_pwm_id_to_pin \
+                              
 relay_ports = [i for i in range(22, 31)]
 relay_ports_map = {}
 for i, port in enumerate(relay_ports):
@@ -27,3 +31,12 @@ class EmulatedArduinoController():
         """
         int_states = [state_map[s] for s in states]
         print("Setting relays to: [" + ",".join(int_states) + "].")
+
+    def set_pwm(self, id, pwm_val):
+        """
+        Set PWM value to PWM pin.
+        """
+        pin_num = arduino_pwm_id_to_pin[id]
+        cmd_str = str.encode("d{},{}\n".format(pin_num, pwm_val))
+        print(f"Arduino cmd string: {cmd_str}")
+        # print(f"Setting {pwm_val} to pin {id}")

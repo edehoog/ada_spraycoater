@@ -20,6 +20,9 @@ def fman(number):
     return Decimal(number).scaleb(-fexp(number)).normalize()
 
 class PeristalticController():
+
+    connection = None
+
     def __init__(self):
         """
         Constructor for the Reglo ICC peristaltic pump.
@@ -71,7 +74,7 @@ class PeristalticController():
                                   rtscts=0)
         sn = self.get_serial_number()
         if not "D20000709" in sn.strip():
-            raise ValueError("Unexpected serial number, using emulated peristaltic pump.")
+            raise ValueError("Unexpected serial number.")
 
     def send_command(self, cmd_str, **kwargs):
         """

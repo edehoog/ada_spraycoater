@@ -1,6 +1,8 @@
 from zaber_motion import Units
 import random
 from zaber_motion.ascii import AxisType
+from tools.dicts_lists import zaber_length_units
+
 
 class EmulatedMotorController():
     """
@@ -20,9 +22,12 @@ class EmulatedMotorController():
         self.units_list = ["nm"]*num_axes
         self.axes_list = []
         for i in range(self.num_axes):
-            self.axes_list.append("Axis {}".format(i+1))
+            self.axes_list.append(EmulatedAxis(i))
+            # self.axes_list.append("Axis {}".format(i+1))
+            # self.axes_list.append("Axis {}".format(i+1))
+        print(self.get_axis_names())
 
-    def get_positions(self):
+    def get_positions(self, units="native"):
         return [random.random() for axis in range(self.num_axes)]
 
     def get_units(self):
@@ -62,7 +67,8 @@ class EmulatedMotorController():
         print("id={}".format(id))
 
     def get_axis_names(self):
-        return self.axes_list
+        return [axis.name for axis in self.axes_list]
+        # return self.axes_list
 
     def set_speed(self, id=0, speed=0, unit="nm"):
         print("MotorController::set_speed()")
@@ -90,3 +96,22 @@ class EmulatedMotorController():
 
     def get_busy_list(self):
         return [False for i in range(len(self.axes_list))]
+
+    def set_min_limit(self, id=0, limit=0, units=Units.NATIVE):
+        print("Set id {} minimum to {} {}.".format(id, limit, units))
+
+    def set_max_limit(self, id=0, limit=0, units=Units.NATIVE):
+        print("Set id {} maximum to {} {}.".format(id, limit, units))
+
+    def get_min_limit(self, id=0):
+        return 0
+
+    def get_max_limit(self, id=0):
+        return 100
+
+class EmulatedAxis():
+    def __init__(self, id):
+        self.name = "Axis {}".format(id)
+
+    def wait_until_idle(self):
+        pass

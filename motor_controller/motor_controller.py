@@ -7,6 +7,8 @@ from zaber_motion.exceptions.command_failed_exception import CommandFailedExcept
 import re
 from tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
 
+# TODO keyboard control of motor movement
+# TODO initial length scale unit to mm
 class MotorController():
     """
     Class to emulate the motor controller, so that GUI functionality
@@ -29,12 +31,13 @@ class MotorController():
         Parameters:
             connection - Zaber connection object for communication.
         """
+        print("Initialise motors...")
         self.connection = connection
         Library.enable_device_db_store()
         self.connection.renumber_devices()
         device_list = self.connection.detect_devices()
-        print("Found {} devices".format(len(device_list)))
-        print("Devices:{}".format(device_list))
+        # print("Found {} devices".format(len(device_list)))
+        print("{} motor devices:{}".format(len(device_list), device_list))
         self.speeds = []
         self.units_list = []
         self.axes_list = []
@@ -47,7 +50,7 @@ class MotorController():
                 elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
 
-        print("Axes:{}".format(self.axes_list))
+        print("{} motor axes:{}".format(len(self.axes_list), self.axes_list))
         # self.home_all_axes()
         # for axis in self.axes_list:
         #     # min = axis.settings.get("limit.min")
@@ -57,21 +60,33 @@ class MotorController():
         #     print(axis.settings.convert_from_native_units("limit.max", max, zaber_length_units["mm"]))
         # # print(self.get_serial_numbers())
 
-    def __del__(self) -> None:
-        """ Destructor to ensure that the connection is correctly ended. """
+    def close(self):
+        """
+        Close the connection
+        """
         self.connection.close()
-        print("Motor controller connection closed.")
+    # def __del__(self) -> None:
+    #     """ Destructor to ensure that the connection is correctly ended. """
+    #     self.connection.close()
+    #     time.sleep(0.5)
+    #     print("Motor controller connection closed.")
 
-    def get_positions(self):
+    def get_positions(self, units=None):
         """
         Get the position of all axes, and return them as a list.
         """
+        if units is None:
+            units_list = self.units_list
+        else:
+            units_list = [units]*len(self.axes_list)
         positions = []
         for i, axis in enumerate(self.axes_list):
             if axis.axis_type == AxisType.LINEAR:
-                positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
+                # positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
+                positions.append(axis.get_position(unit=zaber_length_units[units_list[i]]))
             elif axis.axis_type == AxisType.ROTARY:
-                positions.append(axis.get_position(unit=zaber_ang_position_units[self.units_list[i]]))
+                positions.append(axis.get_position(unit=zaber_ang_position_units[units_list[i]]))
+                # positions.append(axis.get_position(unit=zaber_ang_position_units[self.units_list[i]]))
         return positions
 
     def get_units(self):
@@ -276,3 +291,19 @@ class MotorController():
 
     def get_busy_list(self):
         return [self.is_busy(i) for i in range(len(self.axes_list))]
+
+    def set_min_limit(self, id=0, limit=0, units=Units.NATIVE):
+        axis = self.axes_list[id]
+        axis.settings.set("limit.min", limit, units)
+
+    def set_max_limit(self, id=0, limit=0, units=Units.NATIVE):
+        axis = self.axes_list[id]
+        axis.settings.set("limit.max", limit, units)
+
+    def get_min_limit(self, id=0):
+        axis = self.axes_list[id]
+        return axis.settings.get("limit.min")
+
+    def get_max_limit(self, id=0):
+        axis = self.axes_list[id]
+        return axis.settings.get("limit.max")

@@ -13,6 +13,25 @@ kelly_colours = ['222222', 'F3C300', '875692', 'F38400', \
                 'B3446C', 'DCD300', '882D17', '8DB600', '654522', \
                 'E25822', '2B3D26']
 
+#Arduino
+arduino_relay_ports = [i for i in range(22, 31)]
+arduino_relay_ports_map = {}
+for i, port in enumerate(arduino_relay_ports):
+    arduino_relay_ports_map[i] = port
+# just a regular reverse dictionary...nothing to see here...
+arduino_pin_to_relay_id = {v: k for k, v in arduino_relay_ports_map.items()}
+
+
+arduino_state_map = {"High": "1", "Low": "0"}
+arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4 }
+arduino_digital_device_to_pin = { "nozzle_solenoid" : 23,
+                                  "air_solenoid": 22,
+                                  "generator_trigger": 24 }
+arduino_analog_device_to_pin = { "air_mfc": 2,
+                                 "air_regulator": 3,
+                                 "generator_control": 4 }
+
+
 #Reglo ICC peristaltic pump
 reglo_icc_mode_map = {"RPM" : "L",
                  "Flow rate": "M",
@@ -43,14 +62,16 @@ zaber_velocity_units = {"nm" : Units.VELOCITY_NANOMETRES_PER_SECOND,
                      "mm" : Units.VELOCITY_MILLIMETRES_PER_SECOND,
                      "cm" : Units.VELOCITY_CENTIMETRES_PER_SECOND,
                      "m" : Units.VELOCITY_METRES_PER_SECOND,
-                     "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND
+                     "in (sacrilegious)" : Units.VELOCITY_INCHES_PER_SECOND,
+                     "native" : Units.NATIVE
                      }
 zaber_length_units = {"nm" : Units.LENGTH_NANOMETRES,
                      "um" : Units.LENGTH_MICROMETRES,
                      "mm" : Units.LENGTH_MILLIMETRES,
                      "cm" : Units.LENGTH_CENTIMETRES,
                      "m" : Units.LENGTH_METRES,
-                     "in (sacrilegious)" : Units.LENGTH_INCHES
+                     "in (sacrilegious)" : Units.LENGTH_INCHES,
+                     "native" : Units.NATIVE
                      }
 zaber_ang_velocity_units = { "deg" : Units.ANGULAR_VELOCITY_DEGREES_PER_SECOND,
                              "rad" : Units.ANGULAR_VELOCITY_RADIANS_PER_SECOND
@@ -59,27 +80,10 @@ zaber_ang_position_units = {"deg" : Units.ANGLE_DEGREES,
                             "rad" : Units.ANGLE_RADIANS
                            }
 
-spraycoater_maps = {
-                        "coordinates" : {
-                                "z1" : 0,
-                                "z2" : 1,
-                                "x" : 2,
-                                "z" : 3,
-                                "y" : 4
-                        },
-                        "min_limits_mm": {
-                            "z1": 0,
-                            "z2": 0,
-                            "x": 0,
-                            "z": 0,
-                            "y": 0
-                        },
-                        "max_limits_mm" : {
-                                "z1" : 101,
-                                "z2" : 101,
-                                "x" : 555,
-                                "z" : 75,
-                                "y" : 320
-                        }
-
-                   }
+cavro_units = ["mL", "uL", "counts", "%"]
+cavro_ports = { "water": 3,
+                "waste": 1,
+                "nozzle": 2 }
+cavro_port_code = { "i": 1,
+                    "e": 2,
+                    "o": 3 }

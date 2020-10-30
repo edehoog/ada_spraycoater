@@ -11,10 +11,9 @@ class ArduinoWidget(QWidget):
         Creates a list of relays, as well as the set_all button.
         """
         QWidget.__init__(self, master, **kwargs)
-        self.setFixedHeight(200)
-        self.setFixedWidth(800)
 
         self.relays = []
+        self.pwms = []
         vbox = QVBoxLayout(self)
         hbox = QHBoxLayout()
 
@@ -23,8 +22,17 @@ class ArduinoWidget(QWidget):
             hbox.addWidget(relay)
             self.relays.append(relay)
 
+        phbox = QHBoxLayout()
+
+        num_pwm = 3
+        for i in range(num_pwm):
+            pwm = PWMWidget(self, i)
+            phbox.addWidget(pwm)
+            self.pwms.append(pwm)
+
         self.set_all_btn = QPushButton(self, text="Set all")
         vbox.addLayout(hbox)
+        vbox.addLayout(phbox)
         vbox.addWidget(self.set_all_btn)
 
     def export_for_save(self):
@@ -46,6 +54,18 @@ class ArduinoWidget(QWidget):
             state = d["relay_states"][str_i].lower()
             relay.radio_btns[state].setChecked(True)
 
+class PWMWidget(QWidget):
+    def __init__(self, master, id, **kwargs):
+        QWidget.__init__(self, master, **kwargs)
+        self.id = id
+        self.label = QLabel(self, text="PWM{}: ".format(self.id))
+        self.set_push_btn = QPushButton(self, text="Set")
+        self.pwm_le = DoubleLineEdit(self)
+
+        h_box = QHBoxLayout(self)
+        h_box.addWidget(self.label)
+        h_box.addWidget(self.set_push_btn)
+        h_box.addWidget(self.pwm_le)
 
 
 class RelayWidget(QWidget):
@@ -67,7 +87,6 @@ class RelayWidget(QWidget):
         self.radio_btns = {}
 
         self.radio_btns["high"] = QRadioButton(self, text="High")
-        # on_radio_btn = QRadioButton(self, text="High")
         self.radio_btns["high"].toggled.connect(self.update_checked)
         self.radio_btns["high"].setChecked(True)
 
