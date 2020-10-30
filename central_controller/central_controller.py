@@ -21,10 +21,8 @@ from arduino_controller import ArduinoController, EmulatedArduinoController
 from peristaltic_controller import PeristalticController
 from spraycoater_controller import SpraycoaterController
 
-try:
-    from cavro_controller import CavroController
-except Exception as e:
-    from cavro_controller import EmulatedCavroController
+from cavro_controller import CavroController
+from cavro_controller import EmulatedCavroController
 
 class CentralController():
     """
@@ -103,7 +101,7 @@ class CentralController():
         try:
             # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
             # connection = Connection.open_serial_port("COM7") # For spraycoater PC
-            connection = Connection.open_serial_port("COM15")  # For spraycoater PC, anker hub #2
+            connection = Connection.open_serial_port("COM10")  # For spraycoater PC, anker hub #2
             # connection = Connection.open_serial_port("COM5") # For imaging station PC
             # connection = Connection.open_serial_port("/dev/ttyACM0")
             self.controllers["motors"] = MotorController(connection)
