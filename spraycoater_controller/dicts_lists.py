@@ -102,3 +102,6 @@ spraycoater_maps = {
     }
 
 backdraw_amount = {"value": 0.0025, "unit": "mL"}
+backdraw_speed = {"value": 0.0025, "unit": "mL"}
+mist_speed = {"value": 0.001, "unit": "mL"}
+draw_speed = {"value": 0.01, "unit": "mL"}

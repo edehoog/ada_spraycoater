@@ -8,7 +8,11 @@ from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .spraycoater_hot_plate_wrapper import SpraycoaterHotPlateWrapper
 from .point import Point
 # from central_controller import CentralController
-from .dicts_lists import spraycoater_maps, backdraw_amount
+from .dicts_lists import spraycoater_maps, \
+                         backdraw_amount, \
+                         backdraw_speed, \
+                         mist_speed, \
+                         draw_speed
 
 class SpraycoaterController():
     """
@@ -24,7 +28,9 @@ class SpraycoaterController():
         pump = self._controllers["cavro"]
         try:
             pump.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
-            pump.move_rel(i=0, val=backdraw_amount["value"], unit=backdraw_amount["unit"])
+            speed_in_counts = pump.get_in_counts(i=0, value=backdraw_speed["value"], prev_type=backdraw_speed["unit"])
+            # print(speed_in_counts)
+            pump.move_rel(i=0, val=backdraw_amount["value"], unit=backdraw_amount["unit"], speed_in_counts=speed_in_counts)
             pump.wait_for_ready()
             self.is_backdrawn = True
         except Exception as e:
@@ -34,7 +40,8 @@ class SpraycoaterController():
         pump = self._controllers["cavro"]
         try:
             pump.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
-            pump.move_rel(i=0, val=-backdraw_amount["value"], unit=backdraw_amount["unit"])
+            speed_in_counts = pump.get_in_counts(i=0, value=backdraw_speed["value"], prev_type=backdraw_speed["unit"])
+            pump.move_rel(i=0, val=-backdraw_amount["value"], unit=backdraw_amount["unit"], speed_in_counts=speed_in_counts)
             pump.wait_for_ready()
             self.is_backdrawn = False
         except Exception as e:
@@ -88,10 +95,10 @@ class SpraycoaterController():
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         # save the port to return to, if requested
-        if return_after:
-            return_pos = pump.cavro_list[0].valve_position
-        else:
-            return_pos = None
+        # if return_after:
+        #     return_pos = pump.cavro_list[0].valve_position
+        # else:
+        #     return_pos = None
         # move pump to nozzle port.
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
@@ -101,15 +108,16 @@ class SpraycoaterController():
         time.sleep(0.1)
         # fill syringe with requested volume
         try:
-            pump.move_rel(i=0, val=volume, unit=volume_unit)
+            speed_in_counts = pump.get_in_counts(i=0, value=draw_speed["value"], prev_type=draw_speed["unit"])
+            pump.move_rel(i=0, val=volume, unit=volume_unit, speed_in_counts=speed_in_counts)
         except Exception as e:
             print(e)
         # retract nozzle.
         ard.set_high(id=arduino_digital_device_to_id["nozzle_solenoid"])
         # return to original valve position if requested
-        if return_pos is not None:
-            pump.move_valve(i=0,
-                            valve_pos=return_pos)
+        # if return_pos is not None:
+        #     pump.move_valve(i=0,
+        #                     valve_pos=return_pos)
 
     @return_after_deco
     @backdraw_deco
@@ -132,6 +140,7 @@ class SpraycoaterController():
         ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10)
         # Attempt to expel requested volume
         try:
+            # speed_in_counts = pump.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
             pump.move_rel(i=0, val=-volume, unit=volume_unit)
             # pump.wait_for_ready()
         except Exception as e:

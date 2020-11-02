@@ -100,7 +100,7 @@ class CavroController():
 
     def get_in_counts(self, i, value=0, prev_type="mL"):
         """
-        Translates from mL or % to counts speed.
+        Translates from mL or % to counts.
         """
         c = self.cavro_list[i]
         if prev_type == "counts":

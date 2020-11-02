@@ -26,11 +26,15 @@ class EmulatedCavroController():
         val_counts = self.get_in_counts(i, val, unit)
         self.move_rel_counts(i, val_counts, speed_in_counts)
 
-    def move_abs_counts(self, id, counts, *args):
-        print("EmulatedCavroController::Moving to {}".format(counts))
+    def move_abs_counts(self, id, counts, speed_in_counts=None, *args):
+        if speed_in_counts is None:
+            speed_in_counts = self.speeds[id]
+        print(f"EmulatedCavroController::Moving to {counts} at speed {speed_in_counts}")
 
-    def move_rel_counts(self, id, counts, *args):
-        print("EmulatedCavroController::Moving {}".format(counts))
+    def move_rel_counts(self, id, counts, speed_in_counts=None, *args):
+        if speed_in_counts is None:
+            speed_in_counts = self.speeds[id]
+        print(f"EmulatedCavroController::Moving {counts} at speed {speed_in_counts}")
 
     def move_valve(self, i, valve_pos, *args):
         print("EmulatedCavroController::Switch to valve {}".format(valve_pos))
