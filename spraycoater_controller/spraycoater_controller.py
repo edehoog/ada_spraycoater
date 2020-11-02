@@ -1,13 +1,14 @@
 import time
-from tools.dicts_lists import cavro_ports
+from tools.dicts_lists import cavro_ports, \
+                              arduino_digital_device_to_id, \
+                              arduino_analog_device_to_id
 from .spraycoater_motion_wrapper import SpraycoaterMotionWrapper
 from .spraycoater_arduino_wrapper import SpraycoaterArduinoWrapper
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .spraycoater_hot_plate_wrapper import SpraycoaterHotPlateWrapper
 from .point import Point
 # from central_controller import CentralController
-from .dicts_lists import spraycoater_maps
-
+from .dicts_lists import spraycoater_maps, backdraw_amount
 
 class SpraycoaterController():
     """
@@ -17,6 +18,52 @@ class SpraycoaterController():
     def __init__(self, controllers):
         self._controllers = controllers
         self.init_nozzle()
+        self.is_backdrawn = False
+
+    def backdraw(self):
+        pump = self._controllers["cavro"]
+        try:
+            pump.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
+            pump.move_rel(i=0, val=backdraw_amount["value"], unit=backdraw_amount["unit"])
+            pump.wait_for_ready()
+            self.is_backdrawn = True
+        except Exception as e:
+            print(e)
+
+    def unbackdraw(self):
+        pump = self._controllers["cavro"]
+        try:
+            pump.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
+            pump.move_rel(i=0, val=-backdraw_amount["value"], unit=backdraw_amount["unit"])
+            pump.wait_for_ready()
+            self.is_backdrawn = False
+        except Exception as e:
+            print(e)
+
+    def backdraw_deco(func):
+        def wrapper(self, *args, **kwargs):
+            print("backdraw enter")
+            if self.is_backdrawn:
+                self.unbackdraw()
+            func(self, *args, **kwargs)
+            self.backdraw()
+            print("backdraw exit")
+        return wrapper
+
+    def return_after_deco(func):
+        def wrapper(self, *args, **kwargs):
+            print("return enter")
+            return_after = kwargs.get("return_after", False)
+            # save the port to return to, if requested
+            if return_after:
+                pump = self._controllers["cavro"]
+                return_pos = pump.cavro_list[0].valve_position
+            func(self, *args, **kwargs)
+            # return to original valve position if requested
+            if return_after:
+                pump.move_valve(i=0, valve_pos=return_pos)
+            print("return exit")
+        return wrapper
 
     # def __del__(self):
     #     print("Cleaning up spraycoater.")
@@ -49,7 +96,8 @@ class SpraycoaterController():
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         # extend nozzle.
-        ard.set_low(id=1)
+        ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
+        # ard.set_low(id=1)
         time.sleep(0.1)
         # fill syringe with requested volume
         try:
@@ -57,27 +105,31 @@ class SpraycoaterController():
         except Exception as e:
             print(e)
         # retract nozzle.
-        ard.set_high(id=1)
+        ard.set_high(id=arduino_digital_device_to_id["nozzle_solenoid"])
         # return to original valve position if requested
         if return_pos is not None:
             pump.move_valve(i=0,
                             valve_pos=return_pos)
 
+    @return_after_deco
+    @backdraw_deco
     def mist(self, volume, volume_unit, return_after=False):
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         # save the port to return to, if requested
-        if return_after:
-            return_pos = pump.cavro_list[0].valve_position
-        else:
-            return_pos = None
+        # if return_after:
+        #     return_pos = pump.cavro_list[0].valve_position
+        # else:
+        #     return_pos = None
         # move pump to nozzle port.
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
         #Activate trigger
-        ard.set_low(id=2)
-        ard.set_pwm(id=2, pwm_val=255/10)
+        ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
+        # ard.set_low(id=2)
+        # ard.set_pwm(id=2, pwm_val=255/10)
+        ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10)
         # Attempt to expel requested volume
         try:
             pump.move_rel(i=0, val=-volume, unit=volume_unit)
@@ -85,18 +137,16 @@ class SpraycoaterController():
         except Exception as e:
             print(e)
         #Deactivate trigger
-        ard.set_high(id=2)
+        ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
+        # ard.set_high(id=2)
         #Backdraw so we don't start leaking water,
-        try:
-            pump.move_rel(i=0, val=0.0025, unit="mL")
-            # pump.wait_for_ready()
-        except Exception as e:
-            print(e)
+        # self.backdraw()
 
         # return to original valve position if requested
-        if return_pos is not None:
-            pump.move_valve(i=0,
-                            valve_pos=return_pos)
+        # if return_pos is not None:
+        #     pump.move_valve(i=0,
+        #                     valve_pos=return_pos)
+
 
     def init_nozzle(self):
         """
@@ -116,6 +166,24 @@ class SpraycoaterController():
     def move_to_slide(self, id):
         p = spraycoater_maps["slide_locations"][id]
         self.nozzle.move_to(point=p, safe=True)
+
+    def draw_sample(self, id=1, volume=0, volume_unit="mL"):
+        """
+        Draws from the sample tray with indexed by id, with i = [1 .. 5]
+        """
+        sample_trays = spraycoater_maps["sample_trays"]
+        if id not in sample_trays.keys():
+            raise ValueError(f"Sample ID should be one of {sample_trays.keys()}.")
+        else:
+            # move to the sample tray
+            sample_loc = sample_trays[id]
+            self.nozzle.move_to(point=sample_loc, safe=True, wait_until_idle=True)
+            # draw some amount of sample
+            self.draw_nozzle(volume, volume_unit, return_after=False)
+            # valve should be at nozzle, backdraw.
+            self.backdraw()
+            # TODO: move, dispense, end.
+
     #
     # def init_hot_plate(self):
     #     """

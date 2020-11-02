@@ -109,6 +109,9 @@ class EmulatedCavroController():
         if return_pos is not None:
             self.move_valve(i, return_pos)
 
+    def wait_for_ready(self):
+        print("EmulatedCavroController::wait_for_ready()")
+
     def purge_to_waste(self, i, return_after=False):
         """
         Move valve to waste position, expel all.

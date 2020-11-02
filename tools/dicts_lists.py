@@ -21,15 +21,20 @@ for i, port in enumerate(arduino_relay_ports):
 # just a regular reverse dictionary...nothing to see here...
 arduino_pin_to_relay_id = {v: k for k, v in arduino_relay_ports_map.items()}
 
-
+arduino_digital_device_to_id = {"nozzle_solenoid": 1,
+                                "air_solenoid": 0,
+                                "generator_trigger": 2}
 arduino_state_map = {"High": "1", "Low": "0"}
-arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4 }
 arduino_digital_device_to_pin = { "nozzle_solenoid" : 23,
                                   "air_solenoid": 22,
                                   "generator_trigger": 24 }
+arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4 }
 arduino_analog_device_to_pin = { "air_mfc": 2,
                                  "air_regulator": 3,
                                  "generator_control": 4 }
+arduino_analog_device_to_id = { "air_mfc": 0,
+                                 "air_regulator": 1,
+                                 "generator_control": 2 }
 
 
 #Reglo ICC peristaltic pump
