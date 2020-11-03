@@ -33,6 +33,9 @@ def drop_and_extend(sc_widget, c, q):
 def move_to_slide(id, sc_widget, c, q):
     set_queue(q, key, c.move_to_slide, [id])
 
+def move_to_tray(id, sc_widget, c, q):
+    set_queue(q, key, c.move_to_tray, [id])
+
 def dispense_and_move(sc_widget, c, q):
     x = float(sc_widget.dispense_and_move_x_le.text())
     y = float(sc_widget.dispense_and_move_y_le.text())

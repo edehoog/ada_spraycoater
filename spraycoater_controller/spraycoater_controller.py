@@ -166,6 +166,10 @@ class SpraycoaterController():
         p = spraycoater_maps["slide_locations"][id]
         self.nozzle.move_to(point=p, safe=True)
 
+    def move_to_tray(self, id):
+        p = spraycoater_maps["sample_trays"][id]
+        self.nozzle.move_to(point=p, safe=True)
+
     def draw_sample(self, id=1, volume=0, volume_unit="mL"):
         """
         Draws from the sample tray with indexed by id, with i = [1 .. 5]

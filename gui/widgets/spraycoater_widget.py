@@ -41,6 +41,16 @@ class SpraycoaterWidget(QWidget):
             self.slide_loc_btns.append(btn)
         self.layouts.append(slide_loc_layout)
 
+        self.sample_loc_btns = []
+        sample_loc_layout = QHBoxLayout()
+        for i in range(1, 6):
+            btn = QPushButton(self, text=f"Move to tray {i}")
+            btn.id = i
+            # self.sample_loc_btns.append(QPushButton(self, text=f"Move to slide {i}"))
+            sample_loc_layout.addWidget(btn)
+            self.sample_loc_btns.append(btn)
+        self.layouts.append(sample_loc_layout)
+
         dispense_and_move_x_label = QLabel(self, text="x (cm):")
         self.dispense_and_move_x_le = DoubleLineEdit(self)
         dispense_and_move_y_label = QLabel(self, text="y (cm):")

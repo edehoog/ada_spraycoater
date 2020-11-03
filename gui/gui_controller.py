@@ -339,5 +339,7 @@ class GUIController(CentralController):
         w["spraycoater"].drop_and_extend_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.drop_and_extend(sc, c, q))
         for btn in w["spraycoater"].slide_loc_btns:
             btn.clicked.connect(lambda dummy, id=btn.id, sc=sc_widget, c=c, q=q: spraycoater_utils.move_to_slide(id, sc, c, q))
+        for btn in w["spraycoater"].sample_loc_btns:
+            btn.clicked.connect(lambda dummy, id=btn.id, sc=sc_widget, c=c, q=q: spraycoater_utils.move_to_tray(id, sc, c, q))
         w["spraycoater"].dispense_and_move_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_and_move(sc, c, q))
         w["spraycoater"].dispense_on_all_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_on_all(sc, c, q))
