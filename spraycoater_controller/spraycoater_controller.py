@@ -49,17 +49,17 @@ class SpraycoaterController():
 
     def backdraw_deco(func):
         def wrapper(self, *args, **kwargs):
-            print("backdraw enter")
+            # print("backdraw enter")
             if self.is_backdrawn:
                 self.unbackdraw()
             func(self, *args, **kwargs)
             self.backdraw()
-            print("backdraw exit")
+            # print("backdraw exit")
         return wrapper
 
     def return_after_deco(func):
         def wrapper(self, *args, **kwargs):
-            print("return enter")
+            # print("return enter")
             return_after = kwargs.get("return_after", False)
             # save the port to return to, if requested
             if return_after:
@@ -69,7 +69,7 @@ class SpraycoaterController():
             # return to original valve position if requested
             if return_after:
                 pump.move_valve(i=0, valve_pos=return_pos)
-            print("return exit")
+            # print("return exit")
         return wrapper
 
     def drop_and_extend(self, drop_len, drop_unit):
@@ -194,6 +194,7 @@ class SpraycoaterController():
         self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
         self.mist(volume, volume_unit, return_after=False)
 
+    @backdraw_deco
     def dispense_and_move(self, path, _time, dispense_rate=None, unit="mL"):
         """
         Relative move during dispense, given a path, time to complete movement, and dispense rate.
@@ -207,39 +208,29 @@ class SpraycoaterController():
             m.set_speed(id=axis_order[ax], speed=path[ax]/_time, unit=path.units)
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         self.start_spray(dispense_rate, unit=unit)
-        # mist_speed_counts = pump.get_in_counts(i=0, val=mist_speed["value"], units=mist_speed["unit"])
-        # pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
         # wait until motion stops
         self.nozzle.wait_until_idle()
         self.stop_spray()
 
+    def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
+        slide_locs = spraycoater_maps["slide_corners"]
+        offset = Point({ # Offset to get to top centre of slide
+                "x": 2.54/2,
+                "y": -1,
+                "z": 0,
+                "z1": 0,
+                "z2": 0}, units="cm")
+        for slide_loc in slide_locs:
+            loc = slide_loc + offset
+            self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
+            # now at top centre of slide, begin dispense.
+            self.dispense_and_move(path, _time, dispense_rate, unit)
 
 
-        # slide_locs = spraycoater_maps["slide_corners"]
-        # loc = slide_locs[id]
-        # slide_width = 1*2.54 # 1 inch
-        # slide_length = 3*2.54 # 3 inches
-        # # Evenly distribute lines across slide.
+
+        # Evenly distribute lines across slide.
         # inc_x = slide_width / (num_lines+1)
         # for i in range(1, num_lines+1):
-
-
-
-
-
-
-
-    #
-    #
-    # def draw_and_coat(self, sample_id, volume, volume_unit):
-    #     """
-    #     Draw sample from a sample tray, and coat 3 slides with the sample.
-    #     """
-    #
-
-
-
-
 
 
 
@@ -257,10 +248,8 @@ class SpraycoaterController():
     #     cavro.home(0)
     #
     #     s = cavro.cavro_list[0]
-    #     print("Hi")
     #     cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 100, "%"), velocity_counts=cavro.get_in_counts(0, 20, "%"), wait=True)
     #     cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(0, 50, "%"), wait=True)
-    #     print("Hi")
     #     for i in range(5):
     #         cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, (i+1)*10, "%"), velocity_counts=cavro.get_in_counts(0, (i+1)*10, "%"), wait=True)
     #         cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(0, (i+1)*10, "%"), wait=True)

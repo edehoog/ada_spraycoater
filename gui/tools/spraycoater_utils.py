@@ -34,10 +34,27 @@ def move_to_slide(id, sc_widget, c, q):
     set_queue(q, key, c.move_to_slide, [id])
 
 def dispense_and_move(sc_widget, c, q):
+    x = float(sc_widget.dispense_and_move_x_le.text())
+    y = float(sc_widget.dispense_and_move_y_le.text())
+    t = float(sc_widget.dispense_and_move_t_le.text())
+    r = float(sc_widget.dispense_and_move_r_le.text())
     path = Point({
-                "x": 1,
-                "y": 0,
+                "x": x,
+                "y": y,
                 "z": 0,
                 "z1": 0,
                 "z2": 0}, units="cm")
-    set_queue(q, key, c.dispense_and_move, [path, 2])
+    set_queue(q, key, c.dispense_and_move, [path, t, r])
+
+def dispense_on_all(sc_widget, c, q):
+    x = float(sc_widget.dispense_and_move_x_le.text())
+    y = float(sc_widget.dispense_and_move_y_le.text())
+    t = float(sc_widget.dispense_and_move_t_le.text())
+    r = float(sc_widget.dispense_and_move_r_le.text())
+    path = Point({
+                "x": x,
+                "y": y,
+                "z": 0,
+                "z1": 0,
+                "z2": 0}, units="cm")
+    set_queue(q, key, c.dispense_on_all, [path, t, r])

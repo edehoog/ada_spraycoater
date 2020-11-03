@@ -41,19 +41,34 @@ class SpraycoaterWidget(QWidget):
             self.slide_loc_btns.append(btn)
         self.layouts.append(slide_loc_layout)
 
+        dispense_and_move_x_label = QLabel(self, text="x (cm):")
+        self.dispense_and_move_x_le = DoubleLineEdit(self)
+        dispense_and_move_y_label = QLabel(self, text="y (cm):")
+        self.dispense_and_move_y_le = DoubleLineEdit(self)
+        dispense_and_move_t_label = QLabel(self, text="time (s):")
+        self.dispense_and_move_t_le = DoubleLineEdit(self)
+        dispense_and_move_r_label = QLabel(self, text="mL/s:")
+        self.dispense_and_move_r_le = DoubleLineEdit(self)
         self.dispense_and_move_btn = QPushButton(self, text="Dispense and move")
-        self.createLayout([self.dispense_and_move_btn])
-        # self.draw_nozzle_layout = QHBoxLayout()
-        # self.draw_nozzle_layout.addWidget(self.draw_nozzle_le)
-        # self.draw_nozzle_layout.addWidget(self.draw_nozzle_combo_box)
-        # self.draw_nozzle_layout.addWidget(self.draw_nozzle_btn)
-        # self.layout.addLayout(self.draw_nozzle_layout)
+        self.dispense_and_move_x_le.setMaximumWidth(80)
+        self.dispense_and_move_y_le.setMaximumWidth(80)
+        self.dispense_and_move_t_le.setMaximumWidth(80)
+        self.dispense_and_move_r_le.setMaximumWidth(80)
+        self.createLayout([dispense_and_move_x_label,
+                           self.dispense_and_move_x_le,
+                           dispense_and_move_y_label,
+                           self.dispense_and_move_y_le,
+                           dispense_and_move_t_label,
+                           self.dispense_and_move_t_le,
+                           dispense_and_move_r_label,
+                           self.dispense_and_move_r_le,
+                           self.dispense_and_move_btn])
+
+        self.dispense_on_all_btn = QPushButton(self, text="Dispense on all slides")
+        self.createLayout([self.dispense_on_all_btn])
 
         for l in self.layouts:
             self.layout.addLayout(l)
-
-        # l = QHBoxLayout()
-        # l.addWidget(self.drop_and_extend_le)
 
     def createLayout(self, widgets):
         new_layout = QHBoxLayout()

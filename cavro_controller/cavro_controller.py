@@ -144,7 +144,7 @@ class CavroController():
             return_pos = c.valve_position
         else:
             return_pos = None
-        print(return_pos)
+        # print(return_pos)
         # move to water port
         self.move_valve(i, port["water"])
         # load the requested amount of water
