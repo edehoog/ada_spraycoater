@@ -66,6 +66,26 @@ spraycoater_maps = {
                                 "z1": 0,
                                 "z2": -8.5}, units="cm"),
                         ],
+                        "slide_corners": [ #indexed slide corner locations
+                            Point({
+                                "x": 25.5,
+                                "y": -12.3,
+                                "z": -7.5,
+                                "z1": 0,
+                                "z2": -8.5}, units="cm"),
+                            Point({
+                                "x": 25.5+3.75,
+                                "y": -12.3,
+                                "z": -7.5,
+                                "z1": 0,
+                                "z2": -8.5}, units="cm"),
+                            Point({
+                                "x": 25.5+3.75+3.75,
+                                "y": -12.3,
+                                "z": -7.5,
+                                "z1": 0,
+                                "z2": -8.5}, units="cm"),
+                        ],
                         "sample_trays": {
                                 1: Point({
                                     "x": 10,

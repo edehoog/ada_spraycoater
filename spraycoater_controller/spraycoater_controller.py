@@ -72,39 +72,20 @@ class SpraycoaterController():
             print("return exit")
         return wrapper
 
-    # def __del__(self):
-    #     print("Cleaning up spraycoater.")
-    #     if self.nozzle:
-    #         self.nozzle.retract()
-    #         self.nozzle.home(wait_until_idle=True)
-    #     if self.hot_plate:
-    #         self.hot_plate.stop()
-
     def drop_and_extend(self, drop_len, drop_unit):
-        m = self._controllers["motors"]
+        # m = self._controllers["motors"]
         ard = self._controllers["arduino"]
         p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
         self.nozzle.move_by(p, safe=True)
-        # print(drop_len, drop_unit)
         self.nozzle.extend()
-        # self.move_by(p, safe=True)
-        # m.move_relative(self, id, distance, units, wait_until_idle=False)
-
 
     def draw_nozzle(self, volume, volume_unit, return_after=False):
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
-        # save the port to return to, if requested
-        # if return_after:
-        #     return_pos = pump.cavro_list[0].valve_position
-        # else:
-        #     return_pos = None
-        # move pump to nozzle port.
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         # extend nozzle.
         ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
-        # ard.set_low(id=1)
         time.sleep(0.1)
         # fill syringe with requested volume
         try:
@@ -114,48 +95,57 @@ class SpraycoaterController():
             print(e)
         # retract nozzle.
         ard.set_high(id=arduino_digital_device_to_id["nozzle_solenoid"])
-        # return to original valve position if requested
-        # if return_pos is not None:
-        #     pump.move_valve(i=0,
-        #                     valve_pos=return_pos)
 
     @return_after_deco
     @backdraw_deco
-    def mist(self, volume, volume_unit, return_after=False):
+    def mist(self, volume, volume_unit, return_after=False, wait=True):
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
-        # save the port to return to, if requested
-        # if return_after:
-        #     return_pos = pump.cavro_list[0].valve_position
-        # else:
-        #     return_pos = None
         # move pump to nozzle port.
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
         #Activate trigger
         ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
-        # ard.set_low(id=2)
-        # ard.set_pwm(id=2, pwm_val=255/10)
         ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10)
         # Attempt to expel requested volume
         try:
-            # speed_in_counts = pump.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
-            pump.move_rel(i=0, val=-volume, unit=volume_unit)
-            # pump.wait_for_ready()
+            pump.move_rel(i=0, val=-volume, unit=volume_unit, wait=wait)
         except Exception as e:
             print(e)
         #Deactivate trigger
         ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
-        # ard.set_high(id=2)
-        #Backdraw so we don't start leaking water,
-        # self.backdraw()
 
-        # return to original valve position if requested
-        # if return_pos is not None:
-        #     pump.move_valve(i=0,
-        #                     valve_pos=return_pos)
+    def start_spray(self, speed=None, unit="mL"):
+        """
+        Begin spraying with given pump speed.
+        """
+        pump = self._controllers["cavro"]
+        ard = self._controllers["arduino"]
+        if speed is None:
+            mist_speed_counts = pump.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
+        else:
+            mist_speed_counts = pump.get_in_counts(i=0, value=speed, prev_type=unit)
 
+        pump.move_valve(i=0,
+                        valve_pos=cavro_ports["nozzle"])
+        time.sleep(0.1)
+        # Activate trigger
+        ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
+        ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10)
+        # Start pump
+        try:
+            pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
+        except Exception as e:
+            print(e)
+
+    def stop_spray(self):
+        pump = self._controllers["cavro"]
+        ard = self._controllers["arduino"]
+        # Stop the pump
+        pump.stop(0)
+        # Stop the generator
+        ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
 
     def init_nozzle(self):
         """
@@ -180,6 +170,7 @@ class SpraycoaterController():
         """
         Draws from the sample tray with indexed by id, with i = [1 .. 5]
         """
+        slide_locs = spraycoater_maps["slide_locations"]
         sample_trays = spraycoater_maps["sample_trays"]
         if id not in sample_trays.keys():
             raise ValueError(f"Sample ID should be one of {sample_trays.keys()}.")
@@ -191,7 +182,66 @@ class SpraycoaterController():
             self.draw_nozzle(volume, volume_unit, return_after=False)
             # valve should be at nozzle, backdraw.
             self.backdraw()
-            # TODO: move, dispense, end.
+
+    @backdraw_deco
+    def dispense_to_slide(self, id, volume, volume_unit):
+        """
+        Dispense a certain volume to slide by id, with id = [0 .. 2]
+        No movement during dispense
+        """
+        slide_locs = spraycoater_maps["slide_locations"]
+        loc = slide_locs[id]
+        self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
+        self.mist(volume, volume_unit, return_after=False)
+
+    def dispense_and_move(self, path, _time, dispense_rate=None, unit="mL"):
+        """
+        Relative move during dispense, given a path, time to complete movement, and dispense rate.
+        """
+        #set speeds of motors
+        m = self._controllers["motors"]
+        pump = self._controllers["cavro"]
+        axis_order = spraycoater_maps["axis_order"]
+        axes = ["x", "y"]
+        for ax in axes:
+            m.set_speed(id=axis_order[ax], speed=path[ax]/_time, unit=path.units)
+        self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
+        self.start_spray(dispense_rate, unit=unit)
+        # mist_speed_counts = pump.get_in_counts(i=0, val=mist_speed["value"], units=mist_speed["unit"])
+        # pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
+        # wait until motion stops
+        self.nozzle.wait_until_idle()
+        self.stop_spray()
+
+
+
+        # slide_locs = spraycoater_maps["slide_corners"]
+        # loc = slide_locs[id]
+        # slide_width = 1*2.54 # 1 inch
+        # slide_length = 3*2.54 # 3 inches
+        # # Evenly distribute lines across slide.
+        # inc_x = slide_width / (num_lines+1)
+        # for i in range(1, num_lines+1):
+
+
+
+
+
+
+
+    #
+    #
+    # def draw_and_coat(self, sample_id, volume, volume_unit):
+    #     """
+    #     Draw sample from a sample tray, and coat 3 slides with the sample.
+    #     """
+    #
+
+
+
+
+
+
 
     #
     # def init_hot_plate(self):

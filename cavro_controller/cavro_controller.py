@@ -66,29 +66,29 @@ class CavroController():
     #### These methods are mostly for GUI use.
     #### When running headless, try to use the library's functions for more freedom.
 
-    def move_abs(self, i=0, val=0, unit=None, speed_in_counts=None, *args):
+    def move_abs(self, i=0, val=0, unit=None, speed_in_counts=None, *args, **kwargs):
         if unit is None:
             raise ValueError("move_abs() requires a unit.")
         val_counts = self.get_in_counts(i, val, unit)
-        self.move_abs_counts(i, val_counts, speed_in_counts)
+        self.move_abs_counts(i, val_counts, speed_in_counts, **kwargs)
 
-    def move_rel(self, i=0, val=0, unit=None, speed_in_counts=None, *args):
+    def move_rel(self, i=0, val=0, unit=None, speed_in_counts=None, *args, **kwargs):
         if unit is None:
             raise ValueError("move_rel() requires a unit.")
         val_counts = self.get_in_counts(i, val, unit)
-        self.move_rel_counts(i, val_counts, speed_in_counts)
+        self.move_rel_counts(i, val_counts, speed_in_counts, **kwargs)
 
-    def move_rel_counts(self, i, d_counts, speed_in_counts=None, *args):
+    def move_rel_counts(self, i, d_counts, speed_in_counts=None, *args, **kwargs):
         c = self.cavro_list[i]
         if speed_in_counts is None:
             speed_in_counts = self.speeds[i]
-        c.move_relative_counts(d_counts, velocity_counts=speed_in_counts)
+        c.move_relative_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
 
-    def move_abs_counts(self, i, d_counts, speed_in_counts=None, *args):
+    def move_abs_counts(self, i, d_counts, speed_in_counts=None, *args, **kwargs):
         if speed_in_counts is None:
             speed_in_counts = self.speeds[i]
         c = self.cavro_list[i]
-        c.move_absolute_counts(d_counts, velocity_counts=speed_in_counts)
+        c.move_absolute_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
 
     def stop(self, i, *args):
         c = self.cavro_list[i]

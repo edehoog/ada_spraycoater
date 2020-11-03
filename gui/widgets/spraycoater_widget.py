@@ -41,6 +41,8 @@ class SpraycoaterWidget(QWidget):
             self.slide_loc_btns.append(btn)
         self.layouts.append(slide_loc_layout)
 
+        self.dispense_and_move_btn = QPushButton(self, text="Dispense and move")
+        self.createLayout([self.dispense_and_move_btn])
         # self.draw_nozzle_layout = QHBoxLayout()
         # self.draw_nozzle_layout.addWidget(self.draw_nozzle_le)
         # self.draw_nozzle_layout.addWidget(self.draw_nozzle_combo_box)

@@ -14,24 +14,24 @@ class EmulatedCavroController():
     def home(self, *args):
         print("EmulatedCavroController::Homing")
 
-    def move_abs(self, i=0, val=0, unit=None, speed_in_counts=None, *args):
+    def move_abs(self, i=0, val=0, unit=None, speed_in_counts=None, *args, **kwargs):
         if unit is None:
             raise ValueError("move_abs() requires a unit.")
         val_counts = self.get_in_counts(i, val, unit)
-        self.move_abs_counts(i, val_counts, speed_in_counts)
+        self.move_abs_counts(i, val_counts, speed_in_counts, **kwargs)
 
-    def move_rel(self, i=0, val=0, unit=None, speed_in_counts=None, *args):
+    def move_rel(self, i=0, val=0, unit=None, speed_in_counts=None, *args, **kwargs):
         if unit is None:
             raise ValueError("move_rel() requires a unit.")
         val_counts = self.get_in_counts(i, val, unit)
-        self.move_rel_counts(i, val_counts, speed_in_counts)
+        self.move_rel_counts(i, val_counts, speed_in_counts, **kwargs)
 
-    def move_abs_counts(self, id, counts, speed_in_counts=None, *args):
+    def move_abs_counts(self, id, counts, speed_in_counts=None, *args, **kwargs):
         if speed_in_counts is None:
             speed_in_counts = self.speeds[id]
         print(f"EmulatedCavroController::Moving to {counts} at speed {speed_in_counts}")
 
-    def move_rel_counts(self, id, counts, speed_in_counts=None, *args):
+    def move_rel_counts(self, id, counts, speed_in_counts=None, *args, **kwargs):
         if speed_in_counts is None:
             speed_in_counts = self.speeds[id]
         print(f"EmulatedCavroController::Moving {counts} at speed {speed_in_counts}")
