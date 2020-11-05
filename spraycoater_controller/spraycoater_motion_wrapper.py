@@ -95,7 +95,7 @@ class SpraycoaterMotionWrapper():
         safe_height = spraycoater_maps["safe_height_mm"]
         min_step = spraycoater_maps["min_step_mm"]
         for a in v_axes:
-            print(a, prev_pos[a], safe_height[a], -min_step[a])
+            # print(a, prev_pos[a], safe_height[a], -min_step[a])
             #if any of the vertical axes are LOWER than safe_height by more than a step, bring them up to safe_height.
             if prev_pos[a] - safe_height[a] < -min_step[a]:
                 self.move_abs(axes=[a], locs=[safe_height[a]], units=["mm"])
@@ -242,6 +242,7 @@ class SpraycoaterMotionWrapper():
         axes = list(axes)
         locs = list(locs)
 
+        print()
         # move only the horizontal components
         for a, d, u in zip(axes, locs, units):
             if a not in v_axes: # should always be true if v_axes is empty.
@@ -310,7 +311,7 @@ class SpraycoaterMotionWrapper():
         Return positions of given axes. With no argument, returns positions in device native units.
         """
         positions = self.motors.get_positions(units=units)
-        print("get_positions:", positions)
+        # print("get_positions:", positions)
         coord_positions = [motor_position_to_coord(a, positions[self.get_axis_ind(a)]) for a in axes]
         # coord_positions = [motor_position_to_coord(a, p) for a, p in zip(axes, positions)]
         # return [positions[self.get_axis_ind(a)] for a in axes]

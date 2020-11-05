@@ -106,8 +106,9 @@ def multi_line_dispense(sc_widget, c, q):
     num_lines = int(w.num_lines_le.text())
     rate = float(w.spray_rate_le.text())
     rate_unit = w.spray_rate_combo_box.currentText()
-    t = float(sc_widget.dispense_and_move_t_le.text())
+    t = float(w.spray_time_le.text())
 
     args_list = [inc_path, spray_path, t, z_height, z_unit, z2_height, \
                  z2_unit, num_lines, rate, rate_unit]
+    # print("setting queue")
     set_queue(q, key, c.multi_line_dispense, args_list)

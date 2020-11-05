@@ -35,7 +35,7 @@ class Point():
     def __mul__(self, other):
         new_point = Point()
         for key in self.p:
-            print(self.p[key], other)
+            # print(self.p[key], other)
             new_point.p[key] = self.p[key] * other
         new_point.units = self.units
         return new_point
@@ -96,5 +96,6 @@ if __name__ == "__main__":
     print(a - b)
     print(2*a)
     print(a*2)
-    print(a.point_in_meters())
-    print(-a)
+    print(a*0 + b)
+    # print(a.point_in_meters())
+    # print(-a)

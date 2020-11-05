@@ -247,18 +247,27 @@ class SpraycoaterController():
         pump = self._controllers["cavro"]
 
         # Save the initial location so we can find offsets.
-        init_loc = m.get_positions(units="cm")
-        p = {}
-        for ax, id in spraycoater_maps["axis_order"].items():
-            p[ax] = init_loc[id]
-        init_point = Point(p, units="cm")
+        init_loc = self.nozzle.get_positions(units="cm")
+        # p = {}
+        # for ax, id in spraycoater_maps["axis_order"].items():
+        #     p[ax] = init_loc[id]
+        init_point = Point(init_loc, units="cm")
+        # print("@", z_height, z2_height)
+        # print("@", z_unit, z2_unit)
+        # print(inc_path)
+        # print(init_point)
 
         for i in range(num_lines):
-            path_start = i*inc_path + init_point
+            path_start = i*inc_path
+            path_start += init_point
+            print("First move, go to ", path_start)
+
             self.nozzle.move_to(point=path_start) # move to start of line
-            self.nozzle.move_abs(axes=["z","z2"], # move to correct z_heights
-                          locs=[z_height,z2_height],
-                          units=[z_unit,z2_unit], wait_until_idle=True)
+            # self.nozzle.move_abs(axes=["z","z2"], # move to correct z_heights
+            #               locs=[z_height,z2_height],
+            #               units=[z_unit,z2_unit])
+            # print(_time)
+            # print("Dispense")
             self.dispense_and_move(spray_path, _time, dispense_rate, dispense_unit)
 
 
