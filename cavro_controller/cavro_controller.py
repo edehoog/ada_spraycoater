@@ -174,6 +174,10 @@ class CavroController():
         if return_pos is not None:
             self.move_valve(i, return_pos)
 
+    def wait_for_ready(self):
+        for c in self.cavro_list:
+            c.wait_for_ready()
+
     def rinse(self, i, volume, volume_unit, return_after=False):
         """
         Draw from reservoir and eject out of nozzle.

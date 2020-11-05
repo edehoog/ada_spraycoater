@@ -18,9 +18,9 @@ spraycoater_maps = {
                         "max_limits_mm" : {
                                 "z1" : 101,
                                 "z2" : 101,
-                                "x" : 555,
+                                "x" : 514,
                                 "z" : 75,
-                                "y" : 320
+                                "y" : 260
                         },
                         "coord_direction" : {
                             "z1": -1,
