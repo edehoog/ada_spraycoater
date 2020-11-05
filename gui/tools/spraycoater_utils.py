@@ -1,5 +1,6 @@
 from .common_utils import set_queue
 from spraycoater_controller.point import Point
+from tools.dicts_lists import length_conversion_map
 # def set_queue(q, key, func, arg):
 #     """
 #     Add a command to be run in the queue, keyed by device.
@@ -61,3 +62,52 @@ def dispense_on_all(sc_widget, c, q):
                 "z1": 0,
                 "z2": 0}, units="cm")
     set_queue(q, key, c.dispense_on_all, [path, t, r])
+
+def open_multi_line_setup(sc_widget, c, q):
+    ml_widget = sc_widget.multi_line_widget
+    ml_widget.show()
+
+def length_unit_convert(in_val, in_unit, out_unit):
+    return in_val*length_conversion_map[in_unit]/length_conversion_map[out_unit]
+
+def multi_line_dispense(sc_widget, c, q):
+    w = sc_widget.multi_line_widget
+    # Parse increment path
+    inc_x = float(w.x_inc_le.text())
+    x_unit = w.x_inc_combo_box.currentText()
+    inc_x_cm = length_unit_convert(inc_x, x_unit, "cm")
+    # print(f"inc_x in cm: {inc_x*length_conversion_map[x_unit]/length_conversion_map['cm']}.")
+    inc_y = float(w.y_inc_le.text())
+    y_unit = w.y_inc_combo_box.currentText()
+    inc_y_cm = length_unit_convert(inc_y, y_unit, "cm")
+    inc_path = Point({
+                "x": inc_x_cm,
+                "y": inc_y_cm,
+                "z": 0,
+                "z1": 0,
+                "z2": 0}, units="cm")
+    # Parse spray path
+    spray_x = float(w.spray_length_x_le.text())
+    x_unit = w.spray_length_x_combo_box.currentText()
+    spray_x_cm = length_unit_convert(spray_x, x_unit, "cm")
+    spray_y = float(w.spray_length_y_le.text())
+    y_unit = w.spray_length_y_combo_box.currentText()
+    spray_y_cm = length_unit_convert(spray_y, y_unit, "cm")
+    spray_path = Point({
+                "x": spray_x_cm,
+                "y": spray_y_cm,
+                "z": 0,
+                "z1": 0,
+                "z2": 0}, units="cm")
+    z_height = float(w.z_height_le.text())
+    z_unit = w.z_height_combo_box.currentText()
+    z2_height = float(w.z2_height_le.text())
+    z2_unit = w.z2_height_combo_box.currentText()
+    num_lines = int(w.num_lines_le.text())
+    rate = float(w.spray_rate_le.text())
+    rate_unit = w.spray_rate_combo_box.currentText()
+    t = float(sc_widget.dispense_and_move_t_le.text())
+
+    args_list = [inc_path, spray_path, t, z_height, z_unit, z2_height, \
+                 z2_unit, num_lines, rate, rate_unit]
+    set_queue(q, key, c.multi_line_dispense, args_list)

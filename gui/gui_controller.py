@@ -331,6 +331,7 @@ class GUIController(CentralController):
             cavro.load_water_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.load_water(cavro, c, q))
             cavro.valve_set_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.move_valve(cavro, c, q))
 
+        #### Spraycoater widget
         q = self.command_queue_dict
         c = self.controllers["spraycoater"]
         sc_widget = w["spraycoater"]
@@ -343,3 +344,7 @@ class GUIController(CentralController):
             btn.clicked.connect(lambda dummy, id=btn.id, sc=sc_widget, c=c, q=q: spraycoater_utils.move_to_tray(id, sc, c, q))
         w["spraycoater"].dispense_and_move_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_and_move(sc, c, q))
         w["spraycoater"].dispense_on_all_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_on_all(sc, c, q))
+
+        #### Spraycoater multiline sub-widget
+        w["spraycoater"].multi_line_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.open_multi_line_setup(sc, c, q))
+        w["spraycoater"].multi_line_widget.accept_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.multi_line_dispense(sc, c, q))

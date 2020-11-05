@@ -3,6 +3,7 @@ from .line_edits import DoubleLineEdit
 # from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 from tools.dicts_lists import cavro_units, zaber_length_units
+from .multiline_setup_widget import MultiLineSetupWidget
 
 class SpraycoaterWidget(QWidget):
     """
@@ -76,6 +77,13 @@ class SpraycoaterWidget(QWidget):
 
         self.dispense_on_all_btn = QPushButton(self, text="Dispense on all slides")
         self.createLayout([self.dispense_on_all_btn])
+
+        self.multi_line_btn = QPushButton(self, text="Mutli-line setup")
+        # self.multi_line_widget = MultiLineSetupWidget(self)
+        self.multi_line_widget = MultiLineSetupWidget(self)
+        # self.multi_line_widget.hide()
+        # self.multi_line_widget.show()
+        self.createLayout([self.multi_line_btn])
 
         for l in self.layouts:
             self.layout.addLayout(l)

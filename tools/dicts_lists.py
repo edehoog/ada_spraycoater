@@ -78,6 +78,13 @@ zaber_length_units = {"nm" : Units.LENGTH_NANOMETRES,
                      "in (sacrilegious)" : Units.LENGTH_INCHES,
                      "native" : Units.NATIVE
                      }
+length_conversion_map = {"nm" : 1E-9, #conversion map centered around m
+                     "um" : 1E-6,
+                     "mm" : 1E-3,
+                     "cm" : 1E-2,
+                     "m" : 1,
+                     "in (sacrilegious)" : 2.54E-2,
+                     }
 zaber_ang_velocity_units = { "deg" : Units.ANGULAR_VELOCITY_DEGREES_PER_SECOND,
                              "rad" : Units.ANGULAR_VELOCITY_RADIANS_PER_SECOND
                            }

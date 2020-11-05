@@ -49,12 +49,12 @@ class SpraycoaterController():
 
     def backdraw_deco(func):
         def wrapper(self, *args, **kwargs):
-            # print("backdraw enter")
             if self.is_backdrawn:
+                print("Unbackdrawing")
                 self.unbackdraw()
             func(self, *args, **kwargs)
+            print("Backdrawing")
             self.backdraw()
-            # print("backdraw exit")
         return wrapper
 
     def return_after_deco(func):
@@ -230,12 +230,38 @@ class SpraycoaterController():
             # now at top centre of slide, begin dispense.
             self.dispense_and_move(path, _time, dispense_rate, unit)
 
+    def multi_line_dispense(self, inc_path, spray_path, _time=0,
+                            z_height=0, z_unit="cm",
+                            z2_height=0, z2_unit="cm", num_lines=0,
+                            dispense_rate=None, dispense_unit="mL"):
+        """
+        Assume that the slide is at already at the initial starting location.
+        """
+        m = self._controllers["motors"]
+        pump = self._controllers["cavro"]
+
+        # Save the initial location so we can find offsets.
+        init_loc = m.get_positions(units="cm")
+        p = {}
+        for ax, id in spraycoater_maps["axis_order"].items():
+            p[ax] = init_loc[id]
+        init_point = Point(p, units="cm")
+
+        for i in range(num_lines):
+            path_start = i*inc_path + init_point
+            self.nozzle.move_to(point=path_start) # move to start of line
+            self.nozzle.move_abs(axes=["z","z2"], # move to correct z_heights
+                          locs=[z_height,z2_height],
+                          units=[z_unit,z2_unit], wait_until_idle=True)
+            self.dispense_and_move(spray_path, _time, dispense_rate, dispense_unit)
 
 
-        # Evenly distribute lines across slide.
-        # inc_x = slide_width / (num_lines+1)
-        # for i in range(1, num_lines+1):
-
+        # print(init_point)
+    # def move_abs(self,
+    #             axes=["x", "y", "z", "z1", "z2"],
+    #             locs=[0] * 5,
+    #             units=["mm"] * 5,
+    #             wait_until_idle=False):
 
 
     #
