@@ -248,11 +248,12 @@ class SpraycoaterController():
         # Save the initial location so we can find offsets.
         init_loc = self.nozzle.get_positions(units="cm")
         init_point = Point(init_loc, units="cm")
+        print(inc_path)
         for i in range(num_lines):
             path_start = i*inc_path
             path_start += init_point
             print(f"Starting on line {i} at {path_start}")
-            self.nozzle.move_to(point=path_start, safe=False) # move to start of line
+            self.nozzle.move_to(point=path_start, safe=False, wait_until_idle=True) # move to start of line
             self.nozzle.move_abs(axes=["z","z2"], # move to correct z_heights
                           locs=[z_height,z2_height],
                           units=[z_unit,z2_unit],
