@@ -208,13 +208,19 @@ class SpraycoaterController():
         pump = self._controllers["cavro"]
         axis_order = spraycoater_maps["axis_order"]
         axes = ["x", "y"]
+        prev_speed_units = m.get_units()
+        prev_speeds = m.get_speeds()
         for ax in axes:
-            m.set_speed(id=axis_order[ax], speed=path[ax]/_time, unit=path.units)
+            m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         self.start_spray(dispense_rate, unit=unit)
         # wait until motion stops
         self.nozzle.wait_until_idle()
         self.stop_spray()
+        for ax in axes:
+            ax_id = axis_order[ax]
+            m.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
+
 
     def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
         slide_locs = spraycoater_maps["slide_corners"]
