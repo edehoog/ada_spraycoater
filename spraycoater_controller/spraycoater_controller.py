@@ -29,10 +29,14 @@ class SpraycoaterController():
         try:
             pump.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
             speed_in_counts = pump.get_in_counts(i=0, value=backdraw_speed["value"], prev_type=backdraw_speed["unit"])
-            # print(speed_in_counts)
+            print(speed_in_counts)
+            print(backdraw_speed)
+            print(backdraw_amount)
             pump.move_rel(i=0, val=backdraw_amount["value"], unit=backdraw_amount["unit"], speed_in_counts=speed_in_counts)
+            print("Waiting")
             pump.wait_for_ready()
             self.is_backdrawn = True
+            print("Finsihed")
         except Exception as e:
             print(e)
 
@@ -212,8 +216,8 @@ class SpraycoaterController():
         prev_speeds = m.get_speeds()
         for ax in axes:
             m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
-        self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         self.start_spray(dispense_rate, unit=unit)
+        self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         # wait until motion stops
         self.nozzle.wait_until_idle()
         self.stop_spray()
@@ -262,14 +266,16 @@ class SpraycoaterController():
             path_start += init_point
             print("First move, go to ", path_start)
 
-            self.nozzle.move_to(point=path_start) # move to start of line
-            # self.nozzle.move_abs(axes=["z","z2"], # move to correct z_heights
-            #               locs=[z_height,z2_height],
-            #               units=[z_unit,z2_unit])
+            self.nozzle.move_to(point=path_start, safe=False) # move to start of line
+            self.nozzle.move_abs(axes=["z","z2"], # move to correct z_heights
+                          locs=[z_height,z2_height],
+                          units=[z_unit,z2_unit],
+                          wait_until_idle=True)
             # print(_time)
             # print("Dispense")
             self.dispense_and_move(spray_path, _time, dispense_rate, dispense_unit)
 
+        self.nozzle.move_to(point=init_point)
 
         # print(init_point)
     # def move_abs(self,
