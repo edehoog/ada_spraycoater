@@ -6,6 +6,7 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
 from tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
+from spraycoater.dicts_lists import spraycoater_maps
 
 # TODO keyboard control of motor movement
 # TODO initial length scale unit to mm
@@ -261,17 +262,35 @@ class MotorController():
         curr_speeds = self.speeds.copy()
         curr_units = self.units_list.copy()
 
-        # Home each axis at homing speed
-        for i, axis in enumerate(self.axes_list):
-            # Assign homing speeds and units
-            if axis.axis_type == AxisType.LINEAR:
-                home_speed = 50
-                unit = "mm"
-            elif axis.axis_type == AxisType.ROTARY:
-                home_speed = 5
-                unit = "deg"
-            self.set_speed(i, home_speed, unit)
-            axis.home(wait_until_idle=False)
+
+        homing_order = [[],[]]
+        v_axes = spraycoater_maps["v_axes"]
+        for a in spraycoater_maps["axis_order"].keys() # For all motors
+            if a in v_axes:
+                homing_order[0].append(a)
+            else:
+                homing_order[1].append(a)
+        for homing_list in homing_order:
+            for a in homing_list:
+                axis = self.axes_list[spraycoater_maps["axis_order"][a]]
+                # self.home_axis(spraycoater_maps["axis_order"][a])
+                self.set_speed(i, home_speed, unit)
+                axis.home(wait_until_idle=False)
+            while self.is_busy_any():
+                # wait until this set of homes is done.
+                pass
+
+        # # Home each axis at homing speed
+        # for i, axis in enumerate(self.axes_list):
+        #     # Assign homing speeds and units
+        #     if axis.axis_type == AxisType.LINEAR:
+        #         home_speed = 50
+        #         unit = "mm"
+        #     elif axis.axis_type == AxisType.ROTARY:
+        #         home_speed = 5
+        #         unit = "deg"
+        #     self.set_speed(i, home_speed, unit)
+        #     axis.home(wait_until_idle=False)
 
         # Move to 0 position
         for axis in self.axes_list:
