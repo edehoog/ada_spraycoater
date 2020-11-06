@@ -4,6 +4,7 @@ from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 from tools.dicts_lists import zaber_length_units, zaber_ang_position_units
 from zaber_motion.ascii import AxisType
+from spraycoater_controller.dicts_lists import spraycoater_maps
 
 class MotorWidget(QWidget):
     """
@@ -163,6 +164,10 @@ class MotorControlWidget(QWidget):
         self.id = id
         self.id_label = QLabel(self, text="Axis {}".format(self.id))
 
+        inv_map = {v: k for k, v in spraycoater_maps["axis_order"].items()}
+        coordinate_label = QLabel(self, text="Coordinate: ")
+        self.coordinate_display = QLabel(self, text=f"{inv_map[self.id]}".upper())
+
         type_label = QLabel(self, text="Axis type: ")
         self.type_display = QLabel(self, text="")
 
@@ -217,6 +222,11 @@ class MotorControlWidget(QWidget):
 
         v_layout = QVBoxLayout(self)
         v_layout.addWidget(self.id_label)
+
+        coordinate_layout = QHBoxLayout()
+        coordinate_layout.addWidget(coordinate_label)
+        coordinate_layout.addWidget(self.coordinate_display)
+        v_layout.addLayout(coordinate_layout)
 
         type_layout = QHBoxLayout()
         type_layout.addWidget(type_label)
