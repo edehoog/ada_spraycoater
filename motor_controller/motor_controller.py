@@ -52,25 +52,12 @@ class MotorController():
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
 
         print("{} motor axes:{}".format(len(self.axes_list), self.axes_list))
-        # self.home_all_axes()
-        # for axis in self.axes_list:
-        #     # min = axis.settings.get("limit.min")
-        #     # speed_in_native = axis.settings.convert_to_native_units("maxspeed",
-        #     #                                                         speed, zaber_velocity_units[unit])
-        #     max = axis.settings.get("limit.max")
-        #     print(axis.settings.convert_from_native_units("limit.max", max, zaber_length_units["mm"]))
-        # # print(self.get_serial_numbers())
 
     def close(self):
         """
         Close the connection
         """
         self.connection.close()
-    # def __del__(self) -> None:
-    #     """ Destructor to ensure that the connection is correctly ended. """
-    #     self.connection.close()
-    #     time.sleep(0.5)
-    #     print("Motor controller connection closed.")
 
     def get_positions(self, units=None):
         """
@@ -283,18 +270,6 @@ class MotorController():
             while self.is_busy_any():
                 # wait until this set of homes is done.
                 pass
-
-        # # Home each axis at homing speed
-        # for i, axis in enumerate(self.axes_list):
-        #     # Assign homing speeds and units
-        #     if axis.axis_type == AxisType.LINEAR:
-        #         home_speed = 50
-        #         unit = "mm"
-        #     elif axis.axis_type == AxisType.ROTARY:
-        #         home_speed = 5
-        #         unit = "deg"
-        #     self.set_speed(i, home_speed, unit)
-        #     axis.home(wait_until_idle=False)
 
         # Move to 0 position
         for axis in self.axes_list:
