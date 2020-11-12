@@ -132,12 +132,13 @@ class CavroController():
             val_counts = value/100*c.syringe_volume_ml
             return val_counts
 
-    def load_water(self, i, volume=0, unit="counts", return_after=False):
+    def load_water(self, i, volume=0, unit="counts", speed=0.3, return_after=False):
         """
         Move valve to water reservoir position, load a specified amount of water.
         Optionally return to start position
         """
         c = self.cavro_list[i]
+        self.set_speed(0, speed_in_ml=speed)
         volume_in_counts = self.get_in_counts(i, volume, unit)
         # save the port to return to, if requested
         if return_after:

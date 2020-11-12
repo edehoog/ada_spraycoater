@@ -84,7 +84,7 @@ class SpraycoaterController():
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         # extend nozzle.
-        if stay_retracted = False
+        if stay_retracted == False:
             ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
             time.sleep(0.1)
         # fill syringe with requested volume
@@ -142,13 +142,35 @@ class SpraycoaterController():
         except Exception as e:
             print(e)
 
-    def stop_spray(self):
+    def start_pump(self, speed=None, unit="mL"):
+        """
+        Begin spraying with given pump speed.
+        """
+        pump = self._controllers["cavro"]
+        ard = self._controllers["arduino"]
+        if speed is None:
+            mist_speed_counts = pump.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
+        else:
+            mist_speed_counts = pump.get_in_counts(i=0, value=speed, prev_type=unit)
+
+        pump.move_valve(i=0,
+                        valve_pos=cavro_ports["nozzle"])
+        time.sleep(0.1)
+
+        # Start pump
+        try:
+            pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
+        except Exception as e:
+            print(e)
+
+    def stop_spray(self, stop_gen=True):
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         # Stop the pump
         pump.stop(0)
         # Stop the generator
-        ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
+        if stop_gen:
+            ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
 
     def init_nozzle(self):
         """
@@ -202,7 +224,7 @@ class SpraycoaterController():
         self.mist(volume, volume_unit, return_after=False)
 
     @backdraw_deco
-    def dispense_and_move(self, path, _time, dispense_rate=None, unit="mL"):
+    def dispense_and_move(self, path, _time, dispense_rate=None, unit="mL", gen=False):
         """
         Relative move during dispense, given a path, time to complete movement, and dispense rate.
         """
@@ -215,11 +237,14 @@ class SpraycoaterController():
         prev_speeds = m.get_speeds()
         for ax in axes:
             m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
-        self.start_spray(dispense_rate, unit=unit)
+        if not gen:
+            self.start_spray(dispense_rate, unit=unit)
+        else:
+            self.start_pump(dispense_rate, unit=unit)
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         # wait until motion stops
         self.nozzle.wait_until_idle()
-        self.stop_spray()
+        self.stop_spray(not gen)
         for ax in axes:
             ax_id = axis_order[ax]
             m.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
@@ -276,72 +301,105 @@ class SpraycoaterController():
         #   _time = the amount of time sprayed per pass in seconds
         #   flowrate = the flow rate of spray in mL/s
 
-
-        m = self._controllers["motors"]
-        c = self._controllers["cavro"]
-        init_loc = self.nozzle.get_positions(units="mm")
+        ard = self._controllers["arduino"]
 
         increment = Point({  # incremental distance between each spray pass
             "x": dx}, units="mm")
 
-        j = 1
+        # Activate ultrasonic generator
+        ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
+        ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10) # add feature: power value
+
+        j = -1
         for i in range(num_passes):
             spray_path = Point({  # path of spray movement
                 "y": j*len}, units="mm")
-            self.dispense_and_move(spray_path, _time, flowrate, "mL")
-            self.nozzle.move_by(increment)
+            self.dispense_and_move(spray_path, _time, flowrate, "mL", gen=True)
+            self.nozzle.move_by(increment, safe=False)
             j = j*-1
+
+        ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
 
     def spray_script(self):
         # this script draws 100uL from 3 different 96 well plate locations and sprays it on 3 glass slides, rinsing between draws
-        # define variables
+        # define pattern parameters
+        len = 30            # the length of the pattern in mm
+        dx = 3              # the incremental distance between each spray pass in mm
+        num_passes = 4      # the number of spray passes
+
+        # define spray parameters
+        t = 5               # the amount of time sprayed per pass in seconds
+        flowrate = 0.0015   # the flow rate of spray in mL/s
+        h = 15              # height above sample in mm
+        power = 1           # power of ultrasonic generator in W
+        air_pressure = 6    # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
+
+        # set up script
         cavro = self._controllers["cavro"]
+        ard = self._controllers["arduino"]
         slide_locs = spraycoater_maps["slide_corners"]
-        rinse_loc = spraycoater_maps["sample_trays"][4]
+        rinse_loc = spraycoater_maps["sample_trays"][5]
+        sponge_loc = Point({
+            "x": 40,  # column 6
+            "y": -240,
+            "z": -75,
+            "z1": 0,
+            "z2": -71}, units="mm")
         offset = Point({  # Offset to get to top centre of slide
             "x": 3.75,}, units="cm")
-        well1 = Point({
-            "x": 229.5 + 5*9,  # column 6
-            "y": 31.5,
-            "z": 75,
+        well1 = Point({  # H12
+            "x": 98,  # column 6
+            "y": -164,
+            "z": -75,
             "z1": 0,
-            "z2": 100}, units="mm")
+            "z2": -100}, units="mm")
         dx_well = Point({  # space between wells
             "x": 9}, units="mm")
-        path = Point({  # path of spray movement. down 3cm
-            "x": 0,
-            "y": -30}, units="mm")
+        dy_well = Point({  # space between wells
+            "y": 9}, units="mm")
+        up = Point({  # upwards motion
+            "z": 20}, units="mm")
 
         # begin movement by rinsing
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # home pumps
+        cavro.home(0)
         # load 1.5mL water from h2o vial
         cavro.load_water(0, 1.5, "mL", return_after=True)
         # dispense 0.5ml
-        self.mist(0.5, "mL")
+        self.mist(0.5, "mL", speed=0.3)
+        # wipe off tip on sponge
+        self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
         # create 30uL air gap with backing solvent
-        self.draw_nozzle(0.03, "mL", stay_retracted=True) # how do I draw without lowering nozzle?
+        self.nozzle.move_to(point=sponge_loc+up, safe=False, wait_until_idle=False)
+        self.draw_nozzle(0.02, "mL", stay_retracted=True) # how do I draw without lowering nozzle?
 
         # move to 96 well plate positions
         i = 0
         for slide_loc in slide_locs:
             # move to 96 well plate positions
-            well_loc = well1+i*dx_well
+            well_loc = well1+3*dx_well+1*dy_well+i*dx_well
             self.nozzle.move_to(point=well_loc, safe=True, wait_until_idle=True)
             self.draw_nozzle(0.1, "mL")
             # move to slide location
-            spray_loc = slide_loc + i*offset
+            spray_loc = slide_loc
+            spray_loc.p["z2"] = (100-h)*-1/10
             self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
             # now at top centre of slide, begin dispense.
-            self.linear_pattern_spray( 30, 4, 5, 5, 0.002)
+            ard.set_low(id=arduino_digital_device_to_id["air_solenoid"])
+            self.linear_pattern_spray(len, dx, num_passes, t, flowrate)
+            ard.set_high(id=arduino_digital_device_to_id["air_solenoid"])
             # finished dispensing. Go to rinse location
             self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
             # draw from h2o vial so there is now ~1.5mL in
             cavro.load_water(0, 0.5, "mL", return_after=True)
             # rinse 0.5 mL
-            self.mist(0.5, "mL", return_after=False, wait=True)
+            self.mist(0.5, "mL", speed=0.3, return_after=False, wait=True)
+            # wipe off tip on sponge
+            self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
             # create 30uL air gap with backing solvent
-            self.draw_nozzle(0.03, "mL", stay_retracted=True)  # how do I draw without lowering nozzle?
-
+            self.nozzle.move_to(point=sponge_loc+up, safe=False, wait_until_idle=False)
+            self.draw_nozzle(0.02, "mL", stay_retracted=True)  # how do I draw without lowering nozzle?
             i = i+1
 
 

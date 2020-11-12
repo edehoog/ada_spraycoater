@@ -6,7 +6,7 @@ def main():
     # sc.nozzle.test()
     # sc.hot_plate.test()
     # sc.test_array()
-    sc.test_tecan()
+    sc.spray_script()
     # sc.test_positions()
 
 if __name__ == "__main__":
