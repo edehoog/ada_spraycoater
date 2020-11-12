@@ -345,6 +345,9 @@ class GUIController(CentralController):
         w["spraycoater"].dispense_and_move_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_and_move(sc, c, q))
         w["spraycoater"].dispense_on_all_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_on_all(sc, c, q))
 
+
         #### Spraycoater multiline sub-widget
         w["spraycoater"].multi_line_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.open_multi_line_setup(sc, c, q))
         w["spraycoater"].multi_line_widget.accept_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.multi_line_dispense(sc, c, q))
+
+        w["spraycoater"].run_script_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.run_script(sc, c, q))

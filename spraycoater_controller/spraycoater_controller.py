@@ -97,7 +97,8 @@ class SpraycoaterController():
 
     @return_after_deco
     @backdraw_deco
-    def mist(self, volume, volume_unit, return_after=False, wait=True):
+    def mist(self, volume, volume_unit, speed=0.1, return_after=False, wait=True):
+        #speed in mL/s
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         # move pump to nozzle port.
@@ -107,6 +108,8 @@ class SpraycoaterController():
         #Activate trigger
         ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
         ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10)
+
+        pump.set_speed(0,speed_in_ml=speed)
         # Attempt to expel requested volume
         try:
             pump.move_rel(i=0, val=-volume, unit=volume_unit, wait=wait)
@@ -235,6 +238,7 @@ class SpraycoaterController():
             # now at top centre of slide, begin dispense.
             self.dispense_and_move(path, _time, dispense_rate, unit)
 
+
     def multi_line_dispense(self, inc_path, spray_path, _time=0,
                             z_height=0, z_unit="cm",
                             z2_height=0, z2_unit="cm", num_lines=0,
@@ -261,6 +265,59 @@ class SpraycoaterController():
             self.dispense_and_move(spray_path, _time, dispense_rate, dispense_unit)
 
         self.nozzle.move_to(point=init_point)
+
+    def spray_script(self):
+        # this script draws 100uL from 3 different 96 well plate locations and sprays it on 3 glass slides, rinsing between draws
+        # define variables
+        cavro = self._controllers["cavro"]
+        slide_locs = spraycoater_maps["slide_corners"]
+        rinse_loc = spraycoater_maps["sample_trays"][4]
+        offset = Point({  # Offset to get to top centre of slide
+            "x": 3.75,}, units="cm")
+        well1 = Point({
+            "x": 229.5 + 5*9,  # column 6
+            "y": 31.5,
+            "z": 75,
+            "z1": 0,
+            "z2": 100}, units="mm")
+        dx_well = Point({  # space between wells
+            "x": 9}, units="mm")
+        path = Point({  # path of spray movement. down 3cm
+            "x": 0,
+            "y": -30}, units="mm")
+
+        # begin movement by rinsing
+        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # load 1.5mL water from h2o vial
+        cavro.load_water(0, 1.5, "mL", return_after=True)
+        # dispense 0.5ml
+        self.mist(0.5, "mL")
+        # create 30uL air gap with backing solvent
+        self.draw_nozzle(0.03, "mL") # how do I draw without lowering nozzle?
+
+        # move to 96 well plate positions
+        i = 0
+        for slide_loc in slide_locs:
+            # move to 96 well plate positions
+            well_loc = well1+i*dx_well
+            self.nozzle.move_to(point=well_loc, safe=True, wait_until_idle=True)
+            self.draw_nozzle(0.1, "mL")
+            # move to slide location
+            spray_loc = slide_loc + i*offset
+            self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
+            # now at top centre of slide, begin dispense.
+            self.dispense_and_move(path, 3, 0.1, "mL")
+            # finished dispensing. Go to rinse location
+            self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+            # draw from h2o vial so there is now ~1.5mL in
+            cavro.load_water(0, 0.5, "mL", return_after=True)
+            # rinse 0.5 mL
+            self.mist(0.5, "mL", return_after=False, wait=True)
+            # create 30uL air gap with backing solvent
+            self.draw_nozzle(0.03, "mL")  # how do I draw without lowering nozzle?
+
+            i = i+1
+
 
         # print(init_point)
     # def move_abs(self,

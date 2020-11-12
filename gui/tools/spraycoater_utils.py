@@ -112,3 +112,6 @@ def multi_line_dispense(sc_widget, c, q):
                  z2_unit, num_lines, rate, rate_unit]
     # print("setting queue")
     set_queue(q, key, c.multi_line_dispense, args_list)
+
+def run_script(sc_widget, c, q):
+    set_queue(q, key, c.run_script, [])
