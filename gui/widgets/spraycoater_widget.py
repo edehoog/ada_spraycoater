@@ -86,8 +86,8 @@ class SpraycoaterWidget(QWidget):
         self.createLayout([self.multi_line_btn])
 
         # Button for running the spray script
-        self.run_script_btn = QPushButton(self, text="Run script")
-        self.createLayout([self.run_script_btn])
+        self.spray_script_btn = QPushButton(self, text="Run spray script")
+        self.createLayout([self.spray_script_btn])
 
         for l in self.layouts:
             self.layout.addLayout(l)
