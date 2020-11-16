@@ -78,14 +78,15 @@ class SpraycoaterController():
         self.nozzle.move_by(p, safe=True)
         self.nozzle.extend()
 
-    def draw_nozzle(self, volume, volume_unit, return_after=False):
+    def draw_nozzle(self, volume, volume_unit, return_after=False, stay_retracted=False):
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         # extend nozzle.
-        ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
-        time.sleep(0.1)
+        if stay_retracted = False
+            ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
+            time.sleep(0.1)
         # fill syringe with requested volume
         try:
             speed_in_counts = pump.get_in_counts(i=0, value=draw_speed["value"], prev_type=draw_speed["unit"])
@@ -266,6 +267,31 @@ class SpraycoaterController():
 
         self.nozzle.move_to(point=init_point)
 
+    def linear_pattern_spray(self, len, dx, num_passes, _time, flowrate):
+        # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
+        # To calculate the amount of fluid sprayed, multiply flowrate*_time*num_passes
+        #   len = the length of the pattern in mm
+        #   dx = the incremental distance between each spray pass in mm
+        #   num_passes = the number of spray passes
+        #   _time = the amount of time sprayed per pass in seconds
+        #   flowrate = the flow rate of spray in mL/s
+
+
+        m = self._controllers["motors"]
+        c = self._controllers["cavro"]
+        init_loc = self.nozzle.get_positions(units="mm")
+
+        increment = Point({  # incremental distance between each spray pass
+            "x": dx}, units="mm")
+
+        j = 1
+        for i in range(num_passes):
+            spray_path = Point({  # path of spray movement
+                "y": j*len}, units="mm")
+            self.dispense_and_move(spray_path, _time, flowrate, "mL")
+            self.nozzle.move_by(increment)
+            j = j*-1
+
     def spray_script(self):
         # this script draws 100uL from 3 different 96 well plate locations and sprays it on 3 glass slides, rinsing between draws
         # define variables
@@ -293,7 +319,7 @@ class SpraycoaterController():
         # dispense 0.5ml
         self.mist(0.5, "mL")
         # create 30uL air gap with backing solvent
-        self.draw_nozzle(0.03, "mL") # how do I draw without lowering nozzle?
+        self.draw_nozzle(0.03, "mL", stay_retracted=True) # how do I draw without lowering nozzle?
 
         # move to 96 well plate positions
         i = 0
@@ -306,7 +332,7 @@ class SpraycoaterController():
             spray_loc = slide_loc + i*offset
             self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
             # now at top centre of slide, begin dispense.
-            self.dispense_and_move(path, 3, 0.1, "mL")
+            self.linear_pattern_spray( 30, 4, 5, 5, 0.002)
             # finished dispensing. Go to rinse location
             self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
             # draw from h2o vial so there is now ~1.5mL in
@@ -314,7 +340,7 @@ class SpraycoaterController():
             # rinse 0.5 mL
             self.mist(0.5, "mL", return_after=False, wait=True)
             # create 30uL air gap with backing solvent
-            self.draw_nozzle(0.03, "mL")  # how do I draw without lowering nozzle?
+            self.draw_nozzle(0.03, "mL", stay_retracted=True)  # how do I draw without lowering nozzle?
 
             i = i+1
 
