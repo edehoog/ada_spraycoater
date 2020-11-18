@@ -39,10 +39,10 @@ class GUIView():
         num_motors = kwargs.get("num_motors", 0)
         motor_types = kwargs.get("motor_axis_types")
         self.create_motion_page(num_motors, motor_types)
-        self.widgets["motor"].set_axis_types(motor_types)
+        self.widgets["motors"].set_axis_types(motor_types)
 
         axis_names = kwargs.get("motor_axis_names")
-        self.widgets["motor"].set_axis_names(axis_names)
+        self.widgets["motors"].set_axis_names(axis_names)
 
         self.create_hot_plate_page()
 
@@ -115,8 +115,8 @@ class GUIView():
         motor_widget = MotorWidget(motor_page, motor_types, num_motors)
         # self.create_side_widgets()
         self.create_menu_bar()
-        self.widgets["motor"] = motor_widget
-        self.widgets["motors"] = motor_widget.motor_widgets
+        self.widgets["motors"] = motor_widget
+        # self.widgets["motors"] = motor_widget.motor_widgets
         motor_page.layout.addWidget(motor_widget)
 
     def create_hot_plate_page(self):

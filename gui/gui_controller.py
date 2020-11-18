@@ -168,10 +168,10 @@ class GUIController(CentralController):
         w = self.view.widgets["motors"]
         c = self.controllers["motors"]
         #Update the controller with the unit.
-        motor_pairs.append([self.view.widgets["motor"].display_motor_positions, c.get_positions])
-        motor_pairs.append([self.view.widgets["motor"].display_motor_busy, c.get_busy_list])
-        motor_pairs.append([self.view.widgets["motor"].display_motor_units, c.get_units])
-        motor_pairs.append([self.view.widgets["motor"].display_motor_speeds, c.get_speeds])
+        motor_pairs.append([self.view.widgets["motors"].display_motor_positions, c.get_positions])
+        motor_pairs.append([self.view.widgets["motors"].display_motor_busy, c.get_busy_list])
+        motor_pairs.append([self.view.widgets["motors"].display_motor_units, c.get_units])
+        motor_pairs.append([self.view.widgets["motors"].display_motor_speeds, c.get_speeds])
         self.background_update_map["motors"] = motor_pairs
 
         hot_plate_pairs = []
@@ -223,7 +223,7 @@ class GUIController(CentralController):
         #### Motor widgets
         c = self.controllers["motors"]
         q = self.command_queue_dict
-        for m in w["motors"]:
+        for m in w["motors"].motor_widgets:
             # Not entirely sure why, but giving the lambda a single positional argument
             # prevents scoping issues. Without "dummy", m would always be the last motor widget,
             # c would be the hot plate controller, etc. Adding the dummy variable
@@ -239,12 +239,12 @@ class GUIController(CentralController):
             m.stop_btn.clicked.connect(lambda dummy, m=m, c=c, q=q: motor_utils.stop(m, c, q))
             m.length_scale_set_btn.clicked.connect(lambda dummy, m=m, c=c, q=q: motor_utils.set_length_scale(m, c, q))
             m.speed_set_btn.clicked.connect(lambda dummy, m=m, c=c, q=q: motor_utils.set_speed(m, c, q))
-        w["motor"].set_all_btn.clicked.connect(lambda dummy, q=q: w["motor"].set_all())
-        w["motor"].move_abs_all_btn.clicked.connect(lambda dummy, q=q: \
+        w["motors"].set_all_btn.clicked.connect(lambda dummy, q=q: w["motors"].set_all())
+        w["motors"].move_abs_all_btn.clicked.connect(lambda dummy, q=q: \
                                               motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], q, wait_until_idle=False))
-        w["motor"].stop_all_btn.clicked.connect(lambda dummy, q=q: \
+        w["motors"].stop_all_btn.clicked.connect(lambda dummy, q=q: \
                                                 motor_utils.stop_all(self.view.widgets, self.controllers["motors"], q))
-        w["motor"].home_all_btn.clicked.connect(lambda dummy, q=q: \
+        w["motors"].home_all_btn.clicked.connect(lambda dummy, q=q: \
                                                 motor_utils.home_all_btn_response(self.controllers["motors"], q))
 
         #### Ismatec peristaltic pump widget
