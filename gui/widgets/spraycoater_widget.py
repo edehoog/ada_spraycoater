@@ -1,6 +1,5 @@
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
 from .line_edits import DoubleLineEdit
-# from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 from tools.dicts_lists import cavro_units, zaber_length_units
 from .multiline_setup_widget import MultiLineSetupWidget
@@ -37,7 +36,6 @@ class SpraycoaterWidget(QWidget):
         for i in range(3):
             btn = QPushButton(self, text=f"Move to slide {i}")
             btn.id = i
-            # self.slide_loc_btns.append(QPushButton(self, text=f"Move to slide {i}"))
             slide_loc_layout.addWidget(btn)
             self.slide_loc_btns.append(btn)
         self.layouts.append(slide_loc_layout)
@@ -47,7 +45,6 @@ class SpraycoaterWidget(QWidget):
         for i in range(1, 6):
             btn = QPushButton(self, text=f"Move to tray {i}")
             btn.id = i
-            # self.sample_loc_btns.append(QPushButton(self, text=f"Move to slide {i}"))
             sample_loc_layout.addWidget(btn)
             self.sample_loc_btns.append(btn)
         self.layouts.append(sample_loc_layout)
@@ -79,10 +76,7 @@ class SpraycoaterWidget(QWidget):
         self.createLayout([self.dispense_on_all_btn])
 
         self.multi_line_btn = QPushButton(self, text="Mutli-line setup")
-        # self.multi_line_widget = MultiLineSetupWidget(self)
         self.multi_line_widget = MultiLineSetupWidget(self)
-        # self.multi_line_widget.hide()
-        # self.multi_line_widget.show()
         self.createLayout([self.multi_line_btn])
 
         for l in self.layouts:
@@ -113,7 +107,6 @@ class SpraycoaterWidget(QWidget):
         dispense["rate"] = self.dispense_and_move_r_le.text()
 
         mlw = self.multi_line_widget
-        # with self.multi_line_widget as mlw:
         multi_line["x_travel"] = {"val": mlw.spray_length_x_le.text(),
                                   "unit": mlw.spray_length_x_combo_box.currentText()}
         multi_line["y_travel"] = {"val": mlw.spray_length_y_le.text(),

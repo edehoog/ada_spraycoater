@@ -52,7 +52,6 @@ class MotorWidget(QWidget):
         """
         Update method for the unit_display labels.
         """
-        # print("Hi")
         for i, m in enumerate(self.motor_widgets):
             m.unit_display.setText(str(units[i]))
 
@@ -86,7 +85,6 @@ class MotorWidget(QWidget):
         Triggers all settings buttons on the widget. Useful for batch setting after load.
         """
         for w in self.motor_widgets:
-            # print(w.id)
             for button in w.settings_buttons:
                 button.click()
 
@@ -126,8 +124,6 @@ class MotorWidget(QWidget):
             m.length_scale_combo_box.setCurrentText(d["length_scale_unit"][i])
             m.set_jogging(d["jog"][i])
             m.speed_le.setText(d["speed"][i])
-
-        # print(imported_data)
 
 class MotorControlWidget(QWidget):
     """
@@ -292,4 +288,3 @@ class MotorControlWidget(QWidget):
         Sets the state of the jogging checkbox.
         """
         self.jog_check.setChecked(checked)
-        # return self.jog_check.isChecked()

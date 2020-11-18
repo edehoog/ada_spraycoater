@@ -113,10 +113,8 @@ class GUIView():
         self.widgets["motor_page"] = motor_page
         motor_page.layout = QHBoxLayout(motor_page)
         motor_widget = MotorWidget(motor_page, motor_types, num_motors)
-        # self.create_side_widgets()
         self.create_menu_bar()
         self.widgets["motors"] = motor_widget
-        # self.widgets["motors"] = motor_widget.motor_widgets
         motor_page.layout.addWidget(motor_widget)
 
     def create_hot_plate_page(self):
@@ -147,34 +145,3 @@ class GUIView():
         load_action.setStatusTip("Load fields from file.")
         self.actions["load"] = load_action
         file_menu.addAction(load_action)
-
-    # def create_motor_widgets(self, num_motors) -> None:
-    #     """
-    #     Create the motor control widgets, and the global "Go", "Stop" buttons.
-    #
-    #     Parameters:
-    #         num_motors: the number of control widgets to instantiate.
-    #     """
-    #
-    #     motor_page = self.widgets["motor_page"]
-    #     control_holder = QWidget(motor_page)
-    #     motor_widgets = []
-    #     control_layout = QVBoxLayout(control_holder)
-    #     motor_layout = QHBoxLayout()
-    #     for i in range(num_motors):
-    #         m_ctrl = MotorControlWidget(control_holder, id=i)
-    #         motor_layout.addWidget(m_ctrl)
-    #         motor_widgets.append(m_ctrl)
-    #     self.widgets["motor_page"].layout.addWidget(control_holder)
-    #     self.widgets["motors"] = motor_widgets
-    #
-    #     self.widgets["move_abs_all_btn"] = QPushButton(control_holder, text="Go all")
-    #     self.widgets["motor_stop_all_btn"] = QPushButton(control_holder, text="STOP ALL")
-    #     self.widgets["motor_stop_all_btn"].setStyleSheet('QPushButton {color: red;}')
-    #
-    #     global_button_layout = QHBoxLayout()
-    #     global_button_layout.addWidget(self.widgets["move_abs_all_btn"])
-    #     global_button_layout.addWidget(self.widgets["motor_stop_all_btn"])
-    #
-    #     control_layout.addLayout(motor_layout)
-    #     control_layout.addLayout(global_button_layout)

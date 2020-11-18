@@ -100,7 +100,6 @@ class HotPlateControlWidget(QWidget):
 
         set_unit_label = QLabel(control_holder, text="Set units: ")
         self.unit_combo_box = QComboBox()
-        # self.unit_combo_box.addItems(["Celcius", "Fahrenheit"])
         self.unit_combo_box.addItems(hot_plate_temp_units)
         self.set_unit_btn = QPushButton(control_holder, text="Set")
         self.settings_buttons.append(self.set_unit_btn)

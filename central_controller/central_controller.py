@@ -33,11 +33,6 @@ class CentralController():
     without all the fuss for starting and maintaining an active GUI.
     """
     controllers = {}
-    # def __init__(self) -> None:
-    #     """
-    #     Initialise the various controllers.
-    #     """
-    #
 
     def init_all(self) -> None:
         self.init_motors()
@@ -64,8 +59,6 @@ class CentralController():
         try:
             s = FTDISerial(baudrate=9600)
             self.controllers["cavro"] = CavroController(s)
-            # cavro = CavroController(serial)
-            # cavro.home()
         except Exception as e:
             print(e)
             self.controllers["cavro"] = EmulatedCavroController()
@@ -126,7 +119,7 @@ class CentralController():
             print(e)
             print("No peristaltic detected, using EmulatedPeristalticController.")
             self.controllers["peristaltic"] = EmulatedPeristalticController()
-            
+
     def init_arduino(self) -> None:
         """
         Start the arduino serial connection.

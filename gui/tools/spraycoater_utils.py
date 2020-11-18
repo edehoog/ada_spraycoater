@@ -18,7 +18,6 @@ def draw_nozzle(sc_widget, c, q):
     volume = float(sc_widget.draw_nozzle_le.text())
     volume_unit = sc_widget.draw_nozzle_combo_box.currentText()
 
-    # set_queue(q, key, c.draw_nozzle, [volume, volume_unit, True])
     set_queue(q, key, c.draw_nozzle, [volume, volume_unit], {"return_after": True})
 
 def spray_mist(sc_widget, c, q):
@@ -76,7 +75,6 @@ def multi_line_dispense(sc_widget, c, q):
     inc_x = float(w.x_inc_le.text())
     x_unit = w.x_inc_combo_box.currentText()
     inc_x_cm = length_unit_convert(inc_x, x_unit, "cm")
-    # print(f"inc_x in cm: {inc_x*length_conversion_map[x_unit]/length_conversion_map['cm']}.")
     inc_y = float(w.y_inc_le.text())
     y_unit = w.y_inc_combo_box.currentText()
     inc_y_cm = length_unit_convert(inc_y, y_unit, "cm")
@@ -110,5 +108,4 @@ def multi_line_dispense(sc_widget, c, q):
 
     args_list = [inc_path, spray_path, t, z_height, z_unit, z2_height, \
                  z2_unit, num_lines, rate, rate_unit]
-    # print("setting queue")
     set_queue(q, key, c.multi_line_dispense, args_list)

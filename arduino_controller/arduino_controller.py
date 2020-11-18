@@ -5,12 +5,6 @@ from tools.dicts_lists import arduino_relay_ports, \
                               arduino_state_map, \
                               arduino_pwm_id_to_pin \
 
-# arduino_relay_ports = [i for i in range(22, 31)]
-# arduino_relay_ports_map = {}
-# for i, port in enumerate(arduino_relay_ports):
-#     arduino_relay_ports_map[i] = port
-# arduino_state_map = {"High": "1", "Low": "0"}
-
 class ArduinoController():
     """
     Controller for the Arduino DUE. Mainly used to actuate solenoids via relays connected to digital outputs.

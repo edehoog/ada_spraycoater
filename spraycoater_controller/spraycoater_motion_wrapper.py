@@ -95,7 +95,6 @@ class SpraycoaterMotionWrapper():
         safe_height = spraycoater_maps["safe_height_mm"]
         min_step = spraycoater_maps["min_step_mm"]
         for a in v_axes:
-            # print(a, prev_pos[a], safe_height[a], -min_step[a])
             #if any of the vertical axes are LOWER than safe_height by more than a step, bring them up to safe_height.
             if prev_pos[a] - safe_height[a] < -min_step[a]:
                 self.move_abs(axes=[a], locs=[safe_height[a]], units=["mm"])
@@ -114,23 +113,11 @@ class SpraycoaterMotionWrapper():
             raise ValueError("No point supplied to move_by()")
         axes = point.p.keys()
         dists = point.p.values()
-        # axes, dists = point.p.items()
         units = [point.units]*len(axes)
         if safe:
             self.move_rel_safe(axes, dists, units)
         else:
             self.move_rel(axes, dists, units, wait_until_idle)
-
-    # def move_by(self,
-    #             axes=["x", "y", "z", "z1", "z2"],
-    #             locs=[0] * 5,
-    #             units=["mm"] * 5,
-    #             wait_until_idle=False,
-    #             safe=True):
-    #     if safe:
-    #         self.move_rel_safe(axes, locs, units)
-    #     else:
-    #         self.move_rel(axes, locs, units, wait_until_idle)
 
     def move_rel(self,
                  axes=["x", "y", "z", "z1", "z2"],
@@ -176,7 +163,6 @@ class SpraycoaterMotionWrapper():
             unit = "mm"
             loc = prev_pos[axis]
             if axis in axes:
-                # print("HELLO")
                 unit = units[axes.index(axis)]
                 loc = locs[axes.index(axis)]
             loc_adj = coord_to_motor_position(axis, loc)  # map the coordinate to motor position.
@@ -191,24 +177,11 @@ class SpraycoaterMotionWrapper():
             raise ValueError("No point supplied to move_to()")
         axes = point.p.keys()
         locs = point.p.values()
-        # axes, locs = point.p.items()
         units = [point.units]*len(axes)
         if safe:
             self.move_abs_safe(axes, locs, units)
         else:
             self.move_abs(axes, locs, units, wait_until_idle)
-
-
-    # def move_to(self,
-    #             axes=["x", "y", "z", "z1", "z2"],
-    #             locs=[0] * 5,
-    #             units=["mm"] * 5,
-    #             wait_until_idle=False,
-    #             safe=True):
-    #     if safe:
-    #         self.move_abs_safe(axes, locs, units)
-    #     else:
-    #         self.move_abs(axes, locs, units, wait_until_idle)
 
     def move_abs(self,
                 axes=["x", "y", "z", "z1", "z2"],
@@ -255,7 +228,6 @@ class SpraycoaterMotionWrapper():
             unit = "mm"
             loc = prev_pos[axis]
             if axis in axes:
-                # print("HELLO")
                 unit = units[axes.index(axis)]
                 loc = locs[axes.index(axis)]
             loc_adj = coord_to_motor_position(axis, loc)  # map the coordinate to motor position.
@@ -311,9 +283,5 @@ class SpraycoaterMotionWrapper():
         Return positions of given axes. With no argument, returns positions in device native units.
         """
         positions = self.motors.get_positions(units=units)
-        # print("get_positions:", positions)
         coord_positions = [motor_position_to_coord(a, positions[self.get_axis_ind(a)]) for a in axes]
-        # coord_positions = [motor_position_to_coord(a, p) for a, p in zip(axes, positions)]
-        # return [positions[self.get_axis_ind(a)] for a in axes]
         return dict(zip(axes, coord_positions))
-        # return {a: coord_positions[self.get_axis_ind(a)] for a in axes}

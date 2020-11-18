@@ -23,15 +23,12 @@ class EmulatedMotorController():
         self.axes_list = []
         for i in range(self.num_axes):
             self.axes_list.append(EmulatedAxis(i))
-            # self.axes_list.append("Axis {}".format(i+1))
-            # self.axes_list.append("Axis {}".format(i+1))
         print(self.get_axis_names())
 
     def get_positions(self, units="native"):
         return [random.random() for axis in range(self.num_axes)]
 
     def get_units(self):
-        # print(self.units_list)
         return self.units_list
 
     def get_speeds(self):
@@ -68,7 +65,6 @@ class EmulatedMotorController():
 
     def get_axis_names(self):
         return [axis.name for axis in self.axes_list]
-        # return self.axes_list
 
     def set_speed(self, id=0, speed=0, unit="cm"):
         print("MotorController::set_speed()")

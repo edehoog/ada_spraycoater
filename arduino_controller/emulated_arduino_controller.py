@@ -40,4 +40,3 @@ class EmulatedArduinoController():
         pin_num = arduino_pwm_id_to_pin[id]
         cmd_str = str.encode("d{},{}\n".format(pin_num, pwm_val))
         print(f"Arduino cmd string: {cmd_str}")
-        # print(f"Setting {pwm_val} to pin {id}")

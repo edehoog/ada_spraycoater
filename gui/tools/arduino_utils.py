@@ -36,7 +36,6 @@ def set_all_button_response(w, c, q):
         pwm_val = int(pwm_val/100*255)    # Convert % to 0-255 range.
         pwm_val = min(pwm_val, 255)
         pwm_val = max(pwm_val, 0)
-        # print(p.id, pwm_val)
         pwm_state_strs.append(pwm_val)
     set_queue(q, key, c.set_all, [relay_state_strs, pwm_state_strs])
 
@@ -50,9 +49,3 @@ def pwm_set_button_response(p, w, c, q):
     pwm_val = max(pwm_val, 0)
     print(p.id, pwm_val)
     set_queue(q, key, c.set_pwm, [p.id, pwm_val])
-
-    # print(p.id, pwm_val)
-    # if p.id == 0:
-    #     set_queue(q, key, c.set_PWM0, [pwm_val])
-    # elif p.id == 1:
-    #     set_queue(q, key, c.set_PWM1, [pwm_val])

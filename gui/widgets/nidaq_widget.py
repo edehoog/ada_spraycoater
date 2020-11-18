@@ -60,7 +60,6 @@ class NIDAQWidget(QWidget):
         """
         Switch between different measurement types.
         """
-        # module, n = args
         self.current_plot = module
         self.set_num_plots(n)
 

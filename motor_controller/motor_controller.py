@@ -37,7 +37,6 @@ class MotorController():
         Library.enable_device_db_store()
         self.connection.renumber_devices()
         device_list = self.connection.detect_devices()
-        # print("Found {} devices".format(len(device_list)))
         print("{} motor devices:{}".format(len(device_list), device_list))
         self.speeds = []
         self.units_list = []
@@ -70,11 +69,9 @@ class MotorController():
         positions = []
         for i, axis in enumerate(self.axes_list):
             if axis.axis_type == AxisType.LINEAR:
-                # positions.append(axis.get_position(unit=zaber_length_units[self.units_list[i]]))
                 positions.append(axis.get_position(unit=zaber_length_units[units_list[i]]))
             elif axis.axis_type == AxisType.ROTARY:
                 positions.append(axis.get_position(unit=zaber_ang_position_units[units_list[i]]))
-                # positions.append(axis.get_position(unit=zaber_ang_position_units[self.units_list[i]]))
         return positions
 
     def get_units(self):
@@ -228,11 +225,6 @@ class MotorController():
         # Home axis and move to "0" position
         self.set_speed(id, home_speed, unit)
         axis.home(wait_until_idle=wait_until_idle)
-        # axis.wait_until_idle()
-        # axis.move_absolute(0, unit=Units.NATIVE, wait_until_idle=False)
-
-        # Restore speed and unit
-        # self.set_speed(id, curr_speed, curr_unit)
 
     def home_all_axes(self, *args):
         """
@@ -264,7 +256,6 @@ class MotorController():
                 if axis.axis_type == AxisType.LINEAR:
                     home_speed = 50
                     unit = "mm"
-                # self.home_axis(spraycoater_maps["axis_order"][a])
                 self.set_speed(i, home_speed, unit)
                 axis.home(wait_until_idle=False)
             while self.is_busy_any():

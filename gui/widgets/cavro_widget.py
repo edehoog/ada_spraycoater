@@ -61,7 +61,6 @@ class CavroWidget(QWidget):
         """
         Load parameter configuration from dictionary
         """
-        # return
         for ind, c in enumerate(self.cavro_widgets):
             i = str(ind)
             c.inc_le.setText(d["inc"][i])
@@ -144,7 +143,6 @@ class CavroControlWidget(QWidget):
         self.valve_combo_box = QComboBox(self)
         self.valve_combo_box.addItems(["1", "2", "3", "4"])
         self.valve_set_btn = QPushButton(self, text="Go")
-        # self.settings_buttons.append(self.valve_set_btn)
 
         self.stop_btn = QPushButton(self, text="STOP")
         self.stop_btn.setStyleSheet('QPushButton {color: red;}')

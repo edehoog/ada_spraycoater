@@ -4,8 +4,6 @@ from .tecan_cavro_centris import TecanCavroCentris
 import time
 from tools.dicts_lists import cavro_ports as port
 
-
-# TODO: shutdown sequence
 class CavroController():
     """
     Class for controlling the Tecan Cavro syringe pumps, in particular the Centris line of pumps.
@@ -21,19 +19,13 @@ class CavroController():
             if connection is None:
                 raise ValueError("No serial connection found for Cavro pump.")
             # 181490 counts for total 30mm travel distance for Centris
-            # self.cavro_list.append(TecanCavro(
             self.cavro_list.append(TecanCavroCentris(
                     connection,
                                 address=0,
-                                # syringe_volume_ml=1000,
                                 syringe_volume_ml=2.5,
                                 counts_per_stroke=181490,
-                                # counts_per_stroke=3000,
                                 total_valve_positions=3))
-                                # total_valve_positions=4))
-            # self.cavro_list[0].configure_pump(TecanCavro.VALVE_4_PORT)
-            # self.cavro_list[0].configure_pump(TecanCavro.VALVE_3_PORT_DIST)
-            self.cavro_list[0].configure_pump(11)
+            self.cavro_list[0].configure_pump(11) # See Centris manual for valve codes.
             self.speeds = [c.counts_per_stroke/5 for c in self.cavro_list]
         except Exception as e:
             print(e)
@@ -54,14 +46,6 @@ class CavroController():
 
     def home(self, i, *args):
         self.cavro_list[i].home()
-        # self.cavro_list[i].command_request("Z", batch=False)
-        # self.cavro_list[i].wait_for_ready()
-
-    # def velocity_ml_to_count(self, velocity_ml):
-    #     c = self.cavro_list[0]
-    #     velocity_counts = velocity_ml/c.syringe_volume_ml*c.counts_per_stroke
-    #     return velocity_counts
-
 
     #### These methods are mostly for GUI use.
     #### When running headless, try to use the library's functions for more freedom.
@@ -144,7 +128,6 @@ class CavroController():
             return_pos = c.valve_position
         else:
             return_pos = None
-        # print(return_pos)
         # move to water port
         self.move_valve(i, port["water"])
         # load the requested amount of water
@@ -205,14 +188,6 @@ if __name__ == "__main__":
     cavro.home(0)
     c.wait_for_ready()
     print("Cavro move")
-    # nums = [1, 4]
-    # for i in nums:
-    #     print("{}".format(i))
-    #     cavro.switch_valve(i)
-    #     #This velocity in ml seems to be per minute.
-    #     # cavro.move_absolute_ml(i*100, velocity_ml=500*60)
-    #     cavro.move_absolute_ml(500, velocity_counts=cavro.velocity_ml_to_count(500))
-    #     cavro.move_absolute_ml(0, velocity_counts=181490/2)
     c.speed(velocity_ml=500*60)
     c.move_absolute_ml(500)
     c.move_absolute_ml(0)
@@ -224,7 +199,5 @@ if __name__ == "__main__":
     c.move_absolute_counts(0, velocity_counts=c.counts_per_stroke/2)
     c.move_absolute_counts(c.counts_per_stroke/2, velocity_ml=500)
     c.move_absolute_counts(0, velocity_ml=500*60)
-    # c.dispense_ml(1500, from_port=1, to_port=4, velocity_counts=50000)
-    # cavro.move_absolute_ml(500)
     c.wait_for_ready()
     print("Finished")

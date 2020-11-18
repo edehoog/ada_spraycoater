@@ -1,8 +1,6 @@
 import json
 from PyQt5.QtWidgets import QFileDialog
 
-# saved_module_names = ["motors", "hot_plate", "nidaq", "arduino", "peristaltic", "cavro"]
-
 def save_values(widgets, master) -> None:
     """
     Open a dialog and save the current configuration to a JSON file.
@@ -11,7 +9,6 @@ def save_values(widgets, master) -> None:
     saved_module_names = master.controller.controllers.keys()
     save_file_name = QFileDialog.getSaveFileName(master, caption="Save As", filter="JSON file (*.json);;All files (*.*)")
     if save_file_name[0] != "":
-        # saved_module_names = ["motors", "hot_plate", "nidaq", "arduino", "peristaltic"]
         all_data = {}
         for name in saved_module_names:
             all_data[name] = widgets[name].export_for_save()

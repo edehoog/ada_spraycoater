@@ -82,21 +82,6 @@ class EmulatedPeristalticController():
         Arguments include the response type (one byte or many bytes) and whether to gather a response for this at all.
         """
         print(cmd_str)
-        # self.connection.write(str.encode(cmd_str+"\r")) # Send the command to the pump.
-        # get_response = kwargs.get("get_response", True)
-        # if get_response:
-        #     response_type = kwargs.get("response_type", "status")
-        #     # Make sure we only read the most recent response.
-        #     self.connection.reset_input_buffer()
-        #     if response_type == "status":
-        #         # Read one byte, single character with no carriage return or newline.
-        #         message = self.connection.read()
-        #     else:
-        #         # All other responses are terminated by a \r\n, so we read until a \n.
-        #         message = self.connection.read_until(str.encode("\n"))
-        #     return message.decode()
-        # else:
-        #     return
 
     def setup_init(self):
         """
@@ -205,7 +190,6 @@ class EmulatedPeristalticController():
         rpm = min(100, max(rpm, 0.1)) # At this point rpm is bounded between 0.1 and 100.
         rpm_str = str(int(rpm*100)).zfill(6) #Now, format it in units of cRPM (centi-revolutions-per-minute) and width 6.
         message = self.send_command("{}S{}".format(channel, rpm_str))
-        # message = self.send_command("{}xf{}".format(channel, rpm_str))
         self.settings["rpm"][channel] = rpm
         return message
 
@@ -225,7 +209,6 @@ class EmulatedPeristalticController():
             volume_exp_sign = "+"
         else:
             volume_exp_sign = "-"
-        # print(volume_man_str, volume_exp_sign, volume_exp_str)
         message = self.send_command("{}v{}{}{}".format(channel, volume_man_str, volume_exp_sign, volume_exp_str), response_type="data")
         return message
 

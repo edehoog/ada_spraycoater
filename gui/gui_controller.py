@@ -13,11 +13,6 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 
 #Local imports
 from .gui_view import GUIView
-# from motor_controller import MotorController, EmulatedMotorController
-# from hot_plate_controller import HotPlateController, EmulatedHotPlateController
-# from nidaq_controller import NIDAQController, EmulatedNIDAQController
-# from arduino_controller import ArduinoController, EmulatedArduinoController
-# from peristaltic_controller import PeristalticController
 from central_controller import CentralController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
@@ -48,10 +43,6 @@ class GUIController(CentralController):
         self.command_queue_dict = defaultdict(list)
         CentralController.__init__(self)
         self.init_all()
-
-        # self.cc = CentralController()
-        # self.cc.init_all()
-        # self.controllers = self.cc.controllers
 
         self.init_gui()
         self.map_set_to_get()
@@ -92,7 +83,6 @@ class GUIController(CentralController):
                 self.info_threads[key].start()
             else:
                 pass
-                # print("Skipped!")
 
     def create_info_threads(self):
         """
@@ -124,7 +114,6 @@ class GUIController(CentralController):
         """
         #Look through the command queue for this key and perform all queued commands.
         queue = self.command_queue_dict[key]
-        # for func, arg in queue:
         while queue:
             func, arg, kwarg = queue.pop(0)
             try:
