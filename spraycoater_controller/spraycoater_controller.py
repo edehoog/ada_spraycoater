@@ -84,7 +84,7 @@ class SpraycoaterController():
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         # extend nozzle.
-        ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
+        self.nozzle.extend()
         time.sleep(0.1)
         # fill syringe with requested volume
         try:
@@ -93,7 +93,7 @@ class SpraycoaterController():
         except Exception as e:
             print(e)
         # retract nozzle.
-        ard.set_high(id=arduino_digital_device_to_id["nozzle_solenoid"])
+        self.nozzle.retract()
 
     @return_after_deco
     @backdraw_deco
@@ -105,15 +105,15 @@ class SpraycoaterController():
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
         #Activate trigger
-        ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
-        ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10)
+        self.nozzle.trigger_on()
+        self.nozzle.set_generator_power(type="%", power=10)
         # Attempt to expel requested volume
         try:
             pump.move_rel(i=0, val=-volume, unit=volume_unit, wait=wait)
         except Exception as e:
             print(e)
         #Deactivate trigger
-        ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
+        self.nozzle.trigger_off()
 
     def start_spray(self, speed=None, unit="mL"):
         """
@@ -130,8 +130,8 @@ class SpraycoaterController():
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
         # Activate trigger
-        ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
-        ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10)
+        self.nozzle.trigger_on()
+        self.nozzle.set_generator_power(type="%", power=10)
         # Start pump
         try:
             pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
@@ -144,7 +144,7 @@ class SpraycoaterController():
         # Stop the pump
         pump.stop(0)
         # Stop the generator
-        ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
+        self.nozzle.trigger_off()
 
     def init_nozzle(self):
         """
@@ -244,7 +244,7 @@ class SpraycoaterController():
         """
         m = self._controllers["motors"]
         pump = self._controllers["cavro"]
-    
+
         # Save the initial location so we can find offsets.
         init_loc = self.nozzle.get_positions(units="cm")
         init_point = Point(init_loc, units="cm")
