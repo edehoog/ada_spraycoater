@@ -303,8 +303,9 @@ class GUIController(CentralController):
                                                  hot_plate_utils.set_unit_hot_plate(self.view.widgets, self.controllers["hot_plate"], q))
         w["hot_plate"].stop_btn.clicked.connect(lambda: \
                                              hot_plate_utils.stop_hot_plate(self.view.widgets, self.controllers["hot_plate"], q))
-        w["hot_plate"].set_all_btn.clicked.connect(lambda: \
-                                                hot_plate_utils.set_all(self.view.widgets, self.controllers["hot_plate"], q))
+        # w["hot_plate"].set_all_btn.clicked.connect(lambda: \
+        #                                         hot_plate_utils.set_all(self.view.widgets, self.controllers["hot_plate"], q))
+        w["hot_plate"].set_all_btn.clicked.connect(lambda dummy, q=q: w["hot_plate"].set_all)
 
         #### NIDAQ widget
         q = self.command_queue_dict

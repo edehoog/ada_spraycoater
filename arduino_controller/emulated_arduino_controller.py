@@ -4,7 +4,7 @@ from tools.dicts_lists import arduino_relay_ports, \
                               arduino_relay_ports_map, \
                               arduino_state_map, \
                               arduino_pwm_id_to_pin \
-                              
+
 relay_ports = [i for i in range(22, 31)]
 relay_ports_map = {}
 for i, port in enumerate(relay_ports):
@@ -25,12 +25,13 @@ class EmulatedArduinoController():
         print(message)
         return message
 
-    def set_all(self, states):
+    def set_all(self, relay_states, pwm_states):
         """
         Set all relays according to the given list of states.
         """
-        int_states = [state_map[s] for s in states]
+        int_states = [state_map[s] for s in relay_states]
         print("Setting relays to: [" + ",".join(int_states) + "].")
+        print(f"Setting pwms to: {pwm_states}")
 
     def set_pwm(self, id, pwm_val):
         """

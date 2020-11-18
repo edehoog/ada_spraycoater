@@ -75,12 +75,3 @@ def stop_hot_plate(w, c, q) -> None:
     """
     set_timer(w, c, q, time=0)
     set_target_temp(w, c, q, temp=0)
-
-def set_all(w, c, q) -> None:
-    """
-    Set all parameters associated with the hot plate.
-    """
-    set_unit_hot_plate(w, c, q)
-    set_target_temp(w, c, q)
-    set_target_ramp(w, c, q)
-    set_timer(w, c, q)

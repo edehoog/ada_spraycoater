@@ -30,7 +30,9 @@ def load_values(widgets, master) -> None:
         with open(file_path[0]) as f:
             loaded_data = json.load(f)
             for name in saved_module_names:
-                print(name)
                 if name in loaded_data:
-                    print(name)
                     widgets[name].import_data(loaded_data[name])
+                    try:
+                        widgets[name].set_all()
+                    except Exception as e:
+                        print(e)

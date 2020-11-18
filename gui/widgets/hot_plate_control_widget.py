@@ -15,6 +15,7 @@ class HotPlateControlWidget(QWidget):
         info_holder will display the current settings for the hot plate, while control_holder will be used for setting new parameters.
         """
         QWidget.__init__(self, master, **kwargs)
+        self.settings_buttons = []
         info_holder = self.create_info_frame()
         control_holder = self.create_control_frame()
         top_half_widget = QWidget(self)
@@ -102,6 +103,7 @@ class HotPlateControlWidget(QWidget):
         # self.unit_combo_box.addItems(["Celcius", "Fahrenheit"])
         self.unit_combo_box.addItems(hot_plate_temp_units)
         self.set_unit_btn = QPushButton(control_holder, text="Set")
+        self.settings_buttons.append(self.set_unit_btn)
         unit_box = QHBoxLayout()
         unit_box.addWidget(set_unit_label)
         unit_box.addWidget(self.unit_combo_box)
@@ -110,6 +112,7 @@ class HotPlateControlWidget(QWidget):
         set_target_temp_label = QLabel(control_holder, text="Set temp. (°): ")
         self.set_target_temp_le = DoubleLineEdit(control_holder)
         self.set_target_temp_btn = QPushButton(control_holder, text="Set")
+        self.settings_buttons.append(self.set_target_temp_btn)
         temp_box = QHBoxLayout()
         temp_box.addWidget(set_target_temp_label)
         temp_box.addWidget(self.set_target_temp_le)
@@ -118,6 +121,7 @@ class HotPlateControlWidget(QWidget):
         set_target_ramp_label = QLabel(control_holder, text="Set ramp (°/hour): ")
         self.set_target_ramp_le = DoubleLineEdit(control_holder)
         self.set_target_ramp_btn = QPushButton(control_holder, text="Set")
+        self.settings_buttons.append(self.set_target_ramp_btn)
         ramp_box = QHBoxLayout()
         ramp_box.addWidget(set_target_ramp_label)
         ramp_box.addWidget(self.set_target_ramp_le)
@@ -126,6 +130,7 @@ class HotPlateControlWidget(QWidget):
         set_timer_label = QLabel(control_holder, text="Timer (hhmmss): ")
         self.set_timer_le = DoubleLineEdit(control_holder)
         self.set_timer_btn = QPushButton(control_holder, text="Set")
+        self.settings_buttons.append(self.set_timer_btn)
         timer_box = QHBoxLayout()
         timer_box.addWidget(set_timer_label)
         timer_box.addWidget(self.set_timer_le)
@@ -178,3 +183,10 @@ class HotPlateControlWidget(QWidget):
         self.set_target_temp_le.setText(d["set_temp"])
         self.set_target_ramp_le.setText(d["set_ramp"])
         self.set_timer_le.setText(d["set_timer"])
+
+    def set_all(self):
+        """
+        Triggers all settings buttons on the widget. Useful for batch setting after load.
+        """
+        for button in self.settings_buttons:
+            button.click()
