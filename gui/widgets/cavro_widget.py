@@ -76,7 +76,10 @@ class CavroWidget(QWidget):
             c.rinse_le.setText(d["rinse_vol"][i])
             c.rinse_combo_box.setCurrentText(d["rinse_unit"][i])
 
-
+    def set_all(self):
+        for c in self.cavro_widgets:
+            for button in c.settings_buttons:
+                button.click()
 
 class CavroControlWidget(QWidget):
     """
@@ -141,7 +144,7 @@ class CavroControlWidget(QWidget):
         self.valve_combo_box = QComboBox(self)
         self.valve_combo_box.addItems(["1", "2", "3", "4"])
         self.valve_set_btn = QPushButton(self, text="Go")
-        self.settings_buttons.append(self.valve_set_btn)
+        # self.settings_buttons.append(self.valve_set_btn)
 
         self.stop_btn = QPushButton(self, text="STOP")
         self.stop_btn.setStyleSheet('QPushButton {color: red;}')
