@@ -52,6 +52,7 @@ class MotorWidget(QWidget):
         """
         Update method for the unit_display labels.
         """
+        # print("Hi")
         for i, m in enumerate(self.motor_widgets):
             m.unit_display.setText(str(units[i]))
 
@@ -85,6 +86,7 @@ class MotorWidget(QWidget):
         Triggers all settings buttons on the widget. Useful for batch setting after load.
         """
         for w in self.motor_widgets:
+            # print(w.id)
             for button in w.settings_buttons:
                 button.click()
 
@@ -124,6 +126,7 @@ class MotorWidget(QWidget):
             m.length_scale_combo_box.setCurrentText(d["length_scale_unit"][i])
             m.set_jogging(d["jog"][i])
             m.speed_le.setText(d["speed"][i])
+
         # print(imported_data)
 
 class MotorControlWidget(QWidget):
@@ -151,7 +154,7 @@ class MotorControlWidget(QWidget):
         move_abs_btn - QPushButton to trigger the absolute move.
         stop_btn - QPushButton to trigger an axis to stop.
     """
-    def __init__(self, master, motor_type, id=0, **kwargs) -> None:
+    def __init__(self, master, motor_type=AxisType.LINEAR, id=0, **kwargs) -> None:
         """
         Initializing the widget, and calling the inherited constructor.
 

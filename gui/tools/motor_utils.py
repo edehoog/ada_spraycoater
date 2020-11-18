@@ -116,7 +116,7 @@ def set_speed(m, c, q):
     Sets the speed of the stage, using the correct velocity unit.
     """
     speed = float(m.speed_le.text())
-    unit = c.units_list[m.id]
+    unit = m.length_scale_combo_box.currentText()
     # c.set_speed(m.id, speed, unit)
     set_queue(q, key, c.set_speed, [m.id, speed, unit])
 
@@ -124,6 +124,7 @@ def set_length_scale(m, c, q):
     """
     Sets the length scale for the motor. Distances and speeds will both be adjusted to match this length scale.
     """
+    # print(m.id, m.length_scale_combo_box.currentText())
     # c.set_length_unit(m.id, m.length_scale_combo_box.currentText())
     set_queue(q, key, c.set_length_unit, [m.id, m.length_scale_combo_box.currentText()])
 

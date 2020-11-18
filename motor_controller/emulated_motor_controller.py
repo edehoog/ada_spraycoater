@@ -31,6 +31,7 @@ class EmulatedMotorController():
         return [random.random() for axis in range(self.num_axes)]
 
     def get_units(self):
+        # print(self.units_list)
         return self.units_list
 
     def get_speeds(self):
@@ -50,11 +51,10 @@ class EmulatedMotorController():
         """ Returns number of detected axes """
         return self.num_axes
 
-    # def set_length_units(self, zaber_units):
-    #     self.units = zaber_units
-
     def set_length_unit(self, id, unit):
+        """ Set the length unit of a specific axis """
         self.units_list[id] = unit
+        self.set_speed(id, self.get_speeds()[id], unit)
 
     def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
         """ Absolute movement response """
@@ -70,7 +70,7 @@ class EmulatedMotorController():
         return [axis.name for axis in self.axes_list]
         # return self.axes_list
 
-    def set_speed(self, id=0, speed=0, unit="nm"):
+    def set_speed(self, id=0, speed=0, unit="cm"):
         print("MotorController::set_speed()")
         print("id={}, speed={}, unit={}".format(id, speed, unit))
         self.speeds[id] = speed
@@ -79,7 +79,7 @@ class EmulatedMotorController():
     def get_axis_types(self):
         axis_types = []
         for axis in self.axes_list:
-            axis_types.append(random.randint(1, 2))
+            axis_types.append(AxisType.LINEAR)
         return axis_types
 
     def home_axis(self, id=0):
