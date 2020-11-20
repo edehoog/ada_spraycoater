@@ -223,7 +223,7 @@ class SpraycoaterController():
         self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
         self.mist(volume, volume_unit, return_after=False)
 
-    @backdraw_deco
+    # @backdraw_deco
     def dispense_and_move(self, path, _time, dispense_rate=None, unit="mL", gen=False):
         """
         Relative move during dispense, given a path, time to complete movement, and dispense rate.
@@ -292,6 +292,19 @@ class SpraycoaterController():
 
         self.nozzle.move_to(point=init_point)
 
+    def load_new_solvent(self, waste_num=5, num_flushes=1):  # before running this script, switch tube in back to new solvent vial
+        cavro = self._controllers["cavro"]
+        rinse_loc = spraycoater_maps["sample_trays"][waste_num]
+        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # home pumps
+        cavro.home(0)
+        for i in range(num_flushes):
+            # load 1.5mL water from solvent vial
+            cavro.load_water(0, 1.5, "mL", return_after=True)
+            # dispense 0.5ml
+            self.mist(1.5, "mL", speed=1)
+        cavro.load_water(0, 1, "mL", return_after=True)
+
     def linear_pattern_spray(self, len, dx, num_passes, _time, flowrate):
         # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
         # To calculate the amount of fluid sprayed, multiply flowrate*_time*num_passes
@@ -329,10 +342,13 @@ class SpraycoaterController():
 
         # define spray parameters
         t = 5               # the amount of time sprayed per pass in seconds
-        flowrate = 0.0015   # the flow rate of spray in mL/s
+        flowrate = 0.001   # the flow rate of spray in mL/s
         h = 15              # height above sample in mm
-        power = 1           # power of ultrasonic generator in W
-        air_pressure = 6    # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
+        power = 0.6          # power of ultrasonic generator in W
+        air_pressure = 4    # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
+
+        total_volume = flowrate*t*num_passes
+        print(["Total volume = ", total_volume*1000, "uL"])
 
         # set up script
         cavro = self._controllers["cavro"]
@@ -345,8 +361,6 @@ class SpraycoaterController():
             "z": -75,
             "z1": 0,
             "z2": -71}, units="mm")
-        offset = Point({  # Offset to get to top centre of slide
-            "x": 3.75,}, units="cm")
         well1 = Point({  # H12
             "x": 98,  # column 6
             "y": -164,
@@ -360,17 +374,16 @@ class SpraycoaterController():
         up = Point({  # upwards motion
             "z": 20}, units="mm")
 
+        # pattern coordinates from the top left of the slide
+        pattern_width = dx*num_passes
+        pattern_startx = 12.7 - pattern_width/2 #half the width of the slide minus half the pattern width
+        pattern_starty = 5
+
         # begin movement by rinsing
-        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
-        # home pumps
-        cavro.home(0)
-        # load 1.5mL water from h2o vial
-        cavro.load_water(0, 1.5, "mL", return_after=True)
-        # dispense 0.5ml
-        self.mist(0.5, "mL", speed=0.3)
+        self.load_new_solvent(waste_num=5, num_flushes=1)
         # wipe off tip on sponge
         self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
-        # create 30uL air gap with backing solvent
+        # create 20uL air gap with backing solvent
         self.nozzle.move_to(point=sponge_loc+up, safe=False, wait_until_idle=False)
         self.draw_nozzle(0.02, "mL", stay_retracted=True) # how do I draw without lowering nozzle?
 
@@ -378,12 +391,14 @@ class SpraycoaterController():
         i = 0
         for slide_loc in slide_locs:
             # move to 96 well plate positions
-            well_loc = well1+3*dx_well+1*dy_well+i*dx_well
+            well_loc = well1+3*dx_well+2*dy_well+i*dx_well
             self.nozzle.move_to(point=well_loc, safe=True, wait_until_idle=True)
             self.draw_nozzle(0.1, "mL")
             # move to slide location
             spray_loc = slide_loc
-            spray_loc.p["z2"] = (100-h)*-1/10
+            spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx/10
+            spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty/10
+            spray_loc.p["z2"] = (79-h)/-10
             self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
             # now at top centre of slide, begin dispense.
             ard.set_low(id=arduino_digital_device_to_id["air_solenoid"])

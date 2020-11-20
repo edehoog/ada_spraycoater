@@ -35,7 +35,7 @@ class SpraycoaterWidget(QWidget):
         self.slide_loc_btns = []
         slide_loc_layout = QHBoxLayout()
         for i in range(3):
-            btn = QPushButton(self, text=f"Move to slide {i}")
+            btn = QPushButton(self, text=f"Move to slide {i+1}")
             btn.id = i
             # self.slide_loc_btns.append(QPushButton(self, text=f"Move to slide {i}"))
             slide_loc_layout.addWidget(btn)
