@@ -335,20 +335,50 @@ class SpraycoaterController():
 
     def spray_script(self):
         # this script draws 100uL from 3 different 96 well plate locations and sprays it on 3 glass slides, rinsing between draws
+        run = 13  # increment by 1 each time
+        all_h = [15, 25, 50]
+        all_flowrates = [0.001, 0.0025]
+        all_volumes = [5, 10, 15]
+        count = 1
+        h = 0  # dummy var
+        flowrate = 0  # dummy var
+        volume = 0 # dummy var
+        for i in all_h:
+            for j in all_volumes:
+                for k in all_flowrates:
+                    h = i
+                    volume = j
+                    flowrate = k
+                    if count == run:
+                        break
+                    count = count + 1
+                else:
+                    continue
+                break
+        print([run, num_passes, flowrate])
+
         # define pattern parameters
-        len = 30            # the length of the pattern in mm
-        dx = 3              # the incremental distance between each spray pass in mm
-        num_passes = 4      # the number of spray passes
+        len = 50            # the length of the pattern in mm
+        width = 0  # the width of the pattern in mm
+        num_passes = 1      # the number of spray passes
+        dx = width / num_passes  # the incremental distance between each spray pass in mm
 
         # define spray parameters
-        t = 5               # the amount of time sprayed per pass in seconds
-        flowrate = 0.001   # the flow rate of spray in mL/s
-        h = 15              # height above sample in mm
+        # volume = 40 # amount of fluid deposited
+        #flowrate = 0.001   # the flow rate of spray in mL/s
+        t = volume/flowrate/num_passes/1000  # the amount of time sprayed per pass in seconds
+        # h = 15              # height above sample in mm
         power = 0.6          # power of ultrasonic generator in W
         air_pressure = 4    # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
 
-        total_volume = flowrate*t*num_passes
-        print(["Total volume = ", total_volume*1000, "uL"])
+        # define 96 well plate indexing
+        if run/10 <= 1:
+            x_index = 6
+            y_index = run-1
+        else:
+            x_index = 7
+            y_index = run-1
+
 
         # set up script
         cavro = self._controllers["cavro"]
@@ -375,25 +405,31 @@ class SpraycoaterController():
             "z": 20}, units="mm")
 
         # pattern coordinates from the top left of the slide
-        pattern_width = dx*num_passes
-        pattern_startx = 12.7 - pattern_width/2 #half the width of the slide minus half the pattern width
-        pattern_starty = 5
+        pattern_startx = 12.7  # half the width of the slide
+        pattern_starty = 6
 
         # begin movement by rinsing
         self.load_new_solvent(waste_num=5, num_flushes=1)
+        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # draw from h2o vial so there is now ~1.5mL in
+        cavro.load_water(0, 0.5, "mL", return_after=True)
+        # rinse 0.5 mL
+        self.mist(0.5, "mL", speed=0.3, return_after=False, wait=True)
+
         # wipe off tip on sponge
         self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
-        # create 20uL air gap with backing solvent
-        self.nozzle.move_to(point=sponge_loc+up, safe=False, wait_until_idle=False)
-        self.draw_nozzle(0.02, "mL", stay_retracted=True) # how do I draw without lowering nozzle?
-
+        # create 25uL air gap with backing solvent
+        self.nozzle.move_to(point=sponge_loc + up, safe=False, wait_until_idle=False)
+        self.draw_nozzle(0.025, "mL", stay_retracted=True)
         # move to 96 well plate positions
-        i = 0
+        well_loc = well1 + x_index * dx_well + y_index * dy_well
+        self.nozzle.move_to(point=well_loc + up, safe=True, wait_until_idle=True)
+        ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
+        self.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
+        self.draw_nozzle(0.1, "mL")
+
         for slide_loc in slide_locs:
-            # move to 96 well plate positions
-            well_loc = well1+3*dx_well+2*dy_well+i*dx_well
-            self.nozzle.move_to(point=well_loc, safe=True, wait_until_idle=True)
-            self.draw_nozzle(0.1, "mL")
+
             # move to slide location
             spray_loc = slide_loc
             spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx/10
@@ -404,18 +440,15 @@ class SpraycoaterController():
             ard.set_low(id=arduino_digital_device_to_id["air_solenoid"])
             self.linear_pattern_spray(len, dx, num_passes, t, flowrate)
             ard.set_high(id=arduino_digital_device_to_id["air_solenoid"])
-            # finished dispensing. Go to rinse location
-            self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
-            # draw from h2o vial so there is now ~1.5mL in
-            cavro.load_water(0, 0.5, "mL", return_after=True)
-            # rinse 0.5 mL
-            self.mist(0.5, "mL", speed=0.3, return_after=False, wait=True)
-            # wipe off tip on sponge
-            self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
-            # create 30uL air gap with backing solvent
-            self.nozzle.move_to(point=sponge_loc+up, safe=False, wait_until_idle=False)
-            self.draw_nozzle(0.02, "mL", stay_retracted=True)  # how do I draw without lowering nozzle?
-            i = i+1
+
+        # finished dispensing. Go to rinse location
+        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # draw from h2o vial so there is now ~1.5mL in
+        cavro.load_water(0, 0.5, "mL", return_after=True)
+        # rinse 0.5 mL
+        self.mist(0.5, "mL", speed=0.3, return_after=False, wait=True)
+        print([run, num_passes, flowrate])
+
 
 
         # print(init_point)
