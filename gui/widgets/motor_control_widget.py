@@ -124,7 +124,6 @@ class MotorWidget(QWidget):
             m.length_scale_combo_box.setCurrentText(d["length_scale_unit"][i])
             m.set_jogging(d["jog"][i])
             m.speed_le.setText(d["speed"][i])
-        # print(imported_data)
 
 class MotorControlWidget(QWidget):
     """
@@ -151,7 +150,7 @@ class MotorControlWidget(QWidget):
         move_abs_btn - QPushButton to trigger the absolute move.
         stop_btn - QPushButton to trigger an axis to stop.
     """
-    def __init__(self, master, motor_type, id=0, **kwargs) -> None:
+    def __init__(self, master, motor_type=AxisType.LINEAR, id=0, **kwargs) -> None:
         """
         Initializing the widget, and calling the inherited constructor.
 
@@ -289,4 +288,3 @@ class MotorControlWidget(QWidget):
         Sets the state of the jogging checkbox.
         """
         self.jog_check.setChecked(checked)
-        # return self.jog_check.isChecked()

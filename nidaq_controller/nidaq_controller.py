@@ -84,8 +84,6 @@ class NIDAQController():
         """
         measurement = self.take_measurement("thermocouple")
         module, data, time_ = measurement
-        # self.file.write("{} {}\n".format(data, time_))
-        # return self.take_measurement("thermocouple")
         return measurement
 
     def get_temp_data(self):

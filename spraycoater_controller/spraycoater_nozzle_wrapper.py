@@ -3,7 +3,9 @@ from .spraycoater_arduino_wrapper import SpraycoaterArduinoWrapper
 from tools.dicts_lists import arduino_digital_device_to_pin, \
                               arduino_analog_device_to_pin, \
                               arduino_pin_to_relay_id, \
-                              cavro_ports
+                              cavro_ports, \
+                              arduino_digital_device_to_id, \
+                              arduino_analog_device_to_id
 import time
 
 class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
@@ -19,13 +21,10 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         Save the handle to the Arduino, and make sure the nozzle is retracted.
         """
         self.arduino = arduino
-        nozzle_plunger_pin = arduino_digital_device_to_pin["nozzle_solenoid"]
-        self.nozzle_plunger_index = arduino_pin_to_relay_id[nozzle_plunger_pin]
         SpraycoaterArduinoWrapper.__init__(self, self.arduino)
         self.retract()
         self.motors = motors
         SpraycoaterMotionWrapper.__init__(self, self.motors)
-        # self.home(wait_until_idle=True)
         self.is_extended = False
         self.retract()
 
@@ -47,12 +46,42 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         """
         Actuate the relay to extend the nozzle out of its casing.
         """
-        self.arduino.set_low(self.nozzle_plunger_index)
+        self.arduino.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
         self.is_extended = True
 
     def retract(self):
         """
         De-activate the relay to bring the nozzle back into its casing.
         """
-        self.arduino.set_high(self.nozzle_plunger_index)
+        self.arduino.set_high(id=arduino_digital_device_to_id["nozzle_solenoid"])
         self.is_extended = False
+
+    def set_generator_trigger(self, state=False):
+        """
+        Turn on or turn off generator trigger.
+        """
+        if state:
+            self.trigger_on()
+        else:
+            self.trigger_off()
+
+    def trigger_on(self):
+        """ Activate generator trigger """
+        self.arduino.set_low(id=arduino_digital_device_to_id["generator_trigger"])
+
+    def trigger_off(self):
+        """ Deactivate generator trigger """
+        self.arduino.set_high(id=arduino_digital_device_to_id["generator_trigger"])
+
+    def set_generator_power(self, power=0, type="%"):
+        if type == "%":
+            # Set power as a percentage of total possible power.
+            power = (power/100)*255
+        elif type == "v" or type == "V":
+            # Set power by setting voltage. Constrain to within 0-5V
+            power = min(max(power, 0), 5)/5
+            power = (power/100)*255
+        elif type == "w" or type == "W":
+            power = 0
+            raise NotImplementedError("Need to check the voltage-power relationship on generator")
+        self.arduino.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power)

@@ -68,7 +68,6 @@ class HotPlateController():
     def get_timer(self):
         """ Query for the timer value, format it, and return the formatted response. """
         time = self.send_command("c")
-        # time = time.decode()
         groups = [time[i:i+2] for i in range(0, len(time), 2)]
         return ":".join(groups)
 

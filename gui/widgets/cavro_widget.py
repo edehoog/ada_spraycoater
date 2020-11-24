@@ -16,6 +16,70 @@ class CavroWidget(QWidget):
             self.cavro_widgets.append(p_ctrl)
         self.layout.addLayout(pump_layout)
 
+    def export_for_save(self):
+        """
+        Return parameter configurations for save.
+        """
+        inc = {}
+        inc_unit = {}
+        abs = {}
+        abs_unit = {}
+        speed = {}
+        speed_unit = {}
+        valve = {}
+        load_water_vol = {}
+        load_water_unit = {}
+        rinse_vol = {}
+        rinse_unit = {}
+        for i, c in enumerate(self.cavro_widgets):
+            inc[i] = c.inc_le.text()
+            inc_unit[i] = c.inc_combo_box.currentText()
+            abs[i] = c.move_abs_le.text()
+            abs_unit[i] = c.move_abs_combo_box.currentText()
+            speed[i] = c.speed_le.text()
+            speed_unit[i] = c.speed_combo_box.currentText()
+            valve[i] = c.valve_combo_box.currentText()
+            load_water_vol[i] = c.load_water_le.text()
+            load_water_unit[i] = c.load_water_combo_box.currentText()
+            rinse_vol[i] = c.rinse_le.text()
+            rinse_unit[i] = c.rinse_combo_box.currentText()
+        export_data = { "inc": inc,
+                        "inc_unit": inc_unit,
+                        "abs": abs,
+                        "abs_unit": abs_unit,
+                        "speed": speed,
+                        "speed_unit": speed_unit,
+                        "valve": valve,
+                        "load_water_vol": load_water_vol,
+                        "load_water_unit": load_water_unit,
+                        "rinse_vol": rinse_vol,
+                        "rinse_unit": rinse_unit,
+                      }
+        return export_data
+
+    def import_data(self, d):
+        """
+        Load parameter configuration from dictionary
+        """
+        for ind, c in enumerate(self.cavro_widgets):
+            i = str(ind)
+            c.inc_le.setText(d["inc"][i])
+            c.inc_combo_box.setCurrentText(d["inc_unit"][i])
+            c.move_abs_le.setText(d["abs"][i])
+            c.move_abs_combo_box.setCurrentText(d["abs_unit"][i])
+            c.speed_le.setText(d["speed"][i])
+            c.speed_combo_box.setCurrentText(d["speed_unit"][i])
+            c.valve_combo_box.setCurrentText(d["valve"][i])
+            c.load_water_le.setText(d["load_water_vol"][i])
+            c.load_water_combo_box.setCurrentText(d["load_water_unit"][i])
+            c.rinse_le.setText(d["rinse_vol"][i])
+            c.rinse_combo_box.setCurrentText(d["rinse_unit"][i])
+
+    def set_all(self):
+        for c in self.cavro_widgets:
+            for button in c.settings_buttons:
+                button.click()
+
 class CavroControlWidget(QWidget):
     """
     Class for the control of a linear stage.
@@ -79,7 +143,6 @@ class CavroControlWidget(QWidget):
         self.valve_combo_box = QComboBox(self)
         self.valve_combo_box.addItems(["1", "2", "3", "4"])
         self.valve_set_btn = QPushButton(self, text="Go")
-        self.settings_buttons.append(self.valve_set_btn)
 
         self.stop_btn = QPushButton(self, text="STOP")
         self.stop_btn.setStyleSheet('QPushButton {color: red;}')

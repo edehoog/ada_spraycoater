@@ -5,12 +5,6 @@ from tools.dicts_lists import arduino_relay_ports, \
                               arduino_state_map, \
                               arduino_pwm_id_to_pin \
 
-# arduino_relay_ports = [i for i in range(22, 31)]
-# arduino_relay_ports_map = {}
-# for i, port in enumerate(arduino_relay_ports):
-#     arduino_relay_ports_map[i] = port
-# arduino_state_map = {"High": "1", "Low": "0"}
-
 class ArduinoController():
     """
     Controller for the Arduino DUE. Mainly used to actuate solenoids via relays connected to digital outputs.
@@ -99,18 +93,19 @@ class ArduinoController():
         message = self.arduino.read_until(str.encode("\n"))
         return message
 
-    def set_all(self, states):
+    def set_all(self, relay_states, pwm_states):
         """
         Set all relays according to the given list of states.
         Uses the m command as implemented in serial_read_response.ino
         Parameters:
             states - a list of states, eg. ['High, 'Low', 'High', ... ]
         """
-        int_states = [arduino_state_map[s] for s in states]
+        int_states = [arduino_state_map[s] for s in relay_states]
         cmd_str = "m["+",".join(int_states)+"]" #m for multiple
         self.arduino.write(str.encode(cmd_str+"\n"))
         message = self.arduino.read_until(str.encode("\n"))
-        # print(cmd_str)
+        for i, pwm in enumerate(pwm_states):
+            self.set_pwm(i, pwm)
         return message
 
     def set_pwm(self, id, pwm_val):

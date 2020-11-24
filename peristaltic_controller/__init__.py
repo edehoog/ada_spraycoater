@@ -1,1 +1,2 @@
 from .peristaltic_controller import PeristalticController
+from .emulated_peristaltic_controller import EmulatedPeristalticController

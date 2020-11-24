@@ -40,7 +40,6 @@ def move_jog(m, w, c, q, reverse=False, wait_until_idle=False):
     """
     try:
         speed = float(c.speeds[m.id])
-        # speed = float(w["motor_speeds"][m.id].get())
         # Encode direction into speed as well.
         # Multiply by 1 if reverse = True, -1 otherwise.
         speed *= (-1)**int(reverse)
@@ -48,7 +47,6 @@ def move_jog(m, w, c, q, reverse=False, wait_until_idle=False):
         print("Please enter a float/int for speed.")
         return
     u = c.units_list[m.id]
-    # c.jog(m.id, speed, units=u)
     set_queue(q, key, c.jog, [m.id, speed, u])
 
 def move_relative(m, w, c, q, reverse=False, wait_until_idle=False) -> None:
@@ -64,7 +62,6 @@ def move_relative(m, w, c, q, reverse=False, wait_until_idle=False) -> None:
         print("Please enter a float/int for distance.")
         return
     u = c.units_list[m.id]
-    # c.move_relative(m.id, distance, units=u, wait_until_idle=wait_until_idle)
     set_queue(q, key, c.move_relative, [m.id, distance, u, wait_until_idle])
 
 def move_absolute(m, w, c, q, wait_until_idle=False) -> None:
@@ -78,7 +75,6 @@ def move_absolute(m, w, c, q, wait_until_idle=False) -> None:
     # Get location to move to.
     loc = float(m.move_abs_le.text())
     u = c.units_list[m.id]
-    # c.move_absolute(m.id, loc, u, wait_until_idle=wait_until_idle)
     set_queue(q, key, c.move_absolute, [m.id, loc, u, wait_until_idle])
 
 def stop(m, c, q) -> None:
@@ -89,7 +85,6 @@ def stop(m, c, q) -> None:
         m - The motor widget associated with the stage to stop.
     """
     c.stop(m.id)
-    # set_queue(q, key, c.stop, [m.id])
 
 def stop_all(w, c, q) -> None:
     """
@@ -116,27 +111,23 @@ def set_speed(m, c, q):
     Sets the speed of the stage, using the correct velocity unit.
     """
     speed = float(m.speed_le.text())
-    unit = c.units_list[m.id]
-    # c.set_speed(m.id, speed, unit)
+    unit = m.length_scale_combo_box.currentText()
     set_queue(q, key, c.set_speed, [m.id, speed, unit])
 
 def set_length_scale(m, c, q):
     """
     Sets the length scale for the motor. Distances and speeds will both be adjusted to match this length scale.
     """
-    # c.set_length_unit(m.id, m.length_scale_combo_box.currentText())
     set_queue(q, key, c.set_length_unit, [m.id, m.length_scale_combo_box.currentText()])
 
 def home_btn_response(m, c, q):
     """
     Homing sequence for a single motor axis
     """
-    # c.home_axis(m.id)
     set_queue(q, key, c.home_axis, [m.id])
 
 def home_all_btn_response(c, q):
     """
     Homing sequence for all motor axes
     """
-    # c.home_all_axes()
     set_queue(q, key, c.home_all_axes, [None])

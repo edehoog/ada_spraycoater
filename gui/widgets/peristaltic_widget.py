@@ -160,7 +160,7 @@ class PeristalticWidget(QWidget):
 
     def set_all(self, *args):
         """
-        Trigget all settings buttons.
+        Trigger all settings buttons.
         """
         for channel in self.channels.values():
             for button in channel.settings_buttons:
@@ -320,7 +320,6 @@ class ChannelWidget(QWidget):
 
         self.layout = QVBoxLayout(self)
         self.layout.addWidget(label)
-        # self.layout.addLayout(running_hbox)
         self.layout.addLayout(mode_display_hbox)
         self.layout.addLayout(rpm_display_hbox)
         self.layout.addLayout(direction_display_hbox)

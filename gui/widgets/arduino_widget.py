@@ -42,7 +42,11 @@ class ArduinoWidget(QWidget):
         relay_states = {}
         for i, relay in enumerate(self.relays):
             relay_states[i] = relay.get_checked_radio_button().text()
-        export_data = {"relay_states": relay_states}
+        pwm_states = {}
+        for i, pwm in enumerate(self.pwms):
+            pwm_states[i] = pwm.get_val()
+        export_data = {"relay_states": relay_states,
+                       "pwm_states": pwm_states}
         return export_data
 
     def import_data(self, d):
@@ -53,6 +57,10 @@ class ArduinoWidget(QWidget):
             str_i = str(i)
             state = d["relay_states"][str_i].lower()
             relay.radio_btns[state].setChecked(True)
+        for i, pwm in enumerate(self.pwms):
+            str_i = str(i)
+            state = d["pwm_states"][str_i]
+            pwm.set_text(state)
 
 class PWMWidget(QWidget):
     def __init__(self, master, id, **kwargs):
@@ -67,6 +75,11 @@ class PWMWidget(QWidget):
         h_box.addWidget(self.set_push_btn)
         h_box.addWidget(self.pwm_le)
 
+    def get_val(self):
+        return self.pwm_le.text()
+
+    def set_text(self, text):
+        self.pwm_le.setText(text)
 
 class RelayWidget(QWidget):
     """

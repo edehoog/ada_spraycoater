@@ -18,7 +18,7 @@ from motor_controller import MotorController, EmulatedMotorController
 from hot_plate_controller import HotPlateController, EmulatedHotPlateController
 from nidaq_controller import NIDAQController, EmulatedNIDAQController
 from arduino_controller import ArduinoController, EmulatedArduinoController
-from peristaltic_controller import PeristalticController
+from peristaltic_controller import PeristalticController, EmulatedPeristalticController
 from spraycoater_controller import SpraycoaterController
 
 try:
@@ -33,11 +33,6 @@ class CentralController():
     without all the fuss for starting and maintaining an active GUI.
     """
     controllers = {}
-    # def __init__(self) -> None:
-    #     """
-    #     Initialise the various controllers.
-    #     """
-    #
 
     def init_all(self) -> None:
         self.init_motors()
@@ -64,8 +59,6 @@ class CentralController():
         try:
             s = FTDISerial(baudrate=9600)
             self.controllers["cavro"] = CavroController(s)
-            # cavro = CavroController(serial)
-            # cavro.home()
         except Exception as e:
             print(e)
             self.controllers["cavro"] = EmulatedCavroController()
@@ -122,11 +115,11 @@ class CentralController():
         try:
             self.controllers["peristaltic"] = PeristalticController()
             self.controllers["peristaltic"].connect("COM4")  # On AdaMEA PC with RS232 card.
-            # self.controllers["peristaltic"].connect("/dev/ttyUSB0") # On Ubuntu
             self.controllers["peristaltic"].setup_init()
         except Exception as e:
             print(e)
-            print("No peristaltic detected.")
+            print("No peristaltic detected, using EmulatedPeristalticController.")
+            self.controllers["peristaltic"] = EmulatedPeristalticController()
 
     def init_arduino(self) -> None:
         """

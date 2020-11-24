@@ -7,7 +7,6 @@ from .spraycoater_arduino_wrapper import SpraycoaterArduinoWrapper
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .spraycoater_hot_plate_wrapper import SpraycoaterHotPlateWrapper
 from .point import Point
-# from central_controller import CentralController
 from .dicts_lists import spraycoater_maps, \
                          backdraw_amount, \
                          backdraw_speed, \
@@ -58,7 +57,6 @@ class SpraycoaterController():
 
     def return_after_deco(func):
         def wrapper(self, *args, **kwargs):
-            # print("return enter")
             return_after = kwargs.get("return_after", False)
             # save the port to return to, if requested
             if return_after:
@@ -68,11 +66,9 @@ class SpraycoaterController():
             # return to original valve position if requested
             if return_after:
                 pump.move_valve(i=0, valve_pos=return_pos)
-            # print("return exit")
         return wrapper
 
     def drop_and_extend(self, drop_len, drop_unit):
-        # m = self._controllers["motors"]
         ard = self._controllers["arduino"]
         p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
         self.nozzle.move_by(p, safe=True)
@@ -85,8 +81,9 @@ class SpraycoaterController():
                         valve_pos=cavro_ports["nozzle"])
         # extend nozzle.
         if stay_retracted == False:
-            ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
+            self.nozzle.extend()
             time.sleep(0.1)
+
         # fill syringe with requested volume
         try:
             speed_in_counts = pump.get_in_counts(i=0, value=draw_speed["value"], prev_type=draw_speed["unit"])
@@ -94,7 +91,7 @@ class SpraycoaterController():
         except Exception as e:
             print(e)
         # retract nozzle.
-        ard.set_high(id=arduino_digital_device_to_id["nozzle_solenoid"])
+        self.nozzle.retract()
 
     @return_after_deco
     @backdraw_deco
@@ -107,17 +104,17 @@ class SpraycoaterController():
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
         #Activate trigger
-        ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
-        ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10)
+        self.nozzle.trigger_on()
+        self.nozzle.set_generator_power(type="%", power=10)
 
-        pump.set_speed(0,speed_in_ml=speed)
+        pump.set_speed(0, speed_in_ml=speed)
         # Attempt to expel requested volume
         try:
             pump.move_rel(i=0, val=-volume, unit=volume_unit, wait=wait)
         except Exception as e:
             print(e)
         #Deactivate trigger
-        ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
+        self.nozzle.trigger_off()
 
     def start_spray(self, speed=None, unit="mL"):
         """
@@ -134,8 +131,8 @@ class SpraycoaterController():
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
         # Activate trigger
-        ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
-        ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=255/10)
+        self.nozzle.trigger_on()
+        self.nozzle.set_generator_power(type="%", power=10)
         # Start pump
         try:
             pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
@@ -170,7 +167,7 @@ class SpraycoaterController():
         pump.stop(0)
         # Stop the generator
         if stop_gen:
-            ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
+            self.nozzle.trigger_off()
 
     def init_nozzle(self):
         """
@@ -263,7 +260,6 @@ class SpraycoaterController():
             self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
             # now at top centre of slide, begin dispense.
             self.dispense_and_move(path, _time, dispense_rate, unit)
-
 
     def multi_line_dispense(self, inc_path, spray_path, _time=0,
                             z_height=0, z_unit="cm",

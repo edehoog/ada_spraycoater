@@ -107,8 +107,6 @@ class EmulatedCavroController():
 
         # load the requested amount of water
         self.move_rel_counts(i, volume_in_counts)
-        # c.wait_for_ready()
-
         # return to original valve position if requested
         if return_pos is not None:
             self.move_valve(i, return_pos)

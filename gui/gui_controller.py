@@ -13,11 +13,6 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 
 #Local imports
 from .gui_view import GUIView
-# from motor_controller import MotorController, EmulatedMotorController
-# from hot_plate_controller import HotPlateController, EmulatedHotPlateController
-# from nidaq_controller import NIDAQController, EmulatedNIDAQController
-# from arduino_controller import ArduinoController, EmulatedArduinoController
-# from peristaltic_controller import PeristalticController
 from central_controller import CentralController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
@@ -48,10 +43,6 @@ class GUIController(CentralController):
         self.command_queue_dict = defaultdict(list)
         CentralController.__init__(self)
         self.init_all()
-
-        # self.cc = CentralController()
-        # self.cc.init_all()
-        # self.controllers = self.cc.controllers
 
         self.init_gui()
         self.map_set_to_get()
@@ -92,7 +83,6 @@ class GUIController(CentralController):
                 self.info_threads[key].start()
             else:
                 pass
-                # print("Skipped!")
 
     def create_info_threads(self):
         """
@@ -124,7 +114,6 @@ class GUIController(CentralController):
         """
         #Look through the command queue for this key and perform all queued commands.
         queue = self.command_queue_dict[key]
-        # for func, arg in queue:
         while queue:
             func, arg, kwarg = queue.pop(0)
             try:
@@ -168,10 +157,10 @@ class GUIController(CentralController):
         w = self.view.widgets["motors"]
         c = self.controllers["motors"]
         #Update the controller with the unit.
-        motor_pairs.append([self.view.widgets["motor"].display_motor_positions, c.get_positions])
-        motor_pairs.append([self.view.widgets["motor"].display_motor_busy, c.get_busy_list])
-        motor_pairs.append([self.view.widgets["motor"].display_motor_units, c.get_units])
-        motor_pairs.append([self.view.widgets["motor"].display_motor_speeds, c.get_speeds])
+        motor_pairs.append([self.view.widgets["motors"].display_motor_positions, c.get_positions])
+        motor_pairs.append([self.view.widgets["motors"].display_motor_busy, c.get_busy_list])
+        motor_pairs.append([self.view.widgets["motors"].display_motor_units, c.get_units])
+        motor_pairs.append([self.view.widgets["motors"].display_motor_speeds, c.get_speeds])
         self.background_update_map["motors"] = motor_pairs
 
         hot_plate_pairs = []
@@ -223,7 +212,7 @@ class GUIController(CentralController):
         #### Motor widgets
         c = self.controllers["motors"]
         q = self.command_queue_dict
-        for m in w["motors"]:
+        for m in w["motors"].motor_widgets:
             # Not entirely sure why, but giving the lambda a single positional argument
             # prevents scoping issues. Without "dummy", m would always be the last motor widget,
             # c would be the hot plate controller, etc. Adding the dummy variable
@@ -239,12 +228,12 @@ class GUIController(CentralController):
             m.stop_btn.clicked.connect(lambda dummy, m=m, c=c, q=q: motor_utils.stop(m, c, q))
             m.length_scale_set_btn.clicked.connect(lambda dummy, m=m, c=c, q=q: motor_utils.set_length_scale(m, c, q))
             m.speed_set_btn.clicked.connect(lambda dummy, m=m, c=c, q=q: motor_utils.set_speed(m, c, q))
-        w["motor"].set_all_btn.clicked.connect(lambda dummy, q=q: w["motor"].set_all())
-        w["motor"].move_abs_all_btn.clicked.connect(lambda dummy, q=q: \
+        w["motors"].set_all_btn.clicked.connect(lambda dummy, q=q: w["motors"].set_all())
+        w["motors"].move_abs_all_btn.clicked.connect(lambda dummy, q=q: \
                                               motor_utils.move_absolute_all(self.view.widgets, self.controllers["motors"], q, wait_until_idle=False))
-        w["motor"].stop_all_btn.clicked.connect(lambda dummy, q=q: \
+        w["motors"].stop_all_btn.clicked.connect(lambda dummy, q=q: \
                                                 motor_utils.stop_all(self.view.widgets, self.controllers["motors"], q))
-        w["motor"].home_all_btn.clicked.connect(lambda dummy, q=q: \
+        w["motors"].home_all_btn.clicked.connect(lambda dummy, q=q: \
                                                 motor_utils.home_all_btn_response(self.controllers["motors"], q))
 
         #### Ismatec peristaltic pump widget
@@ -303,8 +292,9 @@ class GUIController(CentralController):
                                                  hot_plate_utils.set_unit_hot_plate(self.view.widgets, self.controllers["hot_plate"], q))
         w["hot_plate"].stop_btn.clicked.connect(lambda: \
                                              hot_plate_utils.stop_hot_plate(self.view.widgets, self.controllers["hot_plate"], q))
-        w["hot_plate"].set_all_btn.clicked.connect(lambda: \
-                                                hot_plate_utils.set_all(self.view.widgets, self.controllers["hot_plate"], q))
+        # w["hot_plate"].set_all_btn.clicked.connect(lambda: \
+        #                                         hot_plate_utils.set_all(self.view.widgets, self.controllers["hot_plate"], q))
+        w["hot_plate"].set_all_btn.clicked.connect(lambda dummy, q=q: w["hot_plate"].set_all)
 
         #### NIDAQ widget
         q = self.command_queue_dict
