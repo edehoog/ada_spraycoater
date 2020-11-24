@@ -21,6 +21,9 @@ class SpraycoaterWidget(QWidget):
         self.createLayout([self.draw_nozzle_le, self.draw_nozzle_combo_box, self.draw_nozzle_btn])
 
         self.mist_le = DoubleLineEdit(self)
+        self.mist_power_le = DoubleLineEdit(self)
+        self.mist_power_combo_box = QComboBox(self)
+        self.mist_power_combo_box.addItems(cavro_units)
         self.mist_btn = QPushButton(self, text="Spray mist")
         self.mist_combo_box = QComboBox(self)
         self.mist_combo_box.addItems(cavro_units)
