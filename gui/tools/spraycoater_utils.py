@@ -114,4 +114,5 @@ def multi_line_dispense(sc_widget, c, q):
     set_queue(q, key, c.multi_line_dispense, args_list)
 
 def spray_script(sc_widget, c, q):
-    set_queue(q, key, c.spray_script, [])
+    run = float(sc_widget.spray_script_le.text())
+    set_queue(q, key, c.spray_script, [run])

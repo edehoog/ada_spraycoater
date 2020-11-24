@@ -333,9 +333,8 @@ class SpraycoaterController():
 
         ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
 
-    def spray_script(self):
+    def spray_script(self, run):
         # this script draws 100uL from 3 different 96 well plate locations and sprays it on 3 glass slides, rinsing between draws
-        run = 13  # increment by 1 each time
         all_h = [15, 25, 50]
         all_flowrates = [0.001, 0.0025]
         all_volumes = [5, 10, 15]
@@ -355,7 +354,10 @@ class SpraycoaterController():
                 else:
                     continue
                 break
-        print([run, num_passes, flowrate])
+            else:
+                continue
+            break
+        print([int(run), h, volume, flowrate])
 
         # define pattern parameters
         len = 50            # the length of the pattern in mm
@@ -372,12 +374,12 @@ class SpraycoaterController():
         air_pressure = 4    # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
 
         # define 96 well plate indexing
-        if run/10 <= 1:
+        if run/9 <= 1:
             x_index = 6
             y_index = run-1
         else:
             x_index = 7
-            y_index = run-1
+            y_index = run-10
 
 
         # set up script
@@ -393,7 +395,7 @@ class SpraycoaterController():
             "z2": -71}, units="mm")
         well1 = Point({  # H12
             "x": 98,  # column 6
-            "y": -164,
+            "y": -163,
             "z": -75,
             "z1": 0,
             "z2": -100}, units="mm")
@@ -409,7 +411,7 @@ class SpraycoaterController():
         pattern_starty = 6
 
         # begin movement by rinsing
-        self.load_new_solvent(waste_num=5, num_flushes=1)
+        #self.load_new_solvent(waste_num=5, num_flushes=1)
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # draw from h2o vial so there is now ~1.5mL in
         cavro.load_water(0, 0.5, "mL", return_after=True)
@@ -435,6 +437,7 @@ class SpraycoaterController():
             spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx/10
             spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty/10
             spray_loc.p["z2"] = (79-h)/-10
+            print(spray_loc)
             self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
             # now at top centre of slide, begin dispense.
             ard.set_low(id=arduino_digital_device_to_id["air_solenoid"])
@@ -447,7 +450,7 @@ class SpraycoaterController():
         cavro.load_water(0, 0.5, "mL", return_after=True)
         # rinse 0.5 mL
         self.mist(0.5, "mL", speed=0.3, return_after=False, wait=True)
-        print([run, num_passes, flowrate])
+        print([int(run), h, volume, flowrate])
 
 
 
