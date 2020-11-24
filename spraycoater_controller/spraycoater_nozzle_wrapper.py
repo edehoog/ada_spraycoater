@@ -6,7 +6,17 @@ from tools.dicts_lists import arduino_digital_device_to_pin, \
                               cavro_ports, \
                               arduino_digital_device_to_id, \
                               arduino_analog_device_to_id
+from spraycoater_controller.dicts_lists import generator_power_map
 import time
+from scipy import interpolate
+import numpy as np
+
+def power_2_generator_percent(power):
+    p = generator_power_map["%"]
+    w = generator_power_map["w"]
+    power_approx = interpolate.interp1d(p, w)
+    return np.interp(power, power_approx(p), p)
+
 
 class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
                                SpraycoaterMotionWrapper):
@@ -27,6 +37,8 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         SpraycoaterMotionWrapper.__init__(self, self.motors)
         self.is_extended = False
         self.retract()
+        self.set_generator_power(0.5, "w")
+        self.set_generator_power(1.0, "w")
 
     def test(self):
         """
@@ -82,6 +94,6 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
             power = min(max(power, 0), 5)/5
             power = (power/100)*255
         elif type == "w" or type == "W":
-            power = 0
-            raise NotImplementedError("Need to check the voltage-power relationship on generator")
+            # Set power via specification of wattage.
+            power = power_2_generator_percent(power)
         self.arduino.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power)

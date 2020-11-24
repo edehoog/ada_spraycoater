@@ -1,4 +1,5 @@
 from .point import Point
+import numpy as np
 
 spraycoater_maps = {
                         "axis_order" : {
@@ -125,3 +126,7 @@ backdraw_amount = {"value": 0.001, "unit": "mL"}
 backdraw_speed = {"value": 0.05, "unit": "mL"}
 mist_speed = {"value": 0.001, "unit": "mL"}
 draw_speed = {"value": 0.01, "unit": "mL"}
+
+# generator_power_map = {"%": np.linspace(5, 100, 20),
+generator_power_map = {"%": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100],
+                       "w": [0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.5, 2.7, 3, 3.3, 3.7, 4, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1] }
