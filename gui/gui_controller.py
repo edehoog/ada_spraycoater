@@ -5,6 +5,7 @@ import threading
 from collections import defaultdict
 import sys
 import glob
+import pygame
 
 #Zaber imports
 from zaber_motion import Units
@@ -47,11 +48,30 @@ class GUIController(CentralController):
         self.init_gui()
         self.map_set_to_get()
         self.create_info_threads()
+        self.init_joystick()
 
         self.update_timer_interval = 50
         self.timer = QTimer(master)
         self.timer.timeout.connect(self.update)
         self.timer.start(self.update_timer_interval)
+
+    def get_dualshock_events(self):
+        events = pygame.event.get()
+        for event in events:
+            if event.type == pygame.JOYAXISMOTION:
+                print(event.dict, event.joy, event.axis, event.value)
+            elif event.type == pygame.JOYBUTTONDOWN:
+                print(event.dict, event.joy, event.button, 'pressed')
+            elif event.type == pygame.JOYBUTTONUP:
+                print(event.dict, event.joy, event.button, 'released')
+            elif event.type == pygame.JOYHATMOTION:
+                print(event.dict, event.joy, event.hat, event.value)
+
+
+    def init_joystick(self):
+        pygame.init()
+        self.joystick = pygame.joystick.Joystick(0)
+        self.joystick.init()
 
     def update(self) -> None:
         """
@@ -59,6 +79,7 @@ class GUIController(CentralController):
         """
         self.update_info_threads()
         self.timer.setInterval(self.update_timer_interval)
+        self.get_dualshock_events()
 
     def update_info_threads(self):
         """
@@ -338,3 +359,5 @@ class GUIController(CentralController):
         #### Spraycoater multiline sub-widget
         w["spraycoater"].multi_line_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.open_multi_line_setup(sc, c, q))
         w["spraycoater"].multi_line_widget.accept_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.multi_line_dispense(sc, c, q))
+
+        w["spraycoater"].controller_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.open_controller_window(sc, c, q))

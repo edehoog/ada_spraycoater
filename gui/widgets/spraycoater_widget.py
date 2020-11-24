@@ -3,6 +3,7 @@ from .line_edits import DoubleLineEdit
 from PyQt5 import QtCore
 from tools.dicts_lists import cavro_units, zaber_length_units
 from .multiline_setup_widget import MultiLineSetupWidget
+from .controller_widget import ControllerWidget
 
 class SpraycoaterWidget(QWidget):
     """
@@ -12,6 +13,10 @@ class SpraycoaterWidget(QWidget):
         QWidget.__init__(self, master)
         self.layout = QVBoxLayout(self)
         self.layouts = []
+
+        self.controller_btn = QPushButton(self, text="Controller mode")
+        self.controller_widget = ControllerWidget(self)
+        self.createLayout([self.controller_btn])
 
         self.draw_nozzle_le = DoubleLineEdit(self)
         self.draw_nozzle_btn = QPushButton(self, text="Draw from nozzle")

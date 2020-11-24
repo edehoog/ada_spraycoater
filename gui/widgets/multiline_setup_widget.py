@@ -19,9 +19,9 @@ class MultiLineSetupWidget(QMainWindow):
         self.setCentralWidget(widget)
         self.layout = QVBoxLayout(widget)
         self.layouts = []
-
-        label = QLabel(self, text="Multi-line setup")
-        self.createLayout([label])
+        self.setWindowTitle("Multi-line setup")
+        # label = QLabel(self, text="Multi-line setup")
+        # self.createLayout([label])
 
         # Spray travels
         spray_length_x_label = QLabel(self, text="X travel: ")
