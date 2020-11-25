@@ -37,8 +37,6 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         SpraycoaterMotionWrapper.__init__(self, self.motors)
         self.is_extended = False
         self.retract()
-        # self.set_generator_power(0.5, "w")
-        # self.set_generator_power(1.0, "w")
 
     def test(self):
         """

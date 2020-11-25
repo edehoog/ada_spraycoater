@@ -23,6 +23,7 @@ from .tools import arduino_utils
 from .tools import peristaltic_utils
 from .tools import cavro_utils
 from .tools import spraycoater_utils
+from .tools import dualshock_utils
 from PyQt5.QtCore import QTimer
 
 class GUIController(CentralController):
@@ -57,19 +58,29 @@ class GUIController(CentralController):
 
     def get_dualshock_events(self):
         events = pygame.event.get()
+        q = self.command_queue_dict
+        c = self.controllers
+        # w = self.view.widgets
+        sc_widget = self.view.widgets["spraycoater"]
         for event in events:
             if event.type == pygame.JOYAXISMOTION:
-                print(event.dict, event.joy, event.axis, event.value)
+                dualshock_utils.joystick_axis_response(self.joystick, event, c, q)
+                # print(event.dict, event.joy, event.axis, event.value)
             elif event.type == pygame.JOYBUTTONDOWN:
-                print(event.dict, event.joy, event.button, 'pressed')
+                dualshock_utils.joystick_button_press_response(self.joystick, event, c, q)
+                # print(event.dict, event.joy, event.button, 'pressed')
             elif event.type == pygame.JOYBUTTONUP:
-                print(event.dict, event.joy, event.button, 'released')
+                dualshock_utils.joystick_button_release_response(self.joystick, event, c, q)
+                # print(event.dict, event.joy, event.button, 'released')
             elif event.type == pygame.JOYHATMOTION:
-                print(event.dict, event.joy, event.hat, event.value)
-
+                dualshock_utils.joystick_dpad_response(self.joystick, event, c, q)
+                # print(event.dict, event.joy, event.hat, event.value)
 
     def init_joystick(self):
-        pygame.init()
+        # pygame.init()
+        pygame.joystick.init() # To be able to read joystick inputs
+        pygame.display.init() # To be able to use events.
+        # pygame.video.init()
         self.joystick = pygame.joystick.Joystick(0)
         self.joystick.init()
 
