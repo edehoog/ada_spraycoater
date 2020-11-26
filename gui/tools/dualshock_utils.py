@@ -34,7 +34,7 @@ button_mapping = {
                     "RIGHT ANALOG PRESS": 12
                  }
 dpad_order = {0: "x", 1: "y"}
-astick_order = {0: "x", 1: "y"}
+astick_order = {0: "x", 1: "y", 2: "L2", 5: "R2"}
 
 # C HERE IS THE COLLECTION OF ALL CONTROLLERS.
 # MAKE SURE TO SELECT THE CORRECT CONTROLLER BEFORE QUEUEING A COMMAND.
@@ -56,6 +56,29 @@ def joystick_axis_response(joystick, event, c, q):
                 speed *= 0.5
             unit = "cm"
             set_queue(q, "motors", c["motors"].jog, [motor_id, speed, unit])
+    elif event.axis in [2, 5]:
+        axis = astick_order[event.axis]
+        if axis == "L2":
+            speed_val = (event.value + 1)/2
+            # print(speed_val)
+            if speed_val <= 0.5:
+                set_queue(q, "cavro", c["cavro"].stop, [0])
+                # print("stop")
+            else:
+                speed_val *= -1
+                speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
+                set_queue(q, key, c["cavro"].set_speed, [0, None, speed_in_counts])
+        if axis == "R2":
+            speed_val = (event.value + 1)/2
+            print(speed_val)
+            if speed_val <= 0.5:
+                set_queue(q, "cavro", c["cavro"].stop, [0])
+                # print("stop")
+            else:
+                speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
+                # print(f"set_speed: {speed_in_counts}")
+                set_queue(q, key, c["cavro"].set_speed, [0, None, speed_in_counts])
+
 
 def joystick_button_press_response(joystick, event, c, q):
     # print(event.dict, event.joy, event.button, 'pressed')
@@ -63,7 +86,10 @@ def joystick_button_press_response(joystick, event, c, q):
         set_queue(q, "spraycoater", c["spraycoater"].nozzle.extend, [])
     elif event.button == button_mapping["X"]:
         start_spray(joystick, c["spraycoater"], q)
-    # pass
+    elif event.button == button_mapping["L2"]:
+        set_queue(q, key, c["cavro"].move_abs_counts, [0, 0])
+    elif event.button == button_mapping["R2"]:
+        set_queue(q, key, c["cavro"].move_abs_counts, [0, 181490])
 
 def start_spray(joystick, c, q):
     speed = 1
@@ -80,6 +106,10 @@ def joystick_button_release_response(joystick, event, c, q):
         set_queue(q, "spraycoater", c["spraycoater"].nozzle.retract, [])
     elif event.button == button_mapping["X"]:
         set_queue(q, "spraycoater", c["spraycoater"].stop_spray, [])
+    elif event.button == button_mapping["L2"]:
+        set_queue(q, "cavro", c["cavro"].stop, [0])
+    elif event.button == button_mapping["R2"]:
+        set_queue(q, "cavro", c["cavro"].stop, [0])
 
 def joystick_dpad_response(joystick, event, c, q):
     # print(event.dict, event.joy, event.hat, event.value)
