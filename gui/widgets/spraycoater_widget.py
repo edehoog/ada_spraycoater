@@ -19,14 +19,17 @@ class SpraycoaterWidget(QWidget):
         self.draw_nozzle_combo_box.addItems(cavro_units)
         self.createLayout([self.draw_nozzle_le, self.draw_nozzle_combo_box, self.draw_nozzle_btn])
 
-        self.mist_le = DoubleLineEdit(self)
+        self.mist_volume_le = DoubleLineEdit(self)
         self.mist_power_le = DoubleLineEdit(self)
-        self.mist_power_combo_box = QComboBox(self)
-        self.mist_power_combo_box.addItems(cavro_units)
+        mist_power_label = QLabel(self, text="power (%)")
+        self.mist_flowrate_le = DoubleLineEdit(self)
+        mist_flowrate_label = QLabel(self, text="mL/s")
         self.mist_btn = QPushButton(self, text="Spray mist")
-        self.mist_combo_box = QComboBox(self)
-        self.mist_combo_box.addItems(cavro_units)
-        self.createLayout([self.mist_le, self.mist_combo_box, self.mist_btn])
+        self.mist_volume_combo_box = QComboBox(self)
+        self.mist_volume_combo_box.addItems(cavro_units)
+        self.mist_airflow_combo_box = QComboBox(self)
+        self.mist_airflow_combo_box.addItems(["Air Off", "Air On"]) # add Air on and Air off
+        self.createLayout([self.mist_volume_le, self.mist_volume_combo_box, self.mist_flowrate_le, mist_flowrate_label, self.mist_power_le, mist_power_label, self.mist_airflow_combo_box, self.mist_btn])
 
         self.drop_and_extend_le = DoubleLineEdit(self)
         self.drop_and_extend_btn = QPushButton(self, text="Drop and extend")

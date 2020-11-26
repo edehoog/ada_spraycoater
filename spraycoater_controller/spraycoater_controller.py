@@ -95,7 +95,7 @@ class SpraycoaterController():
 
     @return_after_deco
     @backdraw_deco
-    def mist(self, volume, volume_unit, speed=0.1, return_after=False, wait=True):
+    def mist(self, volume, volume_unit, speed=0.1, gen_power=10, airflow="Air Off", return_after=False, wait=True):
         #speed in mL/s
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
@@ -103,9 +103,13 @@ class SpraycoaterController():
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
+
+        if airflow == "Air On":
+            ard.set_low(id=arduino_digital_device_to_id["air_solenoid"])
+
         #Activate trigger
         self.nozzle.trigger_on()
-        self.nozzle.set_generator_power(type="%", power=10)
+        self.nozzle.set_generator_power(type="%", power=gen_power)
 
         pump.set_speed(0, speed_in_ml=speed)
         # Attempt to expel requested volume
@@ -115,6 +119,9 @@ class SpraycoaterController():
             print(e)
         #Deactivate trigger
         self.nozzle.trigger_off()
+
+        if airflow == "Air On":
+            ard.set_high(id=arduino_digital_device_to_id["air_solenoid"])
 
     def start_spray(self, speed=None, unit="mL"):
         """
