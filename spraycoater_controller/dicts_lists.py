@@ -117,9 +117,15 @@ spraycoater_maps = {
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm")
+                        },
+                            "sponge location" : Point({
+                                    "x": 40,
+                                    "y": -240,
+                                    "z": -75,
+                                    "z1": 0,
+                                    "z2": -71}, units="mm")
                         }
 
-    }
 
 backdraw_amount = {"value": 0.001, "unit": "mL"}
 backdraw_speed = {"value": 0.05, "unit": "mL"}

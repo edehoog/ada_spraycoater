@@ -42,14 +42,14 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         self.move_by(["x"], [30], ["cm"], wait_until_idle=True)
         self.move_to(["x"], [0], ["cm"], wait_until_idle=True)
 
-    def extend(self):
+    def extend(self, *args, **kwargs):
         """
         Actuate the relay to extend the nozzle out of its casing.
         """
         self.arduino.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
         self.is_extended = True
 
-    def retract(self):
+    def retract(self, *args, **kwargs):
         """
         De-activate the relay to bring the nozzle back into its casing.
         """
