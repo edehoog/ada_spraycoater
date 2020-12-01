@@ -337,6 +337,8 @@ class SpraycoaterController():
         ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
 
     def spray_script(self):
+
+
         # this script draws 100uL from 3 different 96 well plate locations and sprays it on 3 glass slides, rinsing between draws
 
         # define pattern parameters
