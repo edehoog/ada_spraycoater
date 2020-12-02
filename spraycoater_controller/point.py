@@ -95,3 +95,4 @@ if __name__ == "__main__":
     print(2*a)
     print(a*2)
     print(a*0 + b)
+    print(a+5)

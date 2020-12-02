@@ -118,12 +118,19 @@ spraycoater_maps = {
                                     "z1": 0,
                                     "z2": -9.5}, units="cm")
                         },
-                            "sponge location" : Point({
-                                    "x": 40,
-                                    "y": -240,
-                                    "z": -75,
-                                    "z1": 0,
-                                    "z2": -71}, units="mm")
+                        "sponge location": Point({
+                                "x": 40,
+                                "y": -240,
+                                "z": -75,
+                                "z1": 0,
+                                "z2": -71}, units="mm")
+                        ,
+                        "96 well plate bottom left": Point({
+                                "x": 40,
+                                "y": -240,
+                                "z": -75,
+                                "z1": 0,
+                                "z2": -71}, units="mm")
                         }
 
 
