@@ -47,80 +47,86 @@ spraycoater_maps = {
                             "z": 0.127, #X-LRQ075DP-E01C
                             "y": 0.127  #X-LRQ450DP-E01C
                         },
-                        "slide_locations": [ #indexed slide locations
+                        "slide_locations": [ # indexed slide locations. Slide center.
                             Point({
-                                "x": 26,
-                                "y": -15,
+                                "x": 26.2,
+                                "y": -15.35,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -8.5}, units="cm"),
+                                "z2": -7.9+1.5}, units="cm"),
                             Point({
-                                "x": 26+3.75,
-                                "y": -15,
+                                "x": 26.2+3.75,
+                                "y": -15.35,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -8.5}, units="cm"),
+                                "z2": -7.9+1.5}, units="cm"),
                             Point({
-                                "x": 26+3.75+3.75,
-                                "y": -15,
+                                "x": 26.2+3.75+3.75,
+                                "y": -15.35,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -8.5}, units="cm"),
+                                "z2": -7.9+1.5}, units="cm"),
                         ],
-                        "slide_corners": [ #indexed slide corner locations
+                        "slide_corners": [ # indexed slide corner locations
                             Point({
-                                "x": 25.5,
-                                "y": -12.3,
+                                "x": 24.9,
+                                "y": -11.6,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -8.5}, units="cm"),
+                                "z2": -6.4}, units="cm"),
                             Point({
-                                "x": 25.5+3.75,
-                                "y": -12.3,
+                                "x": 24.9+3.75,
+                                "y": -11.6,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -8.5}, units="cm"),
+                                "z2": -6.4}, units="cm"),
                             Point({
-                                "x": 25.5+3.75+3.75,
-                                "y": -12.3,
+                                "x": 24.9+3.75+3.75,
+                                "y": -11.6,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -8.5}, units="cm"),
+                                "z2": -6.4}, units="cm"),
                         ],
                         "sample_trays": {
                                 1: Point({
-                                    "x": 10,
-                                    "y": -3.6,
+                                    "x": 2.7,
+                                    "y": 0,
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm"),
                                 2: Point({
-                                    "x": 6,
-                                    "y": -7.6,
+                                    "x": 0,
+                                    "y": -3.6,
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm"),
                                 3: Point({
-                                    "x": 10,
-                                    "y": -11.6,
+                                    "x": 2.7,
+                                    "y": -7.6,
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm"),
                                 4: Point({
-                                    "x": 6,
-                                    "y": -15.6,
+                                    "x": 0,
+                                    "y": -11.6,
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm"),
                                 5: Point({
-                                    "x": 10,
-                                    "y": -19.6,
+                                    "x": 2.7,
+                                    "y": -16,
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm")
+                        },
+                            "sponge location" : Point({
+                                    "x": 40,
+                                    "y": -240,
+                                    "z": -75,
+                                    "z1": 0,
+                                    "z2": -71}, units="mm")
                         }
 
-    }
 
 backdraw_amount = {"value": 0.001, "unit": "mL"}
 backdraw_speed = {"value": 0.05, "unit": "mL"}

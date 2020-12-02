@@ -74,14 +74,16 @@ class SpraycoaterController():
         self.nozzle.move_by(p, safe=True)
         self.nozzle.extend()
 
-    def draw_nozzle(self, volume, volume_unit, return_after=False):
+    def draw_nozzle(self, volume, volume_unit, return_after=False, stay_retracted=False):
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         # extend nozzle.
-        self.nozzle.extend()
-        time.sleep(0.1)
+        if stay_retracted == False:
+            self.nozzle.extend()
+            time.sleep(0.1)
+
         # fill syringe with requested volume
         try:
             speed_in_counts = pump.get_in_counts(i=0, value=draw_speed["value"], prev_type=draw_speed["unit"])
@@ -93,16 +95,23 @@ class SpraycoaterController():
 
     @return_after_deco
     @backdraw_deco
-    def mist(self, volume, volume_unit, return_after=False, wait=True):
+    def mist(self, volume, volume_unit, speed=0.1, gen_power=10, airflow="Air Off", return_after=False, wait=True):
+        #speed in mL/s
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         # move pump to nozzle port.
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
+
+        if airflow == "Air On":
+            ard.set_low(id=arduino_digital_device_to_id["air_solenoid"])
+
         #Activate trigger
         self.nozzle.trigger_on()
-        self.nozzle.set_generator_power(type="%", power=10)
+        self.nozzle.set_generator_power(type="%", power=gen_power)
+
+        pump.set_speed(0, speed_in_ml=speed)
         # Attempt to expel requested volume
         try:
             pump.move_rel(i=0, val=-volume, unit=volume_unit, wait=wait)
@@ -110,6 +119,9 @@ class SpraycoaterController():
             print(e)
         #Deactivate trigger
         self.nozzle.trigger_off()
+
+        if airflow == "Air On":
+            ard.set_high(id=arduino_digital_device_to_id["air_solenoid"])
 
     def start_spray(self, speed=None, unit="mL"):
         """
@@ -134,13 +146,35 @@ class SpraycoaterController():
         except Exception as e:
             print(e)
 
-    def stop_spray(self):
+    def start_pump(self, speed=None, unit="mL"):
+        """
+        Begin spraying with given pump speed.
+        """
+        pump = self._controllers["cavro"]
+        ard = self._controllers["arduino"]
+        if speed is None:
+            mist_speed_counts = pump.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
+        else:
+            mist_speed_counts = pump.get_in_counts(i=0, value=speed, prev_type=unit)
+
+        pump.move_valve(i=0,
+                        valve_pos=cavro_ports["nozzle"])
+        time.sleep(0.1)
+
+        # Start pump
+        try:
+            pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
+        except Exception as e:
+            print(e)
+
+    def stop_spray(self, stop_gen=True):
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         # Stop the pump
         pump.stop(0)
         # Stop the generator
-        self.nozzle.trigger_off()
+        if stop_gen:
+            self.nozzle.trigger_off()
 
     def init_nozzle(self):
         """
@@ -193,8 +227,8 @@ class SpraycoaterController():
         self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
         self.mist(volume, volume_unit, return_after=False)
 
-    @backdraw_deco
-    def dispense_and_move(self, path, _time, dispense_rate=None, unit="mL"):
+    # @backdraw_deco
+    def dispense_and_move(self, path, _time, dispense_rate=None, unit="mL", gen=False):
         """
         Relative move during dispense, given a path, time to complete movement, and dispense rate.
         """
@@ -207,11 +241,14 @@ class SpraycoaterController():
         prev_speeds = m.get_speeds()
         for ax in axes:
             m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
-        self.start_spray(dispense_rate, unit=unit)
+        if not gen:
+            self.start_spray(dispense_rate, unit=unit)
+        else:
+            self.start_pump(dispense_rate, unit=unit)
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         # wait until motion stops
         self.nozzle.wait_until_idle()
-        self.stop_spray()
+        self.stop_spray(not gen)
         for ax in axes:
             ax_id = axis_order[ax]
             m.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
@@ -240,7 +277,7 @@ class SpraycoaterController():
         """
         m = self._controllers["motors"]
         pump = self._controllers["cavro"]
-
+    
         # Save the initial location so we can find offsets.
         init_loc = self.nozzle.get_positions(units="cm")
         init_point = Point(init_loc, units="cm")
@@ -257,3 +294,203 @@ class SpraycoaterController():
             self.dispense_and_move(spray_path, _time, dispense_rate, dispense_unit)
 
         self.nozzle.move_to(point=init_point)
+
+    def load_new_solvent(self, waste_num=5, num_flushes=1):  # before running this script, switch tube in back to new solvent vial
+        cavro = self._controllers["cavro"]
+        rinse_loc = spraycoater_maps["sample_trays"][waste_num]
+        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # home pumps
+        cavro.home(0)
+        for i in range(num_flushes):
+            # load 1.5mL water from solvent vial
+            cavro.load_water(0, 1.5, "mL", return_after=True)
+            # dispense 0.5ml
+            self.mist(1.5, "mL", speed=1)
+        cavro.load_water(0, 1, "mL", return_after=True)
+
+    def linear_pattern_spray(self, len, dx, num_passes, _time, flowrate, power):
+        # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
+        # To calculate the amount of fluid sprayed, multiply flowrate*_time*num_passes
+        #   len = the length of the pattern in mm
+        #   dx = the incremental distance between each spray pass in mm
+        #   num_passes = the number of spray passes
+        #   _time = the amount of time sprayed per pass in seconds
+        #   flowrate = the flow rate of spray in mL/s
+
+        ard = self._controllers["arduino"]
+
+        increment = Point({  # incremental distance between each spray pass
+            "x": dx}, units="mm")
+
+        # Activate ultrasonic generator
+        ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
+        ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power) # add feature: power value
+
+        j = -1
+        for i in range(num_passes):
+            spray_path = Point({  # path of spray movement
+                "y": j*len}, units="mm")
+            self.dispense_and_move(spray_path, _time, flowrate, "mL", gen=True)
+            self.nozzle.move_by(increment, safe=False)
+            j = j*-1
+
+        ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
+
+    def spray_script(self):
+
+
+        # this script draws 100uL from 3 different 96 well plate locations and sprays it on 3 glass slides, rinsing between draws
+
+        # define pattern parameters
+        len = 30            # the length of the pattern in mm
+        width = 12  # the width of the pattern in mm
+        num_passes = 3      # the number of spray passes
+        dx = width / num_passes  # the incremental distance between each spray pass in mm
+
+        # define spray parameters
+        volume = 30  # amount of spray deposited
+        flowrate = 0.0015   # the flow rate of spray in mL/s
+        t = volume/flowrate/num_passes/1000  # the amount of time sprayed per pass in seconds
+        h = 20              # height above sample in mm
+        power = 127          # power of ultrasonic generator in PWM value (0-255). 127 = 3 Watts
+        air_pressure = 4    # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
+
+        # define 96 well plate indexing (index from 0,0 in the bottom left corner)
+        x_index = 1
+        y_index = 10
+        # if run/9 <= 1:
+        #     x_index = 6
+        #     y_index = run-1
+        # else:
+        #     x_index = 7
+        #     y_index = run-10
+
+
+        # set up script
+        cavro = self._controllers["cavro"]
+        ard = self._controllers["arduino"]
+        slide_locs = spraycoater_maps["slide_corners"]
+        rinse_loc = spraycoater_maps["sample_trays"][5]
+        sponge_loc = spraycoater_maps["sponge location"]
+        well1 = Point({  # H12
+            "x": 98,  # column 6
+            "y": -163,
+            "z": -75,
+            "z1": 0,
+            "z2": -100}, units="mm")
+        dx_well = Point({  # space between wells
+            "x": 9}, units="mm")
+        dy_well = Point({  # space between wells
+            "y": 9}, units="mm")
+        up = Point({  # upwards motion
+            "z": 20}, units="mm")
+
+        # pattern coordinates from the top left of the slide
+
+        pattern_startx = 12.7 - width/2  # half the width of the slide minus half the pattern width
+        pattern_starty = 6
+
+        # begin movement by rinsing
+        #self.load_new_solvent(waste_num=5, num_flushes=1)
+        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # draw from h2o vial so there is now ~1.5mL in
+        cavro.load_water(0, 0.5, "mL", return_after=True)
+        # rinse 0.5 mL
+        self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
+
+        # wipe off tip on sponge
+        self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
+        # create 25uL air gap with backing solvent
+        self.nozzle.move_to(point=sponge_loc + up, safe=False, wait_until_idle=False)
+        self.draw_nozzle(0.025, "mL", stay_retracted=True)
+        # move to 96 well plate positions
+        well_loc = well1 + x_index * dx_well + y_index * dy_well
+        self.nozzle.move_to(point=well_loc + up, safe=True, wait_until_idle=True)
+        ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
+        self.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
+        self.draw_nozzle(0.12, "mL")
+
+        for slide_loc in slide_locs:
+
+            # move to slide location
+            spray_loc = slide_loc
+            spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx/10
+            spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty/10
+            spray_loc.p["z2"] = (79-h)/-10
+            print(spray_loc)
+            self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
+            # now at top centre of slide, begin dispense.
+            ard.set_low(id=arduino_digital_device_to_id["air_solenoid"])
+            self.linear_pattern_spray(len, dx, num_passes, t, flowrate, power)
+            ard.set_high(id=arduino_digital_device_to_id["air_solenoid"])
+
+        # finished dispensing. Go to rinse location
+        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # draw from h2o vial so there is now ~1.5mL in
+        cavro.load_water(0, 0.5, "mL", return_after=True)
+        # rinse 0.5 mL
+        self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
+
+
+        # print(init_point)
+    # def move_abs(self,
+    #             axes=["x", "y", "z", "z1", "z2"],
+    #             locs=[0] * 5,
+    #             units=["mm"] * 5,
+    #             wait_until_idle=False):
+
+
+    #
+    # def init_hot_plate(self):
+    #     """
+    #     Initialise and connect to the HP60, and create a handler for the wrapper so we can use wrapped functions.
+    #     """
+    #     if "hot_plate" not in self.controllers:
+    #         CentralController.init_hot_plate(self)
+    #     self.hot_plate = SpraycoaterHotPlateWrapper(self.controllers["hot_plate"])
+
+    # def test_tecan(self):
+    #     cavro = self.controllers["cavro"]
+    #     cavro.home(0)
+    #
+    #     s = cavro.cavro_list[0]
+    #     cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 100, "%"), velocity_counts=cavro.get_in_counts(0, 20, "%"), wait=True)
+    #     cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(0, 50, "%"), wait=True)
+    #     for i in range(5):
+    #         cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, (i+1)*10, "%"), velocity_counts=cavro.get_in_counts(0, (i+1)*10, "%"), wait=True)
+    #         cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(0, (i+1)*10, "%"), wait=True)
+    #
+    # def test_array(self) -> None:
+    #     """
+    #     1. Move to p0 + offset
+    #     2. Move to p1 + offset
+    #     """
+    #
+    #     # p0 = Point({"x": 50, "y": -50, "z": -75, "z1": -100, "z2": -100}, units="mm")
+    #     # p1 = Point({"x": 100, "y": -100, "z": -75, "z1": -100, "z2": -100}, units="mm")
+    #     cavro = self.controllers["cavro"]
+    #
+    #     for slide_loc in spraycoater_maps["slide_locations"]:
+    #         p0 = slide_loc
+    #         line_travel = Point({"x": 5}, units="cm")
+    #         iter_offset = Point({"y": 2}, units="cm")
+    #
+    #         # self.nozzle.move_by(Point({"x": 400, "y": -200, "z": -60, "z1": -75, "z2": -75}, units="mm"), safe=True)
+    #         # print(p0)
+    #         self.nozzle.move_to(point=p0, safe=True)
+    #
+    #         self.nozzle.extend()
+    #         for i in range(5):
+    #             direction = (-1)**i
+    #             # p0_offset = p0 + i*iter_offset
+    #             if i > 0:
+    #                 self.nozzle.move_by(point=iter_offset, safe=False, wait_until_idle=True)
+    #             self.nozzle.move_by(point=direction*line_travel, safe=False, wait_until_idle=False)
+    #             cavro.cavro_list[0].move_abs_counts(cavro.get_in_counts(100, "%"), velocity_counts=cavro.get_in_counts(10, "%"))
+    #             self.nozzle.wait_until_idle()
+    #             cavro.cavro_list[0].move_abs_counts(cavro.get_in_counts(0, "%"), velocity_counts=cavro.get_in_counts(50, "%"), wait=True)
+    #
+    #
+    #         self.nozzle.retract()
+    #
+    #     self.nozzle.move_to(Point(), safe=True)

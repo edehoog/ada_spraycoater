@@ -24,11 +24,17 @@ class SpraycoaterWidget(QWidget):
         self.draw_nozzle_combo_box.addItems(cavro_units)
         self.createLayout([self.draw_nozzle_le, self.draw_nozzle_combo_box, self.draw_nozzle_btn])
 
-        self.mist_le = DoubleLineEdit(self)
+        self.mist_volume_le = DoubleLineEdit(self)
+        self.mist_power_le = DoubleLineEdit(self)
+        mist_power_label = QLabel(self, text="power (%)")
+        self.mist_flowrate_le = DoubleLineEdit(self)
+        mist_flowrate_label = QLabel(self, text="mL/s")
         self.mist_btn = QPushButton(self, text="Spray mist")
-        self.mist_combo_box = QComboBox(self)
-        self.mist_combo_box.addItems(cavro_units)
-        self.createLayout([self.mist_le, self.mist_combo_box, self.mist_btn])
+        self.mist_volume_combo_box = QComboBox(self)
+        self.mist_volume_combo_box.addItems(cavro_units)
+        self.mist_airflow_combo_box = QComboBox(self)
+        self.mist_airflow_combo_box.addItems(["Air Off", "Air On"]) # add Air on and Air off
+        self.createLayout([self.mist_volume_le, self.mist_volume_combo_box, self.mist_flowrate_le, mist_flowrate_label, self.mist_power_le, mist_power_label, self.mist_airflow_combo_box, self.mist_btn])
 
         self.drop_and_extend_le = DoubleLineEdit(self)
         self.drop_and_extend_btn = QPushButton(self, text="Drop and extend")
@@ -39,7 +45,7 @@ class SpraycoaterWidget(QWidget):
         self.slide_loc_btns = []
         slide_loc_layout = QHBoxLayout()
         for i in range(3):
-            btn = QPushButton(self, text=f"Move to slide {i}")
+            btn = QPushButton(self, text=f"Move to slide {i+1}")
             btn.id = i
             slide_loc_layout.addWidget(btn)
             self.slide_loc_btns.append(btn)
@@ -83,6 +89,12 @@ class SpraycoaterWidget(QWidget):
         self.multi_line_btn = QPushButton(self, text="Mutli-line setup")
         self.multi_line_widget = MultiLineSetupWidget(self)
         self.createLayout([self.multi_line_btn])
+
+        # Button for running the spray script
+        # spray_script_label = QLabel(self, text="Run:")
+        # self.spray_script_le = DoubleLineEdit(self)
+        self.spray_script_btn = QPushButton(self, text="Run spray script")
+        self.createLayout([self.spray_script_btn])
 
         for l in self.layouts:
             self.layout.addLayout(l)

@@ -21,9 +21,12 @@ def draw_nozzle(sc_widget, c, q):
     set_queue(q, key, c.draw_nozzle, [volume, volume_unit], {"return_after": True})
 
 def spray_mist(sc_widget, c, q):
-    volume = float(sc_widget.mist_le.text())
-    volume_unit = sc_widget.mist_combo_box.currentText()
-    set_queue(q, key, c.mist, [volume, volume_unit], {"return_after": True})
+    volume = float(sc_widget.mist_volume_le.text())
+    volume_unit = sc_widget.mist_volume_combo_box.currentText()
+    speed = float(sc_widget.mist_flowrate_le.text())
+    gen_power = float(sc_widget.mist_power_le.text())
+    airflow = sc_widget.mist_airflow_combo_box.currentText()
+    set_queue(q, key, c.mist, [volume, volume_unit, speed, gen_power, airflow], {"return_after": True})
 
 def drop_and_extend(sc_widget, c, q):
     drop_length = sc_widget.drop_and_extend_le.text()
@@ -113,3 +116,7 @@ def multi_line_dispense(sc_widget, c, q):
     args_list = [inc_path, spray_path, t, z_height, z_unit, z2_height, \
                  z2_unit, num_lines, rate, rate_unit]
     set_queue(q, key, c.multi_line_dispense, args_list)
+
+def spray_script(sc_widget, c, q):
+    #  run = float(sc_widget.spray_script_le.text())
+    set_queue(q, key, c.spray_script)
