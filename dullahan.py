@@ -9,8 +9,9 @@ To run your headless script:
 Dullahan will take care of the rest.
 """
 
-from scripts import test0 as test_to_run
-# from scripts import test1 as test_to_run
+# from scripts import test0 as test_to_run
+from scripts import test1 as test_to_run
+# from scripts import mytestfile as test_to_run
 
 ################################################
 class Dullahan(CentralController):
