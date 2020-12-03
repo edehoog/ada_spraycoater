@@ -57,6 +57,12 @@ class GUIController(CentralController):
         self.timer.timeout.connect(self.update)
         self.timer.start(self.update_timer_interval)
 
+        self.dualshock_interval = 200
+        self.dualshock_timer = QTimer()
+        self.dualshock_timer.timeout.connect(self.update_dualshock)
+        self.dualshock_timer.start(self.dualshock_interval)
+
+
     def get_dualshock_events(self):
         events = pygame.event.get()
         q = self.command_queue_dict
@@ -72,6 +78,12 @@ class GUIController(CentralController):
                 dualshock_utils.joystick_button_release_response(self.joystick, event, c, q)
             elif event.type == pygame.JOYHATMOTION:
                 dualshock_utils.joystick_dpad_response(self.joystick, event, c, q)
+
+    def update_dualshock(self):
+        if self.joystick is not None:
+            self.get_dualshock_events()
+        # self.get_dualshock_events()
+        self.dualshock_timer.setInterval(self.dualshock_interval)
 
     def init_joystick(self):
         # pygame.init()
@@ -91,8 +103,6 @@ class GUIController(CentralController):
         """
         self.update_info_threads()
         self.timer.setInterval(self.update_timer_interval)
-        if self.joystick is not None:
-            self.get_dualshock_events()
 
     def update_info_threads(self):
         """
