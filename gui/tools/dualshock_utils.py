@@ -42,6 +42,8 @@ astick_order = {0: "x", 1: "y", 2: "L2", 5: "R2"}
 def joystick_axis_response(joystick, event, c, q):
     # print(event.dict, event.joy, event.axis, event.value)
     if event.axis in [0, 1]:
+        if abs(event.value) < 0.1:
+            return
         # for i, val in enumerate(event.value):
         axis = astick_order[event.axis]
         motor_id = spraycoater_maps["axis_order"][axis]
@@ -57,6 +59,8 @@ def joystick_axis_response(joystick, event, c, q):
             unit = "cm"
             set_queue(q, "motors", c["motors"].jog, [motor_id, speed, unit])
     elif event.axis in [2, 5]:
+        if event.value < -0.9:
+            return
         axis = astick_order[event.axis]
         if axis == "L2":
             speed_val = (event.value + 1)/2
@@ -69,8 +73,8 @@ def joystick_axis_response(joystick, event, c, q):
                 speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
                 set_queue(q, key, c["cavro"].set_speed, [0, None, speed_in_counts])
         if axis == "R2":
+            print(event.value)
             speed_val = (event.value + 1)/2
-            print(speed_val)
             if speed_val <= 0.5:
                 set_queue(q, "cavro", c["cavro"].stop, [0])
                 # print("stop")

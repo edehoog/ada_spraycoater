@@ -66,16 +66,12 @@ class GUIController(CentralController):
         for event in events:
             if event.type == pygame.JOYAXISMOTION:
                 dualshock_utils.joystick_axis_response(self.joystick, event, c, q)
-                # print(event.dict, event.joy, event.axis, event.value)
             elif event.type == pygame.JOYBUTTONDOWN:
                 dualshock_utils.joystick_button_press_response(self.joystick, event, c, q)
-                # print(event.dict, event.joy, event.button, 'pressed')
             elif event.type == pygame.JOYBUTTONUP:
                 dualshock_utils.joystick_button_release_response(self.joystick, event, c, q)
-                # print(event.dict, event.joy, event.button, 'released')
             elif event.type == pygame.JOYHATMOTION:
                 dualshock_utils.joystick_dpad_response(self.joystick, event, c, q)
-                # print(event.dict, event.joy, event.hat, event.value)
 
     def init_joystick(self):
         # pygame.init()
