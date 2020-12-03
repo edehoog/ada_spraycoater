@@ -50,7 +50,7 @@ class GUIController(CentralController):
         self.map_set_to_get()
         self.create_info_threads()
         self.joystick = None
-        # self.init_joystick()
+        self.init_joystick()
 
         self.update_timer_interval = 50
         self.timer = QTimer(master)
@@ -79,11 +79,15 @@ class GUIController(CentralController):
 
     def init_joystick(self):
         # pygame.init()
-        pygame.joystick.init() # To be able to read joystick inputs
-        pygame.display.init() # To be able to use events.
-        # pygame.video.init()
-        self.joystick = pygame.joystick.Joystick(0)
-        self.joystick.init()
+        try:
+            pygame.joystick.init() # To be able to read joystick inputs
+            pygame.display.init() # To be able to use events.
+            # pygame.video.init()
+            self.joystick = pygame.joystick.Joystick(0)
+            self.joystick.init()
+        except Exception as e:
+            print(e)
+            self.joystick = None
 
     def update(self) -> None:
         """
