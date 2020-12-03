@@ -13,6 +13,8 @@ from .dicts_lists import spraycoater_maps, \
                          mist_speed, \
                          draw_speed
 
+
+
 class SpraycoaterController():
     """
     Controller for the Spraycoater. Don't worry about multi-threading, just make use of the is_busy signals to
@@ -123,7 +125,7 @@ class SpraycoaterController():
         if airflow == "Air On":
             ard.set_high(id=arduino_digital_device_to_id["air_solenoid"])
 
-    def start_spray(self, speed=None, unit="mL"):
+    def start_spray(self, speed=None, unit="mL", power=50):
         """
         Begin spraying with given pump speed.
         """
@@ -136,10 +138,13 @@ class SpraycoaterController():
 
         pump.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
-        time.sleep(0.1)
+
         # Activate trigger
         self.nozzle.trigger_on()
-        self.nozzle.set_generator_power(type="%", power=10)
+        self.nozzle.set_generator_power(power, type="%")
+
+        time.sleep(0.1)
+
         # Start pump
         try:
             pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
@@ -175,6 +180,7 @@ class SpraycoaterController():
         # Stop the generator
         if stop_gen:
             self.nozzle.trigger_off()
+            self.nozzle.set_generator_power()
 
     def init_nozzle(self):
         """
@@ -323,18 +329,46 @@ class SpraycoaterController():
             "x": dx}, units="mm")
 
         # Activate ultrasonic generator
-        ard.set_low(id=arduino_digital_device_to_id["generator_trigger"])
-        ard.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power) # add feature: power value
+        self.nozzle.trigger_on()
+        self.nozzle.set_generator_power(power,type="%")
+        # activate air solenoid
+        self.nozzle.air_on()
 
         j = -1
         for i in range(num_passes):
             spray_path = Point({  # path of spray movement
                 "y": j*len}, units="mm")
-            self.dispense_and_move(spray_path, _time, flowrate, "mL", gen=True)
+            # generator set to false since its controlled separately
+            self.dispense_and_move(spray_path, _time, flowrate, "mL", gen=False)
             self.nozzle.move_by(increment, safe=False)
             j = j*-1
 
-        ard.set_high(id=arduino_digital_device_to_id["generator_trigger"])
+        self.nozzle.air_off()
+        self.nozzle.set_generator_power(power,type="%")
+        self.nozzle.trigger_on()
+
+
+
+    def random_within_circle(self, radius):
+        #  Takes a random point within a circle of radius r and outputs x,y coordinates
+        # radius is the radius of boundary in mm
+        from random import random
+        from math import cos
+        from math import sin
+
+        # random angle and radius
+        theta = random() * 2 * 3.14159
+        r = random() * radius
+
+        # convert to x,y coordinate
+        x = r * cos(theta)
+        y = r * sin(theta)
+
+        random_point_circle = Point({
+            "x": x,
+            "y": y}, units="mm")
+
+        return random_point_circle
 
     def spray_script(self):
 
@@ -399,14 +433,15 @@ class SpraycoaterController():
         self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
 
         # wipe off tip on sponge
-        self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
+        random_offset = random_within_circle(20)
+        self.nozzle.move_to(point=sponge_loc+random_offset, safe=True, wait_until_idle=True)
         # create 25uL air gap with backing solvent
         self.nozzle.move_to(point=sponge_loc + up, safe=False, wait_until_idle=False)
         self.draw_nozzle(0.025, "mL", stay_retracted=True)
         # move to 96 well plate positions
         well_loc = well1 + x_index * dx_well + y_index * dy_well
         self.nozzle.move_to(point=well_loc + up, safe=True, wait_until_idle=True)
-        ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
+        self.nozzle.extend()
         self.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
         self.draw_nozzle(0.12, "mL")
 

@@ -73,6 +73,14 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         """ Deactivate generator trigger """
         self.arduino.set_high(id=arduino_digital_device_to_id["generator_trigger"])
 
+    def air_on(self):
+        """ Open air solenoid """
+        self.arduino.set_low(id=arduino_digital_device_to_id["air_solenoid"])
+
+    def air_off(self):
+        """ Close air solenoid """
+        self.arduino.set_high(id=arduino_digital_device_to_id["air_solenoid"])
+
     def set_generator_power(self, power=0, type="%"):
         if type == "%":
             # Set power as a percentage of total possible power.
