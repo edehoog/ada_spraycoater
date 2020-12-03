@@ -49,7 +49,8 @@ class GUIController(CentralController):
         self.init_gui()
         self.map_set_to_get()
         self.create_info_threads()
-        self.init_joystick()
+        self.joystick = None
+        # self.init_joystick()
 
         self.update_timer_interval = 50
         self.timer = QTimer(master)
@@ -90,7 +91,8 @@ class GUIController(CentralController):
         """
         self.update_info_threads()
         self.timer.setInterval(self.update_timer_interval)
-        self.get_dualshock_events()
+        if self.joystick is not None:
+            self.get_dualshock_events()
 
     def update_info_threads(self):
         """
