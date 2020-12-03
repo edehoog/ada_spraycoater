@@ -42,14 +42,15 @@ astick_order = {0: "x", 1: "y", 2: "L2", 5: "R2"}
 def joystick_axis_response(joystick, event, c, q):
     # print(event.dict, event.joy, event.axis, event.value)
     if event.axis in [0, 1]:
-        if abs(event.value) < 0.1:
-            return
         # for i, val in enumerate(event.value):
         axis = astick_order[event.axis]
         motor_id = spraycoater_maps["axis_order"][axis]
-        if event.value == 0:
+        if abs(event.value) < 0.1:
             set_queue(q, "motors", c["motors"].stop, [motor_id])
             return
+        # elif event.value == 0:
+        #     set_queue(q, "motors", c["motors"].stop, [motor_id])
+        #     return
         else:
             speed = 4*event.value
             if joystick.get_button(button_mapping["R1"]):
@@ -57,6 +58,7 @@ def joystick_axis_response(joystick, event, c, q):
             elif joystick.get_button(button_mapping["L1"]):
                 speed *= 0.5
             unit = "cm"
+            print(speed)
             set_queue(q, "motors", c["motors"].jog, [motor_id, speed, unit])
     elif event.axis in [2, 5]:
         if event.value < -0.9:
@@ -87,6 +89,8 @@ def joystick_axis_response(joystick, event, c, q):
 def joystick_button_press_response(joystick, event, c, q):
     # print(event.dict, event.joy, event.button, 'pressed')
     if event.button == button_mapping["SQUARE"]:
+        print("EXTEND")
+        print(len(q["spraycoater"]))
         set_queue(q, "spraycoater", c["spraycoater"].nozzle.extend, [])
     elif event.button == button_mapping["X"]:
         start_spray(joystick, c["spraycoater"], q)
