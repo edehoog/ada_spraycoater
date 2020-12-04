@@ -36,13 +36,14 @@ class EmulatedMotorController():
 
     def move_relative(self, id, distance, units, wait_until_idle=False) -> None:
         """ Relative movement response """
-        print("EmulatedMotorController::move()")
-        print("id={}, distance={}, units={}".format(id, distance, units, wait_until_idle))
+        print(f"EmulatedMotorController::move_relative(id={id}, distance={distance}, units={units}, wait_until_idle={wait_until_idle})")
+        # print("EmulatedMotorController::move()")
+        # print("id={}, distance={}, units={}".format(id, distance, units, wait_until_idle))
 
     def jog(self, id, speed, units, wait_until_idle=False) -> None:
         """ Jogging movement response """
-        print("EmulatedMotorController::jog()")
-        print("id={}, speed={}, units={}".format(id, speed, units, wait_until_idle))
+        print(f"EmulatedMotorController::jog(id={id}, speed={speed}, units={units}, wait_until_idle={wait_until_idle})")
+        # print("id={}, speed={}, units={}".format(id, speed, units, wait_until_idle))
 
     def get_num_axes(self) -> int:
         """ Returns number of detected axes """
@@ -55,20 +56,18 @@ class EmulatedMotorController():
 
     def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
         """ Absolute movement response """
-        print("MotorController::move_absolute()")
-        print("id={}, location={}, units={}".format(id, location, units, wait_until_idle))
+        print(f"EmulatedMotorController::move_absolute(id={id}, location={location}, units={units}, wait_until_idle={wait_until_idle})")
 
     def stop(self, id) -> None:
         """ Motor stop response """
-        print("MotorController::stop()")
-        print("id={}".format(id))
+        print(f"EmulatedMotorController::stop(id={id})")
 
     def get_axis_names(self):
         return [axis.name for axis in self.axes_list]
 
     def set_speed(self, id=0, speed=0, unit="cm"):
-        print("MotorController::set_speed()")
-        print("id={}, speed={}, unit={}".format(id, speed, unit))
+        print(f"EmulatedMotorController::set_speed(id={id}, speed={speed}, unit={unit})")
+        # print("id={}, speed={}, unit={}".format(id, speed, unit))
         self.speeds[id] = speed
         self.units_list[id] = unit
 

@@ -40,17 +40,12 @@ astick_order = {0: "x", 1: "y", 2: "L2", 5: "R2"}
 # MAKE SURE TO SELECT THE CORRECT CONTROLLER BEFORE QUEUEING A COMMAND.
 
 def joystick_axis_response(joystick, event, c, q):
-    # print(event.dict, event.joy, event.axis, event.value)
     if event.axis in [0, 1]:
-        # for i, val in enumerate(event.value):
         axis = astick_order[event.axis]
         motor_id = spraycoater_maps["axis_order"][axis]
         if abs(event.value) < 0.1:
             set_queue(q, "motors", c["motors"].stop, [motor_id])
             return
-        # elif event.value == 0:
-        #     set_queue(q, "motors", c["motors"].stop, [motor_id])
-        #     return
         else:
             speed = 4*event.value
             if joystick.get_button(button_mapping["R1"]):
@@ -58,7 +53,7 @@ def joystick_axis_response(joystick, event, c, q):
             elif joystick.get_button(button_mapping["L1"]):
                 speed *= 0.5
             unit = "cm"
-            print(speed)
+            # print(speed)
             set_queue(q, "motors", c["motors"].jog, [motor_id, speed, unit])
     elif event.axis in [2, 5]:
         if event.value < -0.9:
@@ -66,10 +61,8 @@ def joystick_axis_response(joystick, event, c, q):
         axis = astick_order[event.axis]
         if axis == "L2":
             speed_val = (event.value + 1)/2
-            # print(speed_val)
             if speed_val <= 0.5:
                 set_queue(q, "cavro", c["cavro"].stop, [0])
-                # print("stop")
             else:
                 speed_val *= -1
                 speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
@@ -79,10 +72,8 @@ def joystick_axis_response(joystick, event, c, q):
             speed_val = (event.value + 1)/2
             if speed_val <= 0.5:
                 set_queue(q, "cavro", c["cavro"].stop, [0])
-                # print("stop")
             else:
                 speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
-                # print(f"set_speed: {speed_in_counts}")
                 set_queue(q, key, c["cavro"].set_speed, [0, None, speed_in_counts])
 
 
