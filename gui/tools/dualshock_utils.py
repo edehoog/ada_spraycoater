@@ -3,6 +3,7 @@ from spraycoater_controller.point import Point
 from tools.dicts_lists import length_conversion_map
 from spraycoater_controller.dicts_lists import spraycoater_maps
 import pygame
+from collections.abc import Iterable
 
 # def set_queue(q, key, func, arg):
 #     """
@@ -34,31 +35,68 @@ button_mapping = {
                     "RIGHT ANALOG PRESS": 12
                  }
 dpad_order = {0: "x", 1: "y"}
-astick_order = {0: "x", 1: "y", 2: "L2", 5: "R2"}
+id_to_axis_map = {0: "x", 1: "y", 2: "L2", 4: "z", 5: "R2"}
+axis_to_id_map = {v: k for k, v in id_to_axis_map.items()}
 
 # C HERE IS THE COLLECTION OF ALL CONTROLLERS.
 # MAKE SURE TO SELECT THE CORRECT CONTROLLER BEFORE QUEUEING A COMMAND.
 
+def ax_2_id(axes):
+    if not isinstance(axes, Iterable):
+        axes = [axes]
+    # axes is now a list of axes.
+    ids = [axis_to_id_map[ax] for ax in axes]
+    return ids
+
+def motor_motion(axis, val):
+    # print(axis, val)
+    motor_id = spraycoater_maps["axis_order"][axis]
+    if abs(val) < 0.1:
+        set_queue(q, "motors", c["motors"].stop, [motor_id])
+        return
+    else:
+        speed = 4*event.value
+        if joystick.get_button(button_mapping["R1"]):
+            speed *= 2
+        elif joystick.get_button(button_mapping["L1"]):
+            speed *= 0.5
+        unit = "cm"
+        # print(speed)
+        set_queue(q, "motors", c["motors"].jog, [motor_id, speed, unit])
+
+
+
+
 def joystick_axis_response(joystick, event, c, q):
-    if event.axis in [0, 1]:
-        axis = astick_order[event.axis]
-        motor_id = spraycoater_maps["axis_order"][axis]
-        if abs(event.value) < 0.1:
-            set_queue(q, "motors", c["motors"].stop, [motor_id])
-            return
-        else:
-            speed = 4*event.value
-            if joystick.get_button(button_mapping["R1"]):
-                speed *= 2
-            elif joystick.get_button(button_mapping["L1"]):
-                speed *= 0.5
-            unit = "cm"
-            # print(speed)
-            set_queue(q, "motors", c["motors"].jog, [motor_id, speed, unit])
-    elif event.axis in [2, 5]:
+    if event.axis in ax_2_id(["x", "y", "z"]):
+        ax_str = id_to_axis_map[event.axis]
+        ax_val = event.value
+        motor_motion(ax_str, ax_val)
+    # if event.axis in [axis_to_id_map["x"], axis_to_id_map["y"]]:
+    #     axis = id_to_axis_map[event.axis]
+    #     motor_id = spraycoater_maps["axis_order"][axis]
+    #     if abs(event.value) < 0.1:
+    #         set_queue(q, "motors", c["motors"].stop, [motor_id])
+    #         return
+    #     else:
+    #         speed = 4*event.value
+    #         if joystick.get_button(button_mapping["R1"]):
+    #             speed *= 2
+    #         elif joystick.get_button(button_mapping["L1"]):
+    #             speed *= 0.5
+    #         unit = "cm"
+    #         # print(speed)
+    #         set_queue(q, "motors", c["motors"].jog, [motor_id, speed, unit])
+    # elif event.axis in [axis_to_id_map["z"]]:
+    #     if abs(event.value) < 0.1:
+    #         return
+    #     else:
+    #         print(event.axis)
+    #
+    elif event.axis in [axis_to_id_map["L2"], axis_to_id_map["R2"]]:
         if event.value < -0.9:
             return
-        axis = astick_order[event.axis]
+        axis = id_to_axis_map[event.axis]
         if axis == "L2":
             speed_val = (event.value + 1)/2
             if speed_val <= 0.5:
