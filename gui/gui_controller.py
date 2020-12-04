@@ -5,6 +5,7 @@ import threading
 from collections import defaultdict
 import sys
 import glob
+import pygame
 
 #Zaber imports
 from zaber_motion import Units
@@ -22,6 +23,7 @@ from .tools import arduino_utils
 from .tools import peristaltic_utils
 from .tools import cavro_utils
 from .tools import spraycoater_utils
+from .tools import dualshock_utils
 from PyQt5.QtCore import QTimer
 
 class GUIController(CentralController):
@@ -47,11 +49,53 @@ class GUIController(CentralController):
         self.init_gui()
         self.map_set_to_get()
         self.create_info_threads()
+        self.joystick = None
+        self.init_joystick()
 
         self.update_timer_interval = 50
         self.timer = QTimer(master)
         self.timer.timeout.connect(self.update)
         self.timer.start(self.update_timer_interval)
+
+        self.dualshock_interval = 200
+        self.dualshock_timer = QTimer()
+        self.dualshock_timer.timeout.connect(self.update_dualshock)
+        self.dualshock_timer.start(self.dualshock_interval)
+
+
+    def get_dualshock_events(self):
+        events = pygame.event.get()
+        q = self.command_queue_dict
+        c = self.controllers
+        # w = self.view.widgets
+        sc_widget = self.view.widgets["spraycoater"]
+        for event in events:
+            if event.type == pygame.JOYAXISMOTION:
+                dualshock_utils.joystick_axis_response(self.joystick, event, c, q)
+            elif event.type == pygame.JOYBUTTONDOWN:
+                dualshock_utils.joystick_button_press_response(self.joystick, event, c, q)
+            elif event.type == pygame.JOYBUTTONUP:
+                dualshock_utils.joystick_button_release_response(self.joystick, event, c, q)
+            elif event.type == pygame.JOYHATMOTION:
+                dualshock_utils.joystick_dpad_response(self.joystick, event, c, q)
+
+    def update_dualshock(self):
+        if self.joystick is not None:
+            self.get_dualshock_events()
+        # self.get_dualshock_events()
+        self.dualshock_timer.setInterval(self.dualshock_interval)
+
+    def init_joystick(self):
+        # pygame.init()
+        try:
+            pygame.joystick.init() # To be able to read joystick inputs
+            pygame.display.init() # To be able to use events.
+            # pygame.video.init()
+            self.joystick = pygame.joystick.Joystick(0)
+            self.joystick.init()
+        except Exception as e:
+            print(e)
+            self.joystick = None
 
     def update(self) -> None:
         """
@@ -192,7 +236,7 @@ class GUIController(CentralController):
                             nidaq_data_len=initial_nidaq_data_len,
                             num_relays=8,
                             num_peristaltic_channels=4,
-                            num_cavro_pumps=1
+                            num_cavro_pumps=2
                             )
         self.set_gui_btn_commands()
 
@@ -335,9 +379,8 @@ class GUIController(CentralController):
         w["spraycoater"].dispense_and_move_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_and_move(sc, c, q))
         w["spraycoater"].dispense_on_all_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_on_all(sc, c, q))
 
-
         #### Spraycoater multiline sub-widget
         w["spraycoater"].multi_line_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.open_multi_line_setup(sc, c, q))
         w["spraycoater"].multi_line_widget.accept_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.multi_line_dispense(sc, c, q))
 
-        w["spraycoater"].spray_script_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.spray_script(sc, c, q))
+        w["spraycoater"].controller_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.open_controller_window(sc, c, q))

@@ -8,7 +8,7 @@ class EmulatedCavroController():
         self.syringe.syringe_volume_ml = 2.5
         self.syringe.counts_per_stroke = 181490
         self.syringe.valve_position = 1
-        self.cavro_list = [self.syringe]
+        self.cavro_list = [self.syringe]*2
         self.speeds = [c.counts_per_stroke/5 for c in self.cavro_list]
 
     def home(self, *args):
