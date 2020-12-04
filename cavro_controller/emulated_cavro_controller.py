@@ -85,8 +85,10 @@ class EmulatedCavroController():
         else:
             if speed_in_ml is not None:
                 print("EmulatedCavroController::Set speed to {} mL/s".format(speed_in_ml))
+                self.speeds[id] = self.get_in_counts(id, speed_in_ml, prev_type="mL")
             elif speed_in_counts is not None:
                 print("EmulatedCavroController::Set speed to {} counts/s".format(speed_in_counts))
+                self.speeds[id] = speed_in_counts
 
     def load_water(self, i, volume=0, unit="counts", return_after_draw=False):
         """
@@ -149,3 +151,6 @@ class EmulatedCavroController():
         # return to original valve position if requested
         if return_pos is not None:
             self.move_valve(i, return_pos)
+
+    def ready(self):
+        return [True]*len(self.cavro_list)
