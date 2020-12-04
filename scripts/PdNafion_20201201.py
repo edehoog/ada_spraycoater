@@ -82,7 +82,7 @@ def spray_script(SCController):
         spray_loc = slide_loc
         spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10
         spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty / 10
-        spray_loc.p["z2"] = (79 - h) / -10
+        spray_loc.p["z"] = (75 - h) / -10
         SCController.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
         # now at top centre of slide, begin linear pattern spray. Starts in top left of pattern
         SCController.linear_pattern_spray(len, dx, n_lines, t, flowrate, power)
@@ -98,4 +98,4 @@ def spray_script(SCController):
     random_offset = SCController.random_within_circle(20)
     SCController.nozzle.move_to(point=sponge_loc + random_offset, safe=True, wait_until_idle=True)
     time.sleep(0.5)
-    SCController.nozzle.move_to(point=sponge_loc + up, safe=False, wait_until_idle=False)
+    SCController.nozzle.move_to(point=sponge_loc + up, safe=False, wait_until_idle=False) #change to home motors
