@@ -1,0 +1,21 @@
+from spraycoater_controller.dicts_lists import spraycoater_maps
+
+def spray_script(SCController):
+    # run this script when switching solvents
+    num_rinses = 2
+    waste_loc = 5
+
+    rinse_loc = spraycoater_maps["sample_trays"][waste_loc]
+    cavro = SCController._controllers["cavro"]
+
+    SCController.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+    # home pumps
+    cavro.home(0)
+
+    for i in range(num_rinses):
+        # load 1.5mL water from solvent vial
+        cavro.load_water(0, 1.5, "mL", return_after=True)
+        # dispense all
+        SCController.mist(1.5, "mL", speed=0.3)
+
+    cavro.load_water(0, 1, "mL", return_after=True)

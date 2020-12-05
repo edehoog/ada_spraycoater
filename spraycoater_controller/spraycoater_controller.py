@@ -95,8 +95,8 @@ class SpraycoaterController():
         # retract nozzle.
         self.nozzle.retract()
 
-    @return_after_deco
-    @backdraw_deco
+    #@return_after_deco
+    #@backdraw_deco
     def mist(self, volume, volume_unit, speed=0.1, gen_power=10, airflow="Air Off", return_after=False, wait=True):
         #speed in mL/s
         pump = self._controllers["cavro"]
@@ -182,6 +182,13 @@ class SpraycoaterController():
             self.nozzle.trigger_off()
             self.nozzle.set_generator_power()
 
+    def stop_pump(self):
+        pump = self._controllers["cavro"]
+        # Stop the pump
+        pump.stop(0)
+
+
+
     def init_nozzle(self):
         """
         The nozzle requires the arduino to be present.
@@ -234,7 +241,7 @@ class SpraycoaterController():
         self.mist(volume, volume_unit, return_after=False)
 
     # @backdraw_deco
-    def dispense_and_move(self, path, _time, dispense_rate=None, unit="mL", gen=False):
+    def dispense_and_move(self, path, _time, dispense_rate=None, unit="mL"):
         """
         Relative move during dispense, given a path, time to complete movement, and dispense rate.
         """
@@ -247,14 +254,12 @@ class SpraycoaterController():
         prev_speeds = m.get_speeds()
         for ax in axes:
             m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
-        if not gen:
-            self.start_spray(dispense_rate, unit=unit)
-        else:
-            self.start_pump(dispense_rate, unit=unit)
+
+        self.start_pump(dispense_rate, unit=unit)
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         # wait until motion stops
         self.nozzle.wait_until_idle()
-        self.stop_spray(not gen)
+        self.stop_pump()
         for ax in axes:
             ax_id = axis_order[ax]
             m.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
@@ -338,8 +343,8 @@ class SpraycoaterController():
         for i in range(num_passes):
             spray_path = Point({  # path of spray movement
                 "y": j*len}, units="mm")
-            # generator set to false since its controlled separately
-            self.dispense_and_move(spray_path, _time, flowrate, "mL", gen=False)
+
+            self.dispense_and_move(spray_path, _time, flowrate, "mL")
             self.nozzle.move_by(increment, safe=False)
             j = j*-1
 

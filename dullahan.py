@@ -1,5 +1,5 @@
 from central_controller import CentralController
-
+import sys
 ################################################
 """
 To run your headless script:
@@ -10,7 +10,7 @@ Dullahan will take care of the rest.
 """
 
 # from scripts import test0 as test_to_run
-from scripts import test1 as test_to_run
+from scripts import PdNafion_20201201 as test_to_run
 # from scripts import mytestfile as test_to_run
 
 ################################################
@@ -19,7 +19,7 @@ class Dullahan(CentralController):
         self.init_all()
 
     def run(self):
-        test_to_run.test_script(self.spraycoater)
+        test_to_run.spray_script(self.spraycoater)
 
     @property
     def spraycoater(self):
@@ -28,10 +28,11 @@ class Dullahan(CentralController):
 def main():
     dullahan = Dullahan()
     dullahan.run()
-
+    sys.exit(0)
+    print("Finished")
 if __name__ == "__main__":
     main()
-
+    print("Finished2")
 
 # # Legacy code for reference.
 # def main():
