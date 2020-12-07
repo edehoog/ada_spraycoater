@@ -69,6 +69,10 @@ def open_multi_line_setup(sc_widget, c, q):
     ml_widget = sc_widget.multi_line_widget
     ml_widget.show()
 
+def open_controller_window(sc_widget, c, q):
+    con_widget = sc_widget.controller_widget
+    con_widget.show()
+
 def length_unit_convert(in_val, in_unit, out_unit):
     return in_val*length_conversion_map[in_unit]/length_conversion_map[out_unit]
 

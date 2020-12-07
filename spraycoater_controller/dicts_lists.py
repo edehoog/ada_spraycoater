@@ -1,4 +1,5 @@
 from .point import Point
+import numpy as np
 
 spraycoater_maps = {
                         "axis_order" : {
@@ -48,43 +49,43 @@ spraycoater_maps = {
                         },
                         "slide_locations": [ # indexed slide locations. Slide center.
                             Point({
-                                "x": 26.2,
-                                "y": -15.35,
+                                "x": 27.65,
+                                "y": -7.45,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -7.9+1.5}, units="cm"),
+                                "z2": -1.75+1.5}, units="cm"),
                             Point({
-                                "x": 26.2+3.75,
-                                "y": -15.35,
+                                "x": 27.65+4.18,
+                                "y": -7.45,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -7.9+1.5}, units="cm"),
+                                "z2": -1.75+1.5}, units="cm"),
                             Point({
-                                "x": 26.2+3.75+3.75,
-                                "y": -15.35,
+                                "x": 27.65+4.18+4.18,
+                                "y": -7.45,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -7.9+1.5}, units="cm"),
+                                "z2": -1.75+1.5}, units="cm"),
                         ],
                         "slide_corners": [ # indexed slide corner locations
                             Point({
-                                "x": 24.9,
-                                "y": -11.6,
+                                "x": 26.45,
+                                "y": -3.7,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -6.4}, units="cm"),
+                                "z2": -1.75}, units="cm"),
                             Point({
-                                "x": 24.9+3.75,
-                                "y": -11.6,
+                                "x": 26.45+4.18,
+                                "y": -3.7,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -6.4}, units="cm"),
+                                "z2": -1.75}, units="cm"),
                             Point({
-                                "x": 24.9+3.75+3.75,
-                                "y": -11.6,
+                                "x": 26.45+4.18+4.18,
+                                "y": -3.7,
                                 "z": -7.5,
                                 "z1": 0,
-                                "z2": -6.4}, units="cm"),
+                                "z2": -1.75}, units="cm"),
                         ],
                         "sample_trays": {
                                 1: Point({
@@ -95,25 +96,25 @@ spraycoater_maps = {
                                     "z2": -9.5}, units="cm"),
                                 2: Point({
                                     "x": 0,
-                                    "y": -3.6,
+                                    "y": -2.4,
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm"),
                                 3: Point({
                                     "x": 2.7,
-                                    "y": -7.6,
+                                    "y": -6.4,
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm"),
                                 4: Point({
                                     "x": 0,
-                                    "y": -11.6,
+                                    "y": -10.4,
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm"),
                                 5: Point({
                                     "x": 2.7,
-                                    "y": -16,
+                                    "y": -14.8,
                                     "z": -7.5,
                                     "z1": 0,
                                     "z2": -9.5}, units="cm")
@@ -126,11 +127,11 @@ spraycoater_maps = {
                                 "z2": -71}, units="mm")
                         ,
                         "96 well plate bottom left": Point({
-                                "x": 40,
-                                "y": -240,
+                                "x": 98,
+                                "y": -153.5,
                                 "z": -75,
                                 "z1": 0,
-                                "z2": -71}, units="mm")
+                                "z2": -93}, units="mm")
                         }
 
 
@@ -138,3 +139,7 @@ backdraw_amount = {"value": 0.001, "unit": "mL"}
 backdraw_speed = {"value": 0.05, "unit": "mL"}
 mist_speed = {"value": 0.001, "unit": "mL"}
 draw_speed = {"value": 0.01, "unit": "mL"}
+
+# generator_power_map = {"%": np.linspace(5, 100, 20),
+generator_power_map = {"%": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100],
+                       "w": [0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.5, 2.7, 3, 3.3, 3.7, 4, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1] }

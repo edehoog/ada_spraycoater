@@ -26,6 +26,13 @@ class CavroController():
                                 counts_per_stroke=181490,
                                 total_valve_positions=3))
             self.cavro_list[0].configure_pump(11) # See Centris manual for valve codes.
+            self.cavro_list.append(TecanCavroCentris(
+                    connection,
+                                address=1,
+                                syringe_volume_ml=12.5,
+                                counts_per_stroke=181490,
+                                total_valve_positions=6))
+            self.cavro_list[1].configure_pump(7) # See Centris manual for valve codes.
             self.speeds = [c.counts_per_stroke/5 for c in self.cavro_list]
         except Exception as e:
             print(e)
