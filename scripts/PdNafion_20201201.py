@@ -12,12 +12,13 @@ def spray_script(SCController):
     len = 30  # the length of the pattern in mm
     width = 12  # the width of the pattern in mm
     n_lines = 3  # the number of spray passes
+    n_passes = 3  # number of time the pattern repeats and passes over itself
     dx = width / n_lines  # the incremental distance between each spray pass in mm
 
     ### define SPRAY parameters ###
-    volume = 30  # amount of spray deposited
+    volume = 100  # amount of spray deposited
     flowrate = 0.0015  # the flow rate of spray in mL/s
-    t = volume / flowrate / n_lines / 1000  # the amount of time sprayed per pass in seconds
+    t = volume / flowrate / n_lines / n_passes / 1000  # the amount of time sprayed per line in seconds
     h = 20  # height above sample in mm
     power = 127  # power of ultrasonic generator in PWM value (0-255). 127 = 3 Watts
     air_pressure = 4  # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
@@ -85,7 +86,7 @@ def spray_script(SCController):
         spray_loc.p["z2"] = (79 - h) / -10
         SCController.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
         # now at top centre of slide, begin linear pattern spray. Starts in top left of pattern
-        SCController.linear_pattern_spray(len, dx, n_lines, t, flowrate, power)
+        SCController.linear_pattern_spray(len, dx, n_lines, n_passes, t, flowrate, power)
 
 ################################### RINSE PROCEDURE ########################################
 

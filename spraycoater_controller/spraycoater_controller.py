@@ -314,16 +314,15 @@ class SpraycoaterController():
             self.mist(1.5, "mL", speed=1)
         cavro.load_water(0, 1, "mL", return_after=True)
 
-    def linear_pattern_spray(self, len, dx, num_passes, _time, flowrate, power):
+    def linear_pattern_spray(self, len, dx, n_lines, n_passes, _time, flowrate, power):
         # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
         # To calculate the amount of fluid sprayed, multiply flowrate*_time*num_passes
         #   len = the length of the pattern in mm
         #   dx = the incremental distance between each spray pass in mm
-        #   num_passes = the number of spray passes
+        #   n_lines = the number of vertical lines in the pattern
+        #   n_passes = the number of times the pattern repeats and passes over itself
         #   _time = the amount of time sprayed per pass in seconds
         #   flowrate = the flow rate of spray in mL/s
-
-        ard = self._controllers["arduino"]
 
         increment = Point({  # incremental distance between each spray pass
             "x": dx}, units="mm")
@@ -334,17 +333,21 @@ class SpraycoaterController():
         # activate air solenoid
         self.nozzle.air_on()
 
-        j = -1
-        for i in range(num_passes):
-            spray_path = Point({  # path of spray movement
-                "y": j*len}, units="mm")
-            # generator set to false since its controlled separately
-            self.dispense_and_move(spray_path, _time, flowrate, "mL", gen=False)
-            self.nozzle.move_by(increment, safe=False)
-            j = j*-1
+        for k in range(n_passes):
+            j = -1
+            for i in range(n_lines):
+                spray_path = Point({  # path of spray movement
+                    "y": j*len}, units="mm")
+                # generator set to false since its controlled separately
+                self.dispense_and_move(spray_path, _time, flowrate, "mL", gen=False)
+                self.nozzle.move_by(increment, safe=False)
+                j = j*-1
+            self.nozzle.move_by(increment*n_lines, safe=False)
+            if j < 0:
+                self.nozzle.move_by(-1*spray_path, safe=False)
 
         self.nozzle.air_off()
-        self.nozzle.set_generator_power(power,type="%")
+        self.nozzle.set_generator_power(0, type="%")
         self.nozzle.trigger_on()
 
 
