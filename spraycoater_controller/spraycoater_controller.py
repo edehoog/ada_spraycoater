@@ -338,18 +338,27 @@ class SpraycoaterController():
         # activate air solenoid
         self.nozzle.air_on()
 
+        if n_lines % 2 == 0: #is even
+            return_path = Point({  # path of spray movement
+                "x": -1*dx*(n_lines-1)}, units="mm")
+        else: #is odd
+            return_path = Point({  # path of spray movement
+                "x": -1*dx*(n_lines-1),
+                "y": len}, units="mm")
+
         for k in range(n_passes):
             j = -1
             for i in range(n_lines):
                 spray_path = Point({  # path of spray movement
                     "y": j*len}, units="mm")
                 # generator set to false since its controlled separately
-                self.dispense_and_move(spray_path, _time, flowrate, "mL", gen=False)
-                self.nozzle.move_by(increment, safe=False)
+                self.dispense_and_move(spray_path, _time, flowrate, "mL")
+                if i < n_lines-1:
+                    self.nozzle.move_by(increment, safe=False)
                 j = j*-1
-            self.nozzle.move_by(increment*n_lines, safe=False)
-            if j < 0:
-                self.nozzle.move_by(-1*spray_path, safe=False)
+            self.nozzle.move_by(return_path, safe=False, wait_until_idle=True)
+            print(return_path)
+
 
         self.nozzle.air_off()
         self.nozzle.set_generator_power(0, type="%")

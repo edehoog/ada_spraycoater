@@ -17,7 +17,7 @@ def spray_script(SCController):
 
     ### define SPRAY parameters ###
     volume = 100  # amount of spray deposited
-    flowrate = 0.0015  # the flow rate of spray in mL/s
+    flowrate = 1.5 / 1000  # the flow rate of spray in mL/s
     t = volume / flowrate / n_lines / n_passes / 1000  # the amount of time sprayed per line in seconds
     h = 25  # height above sample in mm
     power = 127  # power of ultrasonic generator in PWM value (0-255). 127 = 3 Watts
@@ -79,12 +79,12 @@ def spray_script(SCController):
         # move to 96 well plate positions
         well_loc = well1 + x_index * dx_well + y_index * dy_well+i*dx_well
         SCController.nozzle.move_to(point=well_loc + up, safe=True, wait_until_idle=True)
-        # create 25uL air gap with backing solvent
-        SCController.draw_nozzle(0.025, "mL", stay_retracted=True)
-        # draw liquid from tip
-        SCController.nozzle.extend()
-        SCController.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
-        SCController.draw_nozzle(0.045, "mL")
+        # # create 25uL air gap with backing solvent
+        # SCController.draw_nozzle(0.025, "mL", stay_retracted=True)
+        # # draw liquid from tip
+        # SCController.nozzle.extend()
+        # SCController.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
+        # SCController.draw_nozzle(0.045, "mL")
 
         # move to slide location
         spray_loc = slide_loc
