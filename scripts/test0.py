@@ -1,7 +1,7 @@
 import time
 
-def test_script(sc):
+def spray_script(sc):
     print("TEST0")
-    sc.nozzle.extend()
-    time.sleep(1)
-    sc.nozzle.retract()
+    motors = sc._controllers["motors"]
+    motors.home_all_axes()
+

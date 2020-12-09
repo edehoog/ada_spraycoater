@@ -319,7 +319,7 @@ class SpraycoaterController():
             self.mist(1.5, "mL", speed=1)
         cavro.load_water(0, 1, "mL", return_after=True)
 
-    def linear_pattern_spray(self, len, dx, n_lines, n_passes, _time, flowrate, power):
+    def linear_pattern_spray(self, len, dx, n_lines, n_passes, _time, flowrate, power, pause):
         # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
         # To calculate the amount of fluid sprayed, multiply flowrate*_time*num_passes
         #   len = the length of the pattern in mm
@@ -328,6 +328,8 @@ class SpraycoaterController():
         #   n_passes = the number of times the pattern repeats and passes over itself
         #   _time = the amount of time sprayed per pass in seconds
         #   flowrate = the flow rate of spray in mL/s
+        #   power = the power of the ultrasonicator in % from max (50% = 3 watts)
+        #   pause = time paused between passes. To allow for combustion to happen.
 
         increment = Point({  # incremental distance between each spray pass
             "x": dx}, units="mm")
@@ -357,7 +359,7 @@ class SpraycoaterController():
                     self.nozzle.move_by(increment, safe=False)
                 j = j*-1
             self.nozzle.move_by(return_path, safe=False, wait_until_idle=True)
-            print(return_path)
+            time.sleep(pause)
 
 
         self.nozzle.air_off()
