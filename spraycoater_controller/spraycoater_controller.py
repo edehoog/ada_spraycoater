@@ -239,8 +239,10 @@ class SpraycoaterController():
         axes = ["x", "y"]
         prev_speed_units = m.get_units()
         prev_speeds = m.get_speeds()
+
         for ax in axes:
             m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
+        cavro_count_before = pump[0].volume_ml
         if not gen:
             self.start_spray(dispense_rate, unit=unit)
         else:
@@ -249,9 +251,11 @@ class SpraycoaterController():
         # wait until motion stops
         self.nozzle.wait_until_idle()
         self.stop_spray(not gen)
+        cavro_volume_change = pump[0].volume_ml - cavro_count_before
         for ax in axes:
             ax_id = axis_order[ax]
             m.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
+        return cavro_volume_change
 
 
     def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
@@ -277,7 +281,7 @@ class SpraycoaterController():
         """
         m = self._controllers["motors"]
         pump = self._controllers["cavro"]
-    
+
         # Save the initial location so we can find offsets.
         init_loc = self.nozzle.get_positions(units="cm")
         init_point = Point(init_loc, units="cm")
