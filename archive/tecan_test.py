@@ -6,9 +6,10 @@ cavro = TecanCavro(serial, address=0, syringe_volume_ml=1000, counts_per_stroke=
 # cavro = TecanCavro(serial, address=0, syringe_volume_ml=1000)
 
 print("Homing")
+cavro.home()
 # cavro.command_request('W', batch=False)
-cavro.command_request('Z', batch=False)
-cavro.wait_for_ready()
+# cavro.command_request('Z', batch=False)
+# cavro.wait_for_ready()
 # TecanCavro.home_all()  # Homes all TecanCavro pump instances
 # cavro.home()
 

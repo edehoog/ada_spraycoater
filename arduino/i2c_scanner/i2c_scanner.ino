@@ -3,15 +3,15 @@
 #include <Wire.h>
 
 void setup() {
-  SerialUSB.begin (115200);
+  Serial.begin (115200);
 
   // Leonardo: wait for serial port to connect
-  while (!SerialUSB)
+  while (!Serial)
     {
     }
 
-  SerialUSB.println ();
-  SerialUSB.println ("I2C scanner. Scanning ...");
+  Serial.println ();
+  Serial.println ("I2C scanner. Scanning ...");
   byte count = 0;
 
   Wire.begin();
@@ -21,19 +21,19 @@ void setup() {
     Wire.beginTransmission (i);
     if (Wire.endTransmission () == 0)
       {
-      SerialUSB.print ("Found address: ");
-      SerialUSB.print (i, DEC);
-      SerialUSB.print (" (0x");
-      SerialUSB.print (i, HEX);
-      SerialUSB.println (")");
+      Serial.print ("Found address: ");
+      Serial.print (i, DEC);
+      Serial.print (" (0x");
+      Serial.print (i, HEX);
+      Serial.println (")");
       count++;
       delay (1);  // maybe unneeded?
       } // end of good response
   } // end of for loop
-  SerialUSB.println ("Done.");
-  SerialUSB.print ("Found ");
-  SerialUSB.print (count, DEC);
-  SerialUSB.println (" device(s).");
+  Serial.println ("Done.");
+  Serial.print ("Found ");
+  Serial.print (count, DEC);
+  Serial.println (" device(s).");
 }  // end of setup
 
 void loop() {}

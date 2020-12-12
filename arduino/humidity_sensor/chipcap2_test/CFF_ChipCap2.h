@@ -65,6 +65,8 @@ class CFF_ChipCap2
         float humidity;
         float temperatureC;
         float temperatureF;
+        uint8_t addr(void){return _i2caddr;};
+        void changeAddress(uint8_t address);
         
     private:
         uint8_t _i2caddr;
@@ -81,5 +83,3 @@ class CFF_ChipCap2
 //////////////////////////////////////////////////////
 
 // TODO....
-
-
