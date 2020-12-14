@@ -8,26 +8,27 @@ def spray_script(SCController):
 ################################## PARAMETERS #####################################
 
     # define 96 well plate indexing (index from 0,0 in the bottom left corner)
-    x_index = 7
-    y_index = 4
+    x_index = 0
+    y_index = 5
 
     ### define PATTERN parameters ###
-    len = 50  # the length of the pattern in mm
-    width = 0  # the width of the pattern in mm. If n_lines is 1, set to 0.
-    n_lines = 1   # the number of spray lines
-    n_passes = 6  # number of time the pattern repeats and passes over itself
+    len = 40  # the length of the pattern in mm
+    width = 12  # the width of the pattern in mm. If n_lines is 1, set to 0.
+    n_lines = 10   # the number of spray lines
+    n_passes = 3  # number of time the pattern repeats and passes over itself
     dx = width / n_lines  # the incremental distance between each spray pass in mm
-    pause = 0  # pause time between passes to allow extra time for combustion
+    pause = 10  # pause time between passes to allow extra time for combustion
     # pattern coordinates from the top left of the slide
-    pattern_startx = 12.7 - width / 2  # half the width of the slide minus half the pattern width
+    center_offsetx = 1.5
+    pattern_startx = 12.7 - width / 2 + center_offsetx
     pattern_starty = 12  # distance from the top edge of the slide
 
 
     ### define SPRAY parameters ###
-    volume = 120  # amount of spray deposited
-    flowrate = 5 / 1000  # the flow rate of spray in mL/s
+    volume = 240  # amount of spray deposited
+    flowrate = 2 / 1000  # the flow rate of spray in mL/s
     t = volume / flowrate / n_lines / n_passes / 1000  # the amount of time sprayed per line in seconds
-    h = 10  # height above sample in mm
+    h = 8  # height above sample in mm
     power = 50  # power of ultrasonic generator in PWM value (0-255). 127 = 3 Watts
     air_pressure = 6  # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
     # ink loading parameters
@@ -78,6 +79,13 @@ def spray_script(SCController):
     # draw liquid from vessel using the extended needle
     SCController.nozzle.extend()
     SCController.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
+    SCController.draw_nozzle(draw_volume, "mL")
+
+    # double pickup
+    well2_loc = well1 + (x_index+1) * dx_well + y_index * dy_well
+    SCController.nozzle.move_to(point=well2_loc + up, safe=True, wait_until_idle=True)
+    SCController.nozzle.extend()
+    SCController.nozzle.move_to(point=well2_loc, safe=False, wait_until_idle=True)
     SCController.draw_nozzle(draw_volume, "mL")
 
     # move to slide location

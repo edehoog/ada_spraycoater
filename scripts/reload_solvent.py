@@ -6,6 +6,8 @@ def spray_script(SCController):
     num_rinses = 1
     waste_loc = 5
 
+    motors = SCController._controllers["motors"]
+    motors.home_all_axes()
     rinse_loc = spraycoater_maps["sample_trays"][waste_loc]
     cavro = SCController._controllers["cavro"]
 
@@ -20,6 +22,5 @@ def spray_script(SCController):
         SCController.mist(0.5, "mL", speed=0.3)
 
     cavro.load_water(0, 1, "mL", return_after=True)
-    motors = SCController._controllers["motors"]
     motors.home_all_axes()
     print("reloaded")

@@ -20,7 +20,8 @@ def spray_script(SCController):
     dx = width / n_lines  # the incremental distance between each spray pass in mm
     pause = 3  # pause time between passes to allow extra time for combustion
     # pattern coordinates from the top left of the slide
-    pattern_startx = 12.7 - width / 2  # half the width of the slide minus half the pattern width
+    center_offsetx = 3
+    pattern_startx = 12.7 - width / 2 + center_offsetx  # half the width of the slide minus half the pattern width
     pattern_starty = 12  # distance from the top edge of the slide
 
 
