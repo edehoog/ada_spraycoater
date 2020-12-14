@@ -8,9 +8,9 @@
 ***************************************************************************/
 
 #include <Wire.h>
-#include <CFF_ChipCap2.h>
+#include "CFF_ChipCap2.h"
 
-CFF_ChipCap2 cc2 = CFF_ChipCap2();
+CFF_ChipCap2 cc2 = CFF_ChipCap2(0x2A);
   
 void setup()
 {
@@ -19,6 +19,7 @@ void setup()
   cc2.begin();
   
   cc2.configPowerPin(5);
+  Serial.print("Start command mode");
   cc2.startCommandMode();
   delay(100);
   if (cc2.status == CCF_CHIPCAP2_STATUS_COMMANDMODE)
@@ -30,6 +31,18 @@ void setup()
     delay(100);
     cc2.setAlarmLowVal(18);
     delay(100);
+
+    Serial.print("Address: ");
+    Serial.println(cc2.addr());
+
+    cc2.changeAddress(0x2A);
+    
+    Serial.print("Address: ");
+    Serial.println(cc2.addr());
+    
+    delay(100);
+
+    
     
     Serial.print("Going back into Normal mode\n"); 
     // Go back to normal mode
@@ -54,6 +67,8 @@ void loop()
     if (cc2.dataReady() == true)
     {
       cc2.readSensor();
+      Serial.print("Address: ");    
+      Serial.println(cc2.addr());
       
       Serial.print("Humidity: ");
       Serial.print(cc2.humidity);
@@ -62,12 +77,11 @@ void loop()
       Serial.print("Temperature C: ");
       Serial.print(cc2.temperatureC);
       Serial.print("\n");
-      
-      Serial.print("Temperature F: ");
-      Serial.print(cc2.temperatureF);
-      Serial.print("\n");
+            
+//      Serial.print("Temperature F: ");
+//      Serial.print(cc2.temperatureF);
+//      Serial.print("\n");
     }
     delay(5000);
   }
 }
-

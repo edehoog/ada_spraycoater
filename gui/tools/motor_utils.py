@@ -93,7 +93,7 @@ def stop_all(w, c, q) -> None:
     we'd have to iterate over all devices.
     Each axis is already assigned to a control widget, just iterate over that.
     """
-    for m in w["motors"]:
+    for m in w["motors"].motor_widgets:
         stop(m, c, q)
 
 def move_absolute_all(w, c, q, wait_until_idle=False) -> None:
@@ -103,7 +103,7 @@ def move_absolute_all(w, c, q, wait_until_idle=False) -> None:
     Parameters:
         wait_until_idle - Whether to have blocking movement.
     """
-    for m in w["motors"]:
+    for m in w["motors"].motor_widgets:
         move_absolute(m, w, c, q, wait_until_idle=wait_until_idle)
 
 def set_speed(m, c, q):

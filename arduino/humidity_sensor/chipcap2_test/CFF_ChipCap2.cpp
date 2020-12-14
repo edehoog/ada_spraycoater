@@ -253,7 +253,6 @@ void CFF_ChipCap2::startNormalMode(void)
 void CFF_ChipCap2::readSensor(void)
 {
     uint8_t rht[4];
-    
     Wire.beginTransmission(_i2caddr);
     Wire.requestFrom((uint8_t)_i2caddr, (uint8_t)4, (uint8_t)true);
     rht[0] = Wire.read();
@@ -267,6 +266,16 @@ void CFF_ChipCap2::readSensor(void)
     temperatureF = temperatureC * 1.8 + 32;
 }
 
+void CFF_ChipCap2::changeAddress(uint8_t address)
+{  
+    Wire.beginTransmission(_i2caddr);
+    Wire.write(0x5C);
+    Wire.write(0x00);
+    Wire.write(address);
+    Wire.endTransmission();
+    delay(2);
+    _i2caddr = address;
+}
 
 
 //////////////////////////////////////////////////////

@@ -254,15 +254,17 @@ class SpraycoaterController():
         prev_speeds = m.get_speeds()
         for ax in axes:
             m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
-
+        cavro_count_before = pump[0].volume_ml
         self.start_pump(dispense_rate, unit=unit)
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         # wait until motion stops
         self.nozzle.wait_until_idle()
         self.stop_pump()
+        cavro_volume_change = pump[0].volume_ml - cavro_count_before
         for ax in axes:
             ax_id = axis_order[ax]
             m.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
+        return cavro_volume_change
 
 
     def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
