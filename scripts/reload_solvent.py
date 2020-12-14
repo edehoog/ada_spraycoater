@@ -20,3 +20,6 @@ def spray_script(SCController):
         SCController.mist(0.5, "mL", speed=0.3)
 
     cavro.load_water(0, 1, "mL", return_after=True)
+    motors = SCController._controllers["motors"]
+    motors.home_all_axes()
+    print("reloaded")

@@ -353,18 +353,67 @@ class SpraycoaterController():
             for i in range(n_lines):
                 spray_path = Point({  # path of spray movement
                     "y": j*len}, units="mm")
-                # generator set to false since its controlled separately
+
                 self.dispense_and_move(spray_path, _time, flowrate, "mL")
                 if i < n_lines-1:
                     self.nozzle.move_by(increment, safe=False)
                 j = j*-1
             self.nozzle.move_by(return_path, safe=False, wait_until_idle=True)
-            time.sleep(pause)
+            if k < n_passes-1:
+                time.sleep(pause)
+
 
 
         self.nozzle.air_off()
         self.nozzle.set_generator_power(0, type="%")
+        self.nozzle.trigger_off()
+
+    def spray_backandforth(self, len, n_passes, nozzle_speed, flowrate, power, pause):
+        # this function sprays back and forth in a vertical pattern
+        #   len = the length of the pattern in mm
+        #   n_passes = the number of times the pattern repeats and passes over itself
+        #   nozzle_speed = speed of the nozzle as it passes over the substrate in mm/s
+        #   flowrate = the flow rate of spray in mL/s
+        #   power = the power of the ultrasonicator in % from max (50% = 3 watts)
+        #   pause = time paused between passes. To allow for combustion to happen.
+
+        _time = len/nozzle_speed
+
+        # Activate ultrasonic generator
         self.nozzle.trigger_on()
+        self.nozzle.set_generator_power(power, type="%")
+        # activate air solenoid
+        self.nozzle.air_on()
+        j = -1
+
+        m = self._controllers["motors"]
+        axis_order = spraycoater_maps["axis_order"]
+        prev_speed_units = m.get_units()
+        prev_speeds = m.get_speeds()
+        m.set_speed(id=axis_order["y"], speed=nozzle_speed, unit="mm")
+
+        self.start_pump(flowrate, unit="mL")
+        for i in range(n_passes):
+            spray_path = Point({  # path of spray movement
+                "y": j*len}, units="mm")
+            self.nozzle.move_by(point=spray_path, safe=False, wait_until_idle=False)
+            # wait until motion stops
+            self.nozzle.wait_until_idle()
+            j = j*-1
+            if pause > 0:
+                self.stop_pump()
+                if i < n_passes-1:
+                    time.sleep(pause)
+                    self.start_pump(flowrate, unit="mL")
+
+
+        self.stop_pump()
+        self.nozzle.air_off()
+        self.nozzle.set_generator_power(0, type="%")
+        self.nozzle.trigger_off()
+
+        ax_id = axis_order["y"]
+        m.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
 
 
 

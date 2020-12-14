@@ -10,29 +10,29 @@ def spray_script(SCController):
 
     # define 96 well plate indexing (index from 0,0 in the bottom left corner)
     x_index = 7
-    y_index = 1
+    y_index = 4
 
     ### define PATTERN parameters ###
-    len = 20  # the length of the pattern in mm
+    len = 50  # the length of the pattern in mm
     width = 0  # the width of the pattern in mm. If n_lines is 1, set to 0.
-    n_lines = 1  # the number of spray passes
-    n_passes = 5  # number of time the pattern repeats and passes over itself
+    n_lines = 1   # the number of spray lines
+    n_passes = 25  # number of time the pattern repeats and passes over itself
     dx = width / n_lines  # the incremental distance between each spray pass in mm
     pause = 3  # pause time between passes to allow extra time for combustion
     # pattern coordinates from the top left of the slide
     pattern_startx = 12.7 - width / 2  # half the width of the slide minus half the pattern width
-    pattern_starty = 15  # distance from the top edge of the slide
+    pattern_starty = 12  # distance from the top edge of the slide
 
 
     ### define SPRAY parameters ###
     volume = 120  # amount of spray deposited
-    flowrate = 10 / 1000  # the flow rate of spray in mL/s
+    flowrate = 1 / 1000  # the flow rate of spray in mL/s
     t = volume / flowrate / n_lines / n_passes / 1000  # the amount of time sprayed per line in seconds
     h = 10  # height above sample in mm
     power = 50  # power of ultrasonic generator in PWM value (0-255). 127 = 3 Watts
     air_pressure = 6  # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
     # ink loading parameters
-    draw_volume = 130 / 1000  # volume of ink to draw. Should be slightly more than spray volume (10uL)
+    draw_volume = 135 / 1000  # volume of ink to draw. Should be slightly more than spray volume (10uL)
     air_gap = 25 / 1000  # volume of air between backing solvent and ink
 
 
@@ -92,14 +92,33 @@ def spray_script(SCController):
     SCController.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
     SCController.draw_nozzle(draw_volume, "mL")
 
+    # double pickup
+    # well2_loc = well1 + (x_index+1) * dx_well + y_index * dy_well
+    # SCController.nozzle.move_to(point=well2_loc + up, safe=True, wait_until_idle=True)
+    # SCController.nozzle.extend()
+    # SCController.nozzle.move_to(point=well2_loc, safe=False, wait_until_idle=True)
+    # SCController.draw_nozzle(draw_volume, "mL")
+    #
+    # # triple pickup
+    # well3_loc = well1 + (x_index+2) * dx_well + y_index * dy_well
+    # SCController.nozzle.move_to(point=well3_loc + up, safe=True, wait_until_idle=True)
+    # SCController.nozzle.extend()
+    # SCController.nozzle.move_to(point=well3_loc, safe=False, wait_until_idle=True)
+    # SCController.draw_nozzle(draw_volume, "mL")
+
     # move to slide location
     spray_loc = slide_loc
     spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10
     spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty / 10
     spray_loc.p["z"] = (75 - h) / -10
     SCController.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
+
     # now at top centre of slide, begin linear pattern spray. Starts in top left of pattern
     SCController.linear_pattern_spray(len, dx, n_lines, n_passes, t, flowrate, power, pause)
+    # nozzle_speed = len/t
+    # time0 = time.time()
+    # SCController.spray_backandforth(len, n_passes, nozzle_speed, flowrate, power, pause)
+    # time1 = time.time()
 
     #i = i+1
 
@@ -120,4 +139,5 @@ def spray_script(SCController):
     nidaq = SCController._controllers["nidaq"]
     meas = nidaq.take_temp_measurement()
     print(round(meas[1][0]))
+    # print(flowrate*(time1-time0))
 

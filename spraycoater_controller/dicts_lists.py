@@ -132,6 +132,13 @@ spraycoater_maps = {
                                 "z": -75,
                                 "z1": 0,
                                 "z2": -93}, units="mm")
+                        ,
+                        "home": Point({
+                                "x": 0,
+                                "y": 0,
+                                "z": 0,
+                                "z1": 0,
+                                "z2": 0}, units="mm")
                         }
 
 
