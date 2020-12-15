@@ -79,6 +79,8 @@ class CavroController():
         if speed_in_counts is None:
             speed_in_counts = self.speeds[i]
         c = self.cavro_list[i]
+        print("SPEED_IN_COUNTS = {}".format(speed_in_counts))
+        print(c.velocity_counts)
         c.move_absolute_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
 
     def stop(self, i, *args):
@@ -187,6 +189,8 @@ class CavroController():
         # return to original valve position if requested
         if return_pos is not None:
             self.move_valve(i, return_pos)
+
+
 
 if __name__ == "__main__":
     serial = Serial(baudrate=9600)

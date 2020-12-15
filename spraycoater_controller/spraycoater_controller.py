@@ -167,8 +167,12 @@ class SpraycoaterController():
         time.sleep(0.1)
 
         # Start pump
+        # print("vel in counts:", pump.cavro_list[0].velocity_counts())
+        # print("vel in ml:", pump.cavro_list[0].velocity_ml())
+
         try:
             pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
+            print("vel in counts:", pump.cavro_list[0].velocity_counts)
         except Exception as e:
             print(e)
 
@@ -229,7 +233,7 @@ class SpraycoaterController():
             # valve should be at nozzle, backdraw.
             self.backdraw()
 
-    @backdraw_deco
+    # @backdraw_deco
     def dispense_to_slide(self, id, volume, volume_unit):
         """
         Dispense a certain volume to slide by id, with id = [0 .. 2]
@@ -254,17 +258,20 @@ class SpraycoaterController():
         prev_speeds = m.get_speeds()
         for ax in axes:
             m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
-        cavro_count_before = pump[0].volume_ml
+        cavro_count_before = pump.cavro_list[0].volume_ml
         self.start_pump(dispense_rate, unit=unit)
+        t0 = time.time()
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         # wait until motion stops
         self.nozzle.wait_until_idle()
         self.stop_pump()
-        cavro_volume_change = pump[0].volume_ml - cavro_count_before
+        t1 = time.time()
+        cavro_volume_change = pump.cavro_list[0].volume_ml - cavro_count_before
+        cavro_pump_time = t1-t0
         for ax in axes:
             ax_id = axis_order[ax]
             m.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
-        return cavro_volume_change
+        return cavro_volume_change, cavro_pump_time
 
 
     def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
@@ -350,13 +357,17 @@ class SpraycoaterController():
                 "x": -1*dx*(n_lines-1),
                 "y": len}, units="mm")
 
+        sprayed_vol = 0
+        spray_t = 0
         for k in range(n_passes):
             j = -1
             for i in range(n_lines):
                 spray_path = Point({  # path of spray movement
                     "y": j*len}, units="mm")
 
-                self.dispense_and_move(spray_path, _time, flowrate, "mL")
+                dispense_vol, dispense_t = self.dispense_and_move(spray_path, _time, flowrate, "mL")
+                spray_t = spray_t + dispense_t
+                sprayed_vol = sprayed_vol + dispense_vol
                 if i < n_lines-1:
                     self.nozzle.move_by(increment, safe=False)
                 j = j*-1
@@ -364,11 +375,11 @@ class SpraycoaterController():
             if k < n_passes-1:
                 time.sleep(pause)
 
-
-
         self.nozzle.air_off()
         self.nozzle.set_generator_power(0, type="%")
         self.nozzle.trigger_off()
+
+        return sprayed_vol, spray_t
 
     def spray_backandforth(self, len, n_passes, nozzle_speed, flowrate, power, pause):
         # this function sprays back and forth in a vertical pattern

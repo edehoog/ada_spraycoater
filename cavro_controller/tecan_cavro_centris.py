@@ -21,7 +21,7 @@ BAUD_9600 = 41
 BAUD_38400 = 47
 
 class TecanCavroCentris(TecanCavro):
-    def __init__(self, serial: Serial, address: int, syringe_volume_ml: float=1.0, counts_per_stroke: int=3000, velocity_scale: float=2.0,
+    def __init__(self, serial: Serial, address: int, syringe_volume_ml: float=1.0, counts_per_stroke: int=3000, velocity_scale: float=1.0,
                  velocity_counts: int=1400, dead_volume: int=50, total_valve_positions: int=3, distribution_valve: bool=True,
                  slope_code: int=14, wait_timeout: Optional[float]=3600):
         TecanCavro.__init__(self, serial, address, syringe_volume_ml, counts_per_stroke, velocity_scale,
@@ -47,3 +47,8 @@ class TecanCavroCentris(TecanCavro):
         """ Get the current valve position """
         return port_code[self.command_request('?20').decode("utf-8")]
         # return int(self.command_request('?20'))
+
+    @property
+    def velocity_counts(self) -> int:
+        """ Get the default velocity in counts / s """
+        return int(float(self.command_request('?7')))
