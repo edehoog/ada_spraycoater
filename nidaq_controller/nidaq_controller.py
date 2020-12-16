@@ -31,12 +31,12 @@ class NIDAQController():
         _, data_length, __ = self.take_temp_measurement()
         self.saved_data["thermocouple"]["measurement"] = [[] for _ in range(len(data_length))]
 
-        task = Task()
-        task.ai_channels.add_ai_current_chan("cDAQ9188-1B5782AMod1/ai0:7")
-        task.ai_channels.add_ai_current_chan("cDAQ9188-1B5782AMod2/ai0:7")
-        self.tasks["current"] = task
-        _, data_length, __ = self.take_current_measurement()
-        self.saved_data["current"]["measurement"] = [[] for _ in range(len(data_length))]
+        # task = Task()
+        # task.ai_channels.add_ai_current_chan("cDAQ9188-1B5782AMod1/ai0:7")
+        # task.ai_channels.add_ai_current_chan("cDAQ9188-1B5782AMod2/ai0:7")
+        # self.tasks["current"] = task
+        # _, data_length, __ = self.take_current_measurement()
+        # self.saved_data["current"]["measurement"] = [[] for _ in range(len(data_length))]
 
     def __del__(self) -> None:
         """
