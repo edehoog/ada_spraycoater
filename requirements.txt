@@ -1,0 +1,11 @@
+pygame
+PyQt5
+QyPt5-sip
+ftdi-serial
+nidaqmx
+north_devices
+north_utils
+pyqtgraph
+pyserial
+zaber-motion
+zaber-motion-bindings-windows
