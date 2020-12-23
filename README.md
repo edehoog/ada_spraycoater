@@ -51,7 +51,7 @@ Python comes pre-installed on Ubuntu. If you're looking for an IDE and aren't al
 ### Installing
 Set up your virtual environment if you wish.
 
-####TL;DR
+#### TL;DR
 ```
 pygame
 PyQt5=5.15.0
