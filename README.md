@@ -49,12 +49,13 @@ PyCharm installs Python, so you won't have to explicitly install it yourself unl
 Python comes pre-installed on Ubuntu. If you're looking for an IDE and aren't already a vim-head, I recommend [Atom](https://atom.io/).
 
 ### Installing
+Set up your virtual environment if you wish.
 
 ####TL;DR
-
 ```
+pygame
 PyQt5=5.15.0
-QyPt5-sip=12.8.0
+PyQt5-sip=12.8.0
 ftdi-serial=0.1.9
 nidaqmx=0.5.7
 north_devices=0.3.5
@@ -64,6 +65,15 @@ pyserial=3.4
 zaber-motion=1.4.4
 zaber-motion-bindings-windows=1.4.4
 ```
+
+Use the `requirements.txt` file to install all the dependencies using pip.
+On Linux this is:
+```
+pip install -r requirements.txt
+```
+PyCharm can also do it as a context action within `requirements.txt`.
+If all else fails, install each of the above packages by hand.
+
 
 
 #### Installing Arduino IDE
@@ -138,7 +148,7 @@ The Python package relies on the Windows libraries the Windows installation.
 
 **On Ubuntu:**
 
-People have had varying success with NI-DAQmx on anything more recent than Ubuntu 10.04, so much so that it can be considered unsupported for Linux systems. 
+People have had varying success with NI-DAQmx on anything more recent than Ubuntu 10.04, so much so that it can be considered unsupported for Linux systems.
 Maybe one day they'll get their head in the game.
 Until then, you can aim your complaints at their [official support page](https://www.ni.com/en-ca/support.html).
 
@@ -188,8 +198,8 @@ Give an example
 * ~~NIDAQ integration into GUI.~~
 * ~~NIDAQ continuous data measurement.~~
 * NIDAQ change x axis into something more meaningful than Unix epoch time.
-* ~~Peristaltic pump controller for move, stop, speed setting.~~ 
-* ~~Peristaltic pump GUI widget.~~ 
+* ~~Peristaltic pump controller for move, stop, speed setting.~~
+* ~~Peristaltic pump GUI widget.~~
 * ~~Change the threaded controller function calls to unpack arguments.~~
 * ~~Move get_zaber_unit() into the MotorControlWidget.~~
 * ~~Access speeds from MotorControlWidget.~~
