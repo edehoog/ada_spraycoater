@@ -147,6 +147,30 @@ class CavroController():
             val_counts = value/100*c.syringe_volume_ml
             return val_counts
 
+    def smart_load_solvent(self, i, requested_volume=0, unit="counts", speed=0.3, return_after=False):
+        """
+        Move valve to water reservoir position, load a specified amount of water.
+        Optionally return to start valve position
+        """
+        c = self.cavro_list[i]
+        if return_after:
+            return_pos = c.valve_position
+        else:
+            return_pos = None
+        self.set_speed(0, speed_in_ml=speed)
+        current_volume = c.volume_ml
+        if requested_volume <= current_volume: # Have more than requested
+            self.move_valve(i, port["waste"])
+        else:
+            self.move_valve(i, port["water"]) # Have less than requested
+        # load the requested amount of solvent
+        self.move_abs(i=i, val=requested_volume, unit=unit)
+        c.wait_for_ready()
+        # return to original valve position if requested
+        print(return_pos)
+        if return_pos is not None:
+            self.move_valve(i, return_pos)
+
     def load_solvent(self, i, volume=0, unit="counts", speed=0.3, return_after=False):
         """
         Move valve to water reservoir position, load a specified amount of water.

@@ -102,7 +102,8 @@ def load_solvent(cavro, c, q) -> None:
     volume_unit = cavro.load_solvent_combo_box.currentText()
     speed = float(cavro.speed_le.text())
     speed_unit = cavro.speed_combo_box.currentText()
-    set_queue(q, key, c.load_solvent, [cavro.id, volume, volume_unit, True])
+    # set_queue(q, key, c.load_solvent, [cavro.id, volume, volume_unit, True])
+    set_queue(q, key, c.smart_load_solvent, [cavro.id, volume, volume_unit, speed, True])
 
 def purge_to_waste(cavro, c, q) -> None:
     """
