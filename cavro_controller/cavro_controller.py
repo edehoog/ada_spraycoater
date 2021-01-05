@@ -34,9 +34,29 @@ class CavroController():
                                 total_valve_positions=6))
             self.cavro_list[1].configure_pump(7) # See Centris manual for valve codes.
             self.speeds = [c.counts_per_stroke/5 for c in self.cavro_list]
+            # Initial max speed traverses entire stroke in 1 second.
+            self.max_speeds = [c.counts_per_stroke for c in self.cavro_list]
         except Exception as e:
             print(e)
             print("No CavroController will be instantiated.")
+
+    def set_max_speed(self, speeds=None, ids=None, units=None):
+        """
+        ids: list of ints. Indexes of speeds to set. Optional.
+        speeds: list of ints. Speed in counts.
+                If ids is given, speed should be same size as ids.
+                Otherwise, should be same size as self.cavro_list.
+        """
+        if units is None:
+            raise ValueError(f"Invalid argument units. Argument received: units={units}")
+        if ids and len(speeds) == len(ids):
+            for i, sp in zip(ids, speeds):
+                self.max_speeds[i] = self.get_in_counts(i, sp, prev_type=units)
+        elif ids is None and len(speeds) == len(self.cavro_list):
+            self.max_speeds = [self.get_in_counts(i, sp, prev_type=units) for i, sp in enumerate(speeds)]
+        else:
+            raise ValueError(f"Error in set_max_speed. Arguments received: ids={ids}, speeds={speeds}")
+
 
     def set_speed(self, id, speed_in_ml=None, speed_in_counts=None):
         c = self.cavro_list[id]
@@ -73,13 +93,17 @@ class CavroController():
         c = self.cavro_list[i]
         if speed_in_counts is None:
             speed_in_counts = self.speeds[i]
-        c.move_relative_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
+        safe_speed = min(speed_in_counts, self.max_speeds[i])
+        # c.move_relative_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
+        c.move_relative_counts(d_counts, velocity_counts=safe_speed, **kwargs)
 
     def move_abs_counts(self, i, d_counts, speed_in_counts=None, *args, **kwargs):
         if speed_in_counts is None:
             speed_in_counts = self.speeds[i]
+        safe_speed = min(speed_in_counts, self.max_speeds[i])
         c = self.cavro_list[i]
-        c.move_absolute_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
+        # c.move_absolute_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
+        c.move_absolute_counts(d_counts, velocity_counts=safe_speed, **kwargs)
 
     def stop(self, i, *args):
         c = self.cavro_list[i]

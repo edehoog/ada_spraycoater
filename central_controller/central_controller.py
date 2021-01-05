@@ -98,7 +98,7 @@ class CentralController():
             # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
             # connection = Connection.open_serial_port("COM7") # For spraycoater PC
             # connection = Connection.open_serial_port("COM10")  # For spraycoater PC, anker hub #2
-            connection = Connection.open_serial_port("COM15")  # For spraycoater PC, anker hub #2
+            connection = Connection.open_serial_port("COM13")  # For spraycoater PC, anker hub #2
             # connection = Connection.open_serial_port("COM5") # For imaging station PC
             # connection = Connection.open_serial_port("/dev/ttyACM0")
             self.controllers["motors"] = MotorController(connection)
