@@ -254,13 +254,13 @@ class SpraycoaterController():
         prev_speeds = m.get_speeds()
         for ax in axes:
             m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
-        cavro_count_before = pump[0].volume_ml
+        cavro_count_before = pump.cavro_list[0].volume_ml
         self.start_pump(dispense_rate, unit=unit)
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         # wait until motion stops
         self.nozzle.wait_until_idle()
         self.stop_pump()
-        cavro_volume_change = pump[0].volume_ml - cavro_count_before
+        cavro_volume_change = pump.cavro_list[0].volume_ml - cavro_count_before
         for ax in axes:
             ax_id = axis_order[ax]
             m.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
@@ -294,17 +294,23 @@ class SpraycoaterController():
         # Save the initial location so we can find offsets.
         init_loc = self.nozzle.get_positions(units="cm")
         init_point = Point(init_loc, units="cm")
-        print(inc_path)
         for i in range(num_lines):
             path_start = i*inc_path
             path_start += init_point
+            _spray_path = spray_path
+            if i % 2 == 1:
+                path_start += spray_path
+                _spray_path = -spray_path
+
             print(f"Starting on line {i} at {path_start}")
             self.nozzle.move_to(point=path_start, safe=False, wait_until_idle=True) # move to start of line
+            # self.nozzle.move_to(point=path_start, safe=True, wait_until_idle=True) # move to start of line
             self.nozzle.move_abs(axes=["z","z2"], # move to correct z_heights
                           locs=[z_height,z2_height],
                           units=[z_unit,z2_unit],
                           wait_until_idle=True)
-            self.dispense_and_move(spray_path, _time, dispense_rate, dispense_unit)
+            self.dispense_and_move(_spray_path, _time, dispense_rate, dispense_unit)
+            print(f"Starting on line {i} at {path_start}")
 
         self.nozzle.move_to(point=init_point)
 
