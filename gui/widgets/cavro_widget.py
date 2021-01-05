@@ -27,8 +27,8 @@ class CavroWidget(QWidget):
         speed = {}
         speed_unit = {}
         valve = {}
-        load_water_vol = {}
-        load_water_unit = {}
+        load_solvent_vol = {}
+        load_solvent_unit = {}
         rinse_vol = {}
         rinse_unit = {}
         for i, c in enumerate(self.cavro_widgets):
@@ -39,8 +39,8 @@ class CavroWidget(QWidget):
             speed[i] = c.speed_le.text()
             speed_unit[i] = c.speed_combo_box.currentText()
             valve[i] = c.valve_combo_box.currentText()
-            load_water_vol[i] = c.load_water_le.text()
-            load_water_unit[i] = c.load_water_combo_box.currentText()
+            load_solvent_vol[i] = c.load_solvent_le.text()
+            load_solvent_unit[i] = c.load_solvent_combo_box.currentText()
             rinse_vol[i] = c.rinse_le.text()
             rinse_unit[i] = c.rinse_combo_box.currentText()
         export_data = { "inc": inc,
@@ -50,8 +50,8 @@ class CavroWidget(QWidget):
                         "speed": speed,
                         "speed_unit": speed_unit,
                         "valve": valve,
-                        "load_water_vol": load_water_vol,
-                        "load_water_unit": load_water_unit,
+                        "load_solvent_vol": load_solvent_vol,
+                        "load_solvent_unit": load_solvent_unit,
                         "rinse_vol": rinse_vol,
                         "rinse_unit": rinse_unit,
                       }
@@ -70,8 +70,8 @@ class CavroWidget(QWidget):
             c.speed_le.setText(d["speed"][i])
             c.speed_combo_box.setCurrentText(d["speed_unit"][i])
             c.valve_combo_box.setCurrentText(d["valve"][i])
-            c.load_water_le.setText(d["load_water_vol"][i])
-            c.load_water_combo_box.setCurrentText(d["load_water_unit"][i])
+            c.load_solvent_le.setText(d["load_solvent_vol"][i])
+            c.load_solvent_combo_box.setCurrentText(d["load_solvent_unit"][i])
             c.rinse_le.setText(d["rinse_vol"][i])
             c.rinse_combo_box.setCurrentText(d["rinse_unit"][i])
 
@@ -147,10 +147,10 @@ class CavroControlWidget(QWidget):
         self.stop_btn = QPushButton(self, text="STOP")
         self.stop_btn.setStyleSheet('QPushButton {color: red;}')
 
-        self.load_water_le = DoubleLineEdit(self)
-        self.load_water_btn = QPushButton(self, text="Load water")
-        self.load_water_combo_box = QComboBox(self)
-        self.load_water_combo_box.addItems(cavro_units)
+        self.load_solvent_le = DoubleLineEdit(self)
+        self.load_solvent_btn = QPushButton(self, text="Load water")
+        self.load_solvent_combo_box = QComboBox(self)
+        self.load_solvent_combo_box.addItems(cavro_units)
 
         self.purge_btn = QPushButton(self, text="Purge to waste")
 
@@ -190,12 +190,12 @@ class CavroControlWidget(QWidget):
         v_layout.addLayout(speed_layout)
         v_layout.addLayout(valve_layout)
 
-        load_water_layout = QHBoxLayout()
-        load_water_layout.addWidget(self.load_water_le)
-        load_water_layout.addWidget(self.load_water_combo_box)
-        load_water_layout.addWidget(self.load_water_btn)
+        load_solvent_layout = QHBoxLayout()
+        load_solvent_layout.addWidget(self.load_solvent_le)
+        load_solvent_layout.addWidget(self.load_solvent_combo_box)
+        load_solvent_layout.addWidget(self.load_solvent_btn)
 
-        v_layout.addLayout(load_water_layout)
+        v_layout.addLayout(load_solvent_layout)
 
         v_layout.addWidget(self.purge_btn)
 

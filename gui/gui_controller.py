@@ -362,7 +362,7 @@ class GUIController(CentralController):
             cavro.stop_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.stop(cavro, c, q))
             cavro.purge_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.purge_to_waste(cavro, c, q))
             cavro.rinse_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.rinse(cavro, c, q))
-            cavro.load_water_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.load_water(cavro, c, q))
+            cavro.load_solvent_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.load_solvent(cavro, c, q))
             cavro.valve_set_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.move_valve(cavro, c, q))
 
         #### Spraycoater widget

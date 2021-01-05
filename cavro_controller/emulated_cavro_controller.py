@@ -90,7 +90,7 @@ class EmulatedCavroController():
                 print("EmulatedCavroController::Set speed to {} counts/s".format(speed_in_counts))
                 self.speeds[id] = speed_in_counts
 
-    def load_water(self, i, volume=0, unit="counts", return_after_draw=False):
+    def load_solvent(self, i, volume=0, unit="counts", return_after_draw=False):
         """
         Move valve to reservoir position, draw up requested amount of water.
         Optionally return to start position

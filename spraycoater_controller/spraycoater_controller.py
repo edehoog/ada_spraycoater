@@ -322,10 +322,10 @@ class SpraycoaterController():
         cavro.home(0)
         for i in range(num_flushes):
             # load 1.5mL water from solvent vial
-            cavro.load_water(0, 1.5, "mL", return_after=True)
+            cavro.load_solvent(0, 1.5, "mL", return_after=True)
             # dispense 0.5ml
             self.mist(1.5, "mL", speed=1)
-        cavro.load_water(0, 1, "mL", return_after=True)
+        cavro.load_solvent(0, 1, "mL", return_after=True)
 
     def linear_pattern_spray(self, len, dx, n_lines, n_passes, _time, flowrate, power, pause):
         # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
@@ -504,7 +504,7 @@ class SpraycoaterController():
         #self.load_new_solvent(waste_num=5, num_flushes=1)
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # draw from h2o vial so there is now ~1.5mL in
-        cavro.load_water(0, 0.5, "mL", return_after=True)
+        cavro.load_solvent(0, 0.5, "mL", return_after=True)
         # rinse 0.5 mL
         self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
 
@@ -538,7 +538,7 @@ class SpraycoaterController():
         # finished dispensing. Go to rinse location
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # draw from h2o vial so there is now ~1.5mL in
-        cavro.load_water(0, 0.5, "mL", return_after=True)
+        cavro.load_solvent(0, 0.5, "mL", return_after=True)
         # rinse 0.5 mL
         self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
 

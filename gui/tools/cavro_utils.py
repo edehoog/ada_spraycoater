@@ -93,16 +93,16 @@ def set_speed(cavro, w, c, q) -> None:
     speed_in_counts = c.get_in_counts(cavro.id, speed, speed_unit)
     set_queue(q, key, c.set_speed, [cavro.id, None, speed_in_counts])
 
-def load_water(cavro, c, q) -> None:
+def load_solvent(cavro, c, q) -> None:
     """
     Move valve to reservoir position, draw up requested amount of water.
     Optionally return to start position
     """
-    volume = float(cavro.load_water_le.text())
-    volume_unit = cavro.load_water_combo_box.currentText()
+    volume = float(cavro.load_solvent_le.text())
+    volume_unit = cavro.load_solvent_combo_box.currentText()
     speed = float(cavro.speed_le.text())
     speed_unit = cavro.speed_combo_box.currentText()
-    set_queue(q, key, c.load_water, [cavro.id, volume, volume_unit, True])
+    set_queue(q, key, c.load_solvent, [cavro.id, volume, volume_unit, True])
 
 def purge_to_waste(cavro, c, q) -> None:
     """
