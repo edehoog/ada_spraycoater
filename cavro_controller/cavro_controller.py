@@ -167,7 +167,6 @@ class CavroController():
         self.move_abs(i=i, val=requested_volume, unit=unit)
         c.wait_for_ready()
         # return to original valve position if requested
-        print(return_pos)
         if return_pos is not None:
             self.move_valve(i, return_pos)
 
