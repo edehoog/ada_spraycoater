@@ -5,6 +5,7 @@ class EmulatedCavroController():
     def __init__(self):
         print("Initialising EmulatedCavroController")
         self.syringe = SimpleNamespace()
+        self.syringe.ready = lambda: True
         self.syringe.syringe_volume_ml = 2.5
         self.syringe.counts_per_stroke = 181490
         self.syringe.valve_position = 1
