@@ -50,7 +50,8 @@ button_mapping = {
 #                     "LEFT ANALOG PRESS": 11,
 #                     "RIGHT ANALOG PRESS": 12
 #                  }
-dpad_order = {0: "x", 1: "y"}
+# dpad_order = {0: "x", 1: "y"}
+dpad_order = {1: "x", 0: "y"} # spraycoater PC
 # id_to_axis_map = {0: "x", 1: "y", 2: "L2", 3: "", 4: "z", 5: "R2"}
 id_to_axis_map = {0: "x", 1: "y", 5: "L2", 2: "", 3: "z", 4: "R2"} # spraycoater PC
 axis_to_id_map = {v: k for k, v in id_to_axis_map.items()}

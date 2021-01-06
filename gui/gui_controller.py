@@ -69,15 +69,16 @@ class GUIController(CentralController):
         c = self.controllers
         # w = self.view.widgets
         sc_widget = self.view.widgets["spraycoater"]
-        for event in events:
-            if event.type == pygame.JOYAXISMOTION:
-                dualshock_utils.joystick_axis_response(self.joystick, event, c, q)
-            elif event.type == pygame.JOYBUTTONDOWN:
-                dualshock_utils.joystick_button_press_response(self.joystick, event, c, q)
-            elif event.type == pygame.JOYBUTTONUP:
-                dualshock_utils.joystick_button_release_response(self.joystick, event, c, q)
-            elif event.type == pygame.JOYHATMOTION:
-                dualshock_utils.joystick_dpad_response(self.joystick, event, c, q)
+        if not sc_widget.controller_widget.isHidden():
+            for event in events:
+                if event.type == pygame.JOYAXISMOTION:
+                    dualshock_utils.joystick_axis_response(self.joystick, event, c, q)
+                elif event.type == pygame.JOYBUTTONDOWN:
+                    dualshock_utils.joystick_button_press_response(self.joystick, event, c, q)
+                elif event.type == pygame.JOYBUTTONUP:
+                    dualshock_utils.joystick_button_release_response(self.joystick, event, c, q)
+                elif event.type == pygame.JOYHATMOTION:
+                    dualshock_utils.joystick_dpad_response(self.joystick, event, c, q)
 
     def update_dualshock(self):
         if self.joystick is not None:
