@@ -194,7 +194,7 @@ class GUIController(CentralController):
         nidaq_pairs = []
         c = self.controllers["nidaq"]
         nidaq_pairs.append([c.save_measurement, c.take_temp_measurement])
-        nidaq_pairs.append([c.save_measurement, c.take_current_measurement])
+        # nidaq_pairs.append([c.save_measurement, c.take_current_measurement])
         nidaq_pairs.append([self.view.widgets["nidaq"].plot, c.get_data])
         self.background_update_map["nidaq"] = nidaq_pairs
 
