@@ -67,7 +67,7 @@ def spray_script(self):
     self.load_new_solvent(waste_num=5, num_flushes=1)
     self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
     # draw from h2o vial so there is now ~1.5mL in
-    cavro.load_water(0, 0.5, "mL", return_after=True)
+    cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
     self.mist(0.5, "mL", speed=0.3, return_after=False, wait=True)
     # move to 96 well plate positions
@@ -97,7 +97,7 @@ def spray_script(self):
         # finished dispensing. Go to rinse location
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # draw from h2o vial so there is now ~1.5mL in
-        cavro.load_water(0, 0.5, "mL", return_after=True)
+        cavro.load_solvent(0, 0.5, "mL", return_after=True)
         #  rinse 0.5 mL
         self.mist(0.5, "mL", speed=0.3, return_after=False, wait=True)
         #  wipe off tip on sponge

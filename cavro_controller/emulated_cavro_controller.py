@@ -5,6 +5,7 @@ class EmulatedCavroController():
     def __init__(self):
         print("Initialising EmulatedCavroController")
         self.syringe = SimpleNamespace()
+        self.syringe.ready = lambda: True
         self.syringe.syringe_volume_ml = 2.5
         self.syringe.counts_per_stroke = 181490
         self.syringe.valve_position = 1
@@ -90,7 +91,7 @@ class EmulatedCavroController():
                 print("EmulatedCavroController::Set speed to {} counts/s".format(speed_in_counts))
                 self.speeds[id] = speed_in_counts
 
-    def load_water(self, i, volume=0, unit="counts", return_after_draw=False):
+    def load_solvent(self, i, volume=0, unit="counts", return_after_draw=False):
         """
         Move valve to reservoir position, draw up requested amount of water.
         Optionally return to start position

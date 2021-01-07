@@ -4,6 +4,7 @@ from tools.dicts_lists import length_conversion_map
 from spraycoater_controller.dicts_lists import spraycoater_maps
 import pygame
 from collections.abc import Iterable
+import time
 
 # def set_queue(q, key, func, arg):
 #     """
@@ -20,10 +21,10 @@ from collections.abc import Iterable
 key = "spraycoater"
 
 button_mapping = {
-                    "X": 0,
-                    "CIRCLE": 1,
-                    "TRIANGLE": 2,
-                    "SQUARE": 3,
+                    "X": 1,
+                    "CIRCLE": 2,
+                    "TRIANGLE": 3,
+                    "SQUARE": 0,
                     "L1": 4,
                     "R1": 5,
                     "L2": 6,
@@ -33,10 +34,28 @@ button_mapping = {
                     "PS4 ON BUTTON": 10,
                     "LEFT ANALOG PRESS": 11,
                     "RIGHT ANALOG PRESS": 12
-                 }
-dpad_order = {0: "x", 1: "y"}
-id_to_axis_map = {0: "x", 1: "y", 2: "L2", 3: "", 4: "z", 5: "R2"}
+                 } #Spraycoater PC
+# button_mapping = {
+#                     "X": 0,
+#                     "CIRCLE": 1,
+#                     "TRIANGLE": 2,
+#                     "SQUARE": 3,
+#                     "L1": 4,
+#                     "R1": 5,
+#                     "L2": 6,
+#                     "R2": 7,
+#                     "SHARE": 8,
+#                     "OPTIONS": 9,
+#                     "PS4 ON BUTTON": 10,
+#                     "LEFT ANALOG PRESS": 11,
+#                     "RIGHT ANALOG PRESS": 12
+#                  }
+# dpad_order = {0: "x", 1: "y"}
+dpad_order = {1: "x", 0: "y"} # spraycoater PC
+# id_to_axis_map = {0: "x", 1: "y", 2: "L2", 3: "", 4: "z", 5: "R2"}
+id_to_axis_map = {0: "x", 1: "y", 5: "L2", 2: "", 3: "z", 4: "R2"} # spraycoater PC
 axis_to_id_map = {v: k for k, v in id_to_axis_map.items()}
+last_pump_time = time.time()
 
 # C HERE IS THE COLLECTION OF ALL CONTROLLERS.
 # MAKE SURE TO SELECT THE CORRECT CONTROLLER BEFORE QUEUEING A COMMAND.
@@ -61,82 +80,37 @@ def motor_motion(j, c, q, axis, val):
             speed *= 0.5
         set_queue(q, "motors", c["motors"].jog, [motor_id, speed, base_speed["unit"]])
 
-def pump_motion(j, c, q, axis, val):
-    if val < -0.9:
-        return
-    speed_val = (val + 1)/2
-    if speed_val <= 0.5:
-        set_queue(q, "cavro", c["cavro"].stop, [0])
-        return
-    speed_val *= 100
-    speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
-    set_queue(q, "cavro", c["cavro"].set_speed, [0, None, speed_in_counts])
-    if axis == "L2":
-        speed_val *= -1
-        set_queue(q, "cavro", c["cavro"].move_abs, [0, 0, "mL"])
-        return
-    elif axis == "R2":
-        syringe_vol = c["cavro"].cavro_list[0].syringe_volume_ml
-        set_queue(q, "cavro", c["cavro"].move_abs, [0, syringe_vol, "mL"])
-        return
-    # if axis == "L2":
-    #     speed_val = (val + 1)/2
-    #     if speed_val <= 0.5:
-    #         set_queue(q, "cavro", c["cavro"].stop, [0])
-    #     else:
-    #         speed_val *= -1
-    #         speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
-    #         set_queue(q, key, c["cavro"].set_speed, [0, None, speed_in_counts])
-    # if axis == "R2":
-    #     print(val)
-    #     speed_val = (val + 1)/2
-    #     if speed_val <= 0.5:
-    #         set_queue(q, "cavro", c["cavro"].stop, [0])
-    #     else:
-    #         speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
-    #         set_queue(q, key, c["cavro"].set_speed, [0, None, speed_in_counts])
+def move_pumps(c, button, is_pressed):
+    if not is_pressed: # stop
+        c["cavro"].stop(0)
+    else:
+        if not c["cavro"].cavro_list[0].ready():
+            return
+        if button == button_mapping["L2"]:
+            c["cavro"].move_abs_counts(0, 0, wait=False)
+        elif button == button_mapping["R2"]:
+            c["cavro"].move_abs_counts(0, 181490, wait=False)
 
 def joystick_axis_response(joystick, event, c, q):
     ax_str = id_to_axis_map[event.axis]
     ax_val = event.value
-
     if event.axis in ax_2_id(["x", "y", "z"]):
         motor_motion(joystick, c, q, ax_str, ax_val)
-    elif event.axis in ax_2_id(["L2", "R2"]):
-        pump_motion(joystick, c, q, ax_str, ax_val)
-        # if event.value < -0.9:
-        #     return
-        # axis = id_to_axis_map[event.axis]
-        # if axis == "L2":
-        #     speed_val = (event.value + 1)/2
-        #     if speed_val <= 0.5:
-        #         set_queue(q, "cavro", c["cavro"].stop, [0])
-        #     else:
-        #         speed_val *= -1
-        #         speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
-        #         set_queue(q, key, c["cavro"].set_speed, [0, None, speed_in_counts])
-        # if axis == "R2":
-        #     print(event.value)
-        #     speed_val = (event.value + 1)/2
-        #     if speed_val <= 0.5:
-        #         set_queue(q, "cavro", c["cavro"].stop, [0])
-        #     else:
-        #         speed_in_counts = c["cavro"].get_in_counts(0, speed_val, "uL")
-        #         set_queue(q, key, c["cavro"].set_speed, [0, None, speed_in_counts])
 
 
 def joystick_button_press_response(joystick, event, c, q):
-    # print(event.dict, event.joy, event.button, 'pressed')
+    print(event.dict, event.joy, event.button, 'pressed')
     if event.button == button_mapping["SQUARE"]:
-        print("EXTEND")
         print(len(q["spraycoater"]))
         set_queue(q, "spraycoater", c["spraycoater"].nozzle.extend, [])
     elif event.button == button_mapping["X"]:
         start_spray(joystick, c["spraycoater"], q)
-    elif event.button == button_mapping["L2"]:
-        set_queue(q, key, c["cavro"].move_abs_counts, [0, 0])
-    elif event.button == button_mapping["R2"]:
-        set_queue(q, key, c["cavro"].move_abs_counts, [0, 181490])
+    elif event.button in [button_mapping["L2"], button_mapping["R2"]]:
+        move_pumps(c, event.button, is_pressed=True)
+    # elif event.button == button_mapping["L2"]:
+    #     set_queue(q, key, c["cavro"].move_abs_counts, [0, 0])
+    # elif event.button == button_mapping["R2"]:
+    #     set_queue(q, key, c["cavro"].move_abs_counts, [0, 181490])
 
 def start_spray(joystick, c, q):
     speed = 1
@@ -153,10 +127,13 @@ def joystick_button_release_response(joystick, event, c, q):
         set_queue(q, "spraycoater", c["spraycoater"].nozzle.retract, [])
     elif event.button == button_mapping["X"]:
         set_queue(q, "spraycoater", c["spraycoater"].stop_spray, [])
-    elif event.button == button_mapping["L2"]:
-        set_queue(q, "cavro", c["cavro"].stop, [0])
-    elif event.button == button_mapping["R2"]:
-        set_queue(q, "cavro", c["cavro"].stop, [0])
+    elif event.button in [button_mapping["L2"], button_mapping["R2"]]:
+        move_pumps(c, event.button, is_pressed=False)
+    #
+    # elif event.button == button_mapping["L2"]:
+    #     set_queue(q, "cavro", c["cavro"].stop, [0])
+    # elif event.button == button_mapping["R2"]:
+    #     set_queue(q, "cavro", c["cavro"].stop, [0])
 
 def joystick_dpad_response(joystick, event, c, q):
     # print(event.dict, event.joy, event.hat, event.value)

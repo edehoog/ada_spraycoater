@@ -69,15 +69,16 @@ class GUIController(CentralController):
         c = self.controllers
         # w = self.view.widgets
         sc_widget = self.view.widgets["spraycoater"]
-        for event in events:
-            if event.type == pygame.JOYAXISMOTION:
-                dualshock_utils.joystick_axis_response(self.joystick, event, c, q)
-            elif event.type == pygame.JOYBUTTONDOWN:
-                dualshock_utils.joystick_button_press_response(self.joystick, event, c, q)
-            elif event.type == pygame.JOYBUTTONUP:
-                dualshock_utils.joystick_button_release_response(self.joystick, event, c, q)
-            elif event.type == pygame.JOYHATMOTION:
-                dualshock_utils.joystick_dpad_response(self.joystick, event, c, q)
+        if not sc_widget.controller_widget.isHidden():
+            for event in events:
+                if event.type == pygame.JOYAXISMOTION:
+                    dualshock_utils.joystick_axis_response(self.joystick, event, c, q)
+                elif event.type == pygame.JOYBUTTONDOWN:
+                    dualshock_utils.joystick_button_press_response(self.joystick, event, c, q)
+                elif event.type == pygame.JOYBUTTONUP:
+                    dualshock_utils.joystick_button_release_response(self.joystick, event, c, q)
+                elif event.type == pygame.JOYHATMOTION:
+                    dualshock_utils.joystick_dpad_response(self.joystick, event, c, q)
 
     def update_dualshock(self):
         if self.joystick is not None:
@@ -362,7 +363,7 @@ class GUIController(CentralController):
             cavro.stop_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.stop(cavro, c, q))
             cavro.purge_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.purge_to_waste(cavro, c, q))
             cavro.rinse_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.rinse(cavro, c, q))
-            cavro.load_water_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.load_water(cavro, c, q))
+            cavro.load_solvent_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.load_solvent(cavro, c, q))
             cavro.valve_set_btn.clicked.connect(lambda dummy, cavro=cavro, c=c, q=q: cavro_utils.move_valve(cavro, c, q))
 
         #### Spraycoater widget

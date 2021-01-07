@@ -106,22 +106,22 @@ def spray_script(SCController):
         spray_loc.p["z"] = (75 - h) / -10
         SCController.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
-        # now at top centre of slide, begin linear pattern spray. Starts in top left of pattern
-        SCController.linear_pattern_spray(len, dx, n_lines, n_passes, t, flowrate, power, pause)
-#
-# ################################### RINSE PROCEDURE ########################################
-#
-#     SCController.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
-#     # draw from h2o vial so there is now ~1.5mL in
-#     cavro.load_water(0, 0.5, "mL", return_after=True)
-#     # rinse 0.5 mL
-#     SCController.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
-#     # wipe off tip on sponge
-#
-#     #Print a temperature reading
-#     nidaq = SCController._controllers["nidaq"]
-#     meas = nidaq.take_temp_measurement()
-#     print(round(meas[1][0]))
+    # now at top centre of slide, begin linear pattern spray. Starts in top left of pattern
+    SCController.linear_pattern_spray(len, dx, n_lines, n_passes, t, flowrate, power, pause)
+
+################################### RINSE PROCEDURE ########################################
+
+    SCController.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+    # draw from h2o vial so there is now ~1.5mL in
+    cavro.load_solvent(0, 0.5, "mL", return_after=True)
+    # rinse 0.5 mL
+    SCController.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
+    # wipe off tip on sponge
+
+    #Print a temperature reading
+    nidaq = SCController._controllers["nidaq"]
+    meas = nidaq.take_temp_measurement()
+    print(round(meas[1][0]))
 
     motors.home_all_axes()
 

@@ -14,8 +14,8 @@ def spray_script(SCController):
 
     for i in range(num_rinses):
         # load 1.5mL water from solvent vial
-        cavro.load_water(0, 1.5, "mL", return_after=True)
+        cavro.load_solvent(0, 1.5, "mL", return_after=True)
         # dispense all
         SCController.mist(1.5, "mL", speed=0.3)
 
-    cavro.load_water(0, 1, "mL", return_after=True)
+    cavro.load_solvent(0, 1, "mL", return_after=True)

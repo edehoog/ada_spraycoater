@@ -34,9 +34,29 @@ class CavroController():
                                 total_valve_positions=6))
             self.cavro_list[1].configure_pump(7) # See Centris manual for valve codes.
             self.speeds = [c.counts_per_stroke/5 for c in self.cavro_list]
+            # Initial max speed traverses entire stroke in 1 second.
+            self.max_speeds = [c.counts_per_stroke for c in self.cavro_list]
         except Exception as e:
             print(e)
             print("No CavroController will be instantiated.")
+
+    def set_max_speed(self, speeds=None, ids=None, units=None):
+        """
+        ids: list of ints. Indexes of speeds to set. Optional.
+        speeds: list of ints. Speed in counts.
+                If ids is given, speed should be same size as ids.
+                Otherwise, should be same size as self.cavro_list.
+        """
+        if units is None:
+            raise ValueError(f"Invalid argument units. Argument received: units={units}")
+        if ids and len(speeds) == len(ids):
+            for i, sp in zip(ids, speeds):
+                self.max_speeds[i] = self.get_in_counts(i, sp, prev_type=units)
+        elif ids is None and len(speeds) == len(self.cavro_list):
+            self.max_speeds = [self.get_in_counts(i, sp, prev_type=units) for i, sp in enumerate(speeds)]
+        else:
+            raise ValueError(f"Error in set_max_speed. Arguments received: ids={ids}, speeds={speeds}")
+
 
     def set_speed(self, id, speed_in_ml=None, speed_in_counts=None):
         c = self.cavro_list[id]
@@ -73,15 +93,17 @@ class CavroController():
         c = self.cavro_list[i]
         if speed_in_counts is None:
             speed_in_counts = self.speeds[i]
-        c.move_relative_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
+        safe_speed = min(speed_in_counts, self.max_speeds[i])
+        # c.move_relative_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
+        c.move_relative_counts(d_counts, velocity_counts=safe_speed, **kwargs)
 
     def move_abs_counts(self, i, d_counts, speed_in_counts=None, *args, **kwargs):
         if speed_in_counts is None:
             speed_in_counts = self.speeds[i]
+        safe_speed = min(speed_in_counts, self.max_speeds[i])
         c = self.cavro_list[i]
-        print("SPEED_IN_COUNTS = {}".format(speed_in_counts))
-        print(c.velocity_counts)
-        c.move_absolute_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
+        # c.move_absolute_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
+        c.move_absolute_counts(d_counts, velocity_counts=safe_speed, **kwargs)
 
     def stop(self, i, *args):
         c = self.cavro_list[i]
@@ -125,10 +147,33 @@ class CavroController():
             val_counts = value/100*c.syringe_volume_ml
             return val_counts
 
-    def load_water(self, i, volume=0, unit="counts", speed=0.3, return_after=False):
+    def smart_load_solvent(self, i, requested_volume=0, unit="counts", speed=0.3, return_after=False):
         """
         Move valve to water reservoir position, load a specified amount of water.
-        Optionally return to start position
+        Optionally return to start valve position
+        """
+        c = self.cavro_list[i]
+        if return_after:
+            return_pos = c.valve_position
+        else:
+            return_pos = None
+        self.set_speed(0, speed_in_ml=speed)
+        current_volume = c.volume_ml
+        if requested_volume <= current_volume: # Have more than requested
+            self.move_valve(i, port["waste"])
+        else:
+            self.move_valve(i, port["water"]) # Have less than requested
+        # load the requested amount of solvent
+        self.move_abs(i=i, val=requested_volume, unit=unit)
+        c.wait_for_ready()
+        # return to original valve position if requested
+        if return_pos is not None:
+            self.move_valve(i, return_pos)
+
+    def load_solvent(self, i, volume=0, unit="counts", speed=0.3, return_after=False):
+        """
+        Move valve to water reservoir position, load a specified amount of water.
+        Optionally return to start valve position
         """
         c = self.cavro_list[i]
         self.set_speed(0, speed_in_ml=speed)
@@ -189,8 +234,6 @@ class CavroController():
         # return to original valve position if requested
         if return_pos is not None:
             self.move_valve(i, return_pos)
-
-
 
 if __name__ == "__main__":
     serial = Serial(baudrate=9600)
