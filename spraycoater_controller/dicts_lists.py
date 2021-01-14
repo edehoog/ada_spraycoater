@@ -93,31 +93,31 @@ spraycoater_maps = {
                                     "y": 0,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm"),
+                                    "z2": -9.2}, units="cm"),
                                 2: Point({
                                     "x": 0,
                                     "y": -2.4,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm"),
+                                    "z2": -9.2}, units="cm"),
                                 3: Point({
                                     "x": 2.7,
                                     "y": -6.4,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm"),
+                                    "z2": -9.2}, units="cm"),
                                 4: Point({
                                     "x": 0,
                                     "y": -10.4,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm"),
+                                    "z2": -9.2}, units="cm"),
                                 5: Point({
                                     "x": 2.7,
                                     "y": -14.8,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm")
+                                    "z2": -9.2}, units="cm")
                         },
                         "sponge location": Point({
                                 "x": 40,
