@@ -2,7 +2,7 @@ from spraycoater_controller.dicts_lists import spraycoater_maps
 
 def spray_script(SCController):
     # run this script when switching solvents
-    num_rinses = 2
+    num_rinses = 3
     waste_loc = 3
 
     rinse_loc = spraycoater_maps["sample_trays"][waste_loc]

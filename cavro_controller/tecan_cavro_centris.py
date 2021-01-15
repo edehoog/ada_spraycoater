@@ -28,7 +28,7 @@ class TecanCavroCentris(TecanCavro):
                  velocity_counts, dead_volume, total_valve_positions, distribution_valve,
                  slope_code, wait_timeout)
 
-    def home(self, wait: bool=True, batch: bool=False, valve_position: str='Z'):
+    def home(self, wait: bool=True, batch: bool=False, valve_position: str='Z', attempts=10):
         """
         Home the pump and/or valves
 
@@ -38,9 +38,29 @@ class TecanCavroCentris(TecanCavro):
         :param batch: [Optional] Send as a batch command if True, defaults to False
         :param valve_position: [Optional] Valve position to home to, defaults to "Z" (clockwise)
         """
-        self.command_request("Z", batch=False)
-        if wait:
-            self.wait_for_ready()
+        for i in range(attempts):
+            try:
+                self.command_request("Z", batch=False)
+                if wait:
+                    self.wait_for_ready()
+                return
+            except Exception as e:
+                print(e)
+                print(f"Trying again, {attempts-1-i} attempts remaining")
+
+
+
+        # self.command_request("Z", batch=False)
+        # if wait:
+        #     self.wait_for_ready()
+        # print("Init valve")
+        # self.command_request("w", batch=False)
+        # if wait:
+        #     self.wait_for_ready()
+        # print("Init plunger")
+        # self.command_request("W", batch=False)
+        # if wait:
+        #     self.wait_for_ready()
 
     @property
     def valve_position(self) -> int:
