@@ -187,8 +187,6 @@ class SpraycoaterController():
         # Stop the pump
         pump.stop(0)
 
-
-
     def init_nozzle(self):
         """
         The nozzle requires the arduino to be present.
@@ -290,7 +288,7 @@ class SpraycoaterController():
         """
         m = self._controllers["motors"]
         pump = self._controllers["cavro"]
-    
+
         # Save the initial location so we can find offsets.
         init_loc = self.nozzle.get_positions(units="cm")
         init_point = Point(init_loc, units="cm")

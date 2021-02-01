@@ -4,6 +4,7 @@ from tools.dicts_lists import arduino_relay_ports, \
                               arduino_relay_ports_map, \
                               arduino_state_map, \
                               arduino_pwm_id_to_pin \
+import threading
 
 class ArduinoController():
     """
@@ -16,6 +17,7 @@ class ArduinoController():
         Constructor for the ArduinoController. Doesn't need to do too much.
         """
         self.arduino = None
+        self.lock = threading.Lock()
         print("Setting up Arduino...")
 
     def __del__(self):
@@ -79,9 +81,10 @@ class ArduinoController():
         Parameters:
             id - The ID of the relay, from 0~7 inclusive. Will be mapped to the output pins via relay_ports_map
         """
-        self.arduino.write(str.encode("s{}\n".format(arduino_relay_ports_map[id])))
-        message = self.arduino.read_until(str.encode("\n"))
-        return message
+        with self.lock:
+            self.arduino.write(str.encode("s{}\n".format(arduino_relay_ports_map[id])))
+            message = self.arduino.read_until(str.encode("\n"))
+            return message
 
     def set_low(self, id):
         """
@@ -89,9 +92,10 @@ class ArduinoController():
         Parameters:
             id - The ID of the relay, from 0~7 inclusive. Will be mapped to the output pins via relay_ports_map
         """
-        self.arduino.write(str.encode("c{}\n".format(arduino_relay_ports_map[id])))
-        message = self.arduino.read_until(str.encode("\n"))
-        return message
+        with self.lock:
+            self.arduino.write(str.encode("c{}\n".format(arduino_relay_ports_map[id])))
+            message = self.arduino.read_until(str.encode("\n"))
+            return message
 
     def set_all(self, relay_states, pwm_states):
         """
@@ -100,19 +104,21 @@ class ArduinoController():
         Parameters:
             states - a list of states, eg. ['High, 'Low', 'High', ... ]
         """
-        int_states = [arduino_state_map[s] for s in relay_states]
-        cmd_str = "m["+",".join(int_states)+"]" #m for multiple
-        self.arduino.write(str.encode(cmd_str+"\n"))
-        message = self.arduino.read_until(str.encode("\n"))
-        for i, pwm in enumerate(pwm_states):
-            self.set_pwm(i, pwm)
-        return message
+        with self.lock:
+            int_states = [arduino_state_map[s] for s in relay_states]
+            cmd_str = "m["+",".join(int_states)+"]" #m for multiple
+            self.arduino.write(str.encode(cmd_str+"\n"))
+            message = self.arduino.read_until(str.encode("\n"))
+            for i, pwm in enumerate(pwm_states):
+                self.set_pwm(i, pwm)
+            return message
 
     def set_pwm(self, id, pwm_val):
         """
         Set PWM value to PWM pin.
         """
-        pin_num = arduino_pwm_id_to_pin[id]
-        self.arduino.write(str.encode("d{},{}\n".format(int(pin_num), int(pwm_val))))
-        message = self.arduino.read_until(str.encode("\n"))
-        return message
+        with self.lock:
+            pin_num = arduino_pwm_id_to_pin[id]
+            self.arduino.write(str.encode("d{},{}\n".format(int(pin_num), int(pwm_val))))
+            message = self.arduino.read_until(str.encode("\n"))
+            return message

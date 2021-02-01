@@ -32,6 +32,10 @@ arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4 }
 arduino_analog_device_to_pin = { "air_mfc": 2,
                                  "air_regulator": 3,
                                  "generator_control": 4 }
+arduino_analog_device_to_pin = { "air_mfc": 2,
+                                 "air_regulator": 3,
+                                 "generator_control": 4 ,
+                                 "hot_plate": 9}
 arduino_analog_device_to_id = { "air_mfc": 0,
                                  "air_regulator": 1,
                                  "generator_control": 2 }
