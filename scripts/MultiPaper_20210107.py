@@ -3,14 +3,14 @@ from spraycoater_controller.dicts_lists import spraycoater_maps
 from spraycoater_controller.point import *
 
 def spray_script(SCController):
-    # This script is for the spraying of Pd on Nafion for the THOR team
+    # This script is for the spraying of Pd on Glass for figure 3 of the multiobjective optimization paper
     # The chemistry is Pd in Acac (30mg/mL) mixed with ACN
 
 ################################## PARAMETERS #####################################
 
     # define 96 well plate indexing (index from 0,0 in the bottom left corner)
     x_index = 0
-    y_index = 3
+    y_index = 9
 
     ### define PATTERN parameters ###
     len = 50  # the length of the pattern in mm
@@ -26,14 +26,14 @@ def spray_script(SCController):
 
 
     ### define SPRAY parameters ###
-    volume = 490  # amount of spray deposited
+    volume = 250  # amount of spray deposited
     flowrate = 2 / 1000  # the flow rate of spray in mL/s
     t = volume / flowrate / n_lines / n_passes / 1000  # the amount of time sprayed per line in seconds
     h = 10  # height above sample in mm
     power = 50  # power of ultrasonic generator in PWM value (0-255). 127 = 3 Watts
     air_pressure = 20  # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
     # ink loading parameters
-    draw_volume = 105 / 1000  # volume of ink to draw. Should be slightly more than spray volume (10uL)
+    draw_volume = 100 / 1000  # volume of ink to draw. Should be slightly more than spray volume (10uL)
     air_gap = 25 / 1000  # volume of air between backing solvent and ink
 
 
@@ -71,6 +71,7 @@ def spray_script(SCController):
         ############## RINSE PROCEDURE ###############
 
     SCController.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+    cavro.home(0)
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
@@ -104,26 +105,26 @@ def spray_script(SCController):
     SCController.nozzle.extend()
     SCController.nozzle.move_to(point=well3_loc, safe=False, wait_until_idle=True)
     SCController.draw_nozzle(-0.01, "mL", needle=False)
-    SCController.draw_nozzle(draw_volume+0.01, "mL", needle=False)
+    SCController.draw_nozzle(draw_volume-0.04, "mL", needle=False)
     SCController.nozzle.retract()
 
     # 4 pickup
-    well4_loc = well1 + (x_index+3) * dx_well + y_index * dy_well
-    SCController.nozzle.move_to(point=well4_loc + up, safe=True, wait_until_idle=True)
-    SCController.nozzle.extend()
-    SCController.nozzle.move_to(point=well4_loc, safe=False, wait_until_idle=True)
-    SCController.draw_nozzle(-0.01, "mL", needle=False)
-    SCController.draw_nozzle(draw_volume+0.01, "mL", needle=False)
-    SCController.nozzle.retract()
-
-    # 5 pickup
-    well5_loc = well1 + (x_index+4) * dx_well + y_index * dy_well
-    SCController.nozzle.move_to(point=well5_loc + up, safe=True, wait_until_idle=True)
-    SCController.nozzle.extend()
-    SCController.nozzle.move_to(point=well5_loc, safe=False, wait_until_idle=True)
-    SCController.draw_nozzle(-0.01, "mL", needle=False)
-    SCController.draw_nozzle(draw_volume-0.04, "mL", needle=False)
-    SCController.nozzle.retract()
+    # well4_loc = well1 + (x_index+3) * dx_well + y_index * dy_well
+    # SCController.nozzle.move_to(point=well4_loc + up, safe=True, wait_until_idle=True)
+    # SCController.nozzle.extend()
+    # SCController.nozzle.move_to(point=well4_loc, safe=False, wait_until_idle=True)
+    # SCController.draw_nozzle(-0.01, "mL", needle=False)
+    # SCController.draw_nozzle(draw_volume+0.01, "mL", needle=False)
+    # SCController.nozzle.retract()
+    #
+    # # 5 pickup
+    # well5_loc = well1 + (x_index+4) * dx_well + y_index * dy_well
+    # SCController.nozzle.move_to(point=well5_loc + up, safe=True, wait_until_idle=True)
+    # SCController.nozzle.extend()
+    # SCController.nozzle.move_to(point=well5_loc, safe=False, wait_until_idle=True)
+    # SCController.draw_nozzle(-0.01, "mL", needle=False)
+    # SCController.draw_nozzle(draw_volume+0.01, "mL", needle=False)
+    # SCController.nozzle.retract()
 
     # move to slide location
     spray_loc = slide_loc
@@ -139,6 +140,7 @@ def spray_script(SCController):
 
     SCController.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
     # draw from h2o vial so there is now ~1.5mL in
+    cavro.home(0)
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
     SCController.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)

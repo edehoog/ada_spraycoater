@@ -4,7 +4,7 @@ from spraycoater_controller.dicts_lists import spraycoater_maps
 from spraycoater_controller.point import *
 
 def spray_script(SCController):
-    # This script is for the spraying of Pd on Nafion for the THOR team
+    # This script is for the spraying of Pd on Glass
     # The chemistry is Pd in Acac (30mg/mL) mixed with ACN
 
 ################################## PARAMETERS #####################################
