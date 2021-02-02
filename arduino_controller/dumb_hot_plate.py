@@ -1,5 +1,7 @@
 from simple_pid import PID as pid_control
 from tools.dicts_lists import arduino_analog_device_to_pin
+import time
+import numpy as np
 
 CALIBRATION_OFFSET_POLY = np.poly1d([ 4.18522519E-6,
                                       -1.33977538E-3,
@@ -8,15 +10,68 @@ CALIBRATION_OFFSET_POLY = np.poly1d([ 4.18522519E-6,
 
 class DumbHotPlate():
     def __init__(self, arduino_controller, nidaq_controller):
-        self.hot_plate_pin = 9
         self.ard = arduino_controller
         self.nidaq = nidaq_controller
         self.temp_pid = pid_control(0.08, 0.00005, 0.3, setpoint=0, output_limits=(-0.2, 1.))
         self.ramp_pid = pid_control(1, 0.0001, 0.01, setpoint=0, output_limits=(-0.2, 1.))
+        self.mode = "temp"
+        self.data_queue = []
+
+    def set_temp(self, temp_setpoint):
+        self.temp_pid.setpoint = temp_setpoint
+
+    def set_ramp(self, ramp_setpoint):
+        self.ramp_pid.setpoint = ramp_setpoint
+
+    def worker_loop(self):
+        while True:
+            if self.mode == "temp":
+                self.update_temp_pid()
+            elif self.mode == "ramp":
+                self.update_ramp_pid()
+            time.sleep(0.5)
+
+    def get_temp(self):
+        meas = self.nidaq.take_temp_measurement()
+        self.add_to_queue(meas)
+        return meas
+
+    def add_to_queue(self, meas):
+        """
+        Add the latest temperature data to the data queue so that heating rates can be calculated.
+        """
+        _, data, time_ = meas
+        data_set = {"data": data, "time": time_}
+        self.data_queue.append(data_set)
+        if len(self.data_queue) > self.max_data_queue_length:
+            self.data_queue.pop(0)
 
     def update_temp_pid(self):
-        meas = self.nidaq.take_temp_measurement()
-        measured_temp = meas[1][0]
+        module, data, time = self.get_temp()
+        measured_temp = data[0]
 
         duty_cycle = self.temp_pid(measured_temp)
+        self.set_duty_cycle(duty_cycle)
+
+    def update_ramp_pid(self):
+        module, data, time = self.get_temp()
+        duty_cycle = self.ramp_pid(self.heating_rate)
+        self.set_duty_cycle(duty_cycle)
+
+    def set_duty_cycle(self, duty_cycle):
+        """
+        Converts duty cycle from 0-1 to 0-255, and sends the command to the Arduino.
+        """
         self.ard.set_pwm(arduino_analog_device_to_pin["hot_plate"], int(duty_cycle*255))
+
+    @property
+    def heating_rate(self):
+        if len(self.data_queue) >= 2:
+            old_data = self.data_queue[0]
+            new_data = self.data_queue[-1]
+            new_temp = new_data["data"][0]
+            old_temp = old_data["data"][0]
+            return (new_temp - old_temp) / (new_data["time"] - old_data["time"]).total_seconds()
+        else:
+            return 0.0
+
