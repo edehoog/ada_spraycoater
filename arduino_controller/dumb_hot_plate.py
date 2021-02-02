@@ -35,12 +35,6 @@ class DumbHotPlate():
                 self.update_ramp_pid()
             time.sleep(0.5)
 
-    def get_temp(self):
-        meas = self.nidaq.take_temp_measurement()
-        print(meas)
-        self.add_to_queue(meas)
-        return meas
-
     def add_to_queue(self, meas):
         """
         Add the latest temperature data to the data queue so that heating rates can be calculated.
@@ -51,15 +45,21 @@ class DumbHotPlate():
         if len(self.data_queue) > self.max_data_queue_length:
             self.data_queue.pop(0)
 
+    def temp_measurement(self):
+        meas = self.nidaq.take_temp_measurement()
+        print(meas)
+        self.add_to_queue(meas)
+        return meas
+
     def update_temp_pid(self):
-        module, data, time = self.get_temp()
+        module, data, time = self.temp_measurement()
         measured_temp = data[0]
 
         duty_cycle = self.temp_pid(measured_temp)
         self.set_duty_cycle(duty_cycle)
 
     def update_ramp_pid(self):
-        module, data, time = self.get_temp()
+        module, data, time = self.temp_measurement()
         duty_cycle = self.ramp_pid(self.heating_rate)
         self.set_duty_cycle(duty_cycle)
 
@@ -80,3 +80,9 @@ class DumbHotPlate():
         else:
             return 0.0
 
+    @property
+    def temperature(self):
+        if self.data_queue:
+            return seld.data_queue[-1]["data"][0]
+        else:
+            return 0
