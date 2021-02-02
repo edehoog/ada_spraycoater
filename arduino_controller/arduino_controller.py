@@ -3,7 +3,7 @@ import time
 from tools.dicts_lists import arduino_relay_ports, \
                               arduino_relay_ports_map, \
                               arduino_state_map, \
-                              arduino_pwm_id_to_pin \
+                              arduino_pwm_id_to_pin
 import threading
 
 class ArduinoController():

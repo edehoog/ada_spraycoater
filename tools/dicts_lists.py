@@ -28,17 +28,15 @@ arduino_state_map = {"High": "1", "Low": "0"}
 arduino_digital_device_to_pin = { "nozzle_solenoid" : 23,
                                   "air_solenoid": 22,
                                   "generator_trigger": 24 }
-arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4 }
-arduino_analog_device_to_pin = { "air_mfc": 2,
-                                 "air_regulator": 3,
-                                 "generator_control": 4 }
+arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4, 3: 9 }
 arduino_analog_device_to_pin = { "air_mfc": 2,
                                  "air_regulator": 3,
                                  "generator_control": 4 ,
                                  "hot_plate": 9}
 arduino_analog_device_to_id = { "air_mfc": 0,
                                  "air_regulator": 1,
-                                 "generator_control": 2 }
+                                 "generator_control": 2,
+                                 "hot_plate": 3 }
 
 
 #Reglo ICC peristaltic pump

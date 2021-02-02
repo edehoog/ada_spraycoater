@@ -14,7 +14,8 @@ Dullahan will take care of the rest.
 # from scripts import linear_pattern_test as test_to_run
 # from scripts import load_new_solvent as test_to_run
 # from scripts import reload_solvent as test_to_run
-from scripts import video_20201214 as test_to_run
+# from scripts import video_20201214 as test_to_run
+from scripts import test_hot_plate as test_to_run
 
 ################################################
 class Dullahan(CentralController):
