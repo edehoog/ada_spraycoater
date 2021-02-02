@@ -85,4 +85,4 @@ class DumbHotPlate():
         if self.data_queue:
             return seld.data_queue[-1]["data"][0]
         else:
-            return 0
+            return 0.0
