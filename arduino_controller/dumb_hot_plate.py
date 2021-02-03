@@ -14,7 +14,8 @@ class DumbHotPlate():
         self.max_data_queue_length = 20
         self.ard = arduino_controller
         self.nidaq = nidaq_controller
-        self.temp_pid = pid_control(0.08, 0.00005, 0.3, setpoint=0, output_limits=(-0.2, 1.))
+        # self.temp_pid = pid_control(0.08, 0.00005, 0.3, setpoint=0, output_limits=(-0.2, 1.))
+        self.temp_pid = pid_control(0.02, 0.000025, 0.8, setpoint=0, output_limits=(-0.2, 1.))
         self.ramp_pid = pid_control(1, 0.0001, 0.01, setpoint=0, output_limits=(-0.2, 1.))
         self.mode = "temp"
         self.data_queue = []
@@ -22,6 +23,7 @@ class DumbHotPlate():
         self.worker.start()
         self.slide_index = 3 # Slide with TC on module index 3
         self.secondary_index = 2 # Bare TC on module index 2
+        self.duty_cycle = 0
 
     def set_temp(self, temp_setpoint):
         self.temp_pid.setpoint = temp_setpoint
@@ -54,15 +56,16 @@ class DumbHotPlate():
 
     def update_temp_pid(self):
         module, data, time = self.temp_measurement()
-        measured_temp = data[self.slide_index]
+        # measured_temp = data[self.slide_index]
+        measured_temp = self.surface_mapped
 
-        duty_cycle = self.temp_pid(measured_temp)
-        self.set_duty_cycle(duty_cycle)
+        self.duty_cycle = self.temp_pid(measured_temp)
+        self.set_duty_cycle(self.duty_cycle)
 
     def update_ramp_pid(self):
         module, data, time = self.temp_measurement()
-        duty_cycle = self.ramp_pid(self.heating_rate)
-        self.set_duty_cycle(duty_cycle)
+        self.duty_cycle = self.ramp_pid(self.heating_rate)
+        self.set_duty_cycle(self.duty_cycle)
 
     def set_duty_cycle(self, duty_cycle):
         """
@@ -83,20 +86,26 @@ class DumbHotPlate():
             return 0.0
 
     @property
-    def slide_temperature(self):
+    def surface_temperature(self):
         if self.data_queue:
             return self.data_queue[-1]["data"][self.slide_index]
         else:
             return 0.0
 
     @property
-    def temperature(self):
+    def internal_temperature(self):
         if self.data_queue:
             return self.data_queue[-1]["data"][self.secondary_index]
         else:
             return 0.0
 
     @property
-    def temperature_mapped(self):
-        temp = self.temperature
+    def surface_mapped(self):
+        temp = self.surface_temperature
         return temp + CALIBRATION_OFFSET_POLY(temp)
+
+    @property
+    def internal_mapped(self):
+        temp = self.surface_temperature
+        return temp + CALIBRATION_OFFSET_POLY(temp)
+
