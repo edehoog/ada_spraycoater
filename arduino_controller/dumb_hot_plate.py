@@ -15,7 +15,7 @@ class DumbHotPlate():
         self.ard = arduino_controller
         self.nidaq = nidaq_controller
         # self.temp_pid = pid_control(0.08, 0.00005, 0.3, setpoint=0, output_limits=(-0.2, 1.))
-        self.temp_pid = pid_control(0.02, 0.000025, 0.8, setpoint=0, output_limits=(-0.2, 1.))
+        self.temp_pid = pid_control(0.05, 0.000025, 0.7, setpoint=0, output_limits=(-0.2, 1.))
         self.ramp_pid = pid_control(1, 0.0001, 0.01, setpoint=0, output_limits=(-0.2, 1.))
         self.mode = "temp"
         self.data_queue = []
