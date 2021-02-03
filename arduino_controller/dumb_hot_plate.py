@@ -20,6 +20,8 @@ class DumbHotPlate():
         self.data_queue = []
         self.worker = threading.Thread(target=self.worker_loop, daemon=True)
         self.worker.start()
+        self.slide_index = 3 # Slide with TC on module index 3
+        self.secondary_index = 2 # Bare TC on module index 2
 
     def set_temp(self, temp_setpoint):
         self.temp_pid.setpoint = temp_setpoint
@@ -47,13 +49,12 @@ class DumbHotPlate():
 
     def temp_measurement(self):
         meas = self.nidaq.take_temp_measurement()
-        print(meas)
         self.add_to_queue(meas)
         return meas
 
     def update_temp_pid(self):
         module, data, time = self.temp_measurement()
-        measured_temp = data[0]
+        measured_temp = data[self.slide_index]
 
         duty_cycle = self.temp_pid(measured_temp)
         self.set_duty_cycle(duty_cycle)
@@ -67,22 +68,35 @@ class DumbHotPlate():
         """
         Converts duty cycle from 0-1 to 0-255, and sends the command to the Arduino.
         """
-        self.ard.set_pwm(arduino_analog_device_to_id["hot_plate"], int(duty_cycle*255))
+        pwm_val = min(max(0, duty_cycle), 1)
+        self.ard.set_pwm(arduino_analog_device_to_id["hot_plate"], int(pwm_val*255))
 
     @property
     def heating_rate(self):
         if len(self.data_queue) >= 2:
             old_data = self.data_queue[0]
             new_data = self.data_queue[-1]
-            new_temp = new_data["data"][0]
-            old_temp = old_data["data"][0]
+            new_temp = new_data["data"][self.slide_index]
+            old_temp = old_data["data"][self.slide_index]
             return (new_temp - old_temp) / (new_data["time"] - old_data["time"]).total_seconds()
+        else:
+            return 0.0
+
+    @property
+    def slide_temperature(self):
+        if self.data_queue:
+            return self.data_queue[-1]["data"][self.slide_index]
         else:
             return 0.0
 
     @property
     def temperature(self):
         if self.data_queue:
-            return seld.data_queue[-1]["data"][0]
+            return self.data_queue[-1]["data"][self.secondary_index]
         else:
             return 0.0
+
+    @property
+    def temperature_mapped(self):
+        temp = self.temperature
+        return temp + CALIBRATION_OFFSET_POLY(temp)
