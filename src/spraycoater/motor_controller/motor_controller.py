@@ -1,12 +1,11 @@
 #Zaber imports
 from zaber_motion import Library
 from zaber_motion import Units
-from zaber_motion.ascii import Connection, Device, Axis, Stream, DeviceSettings, AxisType, AllAxes
-from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
+from zaber_motion.ascii import AxisType
 from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
 from tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
-from spraycoater_controller.dicts_lists import spraycoater_maps
+from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
 
 # TODO keyboard control of motor movement
 # TODO initial length scale unit to mm

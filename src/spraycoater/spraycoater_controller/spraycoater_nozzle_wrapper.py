@@ -1,12 +1,9 @@
 from .spraycoater_motion_wrapper import SpraycoaterMotionWrapper
 from .spraycoater_arduino_wrapper import SpraycoaterArduinoWrapper
-from tools.dicts_lists import arduino_digital_device_to_pin, \
-                              arduino_analog_device_to_pin, \
-                              arduino_pin_to_relay_id, \
-                              cavro_ports, \
-                              arduino_digital_device_to_id, \
+from tools.dicts_lists import arduino_digital_device_to_id, \
                               arduino_analog_device_to_id
-from spraycoater_controller.dicts_lists import generator_power_map
+from .dicts_lists import generator_power_map
+# from src.spraycoater.spraycoater_controller import generator_power_map
 import time
 from scipy import interpolate
 import numpy as np

@@ -70,7 +70,7 @@ class SpraycoaterController():
                 pump.move_valve(i=0, valve_pos=return_pos)
         return wrapper
 
-    def draw_from_container(self, container_point=None, draw_volume, draw_unit):
+    def draw_from_container(self, container_point=None, draw_volume=None, draw_unit=None):
         """
         Draws fluid from an open-top container. E.g. vial, petri dish, well plate.
         """
@@ -78,6 +78,8 @@ class SpraycoaterController():
             raise ValueError("Got 'None' for container_point")
         if draw_amount is None:
             raise ValueError("Got 'None for draw_amount'")
+        if draw_amount is None:
+            raise ValueError("Got 'None for draw_unit'")
 
         # Move to location above container, extend, and drop down.
         plus_z_buffer = spraycoater_maps["plus_z_buffer"]

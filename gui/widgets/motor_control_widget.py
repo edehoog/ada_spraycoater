@@ -1,10 +1,10 @@
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
 from .line_edits import DoubleLineEdit
-from PyQt5.QtGui import QIntValidator, QDoubleValidator
+from PyQt5.QtGui import QDoubleValidator
 from PyQt5 import QtCore
 from tools.dicts_lists import zaber_length_units, zaber_ang_position_units
 from zaber_motion.ascii import AxisType
-from spraycoater_controller.dicts_lists import spraycoater_maps
+from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
 
 class MotorWidget(QWidget):
     """

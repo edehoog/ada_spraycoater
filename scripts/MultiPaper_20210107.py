@@ -1,6 +1,5 @@
-import time
-from spraycoater_controller.dicts_lists import spraycoater_maps
-from spraycoater_controller.point import *
+from src.spraycoater.spraycoater_controller import spraycoater_maps
+
 
 def spray_script(SCController):
     # This script is for the spraying of Pd on Glass for figure 3 of the multiobjective optimization paper

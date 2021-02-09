@@ -1,6 +1,5 @@
 import time
-from arduino_controller import DumbHotPlate
-import matplotlib.pyplot as plt
+
 
 def spray_script(sc):
     print("Testing ultrasonic bath.")

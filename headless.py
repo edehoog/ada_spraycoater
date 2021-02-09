@@ -1,4 +1,4 @@
-from spraycoater_controller import SpraycoaterController
+from src.spraycoater.spraycoater_controller import SpraycoaterController
 
 def main():
     sc = SpraycoaterController()

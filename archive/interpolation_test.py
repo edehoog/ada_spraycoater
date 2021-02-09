@@ -1,5 +1,5 @@
 import numpy as np
-from spraycoater_controller.dicts_lists import generator_power_map
+from src.spraycoater.spraycoater_controller import generator_power_map
 from scipy import interpolate
 import matplotlib.pyplot as plt
 

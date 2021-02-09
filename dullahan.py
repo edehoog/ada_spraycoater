@@ -1,4 +1,4 @@
-from central_controller import CentralController
+from src.spraycoater.central_controller import CentralController
 import sys
 ################################################
 """

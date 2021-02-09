@@ -1,31 +1,23 @@
 # Python package imports
-import json
-import serial
-import threading
-from collections import defaultdict
-import sys
-import glob
-import time
 from ftdi_serial import Serial as FTDISerial
 
 # Zaber imports
-from zaber_motion import Units
 from zaber_motion.ascii import Connection
 from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
 
 # Local imports
-from motor_controller import MotorController, EmulatedMotorController
-from hot_plate_controller import HotPlateController, EmulatedHotPlateController
-from nidaq_controller import NIDAQController, EmulatedNIDAQController
-from arduino_controller import ArduinoController, EmulatedArduinoController
-from peristaltic_controller import PeristalticController, EmulatedPeristalticController
-from spraycoater_controller import SpraycoaterController
+from src.spraycoater.motor_controller import MotorController, EmulatedMotorController
+from src.spraycoater.hot_plate_controller import HotPlateController, EmulatedHotPlateController
+from src.spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
+from src.spraycoater.arduino_controller import ArduinoController, EmulatedArduinoController
+from src.spraycoater.peristaltic_controller import PeristalticController, EmulatedPeristalticController
+from src.spraycoater.spraycoater_controller import SpraycoaterController
 
 try:
-    from cavro_controller import CavroController
+    from src.spraycoater.cavro_controller import CavroController
 except Exception as e:
     print(e)
-from cavro_controller import EmulatedCavroController
+from src.spraycoater.cavro_controller import EmulatedCavroController
 
 class CentralController():
     """

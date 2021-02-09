@@ -1,4 +1,4 @@
-from spraycoater_controller.dicts_lists import spraycoater_maps
+from src.spraycoater.spraycoater_controller import spraycoater_maps
 
 def spray_script(SCController):
     # run this script when switching solvents

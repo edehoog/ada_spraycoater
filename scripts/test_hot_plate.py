@@ -1,5 +1,5 @@
 import time
-from arduino_controller import DumbHotPlate
+from src.spraycoater.arduino_controller import DumbHotPlate
 import matplotlib.pyplot as plt
 
 def spray_script(sc):

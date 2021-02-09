@@ -1,8 +1,5 @@
 from .common_utils import set_queue
-from spraycoater_controller.point import Point
-from tools.dicts_lists import length_conversion_map
-from spraycoater_controller.dicts_lists import spraycoater_maps
-import pygame
+from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
 from collections.abc import Iterable
 import time
 

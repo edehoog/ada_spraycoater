@@ -1,20 +1,13 @@
 #Python package imports
-import json
-import serial
 import threading
 from collections import defaultdict
-import sys
-import glob
 import pygame
 
 #Zaber imports
-from zaber_motion import Units
-from zaber_motion.ascii import Connection
-from zaber_motion.exceptions.connection_failed_exception import ConnectionFailedException
 
 #Local imports
 from .gui_view import GUIView
-from central_controller import CentralController
+from src.spraycoater.central_controller import CentralController
 from .tools import save_values, load_values
 from .tools import motor_utils # motor movement functions
 from .tools import hot_plate_utils
