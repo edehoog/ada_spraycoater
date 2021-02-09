@@ -208,10 +208,10 @@ Give an example
 * ~~Save set speed as a class attribute in MotorControlWidget.~~
 * Safe height for motor movement.
 * ~~Test array movement for spraycoater assembly.~~
-* TECAN syringe pumps - RS485
+* ~~TECAN syringe pumps - RS485~~
 * Mass flow controllers - 40-20mA
-* Humidity sensors - I2C
-* Arduino control of piezoelectric nozzle.
+* ~~Humidity sensors - I2C~~
+* ~~Arduino control of piezoelectric nozzle.~~
 * Checkpoints on the working area, e.g. slide position, handoff position, etc.
 
 ##Just for me:
