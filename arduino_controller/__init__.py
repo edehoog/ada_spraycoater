@@ -1,2 +1,3 @@
 from .arduino_controller import ArduinoController
 from .emulated_arduino_controller import EmulatedArduinoController
+from .dumb_hot_plate import DumbHotPlate

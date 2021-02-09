@@ -145,7 +145,9 @@ def spray_script(SCController):
     print("Requested flowrate (uL/s): ", flowrate * 1000, " Actual flowrate (uL/s): ", spray_flowrate * -1000)
     print("Nozzle Speed (mm/s): ", nozzle_speed)
 
-    motors.home_all_axes()
+# def spray_script(sc):
+#     motors = sc._controllers["motors"]
+#     motors.home_all_axes()
 
 
 

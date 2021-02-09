@@ -1,10 +1,26 @@
 #include <Wire.h>
-String       in_string         =     "";
-boolean      end_input         =  false;
-int          BUFFER_SIZE       =    200;
-int          relay_pins[8]     =     {};
-float        humidity          =      0;
-float        temperatureC      =      0;
+String       in_string              =      "";
+boolean      end_input              =   false;
+int          BUFFER_SIZE            =     200;
+int          relay_pins[8]          =      {};
+float        humidity               =       0;
+float        temperatureC           =       0;
+//float        hot_plate_duty_cycle   =     0.0;
+//int          hot_plate_pin          =       9;
+
+// void setPWM(float dutyCycle) {
+//   // convert from float to int
+//   int value = int(255 * dutyCycle);
+//   if ((value >= 0) && (value <= 255)) {
+//     analogWrite(pwmOut, value);
+//     hot_plate_duty_cycle = dutyCycle;
+//     Serial.print("DUTY CYCLE SET TO: ");
+//     Serial.println(dutyCycle);
+//   } else {
+//     Serial.print("ERROR: 0 >= DUTY CYCLE >= 1, got ");
+//     Serial.println(dutyCycle);
+//   }
+// }
 
 void setup() {
   // initialize serial communication at 115200 bits per second:
@@ -23,8 +39,8 @@ void setup() {
     for(int i=2; i<=13; i++) {
       pinMode(i, OUTPUT);
     }
-//   pinMode(DAC0, OUTPUT);
-//   pinMode(DAC1, OUTPUT);
+    // PWM pins D9 and D10 to frequency 30.64Hz
+    TCCR2B = TCCR2B & B11111000 | B00000111;  // for PWM frequency of 30.64 Hz
 }
 void loop() {
 
@@ -63,26 +79,6 @@ void loop() {
       }
     }
 
-    // if (cmd == 'd'){ //Write to pin 2.
-    //   numerical_val = strtol( in_string.c_str(), &p_end, 10);
-    //   Serial.print("Set PIN 2 to: ");
-    //   Serial.println(numerical_val, DEC);
-    //   analogWrite(2, numerical_val);
-    // }
-    //
-    // if (cmd == 'e'){ //Write to pin 3.
-    //   numerical_val = strtol( in_string.c_str(), &p_end, 10);
-    //   Serial.print("Set PIN 3 to: ");
-    //   Serial.println(numerical_val, DEC);
-    //   analogWrite(3, numerical_val);
-    // }
-    //
-    // if (cmd == 'f'){ //Write to pin 4.
-    //   numerical_val = strtol( in_string.c_str(), &p_end, 10);
-    //   Serial.print("Set PIN 4 to: ");
-    //   Serial.println(numerical_val, DEC);
-    //   analogWrite(4, numerical_val);
-    // }
     if (cmd == 'm') { //Set multiple states
       int states[8] = {};
       if ( sscanf(in_string.c_str(), "+[%d,%d,%d,%d,%d,%d,%d,%d]\n", &states[0], &states[1], &states[2], &states[3], &states[4], &states[5], &states[6], &states[7])) {
@@ -101,7 +97,6 @@ void loop() {
         Serial.print("A");
         Serial.print(i);
         Serial.print(": ");
-//        analogRead(i);
         Serial.print(float(analogRead(i))/1024.0*5.0);
         Serial.println("V.");
       }
@@ -111,6 +106,10 @@ void loop() {
     if (cmd == 'p'){ // Ping
       Serial.println("Arduino is active and listening.");
     }
+
+    // if (cmd == 'h'){
+    //   Serial.println();
+    // }
 
     in_string = ""; // Clear the message buffer
     end_input = false; // Reset the flag
