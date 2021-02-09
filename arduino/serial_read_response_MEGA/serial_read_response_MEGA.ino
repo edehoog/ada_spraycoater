@@ -18,6 +18,8 @@ void setup() {
       digitalWrite(i, HIGH);
       j++;
     }
+    pinMode(30, OUTPUT);
+    digitalWrite(30, LOW);
     for(int i=2; i<=13; i++) {
       pinMode(i, OUTPUT);
     }
