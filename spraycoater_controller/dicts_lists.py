@@ -139,8 +139,14 @@ spraycoater_maps = {
                                 "z": 0,
                                 "z1": 0,
                                 "z2": 0}, units="mm")
+                        ,
+                        "plus_z_buffer": Point({
+                                "x": 0,
+                                "y": 0,
+                                "z": 20,
+                                "z1": 0,
+                                "z2": 0}, units="mm")
                         }
-
 
 backdraw_amount = {"value": 0.001, "unit": "mL"}
 backdraw_speed = {"value": 0.05, "unit": "mL"}

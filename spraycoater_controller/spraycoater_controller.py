@@ -70,6 +70,24 @@ class SpraycoaterController():
                 pump.move_valve(i=0, valve_pos=return_pos)
         return wrapper
 
+    def draw_from_container(self, container_point=None, draw_volume, draw_unit):
+        """
+        Draws fluid from an open-top container. E.g. vial, petri dish, well plate.
+        """
+        if container_point is None:
+            raise ValueError("Got 'None' for container_point")
+        if draw_amount is None:
+            raise ValueError("Got 'None for draw_amount'")
+
+        # Move to location above container, extend, and drop down.
+        plus_z_buffer = spraycoater_maps["plus_z_buffer"]
+        self.nozzle.move_to(point=container_point + plus_z_buffer, safe=True, wait_until_idle=True)
+        self.nozzle.extend()
+        self.nozzle.move_to(point=container_point, safe=False, wait_until_idle=True)
+
+        #Draw the requested amount of fluid.
+        self.draw_nozzle(draw_volume, draw_unit)
+
     def drop_and_extend(self, drop_len, drop_unit):
         ard = self._controllers["arduino"]
         p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
@@ -290,7 +308,7 @@ class SpraycoaterController():
         """
         m = self._controllers["motors"]
         pump = self._controllers["cavro"]
-    
+
         # Save the initial location so we can find offsets.
         init_loc = self.nozzle.get_positions(units="cm")
         init_point = Point(init_loc, units="cm")
@@ -541,67 +559,3 @@ class SpraycoaterController():
         cavro.load_solvent(0, 0.5, "mL", return_after=True)
         # rinse 0.5 mL
         self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
-
-
-        # print(init_point)
-    # def move_abs(self,
-    #             axes=["x", "y", "z", "z1", "z2"],
-    #             locs=[0] * 5,
-    #             units=["mm"] * 5,
-    #             wait_until_idle=False):
-
-
-    #
-    # def init_hot_plate(self):
-    #     """
-    #     Initialise and connect to the HP60, and create a handler for the wrapper so we can use wrapped functions.
-    #     """
-    #     if "hot_plate" not in self.controllers:
-    #         CentralController.init_hot_plate(self)
-    #     self.hot_plate = SpraycoaterHotPlateWrapper(self.controllers["hot_plate"])
-
-    # def test_tecan(self):
-    #     cavro = self.controllers["cavro"]
-    #     cavro.home(0)
-    #
-    #     s = cavro.cavro_list[0]
-    #     cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 100, "%"), velocity_counts=cavro.get_in_counts(0, 20, "%"), wait=True)
-    #     cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(0, 50, "%"), wait=True)
-    #     for i in range(5):
-    #         cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, (i+1)*10, "%"), velocity_counts=cavro.get_in_counts(0, (i+1)*10, "%"), wait=True)
-    #         cavro.cavro_list[0].move_absolute_counts(cavro.get_in_counts(s, 0, "%"), velocity_counts=cavro.get_in_counts(0, (i+1)*10, "%"), wait=True)
-    #
-    # def test_array(self) -> None:
-    #     """
-    #     1. Move to p0 + offset
-    #     2. Move to p1 + offset
-    #     """
-    #
-    #     # p0 = Point({"x": 50, "y": -50, "z": -75, "z1": -100, "z2": -100}, units="mm")
-    #     # p1 = Point({"x": 100, "y": -100, "z": -75, "z1": -100, "z2": -100}, units="mm")
-    #     cavro = self.controllers["cavro"]
-    #
-    #     for slide_loc in spraycoater_maps["slide_locations"]:
-    #         p0 = slide_loc
-    #         line_travel = Point({"x": 5}, units="cm")
-    #         iter_offset = Point({"y": 2}, units="cm")
-    #
-    #         # self.nozzle.move_by(Point({"x": 400, "y": -200, "z": -60, "z1": -75, "z2": -75}, units="mm"), safe=True)
-    #         # print(p0)
-    #         self.nozzle.move_to(point=p0, safe=True)
-    #
-    #         self.nozzle.extend()
-    #         for i in range(5):
-    #             direction = (-1)**i
-    #             # p0_offset = p0 + i*iter_offset
-    #             if i > 0:
-    #                 self.nozzle.move_by(point=iter_offset, safe=False, wait_until_idle=True)
-    #             self.nozzle.move_by(point=direction*line_travel, safe=False, wait_until_idle=False)
-    #             cavro.cavro_list[0].move_abs_counts(cavro.get_in_counts(100, "%"), velocity_counts=cavro.get_in_counts(10, "%"))
-    #             self.nozzle.wait_until_idle()
-    #             cavro.cavro_list[0].move_abs_counts(cavro.get_in_counts(0, "%"), velocity_counts=cavro.get_in_counts(50, "%"), wait=True)
-    #
-    #
-    #         self.nozzle.retract()
-    #
-    #     self.nozzle.move_to(Point(), safe=True)
