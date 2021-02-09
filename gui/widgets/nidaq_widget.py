@@ -1,5 +1,5 @@
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
-from pyqtgraph import GraphicsLayoutWidget, mkPen
+from pyqtgraph import GraphicsLayoutWidget, mkPen, ValueLabel
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 import time
@@ -19,6 +19,7 @@ class NIDAQWidget(QWidget):
         print("NIDAQWidget created")
         min_h = 500
         min_w = 500
+        v_layout = QVBoxLayout(self)
         self.setMinimumHeight(min_h)
         self.setMinimumWidth(min_w)
         self.graph_widget = GraphicsLayoutWidget(self)
@@ -32,18 +33,34 @@ class NIDAQWidget(QWidget):
         self.plot_combo_box.addItems(task_keys)
         self.plot_button = QPushButton(self, text="Set plot")
 
+        v_layout.addWidget(self.graph_widget)
+
+
+
+        temp_label = QLabel(self, text="Temp in deg C: ")
+        self.temp_field = QLabel(self, text="")
+        temp_layout = QHBoxLayout()
+        temp_layout.addWidget(temp_label)
+        temp_layout.addWidget(self.temp_field)
+        v_layout.addLayout(temp_layout)
+
         plot_select_layout = QHBoxLayout()
         plot_select_layout.addWidget(self.plot_combo_box)
         plot_select_layout.addWidget(self.plot_button)
 
-        v_layout = QVBoxLayout(self)
         v_layout.addWidget(self.graph_widget)
         v_layout.addLayout(plot_select_layout)
 
         module = self.plot_combo_box.currentText()
         self.current_plot = module
         self.p = []
+        # self.value_labels = []
         self.set_num_plots(data_len)
+
+        # for vl in self.value_labels:
+        #     vl.setValue(100)
+        #     self.graph_widget.addItem(vl)
+        #
 
     def plot(self, data):
         """
@@ -54,7 +71,11 @@ class NIDAQWidget(QWidget):
         vals = data[module]["measurement"]
         if len(vals) == len(self.p):
             for i, val in enumerate(vals):
-                self.p[i].setData(time, val)
+                if i != 0:
+                    self.p[i].setData(time, val)
+
+        # Write to the temp field
+        self.temp_field.setText(str(vals[2][-1]))
 
     def set_plot_target(self, module, n):
         """
@@ -68,9 +89,11 @@ class NIDAQWidget(QWidget):
         Prepare the plot with the correct number of curves.
         """
         self.graph_widget_plot.clear()
+        # self.value_labels.clear()
         self.p.clear()
         for i in range(n):
             self.p.append(self.graph_widget_plot.plot([], [], pen=mkPen(kelly_colours[i], width=5)))
+            # self.value_labels.append(ValueLabel())
 
     def export_for_save(self):
         """
