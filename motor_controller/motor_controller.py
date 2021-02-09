@@ -125,7 +125,7 @@ class MotorController():
             units - The units associated with the mvoement.
             wait_until_idle - Whether to be blocking or non-blocking.
         """
-        print("MotorController::move()")
+        # print("MotorController::move()")
         axis = self.axes_list[id]
         if axis.axis_type == AxisType.LINEAR:
             axis.move_relative(distance, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
@@ -142,7 +142,7 @@ class MotorController():
             units - The units associated with the mvoement.
             wait_until_idle - Whether to be blocking or non-blocking.
         """
-        print("MotorController::jog()")
+        # print("MotorController::jog()")
         axis = self.axes_list[id]
         if axis.axis_type == AxisType.LINEAR:
             axis.move_velocity(speed, unit=zaber_velocity_units[units])
@@ -159,7 +159,7 @@ class MotorController():
             units - The units associated with the mvoement.
             wait_until_idle - Whether to be blocking or non-blocking.
         """
-        print("MotorController::move_absolute()")
+        #("MotorController::move_absolute()")
         axis = self.axes_list[id]
         if axis.axis_type == AxisType.LINEAR:
             axis.move_absolute(location, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
@@ -173,7 +173,7 @@ class MotorController():
         Parameters:
             id - The id of the axis to actuate.
         """
-        print("MotorController::stop()")
+        #print("MotorController::stop()")
         axis = self.axes_list[id]
         axis.stop()
 

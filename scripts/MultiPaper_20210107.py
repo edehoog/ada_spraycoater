@@ -3,20 +3,20 @@ from spraycoater_controller.dicts_lists import spraycoater_maps
 from spraycoater_controller.point import *
 
 def spray_script(SCController):
-    # This script is for the spraying of Pd on Nafion for the THOR team
+    # This script is for the spraying of Pd on Glass for figure 3 of the multiobjective optimization paper
     # The chemistry is Pd in Acac (30mg/mL) mixed with ACN
 
 ################################## PARAMETERS #####################################
 
     # define 96 well plate indexing (index from 0,0 in the bottom left corner)
-    x_index = 7
-    y_index = 4
+    x_index = 0
+    y_index = 9
 
     ### define PATTERN parameters ###
     len = 50  # the length of the pattern in mm
-    width = 20  # the width of the pattern in mm. If n_lines is 1, set to 0.
-    n_lines = 10   # the number of spray lines
-    n_passes = 3  # number of time the pattern repeats and passes over itself
+    width = 24  # the width of the pattern in mm. If n_lines is 1, set to 0.
+    n_lines = 12   # the number of spray lines
+    n_passes = 5  # number of time the pattern repeats and passes over itself
     dx = width / n_lines  # the incremental distance between each spray pass in mm
     pause = 0  # pause time between passes to allow extra time for combustion
     # pattern coordinates from the top left of the slide
@@ -26,14 +26,14 @@ def spray_script(SCController):
 
 
     ### define SPRAY parameters ###
-    volume = 330  # amount of spray deposited
+    volume = 250  # amount of spray deposited
     flowrate = 2 / 1000  # the flow rate of spray in mL/s
     t = volume / flowrate / n_lines / n_passes / 1000  # the amount of time sprayed per line in seconds
     h = 10  # height above sample in mm
     power = 50  # power of ultrasonic generator in PWM value (0-255). 127 = 3 Watts
-    air_pressure = 6  # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
+    air_pressure = 20  # manual adjustment of air pressure in the nozzle in psi (as read manually by the gauge)
     # ink loading parameters
-    draw_volume = 130 / 1000  # volume of ink to draw. Should be slightly more than spray volume (10uL)
+    draw_volume = 100 / 1000  # volume of ink to draw. Should be slightly more than spray volume (10uL)
     air_gap = 25 / 1000  # volume of air between backing solvent and ink
 
 
@@ -71,6 +71,7 @@ def spray_script(SCController):
         ############## RINSE PROCEDURE ###############
 
     SCController.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+    cavro.home(0)
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
@@ -90,22 +91,40 @@ def spray_script(SCController):
     SCController.nozzle.retract()
 
     # double pickup
-    well2_loc = well1 + (x_index+1) * dx_well + (y_index) * dy_well
+    well2_loc = well1 + (x_index+1) * dx_well + y_index * dy_well
     SCController.nozzle.move_to(point=well2_loc + up, safe=True, wait_until_idle=True)
     SCController.nozzle.extend()
     SCController.nozzle.move_to(point=well2_loc, safe=False, wait_until_idle=True)
     SCController.draw_nozzle(-0.01, "mL", needle=False)
     SCController.draw_nozzle(draw_volume+0.01, "mL", needle=False)
     SCController.nozzle.retract()
-    #
-    # # triple pickup
+
+    # triple pickup
     well3_loc = well1 + (x_index+2) * dx_well + y_index * dy_well
     SCController.nozzle.move_to(point=well3_loc + up, safe=True, wait_until_idle=True)
     SCController.nozzle.extend()
     SCController.nozzle.move_to(point=well3_loc, safe=False, wait_until_idle=True)
     SCController.draw_nozzle(-0.01, "mL", needle=False)
-    SCController.draw_nozzle(draw_volume+0.01, "mL", needle=False)
+    SCController.draw_nozzle(draw_volume-0.04, "mL", needle=False)
     SCController.nozzle.retract()
+
+    # 4 pickup
+    # well4_loc = well1 + (x_index+3) * dx_well + y_index * dy_well
+    # SCController.nozzle.move_to(point=well4_loc + up, safe=True, wait_until_idle=True)
+    # SCController.nozzle.extend()
+    # SCController.nozzle.move_to(point=well4_loc, safe=False, wait_until_idle=True)
+    # SCController.draw_nozzle(-0.01, "mL", needle=False)
+    # SCController.draw_nozzle(draw_volume+0.01, "mL", needle=False)
+    # SCController.nozzle.retract()
+    #
+    # # 5 pickup
+    # well5_loc = well1 + (x_index+4) * dx_well + y_index * dy_well
+    # SCController.nozzle.move_to(point=well5_loc + up, safe=True, wait_until_idle=True)
+    # SCController.nozzle.extend()
+    # SCController.nozzle.move_to(point=well5_loc, safe=False, wait_until_idle=True)
+    # SCController.draw_nozzle(-0.01, "mL", needle=False)
+    # SCController.draw_nozzle(draw_volume+0.01, "mL", needle=False)
+    # SCController.nozzle.retract()
 
     # move to slide location
     spray_loc = slide_loc
@@ -121,7 +140,8 @@ def spray_script(SCController):
 
     SCController.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
     # draw from h2o vial so there is now ~1.5mL in
-    cavro.load_water(0, 0.5, "mL", return_after=True)
+    cavro.home(0)
+    cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
     SCController.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
 
@@ -135,15 +155,15 @@ def spray_script(SCController):
     spray_flowrate = sprayed_vol / spray_t
     distance_travelled = len * n_lines * n_passes
     requested_time = flowrate / (volume / 1000)
-    nozzle_speed = distance_travelled / requested_time
+    nozzle_speed = distance_travelled / spray_t
 
     # logging.basicConfig(filename='spraycoater_log.log', encoding='utf-8', level=logging.INFO, format='%(asctime)s %(message)s', datefmt='%Y/%m/%d %I:%M:%S %p')
 
-    print("Substrate Temperature (C): %d", substrate_temp)
-    print("Requested volume: %d. Actual Volume: %d.", (volume, sprayed_vol))
-    print("Requested Time: %d. Actual Time: %d.", (requested_time, spray_t))
-    print("Requested volume: %d. Actual Volume: %d.", (flowrate, spray_flowrate))
-    print("Nozzle Speed: %d", nozzle_speed)
+    print("Substrate Temperature (C): ", substrate_temp)
+    print("Requested volume (uL): ", volume, " Actual Volume (uL): ", sprayed_vol*-100)
+    print("Requested time (s): ", requested_time, " Actual time (s): ",  spray_t)
+    print("Requested flowrate (uL/s): ", flowrate*1000, " Actual flowrate (uL/s): ", spray_flowrate*-1000)
+    print("Nozzle Speed (mm/s): ", nozzle_speed)
 
     motors.home_all_axes()
 

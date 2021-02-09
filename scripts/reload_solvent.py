@@ -3,8 +3,8 @@ from spraycoater_controller.dicts_lists import spraycoater_maps
 def spray_script(SCController):
     # run this script when restarting the spraycoater after significant time away.
     # Gets rid of any air bubbles in the tubing
-    num_rinses = 1
-    waste_loc = 5
+    num_rinses = 2
+    waste_loc = 3
 
     motors = SCController._controllers["motors"]
     motors.home_all_axes()
@@ -19,7 +19,7 @@ def spray_script(SCController):
         # load 0.5mL water from solvent vial
         cavro.load_solvent(0, 0.5, "mL", return_after=True)
         # dispense all
-        SCController.mist(0.5, "mL", speed=0.3)
+        SCController.mist(0.5, "mL", speed=0.3, gen_power=50)
 
     cavro.load_solvent(0, 1, "mL", return_after=True)
     motors.home_all_axes()

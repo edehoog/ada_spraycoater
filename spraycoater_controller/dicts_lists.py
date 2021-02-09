@@ -93,31 +93,31 @@ spraycoater_maps = {
                                     "y": 0,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm"),
+                                    "z2": -9.2}, units="cm"),
                                 2: Point({
                                     "x": 0,
                                     "y": -2.4,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm"),
+                                    "z2": -9.2}, units="cm"),
                                 3: Point({
                                     "x": 2.7,
                                     "y": -6.4,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm"),
+                                    "z2": -9.2}, units="cm"),
                                 4: Point({
                                     "x": 0,
                                     "y": -10.4,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm"),
+                                    "z2": -9.2}, units="cm"),
                                 5: Point({
                                     "x": 2.7,
                                     "y": -14.8,
                                     "z": -7.5,
                                     "z1": 0,
-                                    "z2": -9.5}, units="cm")
+                                    "z2": -9.2}, units="cm")
                         },
                         "sponge location": Point({
                                 "x": 40,
@@ -127,11 +127,11 @@ spraycoater_maps = {
                                 "z2": -71}, units="mm")
                         ,
                         "96 well plate bottom left": Point({
-                                "x": 98,
+                                "x": 97.5,
                                 "y": -153.5,
                                 "z": -75,
                                 "z1": 0,
-                                "z2": -93}, units="mm")
+                                "z2": -59.3}, units="mm")
                         ,
                         "home": Point({
                                 "x": 0,
@@ -139,6 +139,13 @@ spraycoater_maps = {
                                 "z": 0,
                                 "z1": 0,
                                 "z2": 0}, units="mm")
+                        ,
+                        "vial1": Point({
+                            "x": 162,
+                            "y": -216,
+                            "z": -75,
+                            "z1": 0,
+                            "z2": -61.5}, units="mm")
                         }
 
 
