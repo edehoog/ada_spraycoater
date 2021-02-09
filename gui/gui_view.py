@@ -6,7 +6,7 @@ from .widgets import MotorWidget, \
 
 from .widgets import MainWidget
 from PyQt5.QtWidgets import QVBoxLayout, QHBoxLayout, QAction
-from src.tools import zaber_length_units
+from src.tools.dicts_lists import zaber_length_units
 
 
 class GUIView():

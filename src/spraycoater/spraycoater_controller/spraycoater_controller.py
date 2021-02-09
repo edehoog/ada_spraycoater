@@ -1,5 +1,5 @@
 import time
-from src.tools import cavro_ports, \
+from src.tools.dicts_lists import cavro_ports, \
                               arduino_digital_device_to_id
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .point import Point

@@ -1,6 +1,6 @@
 from .common_utils import set_queue
 from src.spraycoater.spraycoater_controller.point import Point
-from src.tools import length_conversion_map
+from src.tools.dicts_lists import length_conversion_map
 # def set_queue(q, key, func, arg):
 #     """
 #     Add a command to be run in the queue, keyed by device.
