@@ -2,9 +2,18 @@ import serial
 import time
 from decimal import Decimal
 
-from src.spraycoater.tools.dicts_lists import reglo_icc_mode_map, \
-                                  reglo_icc_volume_to_ml_conversion_map, \
-                                  reglo_icc_time_to_seconds_conversion_map
+try:
+    from src.spraycoater.tools.dicts_lists import reglo_icc_mode_map, \
+                                      reglo_icc_volume_to_ml_conversion_map, \
+                                      reglo_icc_time_to_seconds_conversion_map
+except ModuleNotFoundError as e:
+    from spraycoater.tools.dicts_lists import reglo_icc_mode_map, \
+                                      reglo_icc_volume_to_ml_conversion_map, \
+                                      reglo_icc_time_to_seconds_conversion_map
+
+# from src.spraycoater.tools.dicts_lists import reglo_icc_mode_map, \
+#                                   reglo_icc_volume_to_ml_conversion_map, \
+#                                   reglo_icc_time_to_seconds_conversion_map
 
 def fexp(number):
     """

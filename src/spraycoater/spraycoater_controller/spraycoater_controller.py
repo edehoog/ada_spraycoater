@@ -1,6 +1,6 @@
 import time
-from src.spraycoater.tools.dicts_lists import cavro_ports, \
-                              arduino_digital_device_to_id
+# from src.spraycoater.tools.dicts_lists import cavro_ports, \
+#                               arduino_digital_device_to_id
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .point import Point
 from .dicts_lists import spraycoater_maps, \
@@ -9,6 +9,12 @@ from .dicts_lists import spraycoater_maps, \
                          mist_speed, \
                          draw_speed
 
+try:
+    from src.spraycoater.tools.dicts_lists import cavro_ports, \
+                              arduino_digital_device_to_id
+except ModuleNotFoundError as e:
+    from spraycoater.tools.dicts_lists import cavro_ports, \
+                              arduino_digital_device_to_id
 
 
 class SpraycoaterController():

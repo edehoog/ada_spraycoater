@@ -1,5 +1,9 @@
 from simple_pid import PID as pid_control
-from src.spraycoater.tools.dicts_lists import arduino_analog_device_to_id
+try:
+    from src.spraycoater.tools.dicts_lists import arduino_analog_device_to_id
+except ModuleNotFoundError as e:
+    from spraycoater.tools.dicts_lists import arduino_analog_device_to_id
+
 import time
 import numpy as np
 import threading
@@ -108,4 +112,3 @@ class DumbHotPlate():
     def internal_mapped(self):
         temp = self.surface_temperature
         return temp + CALIBRATION_OFFSET_POLY(temp)
-

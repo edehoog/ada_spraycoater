@@ -1,5 +1,10 @@
 from types import SimpleNamespace
-from src.spraycoater.tools.dicts_lists import cavro_ports as port
+
+try:
+    from src.spraycoater.tools.dicts_lists import cavro_ports as port
+except ModuleNotFoundError as e:
+    from spraycoater.tools.dicts_lists import cavro_ports as port
+
 
 class EmulatedCavroController():
     def __init__(self):

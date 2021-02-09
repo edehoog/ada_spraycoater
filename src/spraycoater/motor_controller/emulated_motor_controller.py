@@ -1,7 +1,12 @@
 from zaber_motion import Units
 import random
 from zaber_motion.ascii import AxisType
-from src.spraycoater.tools.dicts_lists import zaber_length_units
+try:
+    from src.spraycoater.tools.dicts_lists import zaber_length_units
+except ModuleNotFoundError as e:
+    from spraycoater.tools.dicts_lists import zaber_length_units
+
+# from src.spraycoater.tools.dicts_lists import zaber_length_units
 
 
 class EmulatedMotorController():

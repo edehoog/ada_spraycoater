@@ -1,6 +1,11 @@
 from ftdi_serial import Serial
 from .tecan_cavro_centris import TecanCavroCentris
-from src.spraycoater.tools.dicts_lists import cavro_ports as port
+
+try:
+    from src.spraycoater.tools.dicts_lists import cavro_ports as port
+except ModuleNotFoundError as e:
+    from spraycoater.tools.dicts_lists import cavro_ports as port
+
 
 class CavroController():
     """

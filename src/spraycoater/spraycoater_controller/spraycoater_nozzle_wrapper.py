@@ -1,12 +1,19 @@
 from .spraycoater_motion_wrapper import SpraycoaterMotionWrapper
 from .spraycoater_arduino_wrapper import SpraycoaterArduinoWrapper
-from src.spraycoater.tools.dicts_lists import arduino_digital_device_to_id, \
-                              arduino_analog_device_to_id
+# from src.spraycoater.tools.dicts_lists import arduino_digital_device_to_id, \
+#                               arduino_analog_device_to_id
 from .dicts_lists import generator_power_map
 # from src.spraycoater.spraycoater_controller import generator_power_map
 import time
 from scipy import interpolate
 import numpy as np
+
+try:
+    from src.spraycoater.tools.dicts_lists import arduino_digital_device_to_id, \
+                              arduino_analog_device_to_id
+except ModuleNotFoundError as e:
+    from spraycoater.tools.dicts_lists import arduino_digital_device_to_id, \
+                              arduino_analog_device_to_id
 
 def power_2_generator_percent(power):
     p = generator_power_map["%"]

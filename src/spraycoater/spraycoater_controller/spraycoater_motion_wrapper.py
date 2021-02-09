@@ -1,6 +1,11 @@
-from src.spraycoater.tools.dicts_lists import zaber_length_units
+# from src.spraycoater.tools.dicts_lists import zaber_length_units
 from .dicts_lists import spraycoater_maps
 from collections import defaultdict
+
+try:
+    from src.spraycoater.tools.dicts_lists import zaber_length_units
+except ModuleNotFoundError as e:
+    from spraycoater.tools.dicts_lists import zaber_length_units
 
 
 #TODO: save coordinates
