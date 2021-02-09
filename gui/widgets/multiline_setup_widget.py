@@ -1,7 +1,7 @@
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel
 from PyQt5.QtWidgets import QMainWindow
 from .line_edits import DoubleLineEdit, IntLineEdit
-from src.spraycoater.tools import cavro_units, zaber_length_units
+from src.spraycoater.tools.dicts_lists import cavro_units, zaber_length_units
 
 
 class MultiLineSetupWidget(QMainWindow):

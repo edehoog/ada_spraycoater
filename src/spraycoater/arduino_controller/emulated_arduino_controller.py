@@ -1,4 +1,4 @@
-from src.spraycoater.tools import arduino_pwm_id_to_pin \
+from src.spraycoater.tools.dicts_lists import arduino_pwm_id_to_pin \
 
 relay_ports = [i for i in range(22, 31)]
 relay_ports_map = {}

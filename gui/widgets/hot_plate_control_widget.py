@@ -1,7 +1,7 @@
 from .line_edits import DoubleLineEdit
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel
 
-from src.spraycoater.tools import hot_plate_temp_units
+from src.spraycoater.tools.dicts_lists import hot_plate_temp_units
 
 class HotPlateControlWidget(QWidget):
     """

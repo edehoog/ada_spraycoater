@@ -1,7 +1,7 @@
 from .line_edits import DoubleLineEdit
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel
 
-from src.spraycoater.tools import reglo_icc_mode_map, \
+from src.spraycoater.tools.dicts_lists import reglo_icc_mode_map, \
                             reglo_icc_direction_bool_map, \
                             reglo_icc_volume_units, \
                             reglo_icc_flow_rate_units, \

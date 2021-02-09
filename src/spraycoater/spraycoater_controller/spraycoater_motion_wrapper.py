@@ -1,4 +1,4 @@
-from src.spraycoater.tools import zaber_length_units
+from src.spraycoater.tools.dicts_lists import zaber_length_units
 from .dicts_lists import spraycoater_maps
 from collections import defaultdict
 

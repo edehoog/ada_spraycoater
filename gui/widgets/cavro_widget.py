@@ -1,6 +1,6 @@
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel
 from .line_edits import DoubleLineEdit
-from src.spraycoater.tools import cavro_units
+from src.spraycoater.tools.dicts_lists import cavro_units
 
 class CavroWidget(QWidget):
     def __init__(self, master, num_cavro):
