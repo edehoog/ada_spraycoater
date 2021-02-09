@@ -98,7 +98,7 @@ class SpraycoaterController():
 
     #@return_after_deco
     #@backdraw_deco
-    def mist(self, volume, volume_unit, speed=0.1, gen_power=10, airflow="Air Off", return_after=False, wait=True):
+    def mist(self, volume, volume_unit, speed=0.1, gen_power=50, airflow="Air Off", return_after=False, wait=True):
         #speed in mL/s
         pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]

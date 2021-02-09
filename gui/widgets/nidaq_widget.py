@@ -71,10 +71,11 @@ class NIDAQWidget(QWidget):
         vals = data[module]["measurement"]
         if len(vals) == len(self.p):
             for i, val in enumerate(vals):
-                self.p[i].setData(time, val)
+                if i != 0:
+                    self.p[i].setData(time, val)
 
         # Write to the temp field
-        self.temp_field.setText(str(vals[0][-1]))
+        self.temp_field.setText(str(vals[2][-1]))
 
     def set_plot_target(self, module, n):
         """
