@@ -1,5 +1,5 @@
 from simple_pid import PID as pid_control
-from src.tools.dicts_lists import arduino_analog_device_to_id
+from src.spraycoater.tools import arduino_analog_device_to_id
 import time
 import numpy as np
 import threading

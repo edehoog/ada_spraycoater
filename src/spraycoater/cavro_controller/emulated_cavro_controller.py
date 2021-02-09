@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from src.tools.dicts_lists import cavro_ports as port
+from src.spraycoater.tools import cavro_ports as port
 
 class EmulatedCavroController():
     def __init__(self):

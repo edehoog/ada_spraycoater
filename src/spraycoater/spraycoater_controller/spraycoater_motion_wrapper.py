@@ -1,7 +1,7 @@
-from src.tools.dicts_lists import zaber_length_units
+from src.spraycoater.tools import zaber_length_units
 from .dicts_lists import spraycoater_maps
 from collections import defaultdict
-from .point import Point
+
 
 #TODO: save coordinates
 #TODO: lag after mist problem

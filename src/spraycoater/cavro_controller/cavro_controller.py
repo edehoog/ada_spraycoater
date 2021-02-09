@@ -1,6 +1,6 @@
 from ftdi_serial import Serial
 from .tecan_cavro_centris import TecanCavroCentris
-from src.tools.dicts_lists import cavro_ports as port
+from src.spraycoater.tools import cavro_ports as port
 
 class CavroController():
     """

@@ -1,7 +1,7 @@
 from north_devices.pumps.tecan_cavro import TecanCavro
 from typing import Optional
 from ftdi_serial import Serial
-from src.tools.dicts_lists import cavro_port_code as port_code
+from src.spraycoater.tools import cavro_port_code as port_code
 
 VALVE_NONE = 0  # NoVlv
 VALVE_3_PORT = 1  # 3-way
