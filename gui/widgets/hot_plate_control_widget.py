@@ -3,7 +3,7 @@ from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QCom
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 
-from tools.dicts_lists import hot_plate_temp_units
+from src.tools import hot_plate_temp_units
 
 class HotPlateControlWidget(QWidget):
     """

@@ -5,11 +5,11 @@ from pyqtgraph import GraphicsLayoutWidget, mkPen
 from .line_edits import DoubleLineEdit, IntLineEdit
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
-from tools.dicts_lists import cavro_units, zaber_length_units
+from src.tools import cavro_units, zaber_length_units
 import time
 import os
 
-from tools.dicts_lists import kelly_colours
+from src.tools import kelly_colours
 
 class ControllerWidget(QMainWindow):
     """

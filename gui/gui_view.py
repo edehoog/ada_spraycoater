@@ -1,13 +1,13 @@
-from .widgets import MotorControlWidget, MotorWidget, \
+from .widgets import MotorWidget, \
                      PeristalticWidget, HotPlateControlWidget, \
                      NIDAQWidget, ArduinoWidget, \
                      CavroWidget, SpraycoaterWidget
 
 
 from .widgets import MainWidget
-from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox, QAction
-from tools.dicts_lists import zaber_length_units
-from PyQt5 import QtCore
+from PyQt5.QtWidgets import QVBoxLayout, QHBoxLayout, QAction
+from src.tools import zaber_length_units
+
 
 class GUIView():
     """

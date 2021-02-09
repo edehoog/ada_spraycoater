@@ -1,13 +1,8 @@
-from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
-from PyQt5.QtWidgets import QMainWindow, QApplication
-from pyqtgraph import GraphicsLayoutWidget, mkPen
+from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel
+from PyQt5.QtWidgets import QMainWindow
 from .line_edits import DoubleLineEdit, IntLineEdit
-from PyQt5.QtGui import QIntValidator, QDoubleValidator
-from PyQt5 import QtCore
-from tools.dicts_lists import cavro_units, zaber_length_units
-import time
+from src.tools import cavro_units, zaber_length_units
 
-from tools.dicts_lists import kelly_colours
 
 class MultiLineSetupWidget(QMainWindow):
     """

@@ -4,7 +4,7 @@ from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 import time
 
-from tools.dicts_lists import kelly_colours
+from src.tools import kelly_colours
 
 class NIDAQWidget(QWidget):
     """

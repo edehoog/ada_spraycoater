@@ -1,8 +1,6 @@
 from ftdi_serial import Serial
-from north_devices.pumps.tecan_cavro import TecanCavro
 from .tecan_cavro_centris import TecanCavroCentris
-import time
-from tools.dicts_lists import cavro_ports as port
+from src.tools import cavro_ports as port
 
 class CavroController():
     """

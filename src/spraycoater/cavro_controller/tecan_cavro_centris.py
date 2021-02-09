@@ -1,12 +1,7 @@
 from north_devices.pumps.tecan_cavro import TecanCavro
-from typing import List, Tuple, Union, Optional
-import time
-import math
-import logging
-import codecs
-from ftdi_serial import Serial, SerialReadTimeoutException
-from north_utils.motion import ml_to_counts, counts_to_ml
-from tools.dicts_lists import cavro_port_code as port_code
+from typing import Optional
+from ftdi_serial import Serial
+from src.tools import cavro_port_code as port_code
 
 VALVE_NONE = 0  # NoVlv
 VALVE_3_PORT = 1  # 3-way

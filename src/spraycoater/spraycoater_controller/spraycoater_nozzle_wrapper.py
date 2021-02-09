@@ -1,6 +1,6 @@
 from .spraycoater_motion_wrapper import SpraycoaterMotionWrapper
 from .spraycoater_arduino_wrapper import SpraycoaterArduinoWrapper
-from tools.dicts_lists import arduino_digital_device_to_id, \
+from src.tools import arduino_digital_device_to_id, \
                               arduino_analog_device_to_id
 from .dicts_lists import generator_power_map
 # from src.spraycoater.spraycoater_controller import generator_power_map

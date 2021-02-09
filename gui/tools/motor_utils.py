@@ -1,5 +1,4 @@
 from zaber_motion import Units
-from tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
 from .common_utils import set_queue
 # import re #For parsing serial number, device names
 

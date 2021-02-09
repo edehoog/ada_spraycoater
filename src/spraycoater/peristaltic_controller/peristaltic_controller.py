@@ -2,7 +2,7 @@ import serial
 import time
 from decimal import Decimal
 
-from tools.dicts_lists import reglo_icc_mode_map, \
+from src.tools import reglo_icc_mode_map, \
                                   reglo_icc_volume_to_ml_conversion_map, \
                                   reglo_icc_time_to_seconds_conversion_map
 

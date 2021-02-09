@@ -4,7 +4,7 @@ from zaber_motion import Units
 from zaber_motion.ascii import AxisType
 from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
-from tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
+from src.tools import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
 from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
 
 # TODO keyboard control of motor movement

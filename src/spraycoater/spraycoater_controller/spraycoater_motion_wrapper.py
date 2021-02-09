@@ -1,4 +1,4 @@
-from tools.dicts_lists import zaber_length_units
+from src.tools import zaber_length_units
 from .dicts_lists import spraycoater_maps
 from collections import defaultdict
 from .point import Point

@@ -1,11 +1,7 @@
 import time
-from tools.dicts_lists import cavro_ports, \
-                              arduino_digital_device_to_id, \
-                              arduino_analog_device_to_id
-from .spraycoater_motion_wrapper import SpraycoaterMotionWrapper
-from .spraycoater_arduino_wrapper import SpraycoaterArduinoWrapper
+from src.tools import cavro_ports, \
+                              arduino_digital_device_to_id
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
-from .spraycoater_hot_plate_wrapper import SpraycoaterHotPlateWrapper
 from .point import Point
 from .dicts_lists import spraycoater_maps, \
                          backdraw_amount, \
