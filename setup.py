@@ -34,6 +34,7 @@ INSTALL_REQUIRES = [
     'pywin32',
     'Rx',
     'scipy',
+    'simple-pid',
     'six',
     'typing-extensions',
     'zaber-motion',

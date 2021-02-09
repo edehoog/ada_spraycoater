@@ -19,6 +19,7 @@ python-dateutil==2.8.1
 pywin32==300
 Rx==3.1.1
 scipy==1.5.4
+simple-pid
 six==1.15.0
 typing-extensions==3.7.4.3
 zaber-motion==2.0.1
