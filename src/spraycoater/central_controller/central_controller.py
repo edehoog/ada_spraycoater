@@ -156,5 +156,5 @@ class CentralController():
         return self._running
 
     def perform_spraycoat(self, sample):
-        print(sample)
+        print(f"Received sample: {sample}")
         return self.controllers["spraycoater"].perform_spraycoat(sample)
