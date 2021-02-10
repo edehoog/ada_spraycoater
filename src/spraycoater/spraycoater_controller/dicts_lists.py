@@ -155,6 +155,11 @@ spraycoater_maps = {
                             "z2": -61.5}, units="mm")
                         }
 
+sample_tray_ids = {"waste": 5}
+rinse_volume = {"value": 1.5, "unit": "mL"}
+rinse_speed = {"value": 1, "unit": "mL"}
+rinse_load_volume = {"value": 1, "unit": "mL"}
+
 backdraw_amount = {"value": 0.001, "unit": "mL"}
 backdraw_speed = {"value": 0.05, "unit": "mL"}
 mist_speed = {"value": 0.001, "unit": "mL"}
