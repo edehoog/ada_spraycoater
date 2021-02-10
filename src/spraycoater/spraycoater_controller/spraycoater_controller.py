@@ -24,27 +24,27 @@ class SpraycoaterController():
     """
     def __init__(self, controllers):
         self._controllers = controllers
+        self.ard = self._controllers["arduino"]
+        self.cavro = self._controllers["cavro"]
         self.init_nozzle()
         self.is_backdrawn = False
 
     def backdraw(self):
-        pump = self._controllers["cavro"]
         try:
-            pump.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
-            speed_in_counts = pump.get_in_counts(i=0, value=backdraw_speed["value"], prev_type=backdraw_speed["unit"])
-            pump.move_rel(i=0, val=backdraw_amount["value"], unit=backdraw_amount["unit"], speed_in_counts=speed_in_counts)
-            pump.wait_for_ready()
+            self.cavro.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
+            speed_in_counts = self.cavro.get_in_counts(i=0, value=backdraw_speed["value"], prev_type=backdraw_speed["unit"])
+            self.cavro.move_rel(i=0, val=backdraw_amount["value"], unit=backdraw_amount["unit"], speed_in_counts=speed_in_counts)
+            self.cavro.wait_for_ready()
             self.is_backdrawn = True
         except Exception as e:
             print(e)
 
     def unbackdraw(self):
-        pump = self._controllers["cavro"]
         try:
-            pump.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
-            speed_in_counts = pump.get_in_counts(i=0, value=backdraw_speed["value"], prev_type=backdraw_speed["unit"])
-            pump.move_rel(i=0, val=-backdraw_amount["value"], unit=backdraw_amount["unit"], speed_in_counts=speed_in_counts)
-            pump.wait_for_ready()
+            self.cavro.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
+            speed_in_counts = self.cavro.get_in_counts(i=0, value=backdraw_speed["value"], prev_type=backdraw_speed["unit"])
+            self.cavro.move_rel(i=0, val=-backdraw_amount["value"], unit=backdraw_amount["unit"], speed_in_counts=speed_in_counts)
+            self.cavro.wait_for_ready()
             self.is_backdrawn = False
         except Exception as e:
             print(e)
@@ -64,12 +64,11 @@ class SpraycoaterController():
             return_after = kwargs.get("return_after", False)
             # save the port to return to, if requested
             if return_after:
-                pump = self._controllers["cavro"]
-                return_pos = pump.cavro_list[0].valve_position
+                return_pos = self.cavro.cavro_list[0].valve_position
             func(self, *args, **kwargs)
             # return to original valve position if requested
             if return_after:
-                pump.move_valve(i=0, valve_pos=return_pos)
+                self.cavro.move_valve(i=0, valve_pos=return_pos)
         return wrapper
 
     def draw_from_container(self, container_point=None, draw_volume=None, draw_unit=None):
@@ -100,9 +99,9 @@ class SpraycoaterController():
         self.nozzle.extend()
 
     def draw_nozzle(self, volume, volume_unit, needle=True):
-        pump = self._controllers["cavro"]
+        # pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
-        pump.move_valve(i=0,
+        self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         # extend nozzle.
         if needle == True:
@@ -111,8 +110,8 @@ class SpraycoaterController():
 
         # fill syringe with requested volume
         try:
-            speed_in_counts = pump.get_in_counts(i=0, value=draw_speed["value"], prev_type=draw_speed["unit"])
-            pump.move_rel(i=0, val=volume, unit=volume_unit, speed_in_counts=speed_in_counts)
+            speed_in_counts = self.cavro.get_in_counts(i=0, value=draw_speed["value"], prev_type=draw_speed["unit"])
+            self.cavro.move_rel(i=0, val=volume, unit=volume_unit, speed_in_counts=speed_in_counts)
         except Exception as e:
             print(e)
         # retract nozzle.
@@ -123,10 +122,10 @@ class SpraycoaterController():
     #@backdraw_deco
     def mist(self, volume, volume_unit, speed=0.1, gen_power=50, airflow="Air Off", return_after=False, wait=True):
         #speed in mL/s
-        pump = self._controllers["cavro"]
+        # self.cavro = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         # move pump to nozzle port.
-        pump.move_valve(i=0,
+        self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
 
@@ -137,10 +136,10 @@ class SpraycoaterController():
         self.nozzle.trigger_on()
         self.nozzle.set_generator_power(type="%", power=gen_power)
 
-        pump.set_speed(0, speed_in_ml=speed)
+        self.cavro.set_speed(0, speed_in_ml=speed)
         # Attempt to expel requested volume
         try:
-            pump.move_rel(i=0, val=-volume, unit=volume_unit, wait=wait)
+            self.cavro.move_rel(i=0, val=-volume, unit=volume_unit, wait=wait)
         except Exception as e:
             print(e)
         #Deactivate trigger
@@ -153,14 +152,14 @@ class SpraycoaterController():
         """
         Begin spraying with given pump speed.
         """
-        pump = self._controllers["cavro"]
+        # pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         if speed is None:
-            mist_speed_counts = pump.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
+            mist_speed_counts = self.cavro.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
         else:
-            mist_speed_counts = pump.get_in_counts(i=0, value=speed, prev_type=unit)
+            mist_speed_counts = self.cavro.get_in_counts(i=0, value=speed, prev_type=unit)
 
-        pump.move_valve(i=0,
+        self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
 
         # Activate trigger
@@ -171,7 +170,7 @@ class SpraycoaterController():
 
         # Start pump
         try:
-            pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
+            self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
         except Exception as e:
             print(e)
 
@@ -179,14 +178,14 @@ class SpraycoaterController():
         """
         Begin spraying with given pump speed.
         """
-        pump = self._controllers["cavro"]
+        # pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         if speed is None:
-            mist_speed_counts = pump.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
+            mist_speed_counts = self.cavro.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
         else:
-            mist_speed_counts = pump.get_in_counts(i=0, value=speed, prev_type=unit)
+            mist_speed_counts = self.cavro.get_in_counts(i=0, value=speed, prev_type=unit)
 
-        pump.move_valve(i=0,
+        self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
 
@@ -195,25 +194,25 @@ class SpraycoaterController():
         # print("vel in ml:", pump.cavro_list[0].velocity_ml())
 
         try:
-            pump.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
+            self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
             print("vel in counts:", pump.cavro_list[0].velocity_counts)
         except Exception as e:
             print(e)
 
     def stop_spray(self, stop_gen=True):
-        pump = self._controllers["cavro"]
+        # pump = self._controllers["cavro"]
         ard = self._controllers["arduino"]
         # Stop the pump
-        pump.stop(0)
+        self.cavro.stop(0)
         # Stop the generator
         if stop_gen:
             self.nozzle.trigger_off()
             self.nozzle.set_generator_power()
 
     def stop_pump(self):
-        pump = self._controllers["cavro"]
+        # pump = self._controllers["cavro"]
         # Stop the pump
-        pump.stop(0)
+        self.cavro.stop(0)
 
     def init_nozzle(self):
         """
@@ -273,14 +272,14 @@ class SpraycoaterController():
         """
         #set speeds of motors
         m = self._controllers["motors"]
-        pump = self._controllers["cavro"]
+        # pump = self._controllers["cavro"]
         axis_order = spraycoater_maps["axis_order"]
         axes = ["x", "y"]
         prev_speed_units = m.get_units()
         prev_speeds = m.get_speeds()
         for ax in axes:
             m.set_speed(id=axis_order[ax], speed=abs(path[ax])/_time, unit=path.units)
-        cavro_count_before = pump.cavro_list[0].volume_ml
+        cavro_count_before = self.cavro.cavro_list[0].volume_ml
         self.start_pump(dispense_rate, unit=unit)
         t0 = time.time()
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
@@ -288,7 +287,7 @@ class SpraycoaterController():
         self.nozzle.wait_until_idle()
         self.stop_pump()
         t1 = time.time()
-        cavro_volume_change = pump.cavro_list[0].volume_ml - cavro_count_before
+        cavro_volume_change = self.cavro.cavro_list[0].volume_ml - cavro_count_before
         cavro_pump_time = t1-t0
         for ax in axes:
             ax_id = axis_order[ax]
@@ -318,7 +317,7 @@ class SpraycoaterController():
         Assume that the slide is at already at the initial starting location.
         """
         m = self._controllers["motors"]
-        pump = self._controllers["cavro"]
+        # pump = self._controllers["cavro"]
 
         # Save the initial location so we can find offsets.
         init_loc = self.nozzle.get_positions(units="cm")
@@ -344,17 +343,17 @@ class SpraycoaterController():
         self.nozzle.move_to(point=init_point)
 
     def load_new_solvent(self, waste_num=5, num_flushes=1):  # before running this script, switch tube in back to new solvent vial
-        cavro = self._controllers["cavro"]
+        # cavro = self._controllers["cavro"]
         rinse_loc = spraycoater_maps["sample_trays"][waste_num]
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # home pumps
-        cavro.home(0)
+        self.cavro.home(0)
         for i in range(num_flushes):
             # load 1.5mL water from solvent vial
-            cavro.load_solvent(0, 1.5, "mL", return_after=True)
+            self.cavro.load_solvent(0, 1.5, "mL", return_after=True)
             # dispense 0.5ml
             self.mist(1.5, "mL", speed=1)
-        cavro.load_solvent(0, 1, "mL", return_after=True)
+        self.cavro.load_solvent(0, 1, "mL", return_after=True)
 
     def linear_pattern_spray(self, len, dx, n_lines, n_passes, _time, flowrate, power, pause):
         # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
@@ -438,7 +437,7 @@ class SpraycoaterController():
                 "y": len}, units="mm")
 
         m = self._controllers["motors"]
-        pump = self._controllers["cavro"]
+        # pump = self._controllers["cavro"]
         axis_order = spraycoater_maps["axis_order"]
         prev_speed_units = m.get_units()
         prev_speeds = m.get_speeds()
@@ -462,7 +461,7 @@ class SpraycoaterController():
 
                 # dispense_vol, dispense_t = self.dispense_and_move(spray_path, _time, flowrate, "mL")
                 # dispense and move
-                cavro_count_before = pump.cavro_list[0].volume_ml
+                cavro_count_before = self.cavro.cavro_list[0].volume_ml
                 self.start_pump(flowrate, unit="mL")
                 t0 = time.time()
                 self.nozzle.move_by(point=spray_path, safe=False, wait_until_idle=False)
@@ -470,7 +469,7 @@ class SpraycoaterController():
                 self.nozzle.wait_until_idle()
                 self.stop_pump()
                 t1 = time.time()
-                cavro_volume_change = pump.cavro_list[0].volume_ml - cavro_count_before
+                cavro_volume_change = self.cavro.cavro_list[0].volume_ml - cavro_count_before
                 cavro_pump_time = t1 - t0
 
                 spray_t = spray_t + cavro_pump_time
@@ -576,7 +575,7 @@ class SpraycoaterController():
         #self.load_new_solvent(waste_num=5, num_flushes=1)
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # draw from h2o vial so there is now ~1.5mL in
-        cavro.load_solvent(0, 0.5, "mL", return_after=True)
+        self.cavro.load_solvent(0, 0.5, "mL", return_after=True)
         # rinse 0.5 mL
         self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
 
@@ -610,7 +609,7 @@ class SpraycoaterController():
         # finished dispensing. Go to rinse location
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # draw from h2o vial so there is now ~1.5mL in
-        cavro.load_solvent(0, 0.5, "mL", return_after=True)
+        self.cavro.load_solvent(0, 0.5, "mL", return_after=True)
         # rinse 0.5 mL
         self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
 
