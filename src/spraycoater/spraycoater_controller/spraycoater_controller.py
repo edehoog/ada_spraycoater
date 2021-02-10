@@ -91,6 +91,7 @@ class SpraycoaterController():
 
         #Draw the requested amount of fluid.
         self.draw_nozzle(draw_volume, draw_unit)
+        self.nozzle.retract()
 
     def drop_and_extend(self, drop_len, drop_unit):
         ard = self._controllers["arduino"]
@@ -612,3 +613,6 @@ class SpraycoaterController():
         cavro.load_solvent(0, 0.5, "mL", return_after=True)
         # rinse 0.5 mL
         self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
+
+    def perform_spraycoat(self):
+        return "SPRAYCOATING NOW"
