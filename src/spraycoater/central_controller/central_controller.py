@@ -154,3 +154,6 @@ class CentralController():
     @property
     def is_running(self):
         return self._running
+
+    def get_controllers(self):
+        return self.controllers
