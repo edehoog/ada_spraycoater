@@ -1,5 +1,6 @@
 import time
 from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
+from src.spraycoater.spraycoater_controller.point import Point
 
 
 def spray_script(SCController):

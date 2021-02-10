@@ -9,8 +9,9 @@ from .dicts_lists import spraycoater_maps, \
                          mist_speed, \
                          draw_speed, \
                          sample_tray_ids, \
-                         rinse_volume, \
-                         rinse_speed \
+                         rinse_load_volume, \
+                         rinse_speed, \
+                         rinse_volume
 
 
 try:
@@ -253,7 +254,7 @@ class SpraycoaterController():
 
         try:
             self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
-            print("vel in counts:", pump.cavro_list[0].velocity_counts)
+            print("vel in counts:", self.pump.cavro_list[0].velocity_counts)
         except Exception as e:
             print(e)
 
@@ -399,9 +400,11 @@ class SpraycoaterController():
 
         self.nozzle.move_to(point=init_point)
 
-    def load_new_solvent(self, load_volume=None, waste_tray_id=None, num_flushes=1):  # before running this script, switch tube in back to new solvent vial
+    def load_new_solvent(self, load_volume=None, _rinse_volume=None, waste_tray_id=None, num_flushes=1):  # before running this script, switch tube in back to new solvent vial
         if load_volume is None:
             load_volume = rinse_load_volume
+        if _rinse_volume is None:
+            _rinse_volume = rinse_volume
         if waste_tray_id is None:
             waste_tray_id = sample_tray_ids["waste"]
         rinse_loc = spraycoater_maps["sample_trays"][waste_tray_id]
@@ -640,7 +643,7 @@ class SpraycoaterController():
         self.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
 
         # wipe off tip on sponge
-        random_offset = random_within_circle(20)
+        random_offset = self.random_within_circle(20)
         self.nozzle.move_to(point=sponge_loc+random_offset, safe=True, wait_until_idle=True)
         # create 25uL air gap with backing solvent
         self.nozzle.move_to(point=sponge_loc + up, safe=False, wait_until_idle=False)
