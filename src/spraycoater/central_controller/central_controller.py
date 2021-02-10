@@ -43,7 +43,10 @@ class CentralController():
     Main class for central control, based on the old GUIController, but
     without all the fuss for starting and maintaining an active GUI.
     """
-    controllers = {}
+    def __init__(self):
+        self.controllers = {}
+        self._running = True
+
 
     def init_all(self) -> None:
         self.init_motors()
@@ -147,3 +150,7 @@ class CentralController():
             print(e)
             print("No arduino detected.")
             self.controllers["arduino"] = EmulatedArduinoController()
+
+    @property
+    def is_running(self):
+        return self._running
