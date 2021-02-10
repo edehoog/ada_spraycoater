@@ -13,6 +13,10 @@ from .dicts_lists import spraycoater_maps, \
                          rinse_speed, \
                          rinse_volume
 
+# For random_within_circle:
+import random
+import numpy as np
+
 
 try:
     from src.spraycoater.tools.dicts_lists import cavro_ports, \
@@ -20,6 +24,11 @@ try:
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import cavro_ports, \
                               arduino_digital_device_to_id
+
+def random_within_circle(self, radius):
+    theta = random.random()*2*np.pi
+    r = random.random()*radius
+    return Point({"x": r*np.cos(theta), "y": np.sin(theta)}, units="mm")
 
 
 class SpraycoaterController():
@@ -558,27 +567,8 @@ class SpraycoaterController():
         spray_flowrate = sprayed_vol / spray_t
         return sprayed_vol, spray_t, spray_flowrate
 
-
-    def random_within_circle(self, radius):
-        #  Takes a random point within a circle of radius r and outputs x,y coordinates
-        # radius is the radius of boundary in mm
-        from random import random
-        from math import cos
-        from math import sin
-
-        # random angle and radius
-        theta = random() * 2 * 3.14159
-        r = random() * radius
-
-        # convert to x,y coordinate
-        x = r * cos(theta)
-        y = r * sin(theta)
-
-        random_point_circle = Point({
-            "x": x,
-            "y": y}, units="mm")
-
-        return random_point_circle
+    def spray_script(self):
+        raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
 
     def perform_spraycoat(self):
         return "SPRAYCOATING NOW"
