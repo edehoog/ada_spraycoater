@@ -107,3 +107,15 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
             # Set power via specification of wattage.
             power = power_2_generator_percent(power)
         self.arduino.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power)
+
+    def spray_on(self, power, type="%"):
+        # Activate ultrasonic generator
+        self.nozzle.trigger_on()
+        self.nozzle.set_generator_power(power,type=type)
+        # activate air solenoid
+        self.nozzle.air_on()
+
+    def spray_off(self):
+        self.nozzle.air_off()
+        self.nozzle.set_generator_power(0, type="%")
+        self.nozzle.trigger_off()

@@ -380,35 +380,6 @@ class SpraycoaterController():
             # now at top centre of slide, begin dispense.
             self.dispense_and_move(path, _time, dispense_rate, unit)
 
-    def multi_line_dispense(self, inc_path, spray_path, _time=0,
-                            z_height=0, z_unit="cm",
-                            z2_height=0, z2_unit="cm", num_lines=0,
-                            dispense_rate=None, dispense_unit="mL"):
-        """
-        Assume that the slide is at already at the initial starting location.
-        """
-        # Save the initial location so we can find offsets.
-        init_loc = self.nozzle.get_positions(units="cm")
-        init_point = Point(init_loc, units="cm")
-        for i in range(num_lines):
-            path_start = i*inc_path
-            path_start += init_point
-            _spray_path = spray_path
-            if i % 2 == 1:
-                path_start += spray_path
-                _spray_path = -spray_path
-
-            print(f"Starting on line {i} at {path_start}")
-            self.nozzle.move_to(point=path_start, safe=False, wait_until_idle=True) # move to start of line
-            self.nozzle.move_abs(axes=["z","z2"], # move to correct z_heights
-                          locs=[z_height,z2_height],
-                          units=[z_unit,z2_unit],
-                          wait_until_idle=True)
-            self.dispense_and_move(_spray_path, _time, dispense_rate, dispense_unit)
-            print(f"Starting on line {i} at {path_start}")
-
-        self.nozzle.move_to(point=init_point)
-
     def load_new_solvent(self, load_volume=None, _rinse_volume=None, waste_tray_id=None, num_flushes=1):  # before running this script, switch tube in back to new solvent vial
         if load_volume is None:
             load_volume = rinse_load_volume
@@ -419,13 +390,94 @@ class SpraycoaterController():
         rinse_loc = spraycoater_maps["sample_trays"][waste_tray_id]
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # home pumps
-        self.cavro.home(0)
+        self.cavro.home(0)g
         for i in range(num_flushes):
             # load 1.5mL water from solvent vial
             self.cavro.load_solvent(0, rinse_volume["value"], rinse_volume["unit"], return_after=True)
             # dispense 1.5ml
             self.mist(rinse_volume["value"], rinse_volume["unit"], speed=rinse_volume["unit"])
         self.cavro.load_solvent(0, load_volume["value"], load_volume["unit"], return_after=True)
+
+    def multi_line_dispense(self,
+                            spray_path,
+                            inc_path,
+                            _time=1,
+                            num_passes=1,
+                            num_lines=1,
+                            dispense_rate_ml=0,
+                            ultrasonic_power=0,
+                            pause_time=0):
+        """
+        Assume that the slide is at already at the initial starting location.
+        """
+
+        self.nozzle.spray_on(ultrasonic_power)
+
+        # Save the initial location so we can find offsets.
+        init_point = self.nozzle.get_current_point()
+
+        for pass in range(num_passes)
+            for line in range(num_lines):
+                _spray_path = spray_path
+                if line % 2 == 1:
+                    # start at end, and spray towards beginning.
+                    line_start_point += spray_path
+                    _spray_path = -spray_path
+                # self.nozzle.move_by(point=_spray_path, safe=False, wait_until_idle=True) # move to start of line
+                self.dispense_and_move(_spray_path, _time, dispense_rate, dispense_unit)
+                if i < num_lines - 1: # After every line except the last one:
+                    self.nozzle.move_by(point=inc_path, safe=False, wait_until_idle=True)
+            # return to initial position and wait for anneal.
+            self.nozzle.move_to(point=init_point)
+            time.sleep(pause_time)
+
+        self.nozzle.spray_off()
+
+
+
+    # def multi_line_dispense(self, inc_path, spray_path, _time=0,
+    #                         z_height=0, z_unit="cm",
+    #                         z2_height=0, z2_unit="cm", num_lines=0,
+    #                         dispense_rate=None, dispense_unit="mL"):
+    #     """
+    #     Assume that the slide is at already at the initial starting location.
+    #     """
+    #
+    #     # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
+    #     # To calculate the amount of fluid sprayed, multiply flowrate*_time*num_passes
+    #     #   len = the length of the pattern in mm
+    #     #   dx = the incremental distance between each spray pass in mm
+    #     #   n_lines = the number of vertical lines in the pattern
+    #     #   n_passes = the number of times the pattern repeats and passes over itself
+    #     #   _time = the amount of time sprayed per pass in seconds
+    #     #   flowrate = the flow rate of spray in mL/s
+    #     #   power = the power of the ultrasonicator in % from max (50% = 3 watts)
+    #     #   pause = time paused between passes. To allow for combustion to happen.
+    #
+    #
+    #     # Save the initial location so we can find offsets.
+    #     init_loc = self.nozzle.get_positions(units="cm")
+    #     init_point = Point(init_loc, units="cm")
+    #     for i in range(num_lines):
+    #         path_start = i*inc_path
+    #         path_start += init_point
+    #         _spray_path = spray_path
+    #         if i % 2 == 1:
+    #             path_start += spray_path
+    #             _spray_path = -spray_path
+    #
+    #         print(f"Starting on line {i} at {path_start}")
+    #         self.nozzle.move_to(point=path_start, safe=False, wait_until_idle=True) # move to start of line
+    #         self.nozzle.move_abs(axes=["z","z2"], # move to correct z_heights
+    #                       locs=[z_height,z2_height],
+    #                       units=[z_unit,z2_unit],
+    #                       wait_until_idle=True)
+    #         self.dispense_and_move(_spray_path, _time, dispense_rate, dispense_unit)
+    #         print(f"Starting on line {i} at {path_start}")
+    #
+    #     self.nozzle.move_to(point=init_point)
+
+
 
     def linear_pattern_spray(self, len, dx, n_lines, n_passes, _time, flowrate, power, pause):
         # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.

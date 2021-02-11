@@ -290,3 +290,7 @@ class SpraycoaterMotionWrapper():
         positions = self.motors.get_positions(units=units)
         coord_positions = [motor_position_to_coord(a, positions[self.get_axis_ind(a)]) for a in axes]
         return dict(zip(axes, coord_positions))
+
+    def get_current_point(self):
+        loc = self.get_positions(units="cm")
+        return Point(loc, units="cm")
