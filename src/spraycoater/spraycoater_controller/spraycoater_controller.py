@@ -166,30 +166,52 @@ class SpraycoaterController():
         self.nozzle.retract()
 
     def drop_and_extend(self, drop_len, drop_unit):
+        """
+        Drops the nozzle by a requested amount, and extends the nozzle tip.
+
+        Args:
+            drop_len : The value of the length to drop.
+            drop_unit : The unit of the length to drop.
+        """
         #TODO: move into nozzle wrapper.
         ard = self._controllers["arduino"]
         p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
         self.nozzle.move_by(p, safe=True)
         self.nozzle.extend()
 
-    def draw_nozzle(self, volume, volume_unit, needle=True):
+    def draw_nozzle(self, volume, volume_unit, engage_needle=True):
+        """
+        Draws a requested amount of fluid from from the nozzle.
+
+        Args:
+            volume : The value of the volume to draw.
+            volume_unit : The unit of the volume to draw.
+            engage_needle : Whether to extend and retract the needle. Can draw
+                            without extending needle when drawing air, for example.
+
+        Returns:
+            The volume drawn as reported by the Tecan pump, in mL.
+        """
         ard = self._controllers["arduino"]
         self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
-        # extend nozzle.
-        if needle == True:
+
+        if engage_needle:
             self.nozzle.extend()
             time.sleep(0.1)
 
         # fill syringe with requested volume
+        prev_volume = self.cavro.cavro_list[0].volume_ml
         try:
             speed_in_counts = self.cavro.get_in_counts(i=0, value=draw_speed["value"], prev_type=draw_speed["unit"])
             self.cavro.move_rel(i=0, val=volume, unit=volume_unit, speed_in_counts=speed_in_counts)
         except Exception as e:
             print(e)
-        # retract nozzle.
-        if needle == True:
+
+        if engage_needle:
             self.nozzle.retract()
+
+        return self.cavro.cavro_list[0].volume_ml - prev_volume
 
     #@return_after_deco
     #@backdraw_deco

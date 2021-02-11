@@ -76,11 +76,11 @@ def spray_script(SCController):
         # move to draw location
         SCController.nozzle.move_to(point=draw_loc+up, safe=True, wait_until_idle=True)
         # create air gap with backing solvent
-        SCController.draw_nozzle(air_gap, "mL", needle=False)
+        SCController.draw_nozzle(air_gap, "mL", engage_needle=False)
         # draw liquid from vessel using the extended needle
         SCController.nozzle.extend()
         SCController.nozzle.move_to(point=draw_loc, safe=False, wait_until_idle=True)
-        SCController.draw_nozzle(draw_volume, "mL", needle=False)
+        SCController.draw_nozzle(draw_volume, "mL", engage_needle=False)
         SCController.nozzle.retract()
 
         # move to slide location

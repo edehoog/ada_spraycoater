@@ -75,7 +75,7 @@ def spray_script(SCController):
     # rinse 0.5 mL
     SCController.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
 
-    SCController.draw_nozzle(air_gap+0.05, "mL", needle=False)
+    SCController.draw_nozzle(air_gap+0.05, "mL", engage_needle=False)
     SCController.mist(0.05, "mL", speed=0.01, return_after=False, wait=True)
 
     ################ LOAD AND SPRAY ##################
@@ -87,7 +87,7 @@ def spray_script(SCController):
     SCController.nozzle.extend()
     time.sleep(2)
     SCController.nozzle.move_to(point=vial1, safe=False, wait_until_idle=True)
-    SCController.draw_nozzle(draw_volume, "mL", needle=False)
+    SCController.draw_nozzle(draw_volume, "mL", engage_needle=False)
     SCController.nozzle.retract()
 
     # move to slide location
@@ -130,4 +130,3 @@ def spray_script(SCController):
     print("Nozzle Speed (mm/s): ", nozzle_speed)
 
     motors.home_all_axes()
-
