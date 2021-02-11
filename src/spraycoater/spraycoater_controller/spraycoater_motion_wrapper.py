@@ -1,5 +1,6 @@
 # from src.spraycoater.tools.dicts_lists import zaber_length_units
 from .dicts_lists import spraycoater_maps
+from .point import Point
 from collections import defaultdict
 
 try:

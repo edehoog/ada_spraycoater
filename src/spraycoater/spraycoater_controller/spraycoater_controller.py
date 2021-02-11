@@ -263,7 +263,7 @@ class SpraycoaterController():
 
         try:
             self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
-            print("vel in counts:", self.pump.cavro_list[0].velocity_counts)
+            print("vel in counts:", self.cavro.cavro_list[0].velocity_counts)
         except Exception as e:
             print(e)
 
@@ -390,7 +390,7 @@ class SpraycoaterController():
         rinse_loc = spraycoater_maps["sample_trays"][waste_tray_id]
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # home pumps
-        self.cavro.home(0)g
+        self.cavro.home(0)
         for i in range(num_flushes):
             # load 1.5mL water from solvent vial
             self.cavro.load_solvent(0, rinse_volume["value"], rinse_volume["unit"], return_after=True)
@@ -412,27 +412,31 @@ class SpraycoaterController():
         """
 
         self.nozzle.spray_on(ultrasonic_power)
+        actual_dispense_time = []
+        actual_dispense_vol = []
 
         # Save the initial location so we can find offsets.
         init_point = self.nozzle.get_current_point()
-
-        for pass in range(num_passes)
+        for _pass in range(num_passes):
             for line in range(num_lines):
                 _spray_path = spray_path
                 if line % 2 == 1:
                     # start at end, and spray towards beginning.
-                    line_start_point += spray_path
                     _spray_path = -spray_path
                 # self.nozzle.move_by(point=_spray_path, safe=False, wait_until_idle=True) # move to start of line
-                self.dispense_and_move(_spray_path, _time, dispense_rate, dispense_unit)
-                if i < num_lines - 1: # After every line except the last one:
+                dispense_vol, dispense_t = self.dispense_and_move(_spray_path, _time, dispense_rate_ml, "mL")
+                actual_dispense_vol.append(dispense_vol)
+                actual_dispense_time.append(dispense_t)
+                if line < num_lines - 1: # After every line except the last one:
                     self.nozzle.move_by(point=inc_path, safe=False, wait_until_idle=True)
             # return to initial position and wait for anneal.
             self.nozzle.move_to(point=init_point)
-            time.sleep(pause_time)
+            if _pass < num_passes - 1:  # After every pass except the last one:
+                time.sleep(pause_time)
 
         self.nozzle.spray_off()
 
+        return actual_dispense_vol, actual_dispense_time
 
 
     # def multi_line_dispense(self, inc_path, spray_path, _time=0,

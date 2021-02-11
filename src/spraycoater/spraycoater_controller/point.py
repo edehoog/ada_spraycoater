@@ -39,6 +39,14 @@ class Point():
         new_point.units = self.units
         return new_point
 
+    def __truediv__(self, other):
+        new_point = Point()
+        for key in self.p:
+            new_point.p[key] = self.p[key] / other
+        new_point.units = self.units
+        return new_point
+
+
     def __rmul__(self, other):
         return self.__mul__(other)
 

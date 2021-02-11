@@ -110,12 +110,12 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
 
     def spray_on(self, power, type="%"):
         # Activate ultrasonic generator
-        self.nozzle.trigger_on()
-        self.nozzle.set_generator_power(power,type=type)
+        self.trigger_on()
+        self.set_generator_power(power,type=type)
         # activate air solenoid
-        self.nozzle.air_on()
+        self.air_on()
 
     def spray_off(self):
-        self.nozzle.air_off()
-        self.nozzle.set_generator_power(0, type="%")
-        self.nozzle.trigger_off()
+        self.air_off()
+        self.set_generator_power(0, type="%")
+        self.trigger_off()
