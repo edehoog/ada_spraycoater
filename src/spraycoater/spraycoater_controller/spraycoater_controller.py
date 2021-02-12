@@ -568,8 +568,8 @@ class SpraycoaterController():
                 if line < num_lines - 1: # After every line except the last one:
                     self.nozzle.move_by(point=inc_path, safe=False, wait_until_idle=True)
             # return to initial position and wait for anneal.
-            self.nozzle.move_to(point=init_point)
             if _pass < num_passes - 1:  # After every pass except the last one:
+                self.nozzle.move_to(point=init_point)
                 time.sleep(pause_time)
 
         self.nozzle.spray_off()
