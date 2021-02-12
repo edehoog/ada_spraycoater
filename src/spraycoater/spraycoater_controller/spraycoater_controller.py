@@ -194,7 +194,7 @@ class SpraycoaterController():
             drop_unit : The unit of the length to drop.
         """
         #TODO: move into nozzle wrapper.
-        ard = self._controllers["arduino"]
+        # ard = self._controllers["arduino"]
         p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
         self.nozzle.move_by(p, safe=True)
         self.nozzle.extend()
@@ -212,7 +212,7 @@ class SpraycoaterController():
         Returns:
             The volume drawn as reported by the Tecan pump, in mL.
         """
-        ard = self._controllers["arduino"]
+        # ard = self._controllers["arduino"]
         self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
 
@@ -249,7 +249,7 @@ class SpraycoaterController():
         """
 
         #speed in mL/s
-        ard = self._controllers["arduino"]
+        # ard = self._controllers["arduino"]
         # move pump to nozzle port.
         self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
@@ -277,7 +277,7 @@ class SpraycoaterController():
             unit : The unit of the speed to move the syringe pump at.
             power: The applied generator power in percent.
         """
-        ard = self._controllers["arduino"]
+        # ard = self._controllers["arduino"]
         if speed is None:
             mist_speed_counts = self.cavro.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
         else:
@@ -306,7 +306,7 @@ class SpraycoaterController():
             speed : The value of the speed to dispense at.
             unit : The unit of the speed to dispense at.
         """        #TODO: move into pump wrapper
-        ard = self._controllers["arduino"]
+        # ard = self._controllers["arduino"]
         if speed is None:
             mist_speed_counts = self.cavro.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
         else:
