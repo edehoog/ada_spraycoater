@@ -111,7 +111,7 @@ class EmulatedCavroController():
             return_pos = None
 
         # move to water port
-        self.move_valve(i, port["water"])
+        self.move_valve(i, port["solvent"])
 
         # load the requested amount of water
         self.move_rel_counts(i, volume_in_counts)

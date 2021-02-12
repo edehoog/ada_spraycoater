@@ -152,7 +152,9 @@ class CavroController():
 
     def smart_load_solvent(self, i, requested_volume=0, unit="counts", speed=0.3, return_after=False):
         """
-        Move valve to water reservoir position, load a specified amount of water.
+        Move valve to water reservoir position, load a specified amount of solvent.
+        If more solvent than expected is currently in the syringe, purge to
+        waste until correct volume loaded.
         Optionally return to start valve position
         """
         c = self.cavro_list[i]
@@ -165,7 +167,7 @@ class CavroController():
         if requested_volume <= current_volume: # Have more than requested
             self.move_valve(i, port["waste"])
         else:
-            self.move_valve(i, port["water"]) # Have less than requested
+            self.move_valve(i, port["solvent"]) # Have less than requested
         # load the requested amount of solvent
         self.move_abs(i=i, val=requested_volume, unit=unit)
         c.wait_for_ready()
@@ -187,7 +189,7 @@ class CavroController():
         else:
             return_pos = None
         # move to water port
-        self.move_valve(i, port["water"])
+        self.move_valve(i, port["solvent"])
         # load the requested amount of water
         self.move_rel_counts(i, volume_in_counts)
         c.wait_for_ready()
@@ -232,7 +234,7 @@ class CavroController():
         else:
             return_pos = None
         # use TecanCavro.dispense_ml method. Will perform multi-cycle if needed.
-        c.dispense_ml(volume_ml=volume_ml, from_port=port["water"], to_port=port["nozzle"])
+        c.dispense_ml(volume_ml=volume_ml, from_port=port["solvent"], to_port=port["nozzle"])
         c.wait_for_ready()
         # return to original valve position if requested
         if return_pos is not None:

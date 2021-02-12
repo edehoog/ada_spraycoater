@@ -237,7 +237,7 @@ class SpraycoaterController():
 
     #@return_after_deco
     #@backdraw_deco
-    def mist(self, volume, volume_unit, speed=0.1, gen_power=50, wait=True):
+    def mist(self, volume, volume_unit, speed=0.1, generator_power=50, wait=True):
         """
         Begins misting a volume of liquid at the requested flow rate.
 
@@ -245,7 +245,7 @@ class SpraycoaterController():
             volume : The value of the volume to draw.
             volume_unit : The unit of the volume to draw.
             speed : Liquid flow rate, in mL/s
-            gen_power : The power to set the generator to, in percent.
+            generator_power : The power to set the generator to, in percent.
             wait: if True, makes cavro movement blocking. Otherwise, cavro
                   movement is non-blocking.
         """
@@ -259,7 +259,7 @@ class SpraycoaterController():
 
         #Activate trigger
         self.nozzle.trigger_on()
-        self.nozzle.set_generator_power(type="%", power=gen_power)
+        self.nozzle.set_generator_power(type="%", power=generator_power)
 
         self.cavro.set_speed(0, speed_in_ml=speed)
         # Attempt to expel requested volume
@@ -658,112 +658,150 @@ class SpraycoaterController():
 
         return sprayed_vol, spray_t
 
-    def linear_pattern_spray_speed(self, line_len, dx, n_lines, n_passes, nozzle_speed,
-                                   flowrate, power, line_pause, pass_pause):
+    # Seems to be unused, possibly deprecated.
+    # def linear_pattern_spray_speed(self, line_len, dx, n_lines, n_passes, nozzle_speed,
+    #                                flowrate, power, line_pause, pass_pause):
+    #     """
+    #     Non-general method for dispensing multiple lines, only vertical lines.
+    #     Assumes that the nozzle is at the starting location.
+    #     Consider using multi_line_dispense for generality.
+    #     Will eventually be phased out.
+    #
+    #     Args:
+    #         line_len : The length of the vertical line in mm.
+    #         dx : The increment distance in mm.
+    #         n_lines : The number of lines to draw per pass.
+    #         n_passes : The number of times to repeat the full pattern.
+    #         nozzle_speed : Speed of nozzle movement over slide in mm/s.
+    #         flowrate : The value of the rate to dispense fluid (mL).
+    #         power : The power to set the ultrasonic generator to (%).
+    #         pause : The time to wait for combusion between passes.
+    #
+    #     Returns:
+    #         [volume, time, flowrate] where volume is the dispensed volume in
+    #         mL, time is the dispense duration in seconds,
+    #         flowrate is the realised flow rate (volume/time).
+    #     """ #TODO: move to nozzle wrapper?
+    #
+    #     # this function sprays back and forth in a vertical pattern
+    #     #   line_len    = the length of the pattern in mm
+    #     #   dx          = the incremental distance between each spray pass in mm
+    #     #   n_lines     = the number of vertical lines in the pattern
+    #     #   n_passes    = the number of times the pattern repeats and passes over itself
+    #     #   nozzle_speed = speed of the nozzle as it passes over the substrate in mm/s
+    #     #   flowrate    = the flow rate of spray in mL/s
+    #     #   power       = the power of the ultrasonicator in % from max (50% = 3 watts)
+    #     #   line_pause  = time paused between passes. To allow for combustion to happen
+    #     #   pass_pause  = time pause between lines. To allow for combustion to happen
+    #
+    #     requested_vol = flowrate*line_len*n_lines*n_passes/nozzle_speed
+    #
+    #     increment = Point({  # incremental distance between each spray pass
+    #         "x": dx}, units="mm")
+    #
+    #     if n_lines % 2 == 0:  # is even
+    #         return_path = Point({  # path of spray movement
+    #             "x": -1*dx*(n_lines-1)}, units="mm")
+    #     else:  # is odd
+    #         return_path = Point({  # path of spray movement
+    #             "x": -1*dx*(n_lines-1),
+    #             "y": len}, units="mm")
+    #
+    #     # m = self._controllers["motors"]
+    #     # pump = self._controllers["cavro"]
+    #     axis_order = spraycoater_maps["axis_order"]
+    #     prev_speed_units = self.motors.get_units()
+    #     prev_speeds = self.motors.get_speeds()
+    #     axes = ["x", "y"]
+    #     for ax in axes:
+    #         self.motors.set_speed(id=axis_order[ax], speed=nozzle_speed, unit="mm")
+    #
+    #     # Activate ultrasonic generator
+    #     self.nozzle.trigger_on()
+    #     self.nozzle.set_generator_power(power, type="%")
+    #     # activate air solenoid
+    #     self.nozzle.air_on()
+    #
+    #     sprayed_vol = 0
+    #     spray_t = 0
+    #     for k in range(n_passes):
+    #         j = -1
+    #         for i in range(n_lines):
+    #             spray_path = Point({  # path of spray movement
+    #                 "y": j*line_len}, units="mm")
+    #
+    #             # dispense_vol, dispense_t = self.dispense_and_move(spray_path, _time, flowrate, "mL")
+    #             # dispense and move
+    #             cavro_count_before = self.cavro.cavro_list[0].volume_ml
+    #             self.start_pump(flowrate, unit="mL")
+    #             t0 = time.time()
+    #             self.nozzle.move_by(point=spray_path, safe=False, wait_until_idle=False)
+    #             # wait until motion stops
+    #             self.nozzle.wait_until_idle()
+    #             self.stop_pump()
+    #             t1 = time.time()
+    #             cavro_volume_change = self.cavro.cavro_list[0].volume_ml - cavro_count_before
+    #             cavro_pump_time = t1 - t0
+    #
+    #             spray_t = spray_t + cavro_pump_time
+    #             sprayed_vol = sprayed_vol + cavro_volume_change
+    #
+    #             if i < n_lines-1:
+    #                 if line_pause > 0:
+    #                     time.sleep(line_pause)
+    #                 self.nozzle.move_by(increment, safe=False)
+    #             j = j*-1
+    #         self.nozzle.move_by(return_path, safe=False, wait_until_idle=True)
+    #         if k < n_passes-1:
+    #             time.sleep(pass_pause)
+    #
+    #     self.stop_pump()
+    #     self.nozzle.air_off()
+    #     self.nozzle.set_generator_power(0, type="%")
+    #     self.nozzle.trigger_off()
+    #
+    #     for ax in axes:
+    #         self.motors.set_speed(id=axis_order[ax], speed=prev_speeds[ax], unit=prev_speed_units[ax])
+    #
+    #     spray_flowrate = sprayed_vol / spray_t
+    #     return sprayed_vol, spray_t, spray_flowrate
+
+    def refresh_solvent(self,
+                        rinse_volume=1,
+                        num_rinses=2,
+                        load_volume=1,
+                        flow_rate=0.3,
+                        generator_power=50):
         """
-        Non-general method for dispensing multiple lines, only vertical lines.
-        Assumes that the nozzle is at the starting location.
-        Consider using multi_line_dispense for generality.
-        Will eventually be phased out.
+        Refreshes the solvent in the line with new solvent.
+        Purges the old solvent to the waste sample tray, and performs
+        a number of rinses with new solvent.
+        Finally, loads new solvent into the syringe.
+        Also serves to home the motors and the syringe pumps!
+
 
         Args:
-            line_len : The length of the vertical line in mm.
-            dx : The increment distance in mm.
-            n_lines : The number of lines to draw per pass.
-            n_passes : The number of times to repeat the full pattern.
-            nozzle_speed : Speed of nozzle movement over slide in mm/s.
-            flowrate : The value of the rate to dispense fluid (mL).
-            power : The power to set the ultrasonic generator to (%).
-            pause : The time to wait for combusion between passes.
+            rinse_volume : The volume of solvent to rinse with each time.
+            num_rinses : The number of times to rinse.
+            load_volume : The final volume to load.
+            flow_rate : The flow rate to rinse and load at, in mL/s
+            generator_power : The power to apply to the ultrasonic generator in %.
 
         Returns:
-            [volume, time, flowrate] where volume is the dispensed volume in
-            mL, time is the dispense duration in seconds,
-            flowrate is the realised flow rate (volume/time).
-        """ #TODO: move to nozzle wrapper?
+            The volume drawn into the syringe on the final load step.
+        """
+        waste_tray_id = sample_tray_ids["waste"]
+        waste_point = spraycoater_maps["sample_trays"][waste_tray_id]
+        self.motors.home_all_axes()
+        self.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
+        self.cavro.home(0)
 
-        # this function sprays back and forth in a vertical pattern
-        #   line_len    = the length of the pattern in mm
-        #   dx          = the incremental distance between each spray pass in mm
-        #   n_lines     = the number of vertical lines in the pattern
-        #   n_passes    = the number of times the pattern repeats and passes over itself
-        #   nozzle_speed = speed of the nozzle as it passes over the substrate in mm/s
-        #   flowrate    = the flow rate of spray in mL/s
-        #   power       = the power of the ultrasonicator in % from max (50% = 3 watts)
-        #   line_pause  = time paused between passes. To allow for combustion to happen
-        #   pass_pause  = time pause between lines. To allow for combustion to happen
+        for _ in range(num_rinses):
+            self.cavro.load_solvent(0, rinse_volume, "mL", return_after=True)
+            self.mist(rinse_volume, "mL", speed=flow_rate, generator_power=generator_power)
 
-        requested_vol = flowrate*line_len*n_lines*n_passes/nozzle_speed
-
-        increment = Point({  # incremental distance between each spray pass
-            "x": dx}, units="mm")
-
-        if n_lines % 2 == 0:  # is even
-            return_path = Point({  # path of spray movement
-                "x": -1*dx*(n_lines-1)}, units="mm")
-        else:  # is odd
-            return_path = Point({  # path of spray movement
-                "x": -1*dx*(n_lines-1),
-                "y": len}, units="mm")
-
-        # m = self._controllers["motors"]
-        # pump = self._controllers["cavro"]
-        axis_order = spraycoater_maps["axis_order"]
-        prev_speed_units = self.motors.get_units()
-        prev_speeds = self.motors.get_speeds()
-        axes = ["x", "y"]
-        for ax in axes:
-            self.motors.set_speed(id=axis_order[ax], speed=nozzle_speed, unit="mm")
-
-        # Activate ultrasonic generator
-        self.nozzle.trigger_on()
-        self.nozzle.set_generator_power(power, type="%")
-        # activate air solenoid
-        self.nozzle.air_on()
-
-        sprayed_vol = 0
-        spray_t = 0
-        for k in range(n_passes):
-            j = -1
-            for i in range(n_lines):
-                spray_path = Point({  # path of spray movement
-                    "y": j*line_len}, units="mm")
-
-                # dispense_vol, dispense_t = self.dispense_and_move(spray_path, _time, flowrate, "mL")
-                # dispense and move
-                cavro_count_before = self.cavro.cavro_list[0].volume_ml
-                self.start_pump(flowrate, unit="mL")
-                t0 = time.time()
-                self.nozzle.move_by(point=spray_path, safe=False, wait_until_idle=False)
-                # wait until motion stops
-                self.nozzle.wait_until_idle()
-                self.stop_pump()
-                t1 = time.time()
-                cavro_volume_change = self.cavro.cavro_list[0].volume_ml - cavro_count_before
-                cavro_pump_time = t1 - t0
-
-                spray_t = spray_t + cavro_pump_time
-                sprayed_vol = sprayed_vol + cavro_volume_change
-
-                if i < n_lines-1:
-                    if line_pause > 0:
-                        time.sleep(line_pause)
-                    self.nozzle.move_by(increment, safe=False)
-                j = j*-1
-            self.nozzle.move_by(return_path, safe=False, wait_until_idle=True)
-            if k < n_passes-1:
-                time.sleep(pass_pause)
-
-        self.stop_pump()
-        self.nozzle.air_off()
-        self.nozzle.set_generator_power(0, type="%")
-        self.nozzle.trigger_off()
-
-        for ax in axes:
-            self.motors.set_speed(id=axis_order[ax], speed=prev_speeds[ax], unit=prev_speed_units[ax])
-
-        spray_flowrate = sprayed_vol / spray_t
-        return sprayed_vol, spray_t, spray_flowrate
+        self.cavro.load_solvent(0, load_volume, "mL", return_after=True)
+        self.motors.home_all_axes()
 
     def spray_script(self):
         """
