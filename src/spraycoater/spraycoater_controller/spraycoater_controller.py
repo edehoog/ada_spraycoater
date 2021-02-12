@@ -57,12 +57,32 @@ class SpraycoaterController():
 
     def __init__(self, controllers):
         self._controllers = controllers
-        self.ard = self._controllers["arduino"]
-        self.cavro = self._controllers["cavro"]
-        self.motors = self._controllers["motors"]
+        try:
+            self.ard = self._controllers["arduino"]
+            self.cavro = self._controllers["cavro"]
+            self.motors = self._controllers["motors"]
+        except Exception as e:
+            raise ValueError(f"Error when trying to access \
+                             arduino, cavro, and motor controllers.\n \
+                             Controllers dict: {self._controllers}")
         self.init_nozzle()
         self.is_backdrawn = False
         self.last_backdraw_amount = 0
+
+    def init_nozzle(self):
+        """
+        The nozzle requires the arduino to be present.
+        Check if the arduino has already been initialized.
+        If it hasn't, initialise it.
+        """
+        try:
+            if "arduino" not in self._controllers:
+                raise ValueError("No arduino controller provided to spraycoater_controller")
+            if "motors" not in self._controllers:
+                raise ValueError("No motor controller provided to spraycoater_controller")
+            self.nozzle = SpraycoaterNozzleWrapper(self._controllers["arduino"], self._controllers["motors"])
+        except Exception as e:
+            print(e)
 
     def backdraw(self, amount=None, speed=None):
         """
@@ -248,9 +268,14 @@ class SpraycoaterController():
         #Deactivate trigger
         self.nozzle.trigger_off()
 
-    def start_spray(self, speed=None, unit="mL", power=50):
+    def start_spray(self, speed=None, unit="mL", generator_power=50):
         """
-        Begin spraying with given pump speed.
+        Begins spraying with a given pump speed. Mostly used with controller.
+
+        Args:
+            speed : The value of the speed to move the syringe pump at.
+            unit : The unit of the speed to move the syringe pump at.
+            power: The applied generator power in percent.
         """
         ard = self._controllers["arduino"]
         if speed is None:
@@ -262,9 +287,9 @@ class SpraycoaterController():
                         valve_pos=cavro_ports["nozzle"])
 
         # Activate trigger
-        self.nozzle.trigger_on()
-        self.nozzle.set_generator_power(power, type="%")
-
+        self.nozzle.spray_on(power=power, type="%")
+        # self.nozzle.trigger_on()
+        # self.nozzle.set_generator_power(power, type="%")
         time.sleep(0.1)
 
         # Start pump
@@ -275,9 +300,12 @@ class SpraycoaterController():
 
     def start_pump(self, speed=None, unit="mL"):
         """
-        Begin spraying with given pump speed.
-        """
-        #TODO: move into pump wrapper
+        Start pumping syringe pump out at specifed speed.
+
+        Args:
+            speed : The value of the speed to dispense at.
+            unit : The unit of the speed to dispense at.
+        """        #TODO: move into pump wrapper
         ard = self._controllers["arduino"]
         if speed is None:
             mist_speed_counts = self.cavro.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
@@ -295,49 +323,52 @@ class SpraycoaterController():
         except Exception as e:
             print(e)
 
-    def stop_spray(self, stop_gen=True):
-        ard = self._controllers["arduino"]
-        # Stop the pump
+    def stop_spray(self):
+        """
+        Stops the spray, by stopping the syringe pump and turning off the
+        atomizer.
+        """
         self.cavro.stop(0)
-        # Stop the generator
-        if stop_gen:
-            self.nozzle.trigger_off()
-            self.nozzle.set_generator_power()
+        self.nozzle.spray_off()
 
     def stop_pump(self):
-        # Move into pump wrapper
-        # Stop the pump
+        """
+        Stops the pump.
+        """ # Move into pump wrapper
         self.cavro.stop(0)
 
-    def init_nozzle(self):
-        """
-        The nozzle requires the arduino to be present.
-        Check if the arduino has already been initialized.
-        If it hasn't, initialise it.
-        """
-        try:
-            if "arduino" not in self._controllers:
-                raise ValueError("No arduino controller provided to spraycoater_controller")
-            if "motors" not in self._controllers:
-                raise ValueError("No motor controller provided to spraycoater_controller")
-            self.nozzle = SpraycoaterNozzleWrapper(self._controllers["arduino"], self._controllers["motors"])
-        except Exception as e:
-            print(e)
-
     def move_to_slide(self, id):
-        #TODO: move to nozzle wrapper?
+        """
+        Move to a slide, given the slide ID.
+
+        Args:
+            id : the index of the slide to move towards.
+        """ #TODO: move to nozzle wrapper?
         p = spraycoater_maps["slide_locations"][id]
         self.nozzle.move_to(point=p, safe=True)
 
     def move_to_tray(self, id):
-        #TODO: move to nozzle wrapper?
+        """
+        Move to a slide, given the tray ID.
+
+        Args:
+            id : the index of the tray to move towards.
+        """ #TODO: move to nozzle wrapper?
         p = spraycoater_maps["sample_trays"][id]
         self.nozzle.move_to(point=p, safe=True)
 
     def draw_sample(self, id=1, volume=0, volume_unit="mL"):
         """
-        Draws from the sample tray with indexed by id, with i = [1 .. 5]
-        """
+        Move to a sample tray, and draw the requested volume.
+
+        Args:
+            id : the index of the sample tray to move towards.
+            volume: The value of the volume to draw.
+            volume_unit: The unit of the volume to draw.
+
+        Returns:
+            The volume drawn as reported by the Tecan pump, in mL.
+        """ #TODO: move to nozzle wrapper?
         slide_locs = spraycoater_maps["slide_locations"]
         sample_trays = spraycoater_maps["sample_trays"]
         if id not in sample_trays.keys():
@@ -347,26 +378,52 @@ class SpraycoaterController():
             sample_loc = sample_trays[id]
             self.nozzle.move_to(point=sample_loc, safe=True, wait_until_idle=True)
             # draw some amount of sample
+            prev_volume = self.cavro.cavro_list[0].volume_ml
             self.draw_nozzle(volume, volume_unit, return_after=False)
             # valve should be at nozzle, backdraw.
+            actual_draw_volume = self.cavro.cavro_list[0].volume_ml - prev_volume
             self.backdraw()
+            return actual_draw_volume
 
     # @backdraw_deco
     def dispense_to_slide(self, id, volume, volume_unit):
         """
         Dispense a certain volume to slide by id, with id = [0 .. 2]
-        No movement during dispense
-        """
+        No movement during dispense.
+
+        Args:
+            id : the index of the slide to dispense on.
+            volume: The value of the volume to draw.
+            volume_unit: The unit of the volume to draw.
+
+        Returns:
+            The volume dispensed as reported by the Tecan pump, in mL.
+        """ #TODO: move to nozzle wrapper?
         slide_locs = spraycoater_maps["slide_locations"]
         loc = slide_locs[id]
         self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
+        prev_volume = self.cavro.cavro_list[0].volume_ml
         self.mist(volume, volume_unit, return_after=False)
+        return prev_volume - self.cavro.cavro_list[0].volume_ml
 
     # @backdraw_deco
     def dispense_and_move(self, path, _time=1, dispense_rate=None, unit="mL"):
         """
-        Relative move during dispense, given a path, time to complete movement, and dispense rate.
-        """
+        Relative move during dispense, given a path, time to complete movement,
+        and dispense rate.
+        Will begin dispense at the current nozzle position.
+
+        Args:
+            path : A Point describing the spray path that the nozzle will
+                   traverse.
+            _time : The time that the traversal will take.
+            dispense_rate : The value of the rate to dispense fluid.
+            unit : The unit of the rate to dispense fluid.
+
+        Returns:
+            [volume, time] where volume is the dispensed volume in mL, and
+            pump_time is an estimate of the dispense duration in seconds.
+        """ #TODO: move to nozzle wrapper?
         # Set motor speeds.
         axis_order = spraycoater_maps["axis_order"]
         axes = ["x", "y"]
@@ -395,6 +452,24 @@ class SpraycoaterController():
         return dispensed_volume, pump_time
 
     def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
+        """
+        Will dispense on all slides sequentially.
+        Relative move during dispense, given a path, time to complete movement,
+        and dispense rate.
+
+        Maybe need to expose offset as an input, for generality.
+
+        Args:
+            path : A Point describing the spray path that the nozzle will
+                   traverse.
+            _time : The time that the traversal will take.
+            dispense_rate : The value of the rate to dispense fluid.
+            unit : The unit of the rate to dispense fluid.
+
+        Returns:
+            [[volume, time], ...] where volume is the dispensed volume in mL, and
+            pump_time is an estimate of the dispense duration in seconds.
+        """ #TODO: move to nozzle wrapper?
         slide_locs = spraycoater_maps["slide_corners"]
         offset = Point({ # Offset to get to top centre of slide
                 "x": 2.54/2,
@@ -402,13 +477,31 @@ class SpraycoaterController():
                 "z": 0,
                 "z1": 0,
                 "z2": 0}, units="cm")
+        actual_dispense_data = []
         for slide_loc in slide_locs:
             loc = slide_loc + offset
             self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
             # now at top centre of slide, begin dispense.
-            self.dispense_and_move(path, _time, dispense_rate, unit)
+            actual_dispense_data.append(self.dispense_and_move(path, _time, dispense_rate, unit))
+        return actual_dispense_data
 
-    def load_new_solvent(self, load_volume=None, _rinse_volume=None, waste_tray_id=None, num_flushes=1):  # before running this script, switch tube in back to new solvent vial
+    def load_new_solvent(self,
+                         load_volume=None,
+                         _rinse_volume=None,
+                         waste_tray_id=None,
+                         num_flushes=1):
+        # before running this script, switch tube in back to new solvent vial
+        """
+        Loads new solvent into the line, purging old fluid into the selected
+        waste tray.
+
+        Args:
+            load_volume : The volume to load after the rinses.
+            _rinse_volume : The amount to use during each rinse.
+            waste_tray_id : The waste tray to purge into.
+            num_flushes : The number of times to flush.
+        """ #TODO: move to nozzle wrapper?
+
         if load_volume is None:
             load_volume = rinse_load_volume
         if _rinse_volume is None:
@@ -436,8 +529,25 @@ class SpraycoaterController():
                             ultrasonic_power=0,
                             pause_time=0):
         """
-        Assume that the slide is at already at the initial starting location.
-        """
+        General method for dispensing multiple lines.
+        Assumes that the nozzle is at the starting location.
+
+        Args:
+            spray_path : A Point describing the line that will be sprayed
+                         and repeated.
+            inc_path : A Point describing the increment path to traverse between
+                       each iteration of spray_path.
+            _time : The time that each traversal of spray_path will take (sec).
+            num_passes : The number of times to repeat the full pattern.
+            num_lines : The number of lines to draw per pass.
+            dispense_rate_ml : The value of the rate to dispense fluid (mL).
+            ultrasonic_power : The power to set the ultrasonic generator to (%).
+            pause_time : The time to wait for combusion between passes.
+
+        Returns:
+            [[volumes], [times]] where each volume is the dispensed volume in
+            mL, and each time is an estimate of the dispense duration in seconds.
+        """ #TODO: move to nozzle wrapper?
 
         self.nozzle.spray_on(ultrasonic_power)
         actual_dispense_time = []
