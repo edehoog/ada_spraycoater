@@ -26,7 +26,7 @@ def spray_script(SCController):
     width = 24
     len = 50
     # width = 24  # the width of the pattern in mm. If n_lines is 1, set to 0.
-    n_lines = 3   # the number of spray lines
+    n_lines = 2   # the number of spray lines
     n_passes = 2  # number of time the pattern repeats and passes over itself
     dx = total_increment / n_lines  # the incremental distance between each spray pass in mm
     pause = 0  # pause time between passes to allow extra time for combustion
@@ -37,8 +37,8 @@ def spray_script(SCController):
 
 
     ### define SPRAY parameters ###
-    volume = 50  # amount of spray deposited
-    flowrate = 2 / 1000  # the flow rate of spray in mL/s
+    volume = 25  # amount of spray deposited
+    flowrate = 5 / 1000  # the flow rate of spray in mL/s
     t = volume / flowrate / n_lines / n_passes / 1000  # the amount of time sprayed per line in seconds
     h = 10  # height above sample in mm
     power = 50  # power of ultrasonic generator in PWM value (0-255). 127 = 3 Watts
@@ -93,7 +93,7 @@ def spray_script(SCController):
 
     ################ LOAD AND SPRAY ##################
 
-
+    """ Replace with draw_from_container()
     SCController.nozzle.move_to(point=vial1 + up, safe=True, wait_until_idle=True)
     # create air gap with backing solvent
     # draw liquid from vessel using the extended needle
@@ -102,6 +102,8 @@ def spray_script(SCController):
     SCController.nozzle.move_to(point=vial1, safe=False, wait_until_idle=True)
     SCController.draw_nozzle(draw_volume, "mL", engage_needle=False)
     SCController.nozzle.retract()
+    """
+    SCController.draw_from_container(container_point=vial1, draw_volume={"value": draw_volume, "unit": "mL"}, wait_time=2)
 
     # move to slide location
     spray_loc = slide_loc

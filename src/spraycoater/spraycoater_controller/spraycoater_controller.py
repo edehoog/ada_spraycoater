@@ -158,8 +158,9 @@ class SpraycoaterController():
                 self.cavro.move_valve(i=0, valve_pos=return_pos)
         return wrapper
 
-    def draw_from_container(self, container_point=None, draw_volume=None):
-        """
+    def draw_from_container(self, container_point=None, draw_volume=None, wait_time=0):
+        if container_point is None:
+            """
         Draws fluid from an open-top container. E.g. vial, petri dish, well plate.
         Positions nozzle above container, extends nozzle, and drops to pierce
         any seals that may have been placed before drawing fluid.
@@ -169,8 +170,9 @@ class SpraycoaterController():
                              the nozzle directly above the container.
             draw_volume : Dictionary with "value" and "unit" describing volume
                           to draw from the container.
+            wait_time : Time in seconds to wait before performing piercing motion.
+                        To give time for the nozzle to fully extend.
         """
-        if container_point is None:
             raise ValueError("Got 'None' for container_point")
         if draw_volume is None:
             raise ValueError("Got 'None for draw_volume'")
@@ -179,8 +181,8 @@ class SpraycoaterController():
         plus_z_buffer = spraycoater_maps["plus_z_buffer"]
         self.nozzle.move_to(point=container_point + plus_z_buffer, safe=True, wait_until_idle=True)
         self.nozzle.extend()
+        time.sleep(wait_time)
         self.nozzle.move_to(point=container_point, safe=False, wait_until_idle=True)
-
         #Draw the requested amount of fluid.
         self.draw_nozzle(draw_volume["value"], draw_volume["unit"])
         self.nozzle.retract()
