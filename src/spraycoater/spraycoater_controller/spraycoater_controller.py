@@ -779,7 +779,6 @@ class SpraycoaterController():
         Finally, loads new solvent into the syringe.
         Also serves to home the motors and the syringe pumps!
 
-
         Args:
             rinse_volume : The volume of solvent to rinse with each time.
             num_rinses : The number of times to rinse.
@@ -797,10 +796,14 @@ class SpraycoaterController():
         self.cavro.home(0)
 
         for _ in range(num_rinses):
-            self.cavro.load_solvent(0, rinse_volume, "mL", return_after=True)
+            self.cavro.smart_load_solvent(0, requested_volume=rinse_volume,
+                                          unit="mL", speed=flow_rate,
+                                          return_after=True)
             self.mist(rinse_volume, "mL", speed=flow_rate, generator_power=generator_power)
 
-        self.cavro.load_solvent(0, load_volume, "mL", return_after=True)
+        self.cavro.smart_load_solvent(0, requested_volume=load_volume,
+                                      unit="mL", speed=flow_rate,
+                                      return_after=True)
         self.motors.home_all_axes()
 
     def spray_script(self):
