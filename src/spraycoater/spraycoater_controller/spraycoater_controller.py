@@ -215,16 +215,25 @@ class SpraycoaterController():
 
     #@return_after_deco
     #@backdraw_deco
-    def mist(self, volume, volume_unit, speed=0.1, gen_power=50, airflow="Air Off", return_after=False, wait=True):
+    def mist(self, volume, volume_unit, speed=0.1, gen_power=50, wait=True):
+        """
+        Begins misting a volume of liquid at the requested flow rate.
+
+        Args:
+            volume : The value of the volume to draw.
+            volume_unit : The unit of the volume to draw.
+            speed : Liquid flow rate, in mL/s
+            gen_power : The power to set the generator to, in percent.
+            wait: if True, makes cavro movement blocking. Otherwise, cavro
+                  movement is non-blocking.
+        """
+
         #speed in mL/s
         ard = self._controllers["arduino"]
         # move pump to nozzle port.
         self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
         time.sleep(0.1)
-
-        if airflow == "Air On":
-            ard.set_low(id=arduino_digital_device_to_id["air_solenoid"])
 
         #Activate trigger
         self.nozzle.trigger_on()
@@ -238,9 +247,6 @@ class SpraycoaterController():
             print(e)
         #Deactivate trigger
         self.nozzle.trigger_off()
-
-        if airflow == "Air On":
-            ard.set_high(id=arduino_digital_device_to_id["air_solenoid"])
 
     def start_spray(self, speed=None, unit="mL", power=50):
         """

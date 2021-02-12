@@ -69,7 +69,7 @@ def spray_script(self):
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    self.mist(0.5, "mL", speed=0.3, return_after=False, wait=True)
+    self.mist(0.5, "mL", speed=0.3, wait=True)
     # move to 96 well plate positions
     i = 0
     for slide_loc in slide_locs:
@@ -99,7 +99,7 @@ def spray_script(self):
         # draw from h2o vial so there is now ~1.5mL in
         cavro.load_solvent(0, 0.5, "mL", return_after=True)
         #  rinse 0.5 mL
-        self.mist(0.5, "mL", speed=0.3, return_after=False, wait=True)
+        self.mist(0.5, "mL", speed=0.3, wait=True)
         #  wipe off tip on sponge
         self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
         #  create 25uL air gap with backing solvent

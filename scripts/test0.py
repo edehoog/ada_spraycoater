@@ -71,7 +71,7 @@ def spray_script(SCController):
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
+    SCController.mist(0.5, "mL", speed=0.2, wait=True)
 
     ################ LOAD AND SPRAY ##################
 
@@ -122,7 +122,7 @@ def spray_script(SCController):
     cavro.home(0)
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, return_after=False, wait=True)
+    SCController.mist(0.5, "mL", speed=0.2, wait=True)
 
     ################################### LOG DATA ########################################
 
