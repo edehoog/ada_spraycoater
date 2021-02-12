@@ -16,7 +16,7 @@ from .dicts_lists import spraycoater_maps, \
 # For random_within_circle:
 import random
 import numpy as np
-
+import warnings
 
 try:
     from src.spraycoater.tools.dicts_lists import cavro_ports, \
@@ -577,6 +577,27 @@ class SpraycoaterController():
         return actual_dispense_vol, actual_dispense_time
 
     def linear_pattern_spray(self, len, dx, n_lines, n_passes, _time, flowrate, power, pause):
+        """
+        Non-general method for dispensing multiple lines, only vertical lines.
+        Assumes that the nozzle is at the starting location.
+        Consider using multi_line_dispense for generality.
+        Will eventually be phased out.
+
+        Args:
+            len : The length of the vertical line in mm.
+            dx : The increment distance in mm.
+            n_lines : The number of lines to draw per pass.
+            n_passes : The number of times to repeat the full pattern.
+            _time : The time that each traversal of spray_path will take (sec).
+            flowrate : The value of the rate to dispense fluid (mL).
+            power : The power to set the ultrasonic generator to (%).
+            pause : The time to wait for combusion between passes.
+
+        Returns:
+            [volume, time] where volume is the dispensed volume in
+            mL, and time is an estimate of the dispense duration in seconds.
+        """ #TODO: move to nozzle wrapper?
+
         # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
         # To calculate the amount of fluid sprayed, multiply flowrate*_time*num_passes
         #   len = the length of the pattern in mm
@@ -587,6 +608,10 @@ class SpraycoaterController():
         #   flowrate = the flow rate of spray in mL/s
         #   power = the power of the ultrasonicator in % from max (50% = 3 watts)
         #   pause = time paused between passes. To allow for combustion to happen.
+
+        warnings.warn(DeprecationWarning("linear_pattern_spray() will be \
+                                          phased out in the future. Consider \
+                                          using multi_line_dispense()"))
 
         increment = Point({  # incremental distance between each spray pass
             "x": dx}, units="mm")
@@ -633,6 +658,28 @@ class SpraycoaterController():
 
     def linear_pattern_spray_speed(self, line_len, dx, n_lines, n_passes, nozzle_speed,
                                    flowrate, power, line_pause, pass_pause):
+        """
+        Non-general method for dispensing multiple lines, only vertical lines.
+        Assumes that the nozzle is at the starting location.
+        Consider using multi_line_dispense for generality.
+        Will eventually be phased out.
+
+        Args:
+            line_len : The length of the vertical line in mm.
+            dx : The increment distance in mm.
+            n_lines : The number of lines to draw per pass.
+            n_passes : The number of times to repeat the full pattern.
+            nozzle_speed : Speed of nozzle movement over slide in mm/s.
+            flowrate : The value of the rate to dispense fluid (mL).
+            power : The power to set the ultrasonic generator to (%).
+            pause : The time to wait for combusion between passes.
+
+        Returns:
+            [volume, time, flowrate] where volume is the dispensed volume in
+            mL, time is the dispense duration in seconds,
+            flowrate is the realised flow rate (volume/time).
+        """ #TODO: move to nozzle wrapper?
+
         # this function sprays back and forth in a vertical pattern
         #   line_len    = the length of the pattern in mm
         #   dx          = the incremental distance between each spray pass in mm
@@ -717,7 +764,24 @@ class SpraycoaterController():
         return sprayed_vol, spray_t, spray_flowrate
 
     def spray_script(self):
+        """
+        Executes a spray_script, connected to the spray_script GUI element.
+        As of now, no longer implemented.
+        """
         raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
 
     def perform_spraycoat(self):
+        """
+        Performs the spraycoat task.
+
+        Args:
+            sample : The sample that requested the spraycoat task.
+                     Is probably some kind of nested dictionary with many
+                     parameters.
+        Returns:
+            Something about the realised parameters, including the realised
+            volumes, flowrates, spraytimes, etc. Alternatively, nothing if
+            realised parameters are simply appended to the sample dictionary.
+        """
+
         return "SPRAYCOATING NOW"
