@@ -75,7 +75,7 @@ class NIDAQWidget(QWidget):
         time = data[module]["time"]
         vals = data[module]["measurement"]
         if len(vals) == len(self.p):
-            for i, (plot, val, label) in enumerate(zip(self.p, vals, self.value_labels)):
+            for i, (plot, val) in enumerate(zip(self.p, vals)):
                 plot.setData(time, val)
                 # label.text = "ASDF"
             # for i, val in enumerate(vals):
@@ -102,10 +102,10 @@ class NIDAQWidget(QWidget):
         self.graph_widget_plot.clear()
         self.value_labels.clear()
         self.p.clear()
+        self.graph_widget_plot.addLegend()
         for i in range(n):
-            self.p.append(self.graph_widget_plot.plot([], [], pen=mkPen(kelly_colours[i], width=5)))
-            self.graph_widget_plot.addLegend()
-            self.value_labels.append(self.value_layout.addLabel(text=f"TC{i}:", row=i, col=0, color=kelly_colours[i], size='10pt'))
+            self.p.append(self.graph_widget_plot.plot([], [], pen=mkPen(kelly_colours[i], width=5), name=f"TC{i}"))
+            # self.value_labels.append(self.value_layout.addLabel(text=f"TC{i}:", row=i, col=0, color=kelly_colours[i], size='10pt'))
         # self.graph_widget.addLabel(text="TEST")
 
     def export_for_save(self):
