@@ -19,7 +19,7 @@ class EmulatedNIDAQController():
         self.tasks["current"] = None
 
     def take_temp_measurement(self):
-        return ["thermocouple", [50*random.random(), 50*random.random()], time.time()]
+        return ["thermocouple", [50*random.random(), 50*random.random(), 50*random.random(), 50*random.random()], time.time()]
 
     def take_current_measurement(self):
         return ["current", [50*random.random() for _ in range(3)], time.time()]
