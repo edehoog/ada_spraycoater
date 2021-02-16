@@ -13,8 +13,12 @@ try:
     from src.spraycoater.arduino_controller import ArduinoController, EmulatedArduinoController
     from src.spraycoater.peristaltic_controller import PeristalticController, EmulatedPeristalticController
     from src.spraycoater.spraycoater_controller import SpraycoaterController
-    from src.spraycoater.cavro_controller import CavroController
-    from src.spraycoater.cavro_controller import EmulatedCavroController
+    try:
+        from src.spraycoater.cavro_controller import CavroController
+    except ImportError as e:
+        print(e)
+        print("Importing EmulatedCavroController instead.")
+        from src.spraycoater.cavro_controller import EmulatedCavroController
 except ModuleNotFoundError as e:
     from spraycoater.motor_controller import MotorController, EmulatedMotorController
     from spraycoater.hot_plate_controller import HotPlateController, EmulatedHotPlateController
