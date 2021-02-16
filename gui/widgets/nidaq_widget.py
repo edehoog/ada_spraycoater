@@ -43,11 +43,13 @@ class NIDAQWidget(QWidget):
 
 
         temp_label = QLabel(self, text="Temp in deg C: ")
-        self.temp_field = QLabel(self, text="")
-        temp_layout = QHBoxLayout()
-        temp_layout.addWidget(temp_label)
-        temp_layout.addWidget(self.temp_field)
-        v_layout.addLayout(temp_layout)
+        self.temp_fields = []
+        # self.temp_field = QLabel(self, text="")
+
+        self.temp_layout = QHBoxLayout()
+        self.temp_layout.addWidget(temp_label)
+        # self.temp_layout.addWidget(self.temp_field)
+        v_layout.addLayout(self.temp_layout)
 
         plot_select_layout = QHBoxLayout()
         plot_select_layout.addWidget(self.plot_combo_box)
@@ -77,6 +79,7 @@ class NIDAQWidget(QWidget):
         if len(vals) == len(self.p):
             for i, (plot, val) in enumerate(zip(self.p, vals)):
                 plot.setData(time, val)
+                self.temp_fields[i].setText(f"{vals[i][-1]:.2f}")
                 # label.text = "ASDF"
             # for i, val in enumerate(vals):
             #     if i != 0:
@@ -86,7 +89,7 @@ class NIDAQWidget(QWidget):
         # self.text_item.setParentItem(self.p[0])
 
         # Write to the temp field
-        self.temp_field.setText(str(vals[2][-1]))
+        # self.temp_field.setText(str(vals[2][-1]))
 
     def set_plot_target(self, module, n):
         """
@@ -105,6 +108,9 @@ class NIDAQWidget(QWidget):
         self.graph_widget_plot.addLegend()
         for i in range(n):
             self.p.append(self.graph_widget_plot.plot([], [], pen=mkPen(kelly_colours[i], width=5), name=f"TC{i}"))
+            self.temp_fields.append(QLabel(self, text=""))
+        for tf in self.temp_fields:
+            self.temp_layout.addWidget(tf)
             # self.value_labels.append(self.value_layout.addLabel(text=f"TC{i}:", row=i, col=0, color=kelly_colours[i], size='10pt'))
         # self.graph_widget.addLabel(text="TEST")
 
