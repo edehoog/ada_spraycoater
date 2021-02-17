@@ -11,12 +11,13 @@ Dullahan will take care of the rest.
 
 # from scripts import PdNafion_20210120 as test_to_run
 # from scripts import CRandBPM as test_to_run
-from scripts import CRandBPM_duplicate as test_to_run
+# from scripts import CRandBPM_duplicate as test_to_run
 # from scripts import load_new_solvent as test_to_run
 # from scripts import reload_solvent as test_to_run
 # from scripts import video_20201214 as test_to_run
 # from scripts import test_bath as test_to_run
 # from scripts import test0 as test_to_run
+from scripts import test_hot_plate_setpoints as test_to_run
 
 
 ################################################
