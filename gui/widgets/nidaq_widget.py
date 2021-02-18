@@ -1,5 +1,5 @@
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QLineEdit, QCheckBox
-from pyqtgraph import GraphicsLayoutWidget, mkPen, ValueLabel, TextItem
+from pyqtgraph import GraphicsLayoutWidget, mkPen, ValueLabel
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 import time
@@ -29,25 +29,20 @@ class NIDAQWidget(QWidget):
         self.graph_widget.clear()
         self.graph_widget_plot = self.graph_widget.addPlot()
 
-        # self.graph_widget.ci.setRowStretchFactor(0,0)
-
         self.plot_combo_box = QComboBox(self)
         self.plot_combo_box.addItems(task_keys)
         self.plot_button = QPushButton(self, text="Set plot")
-
-        self.value_layout = self.graph_widget.addLayout(row=0, col=1)
-        self.graph_widget.ci.layout.setColumnMaximumWidth(1, 200)
 
         v_layout.addWidget(self.graph_widget)
 
 
 
         temp_label = QLabel(self, text="Temp in deg C: ")
-        self.temp_field = QLabel(self, text="")
-        temp_layout = QHBoxLayout()
-        temp_layout.addWidget(temp_label)
-        temp_layout.addWidget(self.temp_field)
-        v_layout.addLayout(temp_layout)
+        # self.temp_field = QLabel(self, text="")
+        self.temp_layout = QHBoxLayout()
+        self.temp_layout.addWidget(temp_label)
+        # self.temp_layout.addWidget(self.temp_field)
+        v_layout.addLayout(self.temp_layout)
 
         plot_select_layout = QHBoxLayout()
         plot_select_layout.addWidget(self.plot_combo_box)
@@ -58,8 +53,9 @@ class NIDAQWidget(QWidget):
 
         module = self.plot_combo_box.currentText()
         self.current_plot = module
+        self.temp_fields = []
         self.p = []
-        self.value_labels = []
+        # self.value_labels = []
         self.set_num_plots(data_len)
 
         # for vl in self.value_labels:
@@ -75,18 +71,12 @@ class NIDAQWidget(QWidget):
         time = data[module]["time"]
         vals = data[module]["measurement"]
         if len(vals) == len(self.p):
-            for i, (plot, val) in enumerate(zip(self.p, vals)):
-                plot.setData(time, val)
-                # label.text = "ASDF"
-            # for i, val in enumerate(vals):
-            #     if i != 0:
-            #         pass
-            #         self.p[i].setData(time, val)
-            #         self.value_labels[]
-        # self.text_item.setParentItem(self.p[0])
-
+            for i, val in enumerate(vals):
+                # if i != 0:
+                self.p[i].setData(time, val)
+                self.temp_fields[i].setText(str(vals[i][-1]))
         # Write to the temp field
-        self.temp_field.setText(str(vals[2][-1]))
+        # self.temp_field.setText(str(vals[2][-1]))
 
     def set_plot_target(self, module, n):
         """
@@ -100,13 +90,15 @@ class NIDAQWidget(QWidget):
         Prepare the plot with the correct number of curves.
         """
         self.graph_widget_plot.clear()
-        self.value_labels.clear()
+        # self.value_labels.clear()
         self.p.clear()
-        self.graph_widget_plot.addLegend()
+        self.temp_fields.clear()
         for i in range(n):
-            self.p.append(self.graph_widget_plot.plot([], [], pen=mkPen(kelly_colours[i], width=5), name=f"TC{i}"))
-            # self.value_labels.append(self.value_layout.addLabel(text=f"TC{i}:", row=i, col=0, color=kelly_colours[i], size='10pt'))
-        # self.graph_widget.addLabel(text="TEST")
+            self.p.append(self.graph_widget_plot.plot([], [], pen=mkPen(kelly_colours[i], width=5)))
+            self.temp_fields.append(QLabel(self, text=""))
+        for tf in self.temp_fields:
+            self.temp_layout.addWidget(tf)
+            # self.value_labels.append(ValueLabel())
 
     def export_for_save(self):
         """
