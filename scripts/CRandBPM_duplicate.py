@@ -70,7 +70,7 @@ def spray_script(SCController):
         "z": 20}, units="mm")
 
 
-
+    """ Replace with refresh_solvent()
 ################################### INITIALIZATION PROCEDURE ########################################
     # PLEASE NOTE: Run the load new solvent function, if you haven't already
     motors.home_all_axes()
@@ -88,6 +88,18 @@ def spray_script(SCController):
     # rinse 0.5 mL
     SCController.mist(0.5, "mL", speed=0.2, wait=True)
 
+    SCController.draw_nozzle(air_gap+0.05, "mL", engage_needle=False)
+    SCController.mist(0.05, "mL", speed=0.01, wait=True)
+    """
+    # Rinse once, with 0.5mL solvent, loading nothing after the rinse.
+    SCController.refresh_solvent(rinse_volume=0.5,
+                                 num_rinses=1,
+                                 load_volume=0,
+                                 flow_rate=0.3,
+                                 generator_power=50,
+                                 home_motors=True)
+
+    # Draw air gap, mist off any remaining liquid.
     SCController.draw_nozzle(air_gap+0.05, "mL", engage_needle=False)
     SCController.mist(0.05, "mL", speed=0.01, wait=True)
 
@@ -118,14 +130,22 @@ def spray_script(SCController):
     sprayed_vol = sum(vols)
     spray_t = sum(ts)
 
-################################### RINSE PROCEDURE ########################################
-
+    """ Replace with refresh_solvent
+    ################################### RINSE PROCEDURE ########################################
     SCController.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
     # draw from h2o vial so there is now ~1.5mL in
     cavro.home(0)
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
     SCController.mist(0.5, "mL", speed=0.2, wait=True)
+    """
+    SCController.refresh_solvent(rinse_volume=0.5,
+                                 num_rinses=1,
+                                 load_volume=0,
+                                 flow_rate=0.2,
+                                 generator_power=50,
+                                 home_motors=False)
+
 
     ################################### LOG DATA ########################################
 
@@ -148,4 +168,3 @@ def spray_script(SCController):
     print("Nozzle Speed (mm/s): ", nozzle_speed)
 
     motors.home_all_axes()
-

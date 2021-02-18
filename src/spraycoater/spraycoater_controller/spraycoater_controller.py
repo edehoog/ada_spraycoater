@@ -778,13 +778,14 @@ class SpraycoaterController():
                         num_rinses=2,
                         load_volume=1,
                         flow_rate=0.3,
-                        generator_power=50):
+                        generator_power=50,
+                        home_motors=False):
         """
         Refreshes the solvent in the line with new solvent.
         Purges the old solvent to the waste sample tray, and performs
         a number of rinses with new solvent.
         Finally, loads new solvent into the syringe.
-        Also serves to home the motors and the syringe pumps!
+        Can also serve to home the motors and the syringe pumps!
 
         Args:
             rinse_volume : The volume of solvent to rinse with each time.
@@ -798,7 +799,8 @@ class SpraycoaterController():
         """
         waste_tray_id = sample_tray_ids["waste"]
         waste_point = spraycoater_maps["sample_trays"][waste_tray_id]
-        self.motors.home_all_axes()
+        if home_motors:
+            self.motors.home_all_axes()
         self.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
         self.cavro.home(0)
 
