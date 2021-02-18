@@ -27,7 +27,8 @@ arduino_digital_device_to_id = {"nozzle_solenoid": 1,
 arduino_state_map = {"High": "1", "Low": "0"}
 arduino_digital_device_to_pin = { "nozzle_solenoid" : 23,
                                   "air_solenoid": 22,
-                                  "generator_trigger": 24 }
+                                  "generator_trigger": 24,
+                                  "ultrasonic_bath": 30 }
 arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4, 3: 9 }
 arduino_analog_device_to_pin = { "air_mfc": 2,
                                  "air_regulator": 3,

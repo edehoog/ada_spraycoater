@@ -187,6 +187,13 @@ class SpraycoaterController():
         self.draw_nozzle(draw_volume["value"], draw_volume["unit"])
         self.nozzle.retract()
 
+    def sonicate_bath(self, state=True):
+        if state:
+            self.ard.set_pin_high(30)
+        else:
+            self.ard.set_pin_low(30)
+
+
     def drop_and_extend(self, drop_len, drop_unit):
         """
         Drops the nozzle by a requested amount, and extends the nozzle tip.
@@ -289,7 +296,7 @@ class SpraycoaterController():
                         valve_pos=cavro_ports["nozzle"])
 
         # Activate trigger
-        self.nozzle.spray_on(power=power, type="%")
+        self.nozzle.spray_on(power=generator_power, type="%")
         # self.nozzle.trigger_on()
         # self.nozzle.set_generator_power(power, type="%")
         time.sleep(0.1)
