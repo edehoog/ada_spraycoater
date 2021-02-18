@@ -73,26 +73,10 @@ class NIDAQWidget(QWidget):
         time = data[module]["time"]
         vals = data[module]["measurement"]
         if len(vals) == len(self.p):
-<<<<<<< HEAD
             for i, val in enumerate(vals):
                 # if i != 0:
                 self.p[i].setData(time, val)
                 self.temp_fields[i].setText(str(vals[i][-1]))
-=======
-            for i, (plot, val) in enumerate(zip(self.p, vals)):
-                plot.setData(time, val)
-                self.temp_fields[i].setText(f"{vals[i][-1]:.2f}")
-                # label.text = "ASDF"
-            # for i, val in enumerate(vals):
-            #     if i != 0:
-            #         pass
-            #         self.p[i].setData(time, val)
-            #         self.value_labels[]
-        # self.text_item.setParentItem(self.p[0])
-
->>>>>>> 38d6619bff8d5e3e32afc1c2e91d09021dbafc01
-        # Write to the temp field
-        # self.temp_field.setText(str(vals[2][-1]))
 
     def set_plot_target(self, module, n):
         """
