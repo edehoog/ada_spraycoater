@@ -61,7 +61,8 @@ def spray_script(SCController):
     slide_locs = spraycoater_maps["slide_corners"]
     rinse_loc = spraycoater_maps["sample_trays"][5]
     well1 = spraycoater_maps["96 well plate bottom left"]
-    vial1 = spraycoater_maps["vial1"]
+    # vial1 = spraycoater_maps["vial1"]
+    vial1 = spraycoater_maps["safe_vial"]
     dx_well = Point({  # space between wells
         "x": 9}, units="mm")
     dy_well = Point({  # space between wells

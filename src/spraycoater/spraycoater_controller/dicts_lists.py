@@ -153,6 +153,13 @@ spraycoater_maps = {
                             "z": -75,
                             "z1": 0,
                             "z2": -61.5}, units="mm")
+                        ,
+                        "safe_vial": Point({
+                            "x": 40,
+                            "y": -210,
+                            "z": -75,
+                            "z1": 0,
+                            "z2": -61.5}, units="mm")
                         }
 
 sample_tray_ids = {"waste": 5}
