@@ -142,7 +142,7 @@ class CentralController():
     def init_arduino(self) -> None:
         """
         Start the arduino serial connection.
-        If failed, use an emulated controller isntead.
+        If failed, use an emulated controller instead.
         """
         try:
             self.controllers["arduino"] = ArduinoController()

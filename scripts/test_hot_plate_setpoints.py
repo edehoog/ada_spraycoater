@@ -1,6 +1,7 @@
 import time
 from src.spraycoater.arduino_controller import DumbHotPlate
 import matplotlib.pyplot as plt
+import keyboard
 
 def spray_script(sc):
     print("Start DumbHotPlate test")
@@ -27,6 +28,11 @@ def spray_script(sc):
     f.write(save_str)
     setpoint_time = None
     while True:
+        if keyboard.is_pressed("ctrl+alt+shift+1"):
+            new_sp = input("\nChange setpoint to: ")
+            new_sp = new_sp.strip()
+            setpoint = float(new_sp)
+
         # If this is the first time we've gotten close to the setpoint
         if abs(dhp.surface_temperature-setpoint) < 5 and setpoint_time is None:
             setpoint_time = time.time()
