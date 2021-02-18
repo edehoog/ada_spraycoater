@@ -127,7 +127,14 @@ def spray_script(SCController):
 
     # now at top centre of slide, begin linear pattern spray. Starts in top left of pattern
     # sprayed_vol, spray_t = SCController.linear_pattern_spray(len, dx, n_lines, n_passes, t, flowrate, power, pause)
-    vols, ts = SCController.multi_line_dispense(spray_path, dx, t, n_passes, n_lines, flowrate, power, pause)
+    vols, ts = SCController.multi_line_dispense(spray_path,
+                                                dx,
+                                                t,
+                                                n_passes,
+                                                n_lines,
+                                                flowrate,
+                                                power,
+                                                pause)
     sprayed_vol = sum(vols)
     spray_t = sum(ts)
 
