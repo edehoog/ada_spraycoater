@@ -120,8 +120,8 @@ def spray_script(SCController):
 
     # move to slide location
     spray_loc = slide_locs[1]
-    spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10
-    spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty / 10
+    spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10 # get pattern_startx in cm
+    spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty / 10 # get pattern_starty in cm
     spray_loc.p["z"] = (75 - h) / -10
     SCController.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
