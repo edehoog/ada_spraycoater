@@ -835,5 +835,84 @@ class SpraycoaterController():
             volumes, flowrates, spraytimes, etc. Alternatively, nothing if
             realised parameters are simply appended to the sample dictionary.
         """
-
         return "SPRAYCOATING NOW"
+
+        """ Parameter setup """
+        # Something that traverses sample, and grabs relevant parameters
+        # Need to prepare:
+        # - Rinse volume
+        # - Number of rinses
+        # - Solvent load volume
+        # - Rinse flow rate
+        # - Rinse generator power
+        # - Air gap volume
+        # - Container Point
+        # - Sample draw volume
+        # - Slide Point
+        # - Spray path
+        # - Increment path
+        # - Spray time
+        # - Number of passes
+        # - Number of lines
+        # - Dispense flow rate
+        # - Dispense generator power
+        # - Dispense burn (anneal) time
+        # - Rinse volume
+        # - Number of rinses
+        # - Solvent load volume
+        # - Rinse flow rate
+        # - Rinse generator power
+
+        """ Rinse """
+        self.refresh_solvent(rinse_volume=0.5,
+                             num_rinses=1,
+                             load_volume=0,
+                             flow_rate=0.3,
+                             generator_power=50,
+                             home_motors=True)
+
+        """ Fill air gap """
+
+        self.draw_nozzle(air_gap+0.05, "mL", engage_needle=False)
+        self.mist(0.05, "mL", speed=0.01, wait=True)
+
+        """ Draw from container """
+
+        self.draw_from_container(container_point=vial1,
+                                 draw_volume={"value": draw_volume, "unit": "mL"},
+                                 wait_time=2)
+
+        """ Move to slide location """
+
+        spray_loc = slide_loc
+        spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10
+        spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty / 10
+        spray_loc.p["z"] = (75 - h) / -10
+        self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
+
+
+        """ Multiline dispense """
+
+        vols, ts = self.multi_line_dispense(spray_path,
+                                            dx,
+                                            t,
+                                            n_passes,
+                                            n_lines,
+                                            flowrate,
+                                            power,
+                                            pause)
+        sprayed_vol = sum(vols)
+        spray_t = sum(ts)
+
+        """ Rinse """
+
+        self.refresh_solvent(rinse_volume=0.5,
+                             num_rinses=1,
+                             load_volume=0,
+                             flow_rate=0.2,
+                             generator_power=50,
+                             home_motors=False)
+
+        """ Data organisation """
+
+        # do some file saves here or something.
