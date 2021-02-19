@@ -119,7 +119,7 @@ def spray_script(SCController):
     SCController.draw_from_container(container_point=vial1, draw_volume={"value": draw_volume, "unit": "mL"}, wait_time=2)
 
     # move to slide location
-    spray_loc = slide_loc
+    spray_loc = slide_locs[1]
     spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10
     spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty / 10
     spray_loc.p["z"] = (75 - h) / -10

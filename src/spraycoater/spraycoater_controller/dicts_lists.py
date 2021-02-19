@@ -160,6 +160,13 @@ spraycoater_maps = {
                             "z": -75,
                             "z1": 0,
                             "z2": -61.5}, units="mm")
+                        ,
+                        "vial_platform": Point({
+                            "x": 437,
+                            "y": -250.9,
+                            "z": -69,
+                            "z1": 0,
+                            "z2": 0}, units="mm")
                         }
 
 sample_tray_ids = {"waste": 5}
