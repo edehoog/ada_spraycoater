@@ -714,7 +714,7 @@ class SpraycoaterController():
         """
         raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
 
-    def perform_spraycoat(self):
+    def perform_spraycoat(self, sample=None):
         """
         Performs the spraycoat task.
 
@@ -727,6 +727,7 @@ class SpraycoaterController():
             volumes, flowrates, spraytimes, etc. Alternatively, nothing if
             realised parameters are simply appended to the sample dictionary.
         """
+        print(sample)
         return "SPRAYCOATING NOW"
 
         """ Parameter setup """
