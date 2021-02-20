@@ -36,10 +36,15 @@ spraycoater_maps = {
                             "z2": None
                         },
                         "safe_height_mm": { # safe height in mm.
-                            "z1": -10,
-                            "z2": -10,
-                            "z": -10
+                            "z1": 0,
+                            "z2": 0,
+                            "z": 0
                         },
+                        # "safe_height_mm": { # safe height in mm.
+                        #     "z1": -10,
+                        #     "z2": -10,
+                        #     "z": -10
+                        # },
                         "min_step_mm": {
                             "z1": 0.012192, #LSM100B-E03T4
                             "z2": 0.012192, #LSM100B-E03T4

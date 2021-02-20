@@ -328,7 +328,7 @@ class SpraycoaterController():
 
         try:
             self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
-            print("vel in counts:", self.cavro.cavro_list[0].velocity_counts)
+            # print("vel in counts:", self.cavro.cavro_list[0].velocity_counts)
         except Exception as e:
             print(e)
 
@@ -439,9 +439,10 @@ class SpraycoaterController():
         prev_speed_units = self.motors.get_units()
         prev_speeds = self.motors.get_speeds()
         for ax in axes:
-            self.motors.set_speed(id=spraycoater_maps["axis_order"][ax],
-                                  speed=abs(path[ax])/_time,
-                                  unit=path.units)
+            if path[ax] != 0:
+                self.motors.set_speed(id=spraycoater_maps["axis_order"][ax],
+                                      speed=abs(path[ax])/_time,
+                                      unit=path.units)
 
         # Start dispense.
         prev_volume = self.cavro.cavro_list[0].volume_ml
@@ -578,7 +579,7 @@ class SpraycoaterController():
                     self.nozzle.move_by(point=inc_path, safe=False, wait_until_idle=True)
             # return to initial position and wait for anneal.
             if _pass < num_passes - 1:  # After every pass except the last one:
-                self.nozzle.move_to(point=init_point)
+                self.nozzle.move_to(point=init_point, safe=False)
                 time.sleep(pause_time)
 
         self.nozzle.spray_off()
@@ -705,7 +706,8 @@ class SpraycoaterController():
         self.cavro.smart_load_solvent(0, requested_volume=load_volume,
                                       unit="mL", speed=flow_rate,
                                       return_after=True)
-        self.motors.home_all_axes()
+        # if home_motors:
+        # self.motors.home_all_axes()
 
     def spray_script(self):
         """
@@ -714,7 +716,7 @@ class SpraycoaterController():
         """
         raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
 
-    def perform_spraycoat(self, sample=None):
+    def perform_spraycoat(self, _sample=None):
         """
         Performs the spraycoat task.
 
@@ -727,8 +729,7 @@ class SpraycoaterController():
             volumes, flowrates, spraytimes, etc. Alternatively, nothing if
             realised parameters are simply appended to the sample dictionary.
         """
-        print(sample)
-        return "SPRAYCOATING NOW"
+        # return "SPRAYCOATING NOW"
 
         """ Parameter setup """
         # Something that traverses sample, and grabs relevant parameters
@@ -755,57 +756,144 @@ class SpraycoaterController():
         # - Solvent load volume
         # - Rinse flow rate
         # - Rinse generator power
+        total_increment = Point({  # the length of the pattern in mm
+            "x": 24,
+            "y": 0,
+            "z": 0,
+            "z1": 0,
+            "z2": 0}, units="mm")
+        spray_path = Point({  # the length of the pattern in mm
+            "x": 0,
+            "y": -50,
+            "z": 0,
+            "z1": 0,
+            "z2": 0}, units="mm")
+
+        starting_point_offset = Point({  # the length of the pattern in mm
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "z1": 0,
+            "z2": 0}, units="mm")
+
+        spray_height = Point({  # the length of the pattern in mm
+            "x": 0,
+            "y": 0,
+            "z": 10,
+            "z1": 0,
+            "z2": 0}, units="mm")
+
+        safe_location = spraycoater_maps["safe_vial"]
+        sample_draw_loc = spraycoater_maps["vial_platform"]
+        sample = {"spray_volume": 0.025, # mL
+                  "spray_flow_rate": 0.005, # mL/s
+                  "spray_path": spray_path,
+                  "spray_height": spray_height,
+                  "total_increment": total_increment,
+                  "num_lines": 3,
+                  "num_passes": 3,
+                  "combustion_time": 1, # seconds
+                  "sample_draw_volume": 0.27, # mL
+                  "sample_draw_location": sample_draw_loc,
+                  "sample_draw_wait": 2, #s
+                  "starting_point_offset" : starting_point_offset, # Use this to add an offset to slide_loc.
+                  "spray_generator_power" : 50, # %
+                  "rinse_volume": 0.5, # mL
+                  "num_rinses": 1,
+                  "solvent_load_volume": 0, # mL
+                  "rinse_generator_power" : 50, # %
+                  "rinse_flow_rate" : 0.3, # mL/s
+                  "air_gap": 0.05 # mL
+                  }
+        for k, v in sample.items():
+            print(k, v)
+        air_buffer = 0.05 #mL
 
         """ Rinse """
-        self.refresh_solvent(rinse_volume=0.5,
-                             num_rinses=1,
-                             load_volume=0,
-                             flow_rate=0.3,
-                             generator_power=50,
+        self.refresh_solvent(rinse_volume=sample["rinse_volume"],
+                             num_rinses=sample["num_rinses"],
+                             load_volume=sample["solvent_load_volume"],
+                             flow_rate=sample["rinse_flow_rate"],
+                             generator_power=sample["rinse_generator_power"],
                              home_motors=True)
 
         """ Fill air gap """
 
-        self.draw_nozzle(air_gap+0.05, "mL", engage_needle=False)
-        self.mist(0.05, "mL", speed=0.01, wait=True)
+        self.draw_nozzle(sample["air_gap"]+air_buffer, "mL", engage_needle=False)
+        self.mist(air_buffer, "mL", speed=0.01, wait=True)
 
         """ Draw from container """
 
-        self.draw_from_container(container_point=vial1,
-                                 draw_volume={"value": draw_volume, "unit": "mL"},
-                                 wait_time=2)
+        self.draw_from_container(container_point=sample["sample_draw_location"],
+                                 draw_volume={"value": sample["sample_draw_volume"],
+                                              "unit": "mL"},
+                                 wait_time=sample["sample_draw_wait"])
 
         """ Move to slide location """
-
-        spray_loc = slide_loc
-        spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10
-        spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty / 10
-        spray_loc.p["z"] = (75 - h) / -10
+        # Assume that this location will have the nozzle TOUCHING the slide.
+        # self.nozzle.move_to(point=Point({"x": 0,
+        #                                  "y": 0,
+        #                                  "z": 0,
+        #                                  "z1": 0,
+        #                                  "z2": 0}, units="mm"),
+        #                                  safe=True, wait_until_idle=True)
+        spray_loc = safe_location
+        spray_loc = spray_loc + sample["starting_point_offset"]
+        spray_loc = spray_loc + spray_height
+        # spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10
+        # spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty / 10
+        # spray_loc.p["z"] = (75 - h) / -10
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
 
         """ Multiline dispense """
 
-        vols, ts = self.multi_line_dispense(spray_path,
-                                            dx,
-                                            t,
-                                            n_passes,
-                                            n_lines,
-                                            flowrate,
-                                            power,
-                                            pause)
+        # spray_path,
+        # inc_path,
+        # _time = 1,
+        # num_passes = 1,
+        # num_lines = 1,
+        # dispense_rate_ml = 0,
+        # ultrasonic_power = 0,
+        # pause_time = 0):
+
+        increment = sample["total_increment"]/sample["num_lines"]
+        _time = sample["spray_volume"]/sample["spray_flow_rate"]/sample["num_lines"]/sample["num_passes"]
+        vols, ts = self.multi_line_dispense(spray_path=sample["spray_path"],
+                                            inc_path=increment,
+                                            _time=_time,
+                                            num_passes=sample["num_passes"],
+                                            num_lines=sample["num_lines"],
+                                            dispense_rate_ml=sample["spray_flow_rate"],
+                                            ultrasonic_power=sample["spray_generator_power"],
+                                            pause_time=sample["combustion_time"])
         sprayed_vol = sum(vols)
         spray_t = sum(ts)
 
         """ Rinse """
 
-        self.refresh_solvent(rinse_volume=0.5,
-                             num_rinses=1,
-                             load_volume=0,
-                             flow_rate=0.2,
-                             generator_power=50,
+        self.refresh_solvent(rinse_volume=sample["rinse_volume"],
+                             num_rinses=sample["num_rinses"],
+                             load_volume=sample["solvent_load_volume"],
+                             flow_rate=sample["rinse_flow_rate"],
+                             generator_power=sample["rinse_generator_power"],
                              home_motors=False)
+        #
+        # self.refresh_solvent(rinse_volume=0.5,
+        #                      num_rinses=1,
+        #                      load_volume=0,
+        #                      flow_rate=0.2,
+        #                      generator_power=50,
+        #                      home_motors=False)
+
+        self.nozzle.move_to(point=Point({"x": 0,
+                                         "y": 0,
+                                         "z": 0,
+                                         "z1": 0,
+                                         "z2": 0}, units="mm"),
+                                         safe=True, wait_until_idle=True)
 
         """ Data organisation """
 
+        return "Spraycoated."
         # do some file saves here or something.
