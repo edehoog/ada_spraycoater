@@ -750,6 +750,7 @@ class SpraycoaterController():
             realised parameters are simply appended to the sample dictionary.
         """
         print(_sample)
+        print(Point(_sample["spray_height"]))
         return "SPRAYCOATING NOW"
 
         """ Parameter setup """

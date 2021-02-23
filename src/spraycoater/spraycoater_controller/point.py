@@ -80,7 +80,7 @@ class Point():
         return self.p
 
     def __str__(self):
-        return str(self.p)
+        return f"Point: {str(self.p)}, Units: {str(self.units)}"
 
     def __neg__(self):
         return -1*self
