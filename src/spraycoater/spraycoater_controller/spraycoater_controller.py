@@ -803,6 +803,8 @@ class SpraycoaterController():
             "z1": 0,
             "z2": 0}, units="mm")
 
+        slide_loc = spraycoater_maps["slide_locations"][0]
+
         safe_location = spraycoater_maps["safe_vial"]
         sample_draw_loc = spraycoater_maps["vial_platform"]
         sample = {"spray_volume": 0.025, # mL
@@ -850,14 +852,9 @@ class SpraycoaterController():
                                  wait_time=sample["sample_draw_wait"])
 
         """ Move to slide location """
-        # Assume that this location will have the nozzle TOUCHING the slide.
-        # self.nozzle.move_to(point=Point({"x": 0,
-        #                                  "y": 0,
-        #                                  "z": 0,
-        #                                  "z1": 0,
-        #                                  "z2": 0}, units="mm"),
-        #                                  safe=True, wait_until_idle=True)
-        spray_loc = safe_location
+        # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
+        # spray_loc = safe_location # TODO: Change this to a slide location.
+        spray_loc = slide_loc
         spray_loc = spray_loc + sample["starting_point_offset"]
         spray_loc = spray_loc + spray_height
         # spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10
@@ -867,15 +864,6 @@ class SpraycoaterController():
 
 
         """ Multiline dispense """
-
-        # spray_path,
-        # inc_path,
-        # _time = 1,
-        # num_passes = 1,
-        # num_lines = 1,
-        # dispense_rate_ml = 0,
-        # ultrasonic_power = 0,
-        # pause_time = 0):
 
         increment = sample["total_increment"]/sample["num_lines"]
         _time = sample["spray_volume"]/sample["spray_flow_rate"]/sample["num_lines"]/sample["num_passes"]
@@ -898,13 +886,6 @@ class SpraycoaterController():
                              flow_rate=sample["rinse_flow_rate"],
                              generator_power=sample["rinse_generator_power"],
                              home_motors=False)
-        #
-        # self.refresh_solvent(rinse_volume=0.5,
-        #                      num_rinses=1,
-        #                      load_volume=0,
-        #                      flow_rate=0.2,
-        #                      generator_power=50,
-        #                      home_motors=False)
 
         self.nozzle.move_to(point=Point({"x": 0,
                                          "y": 0,

@@ -52,25 +52,39 @@ spraycoater_maps = {
                             "z": 0.127, #X-LRQ075DP-E01C
                             "y": 0.127  #X-LRQ450DP-E01C
                         },
+                        # "slide_locations": [ # indexed slide locations. Slide center.
+                        #     Point({
+                        #         "x": 27.65,
+                        #         "y": -7.45,
+                        #         "z": -7.5,
+                        #         "z1": 0,
+                        #         "z2": -1.75+1.5}, units="cm"),
+                        #     Point({
+                        #         "x": 27.65+4.18,
+                        #         "y": -7.45,
+                        #         "z": -7.5,
+                        #         "z1": 0,
+                        #         "z2": -1.75+1.5}, units="cm"),
+                        #     Point({
+                        #         "x": 27.65+4.18+4.18,
+                        #         "y": -7.45,
+                        #         "z": -7.5,
+                        #         "z1": 0,
+                        #         "z2": -1.75+1.5}, units="cm"),
+                        # ],
                         "slide_locations": [ # indexed slide locations. Slide center.
                             Point({
-                                "x": 27.65,
-                                "y": -7.45,
-                                "z": -7.5,
+                                "x": 310.55,
+                                "y": -201.15,
+                                "z": -45.50,
                                 "z1": 0,
-                                "z2": -1.75+1.5}, units="cm"),
+                                "z2": 0}, units="mm"),
                             Point({
-                                "x": 27.65+4.18,
-                                "y": -7.45,
-                                "z": -7.5,
+                                "x": 310.55 + 40,
+                                "y": -201.15,
+                                "z": -45.50,
                                 "z1": 0,
-                                "z2": -1.75+1.5}, units="cm"),
-                            Point({
-                                "x": 27.65+4.18+4.18,
-                                "y": -7.45,
-                                "z": -7.5,
-                                "z1": 0,
-                                "z2": -1.75+1.5}, units="cm"),
+                                "z2": 0}, units="mm")
                         ],
                         "slide_corners": [ # indexed slide corner locations
                             Point({
