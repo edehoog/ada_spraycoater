@@ -31,6 +31,7 @@ class GUIView():
 
         self.widgets = {} # dictionary of interactive widgets
         self.actions = {}
+        self.controller_keys = kwargs.get("controller_keys")
 
         main_widget = MainWidget(master)
         master.setCentralWidget(main_widget)

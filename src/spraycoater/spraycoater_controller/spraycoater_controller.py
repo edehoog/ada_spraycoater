@@ -98,7 +98,7 @@ class SpraycoaterController():
                 raise ValueError("No arduino controller provided to spraycoater_controller")
             if "nidaq" not in self._controllers:
                 raise ValueError("No motor controller provided to spraycoater_controller")
-            self.hot_plate = DumbHotPlate(self._controllers["arduino"], self._controllers["motors"])
+            self.hot_plate = DumbHotPlate(self._controllers["arduino"], self._controllers["nidaq"])
             self.hot_plate.set_temp(0)
         except Exception as e:
             print(e)
