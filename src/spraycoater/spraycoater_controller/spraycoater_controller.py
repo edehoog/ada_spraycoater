@@ -1,6 +1,10 @@
 import time
 # from src.spraycoater.tools.dicts_lists import cavro_ports, \
 #                               arduino_digital_device_to_id
+try:
+    from src.spraycoater.arduino_controller import DumbHotPlate
+except ModuleNotFoundError as e:
+    from spraycoater.arduino_controller import DumbHotPlate
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .point import Point
 from .dicts_lists import spraycoater_maps, \
@@ -66,6 +70,7 @@ class SpraycoaterController():
                              arduino, cavro, and motor controllers.\n \
                              Controllers dict: {self._controllers}")
         self.init_nozzle()
+        self.init_hot_plate()
         self.is_backdrawn = False
         self.last_backdraw_amount = 0
 
@@ -83,6 +88,21 @@ class SpraycoaterController():
             self.nozzle = SpraycoaterNozzleWrapper(self._controllers["arduino"], self._controllers["motors"])
         except Exception as e:
             print(e)
+
+    def init_hot_plate(self):
+        """
+        The hot plate requires that the Arduino and NIDAQ controllers be present.
+        """
+        try:
+            if "arduino" not in self._controllers:
+                raise ValueError("No arduino controller provided to spraycoater_controller")
+            if "nidaq" not in self._controllers:
+                raise ValueError("No motor controller provided to spraycoater_controller")
+            self.hot_plate = DumbHotPlate(self._controllers["arduino"], self._controllers["motors"])
+            self.hot_plate.set_temp(0)
+        except Exception as e:
+            print(e)
+
 
     def backdraw(self, amount=None, speed=None):
         """

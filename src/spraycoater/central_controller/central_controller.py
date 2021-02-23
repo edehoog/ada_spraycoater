@@ -54,10 +54,10 @@ class CentralController():
 
     def init_all(self) -> None:
         self.init_motors()
-        self.init_hot_plate()
+        # self.init_hot_plate()
         self.init_nidaq()
         self.init_arduino()
-        self.init_peristaltic()
+        # self.init_peristaltic()
         self.init_cavro()
         self.init_spraycoater()
 
