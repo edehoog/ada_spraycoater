@@ -116,7 +116,8 @@ class CentralController():
             # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
             # connection = Connection.open_serial_port("COM7") # For spraycoater PC
             # connection = Connection.open_serial_port("COM10")  # For spraycoater PC, anker hub #2
-            connection = Connection.open_serial_port("COM13")  # For spraycoater PC, anker hub #2
+            # connection = Connection.open_serial_port("COM13")  # For spraycoater PC, anker hub #2
+            connection = Connection.open_serial_port("COM5")  # Bismuth PC.
             # connection = Connection.open_serial_port("COM5") # For imaging station PC
             # connection = Connection.open_serial_port("/dev/ttyACM0")
             self.controllers["motors"] = MotorController(connection)
@@ -132,7 +133,8 @@ class CentralController():
         """
         try:
             self.controllers["peristaltic"] = PeristalticController()
-            self.controllers["peristaltic"].connect("COM4")  # On AdaMEA PC with RS232 card.
+            # self.controllers["peristaltic"].connect("COM4")  # On AdaMEA PC with RS232 card.
+            self.controllers["peristaltic"].connect("COM25252")  # Something non-existent.
             self.controllers["peristaltic"].setup_init()
         except Exception as e:
             print(e)
@@ -146,7 +148,8 @@ class CentralController():
         """
         try:
             self.controllers["arduino"] = ArduinoController()
-            self.controllers["arduino"].connect("COM9")
+            self.controllers["arduino"].connect("COM4") # Bismuth PC.
+            # self.controllers["arduino"].connect("COM9")
             # self.controllers["arduino"].connect("COM20")  # Spraycoater PC, anker HUB #4
             self.controllers["arduino"].setup_init()
             return self.controllers["arduino"]
