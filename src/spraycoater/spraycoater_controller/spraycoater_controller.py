@@ -749,7 +749,8 @@ class SpraycoaterController():
             volumes, flowrates, spraytimes, etc. Alternatively, nothing if
             realised parameters are simply appended to the sample dictionary.
         """
-        # return "SPRAYCOATING NOW"
+        print(_sample)
+        return "SPRAYCOATING NOW"
 
         """ Parameter setup """
         # Something that traverses sample, and grabs relevant parameters
@@ -805,7 +806,6 @@ class SpraycoaterController():
 
         slide_loc = spraycoater_maps["slide_locations"][0]
 
-        safe_location = spraycoater_maps["safe_vial"]
         sample_draw_loc = spraycoater_maps["vial_platform"]
         sample = {"spray_volume": 0.025, # mL
                   "spray_flow_rate": 0.005, # mL/s
@@ -857,9 +857,6 @@ class SpraycoaterController():
         spray_loc = slide_loc
         spray_loc = spray_loc + sample["starting_point_offset"]
         spray_loc = spray_loc + spray_height
-        # spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx / 10
-        # spray_loc.p["y"] = spray_loc.p["y"] - pattern_starty / 10
-        # spray_loc.p["z"] = (75 - h) / -10
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
 

@@ -19,10 +19,16 @@ class Point():
                   "z1": 0,
                   "z2": 0}
         self.units = "mm"
+        # Set all the given components to the input component.
         if in_point:
             for key in in_point:
-                self.p[key] += in_point[key]
-        if units:
+                if key in self.p:
+                    self.p[key] += in_point[key]
+        if units is None:
+            # No explicit unit provided, check dictionary for units.
+            if "units" in in_point:
+                self.units = in_point["units"]
+        else:
             self.units = units
 
     def point_in_meters(self):
