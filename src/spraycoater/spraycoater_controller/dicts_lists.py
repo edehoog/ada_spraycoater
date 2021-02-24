@@ -76,13 +76,13 @@ spraycoater_maps = {
                             Point({
                                 "x": 310.55,
                                 "y": -201.15,
-                                "z": -45.50,
+                                "z": -57.00,
                                 "z1": 0,
                                 "z2": 0}, units="mm"),
                             Point({
                                 "x": 310.55 + 40,
                                 "y": -201.15,
-                                "z": -45.50,
+                                "z": -57.00,
                                 "z1": 0,
                                 "z2": 0}, units="mm")
                         ],
@@ -176,7 +176,7 @@ spraycoater_maps = {
                         "safe_vial": Point({
                             "x": 40,
                             "y": -210,
-                            "z": -75,
+                            "z": -75.0,
                             "z1": 0,
                             "z2": -61.5}, units="mm")
                         ,
@@ -186,6 +186,13 @@ spraycoater_maps = {
                             "z": -69,
                             "z1": 0,
                             "z2": 0}, units="mm")
+                        ,
+                        "waste_beaker": Point({
+                            "x": 90.93,
+                            "y": -27.51,
+                            "z": -75.0,
+                            "z1": 0,
+                            "z2": -25.96}, units="mm")
                         }
 
 sample_tray_ids = {"waste": 5}

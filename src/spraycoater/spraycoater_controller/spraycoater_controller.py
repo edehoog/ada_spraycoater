@@ -3,6 +3,7 @@ import time
 #                               arduino_digital_device_to_id
 try:
     from src.spraycoater.arduino_controller import DumbHotPlate
+    from src.spraycoater.tools.create_generic_sample import get_generic_sample
 except ModuleNotFoundError as e:
     from spraycoater.arduino_controller import DumbHotPlate
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
@@ -518,7 +519,7 @@ class SpraycoaterController():
     def load_new_solvent(self,
                          load_volume=None,
                          _rinse_volume=None,
-                         waste_tray_id=None,
+                         # waste_tray_id=None,
                          num_flushes=1):
         # before running this script, switch tube in back to new solvent vial
         """
@@ -536,9 +537,10 @@ class SpraycoaterController():
             load_volume = rinse_load_volume
         if _rinse_volume is None:
             _rinse_volume = rinse_volume
-        if waste_tray_id is None:
-            waste_tray_id = sample_tray_ids["waste"]
-        rinse_loc = spraycoater_maps["sample_trays"][waste_tray_id]
+        # if waste_tray_id is None:
+        #     waste_tray_id = sample_tray_ids["waste"]
+        # rinse_loc = spraycoater_maps["sample_trays"][waste_tray_id]
+        rinse_loc = spraycoater_maps["waste_beaker"]
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # home pumps
         self.cavro.home(0)
@@ -710,8 +712,9 @@ class SpraycoaterController():
         Returns:
             The volume drawn into the syringe on the final load step.
         """
-        waste_tray_id = sample_tray_ids["waste"]
-        waste_point = spraycoater_maps["sample_trays"][waste_tray_id]
+        # waste_tray_id = sample_tray_ids["waste"]
+        # waste_point = spraycoater_maps["sample_trays"][waste_tray_id]
+        waste_point = spraycoater_maps["waste_beaker"]
         if home_motors:
             self.motors.home_all_axes()
         self.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
@@ -749,9 +752,13 @@ class SpraycoaterController():
             volumes, flowrates, spraytimes, etc. Alternatively, nothing if
             realised parameters are simply appended to the sample dictionary.
         """
-        print(_sample)
-        print(Point(_sample["spray_height"]))
-        return "SPRAYCOATING NOW"
+        if _sample is None:
+            sample = get_generic_sample()
+            print("No sample supplied, using generic sample.")
+        else:
+            sample = _sample
+        print(sample)
+        # return "SPRAYCOATING NOW"
 
         """ Parameter setup """
         # Something that traverses sample, and grabs relevant parameters
@@ -778,56 +785,61 @@ class SpraycoaterController():
         # - Solvent load volume
         # - Rinse flow rate
         # - Rinse generator power
-        total_increment = Point({  # the length of the pattern in mm
-            "x": 24,
-            "y": 0,
-            "z": 0,
-            "z1": 0,
-            "z2": 0}, units="mm")
-        spray_path = Point({  # the length of the pattern in mm
-            "x": 0,
-            "y": -50,
-            "z": 0,
-            "z1": 0,
-            "z2": 0}, units="mm")
+        total_increment = Point(sample["total_increment"])
+        spray_path = Point(sample["spray_path"])
+        starting_point_offset = Point(sample["starting_point_offset"])
+        spray_height = Point(sample["spray_height"])
+        sample_draw_location = Point(sample["sample_draw_location"])
 
-        starting_point_offset = Point({  # the length of the pattern in mm
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "z1": 0,
-            "z2": 0}, units="mm")
+    # total_increment = Point({  # the length of the pattern in mm
+        #     "x": 24,
+        #     "y": 0,
+        #     "z": 0,
+        #     "z1": 0,
+        #     "z2": 0}, units="mm")
+        # spray_path = Point({  # the length of the pattern in mm
+        #     "x": 0,
+        #     "y": -50,
+        #     "z": 0,
+        #     "z1": 0,
+        #     "z2": 0}, units="mm")
+        #
+        # starting_point_offset = Point({  # the length of the pattern in mm
+        #     "x": 0,
+        #     "y": 0,
+        #     "z": 0,
+        #     "z1": 0,
+        #     "z2": 0}, units="mm")
+        #
+        # spray_height = Point({  # the length of the pattern in mm
+        #     "x": 0,
+        #     "y": 0,
+        #     "z": 10,
+        #     "z1": 0,
+        #     "z2": 0}, units="mm")
 
-        spray_height = Point({  # the length of the pattern in mm
-            "x": 0,
-            "y": 0,
-            "z": 10,
-            "z1": 0,
-            "z2": 0}, units="mm")
 
-        slide_loc = spraycoater_maps["slide_locations"][0]
-
-        sample_draw_loc = spraycoater_maps["vial_platform"]
-        sample = {"spray_volume": 0.025, # mL
-                  "spray_flow_rate": 0.005, # mL/s
-                  "spray_path": spray_path,
-                  "spray_height": spray_height,
-                  "total_increment": total_increment,
-                  "num_lines": 3,
-                  "num_passes": 3,
-                  "combustion_time": 1, # seconds
-                  "sample_draw_volume": 0.27, # mL
-                  "sample_draw_location": sample_draw_loc,
-                  "sample_draw_wait": 2, #s
-                  "starting_point_offset" : starting_point_offset, # Use this to add an offset to slide_loc.
-                  "spray_generator_power" : 50, # %
-                  "rinse_volume": 0.5, # mL
-                  "num_rinses": 1,
-                  "solvent_load_volume": 0, # mL
-                  "rinse_generator_power" : 50, # %
-                  "rinse_flow_rate" : 0.3, # mL/s
-                  "air_gap": 0.05 # mL
-                  }
+        # sample_draw_loc = spraycoater_maps["vial_platform"]
+        # sample = {"spray_volume": 0.025, # mL
+        #           "spray_flow_rate": 0.005, # mL/s
+        #           # "spray_path": spray_path,
+        #           # "spray_height": spray_height,
+        #           # "total_increment": total_increment,
+        #           "num_lines": 3,
+        #           "num_passes": 3,
+        #           "combustion_time": 1, # seconds
+        #           "sample_draw_volume": 0.27, # mL
+        #           # "sample_draw_location": sample_draw_loc,
+        #           "sample_draw_wait": 2, #s
+        #           # "starting_point_offset" : starting_point_offset, # Use this to add an offset to slide_loc.
+        #           "spray_generator_power" : 50, # %
+        #           "rinse_volume": 0.5, # mL
+        #           "num_rinses": 1,
+        #           "solvent_load_volume": 0, # mL
+        #           "rinse_generator_power" : 50, # %
+        #           "rinse_flow_rate" : 0.3, # mL/s
+        #           "air_gap": 0.05 # mL
+        #           }
         for k, v in sample.items():
             print(k, v)
         air_buffer = 0.05 #mL
@@ -847,25 +859,24 @@ class SpraycoaterController():
 
         """ Draw from container """
 
-        self.draw_from_container(container_point=sample["sample_draw_location"],
+        self.draw_from_container(container_point=sample_draw_location,
                                  draw_volume={"value": sample["sample_draw_volume"],
                                               "unit": "mL"},
                                  wait_time=sample["sample_draw_wait"])
 
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
-        # spray_loc = safe_location # TODO: Change this to a slide location.
-        spray_loc = slide_loc
-        spray_loc = spray_loc + sample["starting_point_offset"]
+        slide_loc = spraycoater_maps["slide_locations"][sample["slide_location_index"]]
+        spray_loc = slide_loc + starting_point_offset
         spray_loc = spray_loc + spray_height
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
 
         """ Multiline dispense """
 
-        increment = sample["total_increment"]/sample["num_lines"]
+        increment = total_increment/sample["num_lines"]
         _time = sample["spray_volume"]/sample["spray_flow_rate"]/sample["num_lines"]/sample["num_passes"]
-        vols, ts = self.multi_line_dispense(spray_path=sample["spray_path"],
+        vols, ts = self.multi_line_dispense(spray_path=spray_path,
                                             inc_path=increment,
                                             _time=_time,
                                             num_passes=sample["num_passes"],

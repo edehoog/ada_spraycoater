@@ -26,7 +26,7 @@ class Point():
                     self.p[key] += in_point[key]
         if units is None:
             # No explicit unit provided, check dictionary for units.
-            if "units" in in_point:
+            if in_point is not None and "units" in in_point:
                 self.units = in_point["units"]
         else:
             self.units = units
