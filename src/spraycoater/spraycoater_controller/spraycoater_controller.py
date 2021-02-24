@@ -6,6 +6,7 @@ try:
     from src.spraycoater.tools.create_generic_sample import get_generic_sample
 except ModuleNotFoundError as e:
     from spraycoater.arduino_controller import DumbHotPlate
+    from spraycoater.tools.create_generic_sample import get_generic_sample
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .point import Point
 from .dicts_lists import spraycoater_maps, \
