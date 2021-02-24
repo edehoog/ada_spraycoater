@@ -21,8 +21,13 @@ class NIDAQController():
         #but should probably separate tasks to take care of a single card each.
 
         task = Task()
-        # task.ai_channels.add_ai_thrmcpl_chan("cDAQ9188-1B5782AMod3/ai0:2",
-        task.ai_channels.add_ai_thrmcpl_chan("cDAQ9188-1B5782AMod3/ai0:3",
+        task.ai_channels.add_ai_thrmcpl_chan("cDAQ9188-1B5782AMod3/ai0:2",
+        # task.ai_channels.add_ai_thrmcpl_chan("cDAQ9188-1B5782AMod3/ai0:3",
+                                             name_to_assign_to_channel="thermocouples",
+                                             max_val=350, min_val=0,
+                                             units=nidaqmx.constants.TemperatureUnits.DEG_C,
+                                             thermocouple_type=nidaqmx.constants.ThermocoupleType.N)
+        task.ai_channels.add_ai_thrmcpl_chan("cDAQ9188-1B5782AMod3/ai3",
                                              name_to_assign_to_channel="thermocouples",
                                              max_val=350, min_val=0,
                                              units=nidaqmx.constants.TemperatureUnits.DEG_C,

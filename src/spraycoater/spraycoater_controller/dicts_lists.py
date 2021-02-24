@@ -177,7 +177,7 @@ spraycoater_maps = {
                         "plus_z_buffer": Point({
                                 "x": 0,
                                 "y": 0,
-                                "z": 20,
+                                "z": 35,
                                 "z1": 0,
                                 "z2": 0}, units="mm")
                         ,
@@ -196,9 +196,9 @@ spraycoater_maps = {
                             "z2": -61.5}, units="mm")
                         ,
                         "vial_platform": Point({
-                            "x": 437,
+                            "x": 436.25,
                             "y": -250.9,
-                            "z": -69,
+                            "z": -68,
                             "z1": 0,
                             "z2": 0}, units="mm")
                         ,

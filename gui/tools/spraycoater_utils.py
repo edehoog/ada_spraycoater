@@ -18,7 +18,7 @@ def draw_nozzle(sc_widget, c, q):
     volume = float(sc_widget.draw_nozzle_le.text())
     volume_unit = sc_widget.draw_nozzle_combo_box.currentText()
 
-    set_queue(q, key, c.draw_nozzle, [volume, volume_unit], {"return_after": True})
+    set_queue(q, key, c.draw_nozzle, [volume, volume_unit])
 
 def spray_mist(sc_widget, c, q):
     volume = float(sc_widget.mist_volume_le.text())
@@ -26,7 +26,7 @@ def spray_mist(sc_widget, c, q):
     speed = float(sc_widget.mist_flowrate_le.text())
     gen_power = float(sc_widget.mist_power_le.text())
     airflow = sc_widget.mist_airflow_combo_box.currentText()
-    set_queue(q, key, c.mist, [volume, volume_unit, speed, gen_power, airflow], {"return_after": True})
+    set_queue(q, key, c.mist, [volume, volume_unit, speed, gen_power, airflow])
 
 def drop_and_extend(sc_widget, c, q):
     drop_length = sc_widget.drop_and_extend_le.text()

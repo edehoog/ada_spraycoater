@@ -193,7 +193,7 @@ class SpraycoaterController():
             draw_volume : Dictionary with "value" and "unit" describing volume
                           to draw from the container.
             wait_time : Time in seconds to wait before performing piercing motion.
-                        To give time for the nozzle to fully extend.
+                        To give time for the nozzle to fully extend and retract.
         """
             raise ValueError("Got 'None' for container_point")
         if draw_volume is None:
@@ -208,6 +208,7 @@ class SpraycoaterController():
         #Draw the requested amount of fluid.
         self.draw_nozzle(draw_volume["value"], draw_volume["unit"])
         self.nozzle.retract()
+        time.sleep(wait_time)
 
     def sonicate_bath(self, state=True):
         if state:
@@ -867,7 +868,6 @@ class SpraycoaterController():
 
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
-        # slide_loc = spraycoater_maps["slide_locations"][sample["slide_location_index"]]
         slide_loc = spraycoater_maps["slide_corners"][sample["slide_location_index"]]
         spray_loc = slide_loc + starting_point_offset
         spray_loc = spray_loc + spray_height
@@ -888,6 +888,8 @@ class SpraycoaterController():
                                             pause_time=sample["combustion_time"])
         sprayed_vol = sum(vols)
         spray_t = sum(ts)
+        print(sprayed_vol)
+        print(spray_t)
 
         """ Rinse """
 
