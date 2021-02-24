@@ -867,7 +867,8 @@ class SpraycoaterController():
 
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
-        slide_loc = spraycoater_maps["slide_locations"][sample["slide_location_index"]]
+        # slide_loc = spraycoater_maps["slide_locations"][sample["slide_location_index"]]
+        slide_loc = spraycoater_maps["slide_corners"][sample["slide_location_index"]]
         spray_loc = slide_loc + starting_point_offset
         spray_loc = spray_loc + spray_height
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
