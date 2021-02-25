@@ -81,7 +81,8 @@ non_experimental_params = {
     "solvent_load_volume": 0,  # mL
     "rinse_generator_power": 50,  # %
     "rinse_flow_rate": 0.3,  # mL /s
-    "air_gap": 0.05  # mL
+    "air_gap": 0.05,  # mL
+    "pierce_method": "motor"
 }
 
 experimental_params = {
@@ -103,7 +104,8 @@ experimental_params = {
     },
     "num_lines": 3,
     "num_passes": 3,
-    "combustion_time": 1  # s
+    "combustion_time": 1,  # s
+    "sample_draw_volume": 0.25
 }
 
 def get_generic_sample():

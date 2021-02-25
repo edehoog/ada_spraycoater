@@ -9,15 +9,17 @@ except ModuleNotFoundError as e:
 def spray_script(SCController):
     exp_params = get_experimental_params()
     non_exp_params = get_non_experimental_params()
+
+    exp_params["spray_volume"] = 0.2
+    exp_params["spray_flow_rate"] = 0.05
+    exp_params["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
     print(exp_params)
+
+    non_exp_params["pierce_method"] = "motors"
     print(non_exp_params)
-    sample = get_generic_sample()
-    print(sample["sample_draw_location"])
-    sample["spray_volume"] = 0.2
-    sample["spray_flow_rate"] = 0.05
-    sample["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
-    print(sample["sample_draw_location"])
-    SCController.perform_spraycoat(parameters=sample)
+
+    SCController.initialize_parameters(**non_exp_params)
+    SCController.perform_spraycoat(parameters=exp_params)
     # sample["spray_volume"] = 10
     # for vial in spraycoater_maps["manual_vials"]:
     #     print(vial)
