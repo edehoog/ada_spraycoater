@@ -26,7 +26,7 @@ class TecanCavroCentris(TecanCavro):
                  velocity_counts, dead_volume, total_valve_positions, distribution_valve,
                  slope_code, wait_timeout)
 
-    def home(self, wait: bool=True, batch: bool=False, valve_position: str='Z', attempts=10):
+    def home(self, wait: bool=True, batch: bool=False, valve_position: str='Z', attempts=20):
         """
         Home the pump and/or valves
 
