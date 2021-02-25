@@ -20,6 +20,10 @@ class Point():
                   "z2": 0}
         self.units = "mm"
         # Set all the given components to the input component.
+        if isinstance(in_point, Point):
+            self.p = in_point.p
+            self.units = in_point.units
+            return
         if in_point:
             for key in in_point:
                 if key in self.p:
@@ -77,7 +81,7 @@ class Point():
         return new_point
 
     def __repr__(self):
-        return self.p
+        return self.__str__()
 
     def __str__(self):
         return f"Point: {str(self.p)}, Units: {str(self.units)}"

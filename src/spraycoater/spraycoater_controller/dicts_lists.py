@@ -181,12 +181,14 @@ spraycoater_maps = {
                                 "z1": 0,
                                 "z2": 0}, units="mm")
                         ,
-                        "vial1": Point({
-                            "x": 162,
-                            "y": -216,
+                        "manual_vials": [
+                            Point({
+                            "x": 15.00,
+                            "y": -237.84 + 26.093*i,
                             "z": -75,
                             "z1": 0,
-                            "z2": -61.5}, units="mm")
+                            "z2": -60.09}, units="mm") for i in range(7)
+                        ]
                         ,
                         "safe_vial": Point({
                             "x": 40,

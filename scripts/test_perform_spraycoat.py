@@ -7,9 +7,7 @@ except ModuleNotFoundError as e:
     from spraycoater.tools.create_generic_sample import get_generic_sample
 
 def spray_script(SCController):
-    sample = get_generic_sample()
-    sample["spray_volume"] = 10
-    SCController.perform_spraycoat(_sample=sample)
+    SCController.perform_spraycoat()
     # motors = SCController._controllers["motors"]
     # motors.home_all_axes()
     #
