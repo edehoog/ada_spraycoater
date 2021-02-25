@@ -76,6 +76,19 @@ class SpraycoaterController():
         self.is_backdrawn = False
         self.last_backdraw_amount = 0
 
+        self.sample_draw_location = None
+        self.sample_draw_wait = None
+        self.slide_location_index = None
+        self.starting_point_offset = None
+        self.spray_generator_power = None
+        self.rinse_volume = None
+        self.num_rinses = None
+        self.solvent_load_volume = None
+        self.rinse_generator_power = None
+        self.rinse_flow_rate = None
+        self.air_gap = None
+
+
     def init_nozzle(self):
         """
         The nozzle requires the arduino to be present.
@@ -105,6 +118,9 @@ class SpraycoaterController():
         except Exception as e:
             print(e)
 
+    def initialize_parameters(self, **kwargs):
+        for key, val in kwargs.items():
+            setattr(self, key, val)
 
     def backdraw(self, amount=None, speed=None):
         """
@@ -741,12 +757,12 @@ class SpraycoaterController():
         """
         raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
 
-    def perform_spraycoat(self, _sample=None):
+    def perform_spraycoat(self, parameters=None):
         """
         Performs the spraycoat task.
 
         Args:
-            sample : The sample that requested the spraycoat task.
+            parameters : The sample that requested the spraycoat task.
                      Is probably some kind of nested dictionary with many
                      parameters.
         Returns:
@@ -754,12 +770,11 @@ class SpraycoaterController():
             volumes, flowrates, spraytimes, etc. Alternatively, nothing if
             realised parameters are simply appended to the sample dictionary.
         """
-        if _sample is None:
-            sample = get_generic_sample()
+        if parameters is None:
+            parameters = get_generic_sample()
             print("No sample supplied, using generic sample.")
-        else:
-            sample = _sample
-        print(sample)
+
+        print(parameters)  # todo replace all print statements with logging
 
         """ Parameter setup """
         # Something that traverses sample, and grabs relevant parameters
@@ -786,56 +801,54 @@ class SpraycoaterController():
         # - Solvent load volume
         # - Rinse flow rate
         # - Rinse generator power
-        total_increment = Point(sample["total_increment"])
-        spray_path = Point(sample["spray_path"])
-        starting_point_offset = Point(sample["starting_point_offset"])
-        spray_height = Point(sample["spray_height"])
-        sample_draw_location = Point(sample["sample_draw_location"])
+        total_increment = Point(parameters["total_increment"])
+        spray_path = Point(parameters["spray_path"])
+        starting_point_offset = Point(self.starting_point_offset)
+        spray_height = Point(parameters["spray_height"])
+        sample_draw_location = Point(self.sample_draw_location)
 
-        for k, v in sample.items():
+        for k, v in parameters.items():
             print(k, v)
-        air_buffer = 0.05 #mL
+        air_buffer = 0.05  # mL
 
         """ Rinse """
-        self.refresh_solvent(rinse_volume=sample["rinse_volume"],
-                             num_rinses=sample["num_rinses"],
-                             load_volume=sample["solvent_load_volume"],
-                             flow_rate=sample["rinse_flow_rate"],
-                             generator_power=sample["rinse_generator_power"],
+        self.refresh_solvent(rinse_volume=self.rinse_volume,
+                             num_rinses=self.num_rinses,
+                             load_volume=self.solvent_load_volume,
+                             flow_rate=self.rinse_flow_rate,
+                             generator_power=self.rinse_generator_power,
                              home_motors=True)
 
         """ Fill air gap """
 
-        self.draw_nozzle(sample["air_gap"]+air_buffer, "mL", engage_needle=False)
+        self.draw_nozzle(self.air_gap + air_buffer, "mL", engage_needle=False)
         self.mist(air_buffer, "mL", speed=0.01, wait=True)
 
         """ Draw from container """
 
         self.draw_from_container(container_point=sample_draw_location,
-                                 draw_volume={"value": sample["sample_draw_volume"],
+                                 draw_volume={"value": parameters["sample_draw_volume"],
                                               "unit": "mL"},
-                                 wait_time=sample["sample_draw_wait"])
+                                 wait_time=self.sample_draw_wait)
 
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
-        slide_loc = spraycoater_maps["slide_corners"][sample["slide_location_index"]]
-        spray_loc = slide_loc + starting_point_offset
-        spray_loc = spray_loc + spray_height
+        slide_loc = spraycoater_maps["slide_corners"][self.slide_location_index]
+        spray_loc = slide_loc + starting_point_offset + spray_height
+
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
-
         """ Multiline dispense """
-
-        increment = total_increment/sample["num_lines"]
-        _time = sample["spray_volume"]/sample["spray_flow_rate"]/sample["num_lines"]/sample["num_passes"]
+        increment = total_increment/parameters["num_lines"]
+        _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
         vols, ts = self.multi_line_dispense(spray_path=spray_path,
                                             inc_path=increment,
                                             _time=_time,
-                                            num_passes=sample["num_passes"],
-                                            num_lines=sample["num_lines"],
-                                            dispense_rate_ml=sample["spray_flow_rate"],
-                                            ultrasonic_power=sample["spray_generator_power"],
-                                            pause_time=sample["combustion_time"])
+                                            num_passes=parameters["num_passes"],
+                                            num_lines=parameters["num_lines"],
+                                            dispense_rate_ml=parameters["spray_flow_rate"],
+                                            ultrasonic_power=self.spray_generator_power,
+                                            pause_time=parameters["combustion_time"])
         sprayed_vol = sum(vols)
         spray_t = sum(ts)
         print(sprayed_vol)
@@ -843,11 +856,11 @@ class SpraycoaterController():
 
         """ Rinse """
 
-        self.refresh_solvent(rinse_volume=sample["rinse_volume"],
-                             num_rinses=sample["num_rinses"],
-                             load_volume=sample["solvent_load_volume"],
-                             flow_rate=sample["rinse_flow_rate"],
-                             generator_power=sample["rinse_generator_power"],
+        self.refresh_solvent(rinse_volume=self.rinse_volume,
+                             num_rinses=self.num_rinses,
+                             load_volume=self.solvent_load_volume,
+                             flow_rate=self.rinse_flow_rate,
+                             generator_power=self.rinse_generator_power,
                              home_motors=False)
 
         self.nozzle.move_to(point=Point({"x": 0,

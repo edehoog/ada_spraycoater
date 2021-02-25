@@ -162,6 +162,10 @@ class CentralController():
     def is_running(self):
         return self._running
 
-    def perform_spraycoat(self, sample):
-        print(f"Received sample: {sample}")
-        return self.controllers["spraycoater"].perform_spraycoat(sample)
+    def perform_spraycoat(self, parameters):
+        print(f"Received parameters: {parameters}")
+        return self.controllers["spraycoater"].perform_spraycoat(parameters)
+
+    def initialize_parameters(self, **kwargs):
+        print(f"Received parameters: {kwargs}")
+        return self.controllers["spraycoater"].initialize_parameters(**kwargs)

@@ -13,13 +13,13 @@ def spray_script(SCController):
     sample["spray_flow_rate"] = 0.05
     sample["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
     print(sample["sample_draw_location"])
-    SCController.perform_spraycoat(_sample=sample)
+    SCController.perform_spraycoat(parameters=sample)
     # sample["spray_volume"] = 10
     # for vial in spraycoater_maps["manual_vials"]:
     #     print(vial)
     # print(spraycoater_maps["manual_vials"])
 
-    # SCController.perform_spraycoat(_sample=sample)
+    # SCController.perform_spraycoat(parameters=sample)
     # motors = SCController._controllers["motors"]
     # motors.home_all_axes()
     #
