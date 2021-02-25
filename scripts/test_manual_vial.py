@@ -2,11 +2,15 @@ import time
 from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
 from src.spraycoater.spraycoater_controller.point import Point
 try:
-    from src.spraycoater.tools.create_generic_sample import get_generic_sample
+    from src.spraycoater.tools.create_generic_sample import get_generic_sample, get_non_experimental_params, get_experimental_params
 except ModuleNotFoundError as e:
-    from spraycoater.tools.create_generic_sample import get_generic_sample
+    from spraycoater.tools.create_generic_sample import get_generic_sample, get_non_experimental_params, get_experimental_params
 
 def spray_script(SCController):
+    exp_params = get_experimental_params()
+    non_exp_params = get_non_experimental_params()
+    print(exp_params)
+    print(non_exp_params)
     sample = get_generic_sample()
     print(sample["sample_draw_location"])
     sample["spray_volume"] = 0.2

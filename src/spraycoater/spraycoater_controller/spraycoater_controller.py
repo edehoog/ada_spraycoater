@@ -3,10 +3,10 @@ import time
 #                               arduino_digital_device_to_id
 try:
     from src.spraycoater.arduino_controller import DumbHotPlate
-    from src.spraycoater.tools.create_generic_sample import get_generic_sample
+    from src.spraycoater.tools.create_generic_sample import get_generic_sample, get_non_experimental_params, get_experimental_params
 except ModuleNotFoundError as e:
     from spraycoater.arduino_controller import DumbHotPlate
-    from spraycoater.tools.create_generic_sample import get_generic_sample
+    from spraycoater.tools.create_generic_sample import get_generic_sample, get_non_experimental_params, get_experimental_params
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .point import Point
 from .dicts_lists import spraycoater_maps, \
@@ -196,9 +196,8 @@ class SpraycoaterController:
                 self.cavro.move_valve(i=0, valve_pos=return_pos)
         return wrapper
 
-    def draw_from_container(self, container_point=None, draw_volume=None, wait_time=0):
-        if container_point is None:
-            """
+    def draw_from_container(self, container_point=None, draw_volume=None, wait_time=0, method="motor"):
+        """
         Draws fluid from an open-top container. E.g. vial, petri dish, well plate.
         Positions nozzle above container, extends nozzle, and drops to pierce
         any seals that may have been placed before drawing fluid.
@@ -211,20 +210,43 @@ class SpraycoaterController:
             wait_time : Time in seconds to wait before performing piercing motion.
                         To give time for the nozzle to fully extend and retract.
         """
+        if container_point is None:
             raise ValueError("Got 'None' for container_point")
         if draw_volume is None:
             raise ValueError("Got 'None for draw_volume'")
 
         # Move to location above container, extend, and drop down.
-        plus_z_buffer = spraycoater_maps["plus_z_buffer"]
-        self.nozzle.move_to(point=container_point + plus_z_buffer, safe=True, wait_until_idle=True)
-        self.nozzle.extend()
-        time.sleep(wait_time)
-        self.nozzle.move_to(point=container_point, safe=False, wait_until_idle=True)
+        # plus_z_buffer = spraycoater_maps["plus_z_buffer"]
+        # self.nozzle.move_to(point=container_point + plus_z_buffer, safe=True, wait_until_idle=True)
+        # self.nozzle.extend()
+        # time.sleep(wait_time)
+        self.nozzle_pierce(method=method, wait_time=wait_time)
+        # self.nozzle.move_to(point=container_point, safe=False, wait_until_idle=True)
         #Draw the requested amount of fluid.
         self.draw_nozzle(draw_volume["value"], draw_volume["unit"])
         self.nozzle.retract()
         time.sleep(wait_time)
+
+    def nozzle_pierce(self, method="motor", wait_time=0):
+        """
+        Uses the nozzle to pierce a seal for a sample. Assume current location
+        is suitable for extending and drawing sample.
+
+        Args:
+            method : Either "motor" or "air".
+                     If motor, the piercing action will be carried out by the motor descending on the seal.
+                     If air, the piercing action will be carried out pneumatically.
+            wait_time : the time to wait after the pierce in seconds.
+        """
+        if method == "motor":
+            plus_z_buffer = spraycoater_maps["plus_z_buffer"]
+            self.nozzle.move_by(point=plus_z_buffer, safe=False, wait_until_idle=True)
+            self.nozzle.extend()
+            time.sleep(wait_time)
+            self.nozzle.move_to(point=-plus_z_buffer, safe=False, wait_until_idle=True)
+        elif method == "air":
+            self.nozzle.extend()
+            time.sleep(wait_time)
 
     def sonicate_bath(self, state=True):
         if state:
@@ -770,7 +792,9 @@ class SpraycoaterController:
             realised parameters are simply appended to the sample dictionary.
         """
         if parameters is None:
-            parameters = get_generic_sample()
+            # parameters = get_generic_sample()
+            parameters = get_experimental_params()
+            self.initialize_parameters(**get_non_experimental_params())
             print("No sample supplied, using generic sample.")
 
         print(parameters)  # todo replace all print statements with logging
@@ -828,7 +852,8 @@ class SpraycoaterController:
         self.draw_from_container(container_point=sample_draw_location,
                                  draw_volume={"value": parameters["sample_draw_volume"],
                                               "unit": "mL"},
-                                 wait_time=self.sample_draw_wait)
+                                 wait_time=self.sample_draw_wait,
+                                 method=self.pierce_method)
 
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
