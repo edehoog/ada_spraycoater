@@ -41,7 +41,7 @@ sample_draw_location = { # vial hand-off location.
 generic_sample = {"spray_volume": 0.1, # mL
           "spray_flow_rate": 0.01, # mL/s
           "spray_path": spray_path,
-          "spray_height": spray_height,
+          "spray_height": spray_height, # TODO change to float
           "total_increment": total_increment,
           "num_lines": 3,
           "num_passes": 3,

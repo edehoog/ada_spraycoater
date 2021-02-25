@@ -760,7 +760,6 @@ class SpraycoaterController():
         else:
             sample = _sample
         print(sample)
-        # return "SPRAYCOATING NOW"
 
         """ Parameter setup """
         # Something that traverses sample, and grabs relevant parameters
@@ -793,55 +792,6 @@ class SpraycoaterController():
         spray_height = Point(sample["spray_height"])
         sample_draw_location = Point(sample["sample_draw_location"])
 
-    # total_increment = Point({  # the length of the pattern in mm
-        #     "x": 24,
-        #     "y": 0,
-        #     "z": 0,
-        #     "z1": 0,
-        #     "z2": 0}, units="mm")
-        # spray_path = Point({  # the length of the pattern in mm
-        #     "x": 0,
-        #     "y": -50,
-        #     "z": 0,
-        #     "z1": 0,
-        #     "z2": 0}, units="mm")
-        #
-        # starting_point_offset = Point({  # the length of the pattern in mm
-        #     "x": 0,
-        #     "y": 0,
-        #     "z": 0,
-        #     "z1": 0,
-        #     "z2": 0}, units="mm")
-        #
-        # spray_height = Point({  # the length of the pattern in mm
-        #     "x": 0,
-        #     "y": 0,
-        #     "z": 10,
-        #     "z1": 0,
-        #     "z2": 0}, units="mm")
-
-
-        # sample_draw_loc = spraycoater_maps["vial_platform"]
-        # sample = {"spray_volume": 0.025, # mL
-        #           "spray_flow_rate": 0.005, # mL/s
-        #           # "spray_path": spray_path,
-        #           # "spray_height": spray_height,
-        #           # "total_increment": total_increment,
-        #           "num_lines": 3,
-        #           "num_passes": 3,
-        #           "combustion_time": 1, # seconds
-        #           "sample_draw_volume": 0.27, # mL
-        #           # "sample_draw_location": sample_draw_loc,
-        #           "sample_draw_wait": 2, #s
-        #           # "starting_point_offset" : starting_point_offset, # Use this to add an offset to slide_loc.
-        #           "spray_generator_power" : 50, # %
-        #           "rinse_volume": 0.5, # mL
-        #           "num_rinses": 1,
-        #           "solvent_load_volume": 0, # mL
-        #           "rinse_generator_power" : 50, # %
-        #           "rinse_flow_rate" : 0.3, # mL/s
-        #           "air_gap": 0.05 # mL
-        #           }
         for k, v in sample.items():
             print(k, v)
         air_buffer = 0.05 #mL
