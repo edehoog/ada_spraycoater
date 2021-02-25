@@ -31,13 +31,14 @@ except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import cavro_ports, \
                               arduino_digital_device_to_id
 
+
 def random_within_circle(self, radius):
     theta = random.random()*2*np.pi
     r = random.random()*radius
     return Point({"x": r*np.cos(theta), "y": np.sin(theta)}, units="mm")
 
 
-class SpraycoaterController():
+class SpraycoaterController:
     """
     Controller for the Spraycoater. Don't worry about multi-threading,
     just make use of the is_busy signals to coordinate movements and actions.
@@ -88,7 +89,6 @@ class SpraycoaterController():
         self.rinse_flow_rate = None
         self.air_gap = None
 
-
     def init_nozzle(self):
         """
         The nozzle requires the arduino to be present.
@@ -132,7 +132,7 @@ class SpraycoaterController():
             speed : Dictionary with "value" and "unit" representing requested
                     backdraw rate.
         """
-        #TODO: move into pump wrapper.
+        # TODO: move into pump wrapper.
         if amount is None:
             amount = backdraw_amount
         if speed is None:
@@ -152,7 +152,7 @@ class SpraycoaterController():
         """
         Reverses the last backdraw that was performed.
         """
-        #TODO: move into pump wrapper.
+        # TODO: move into pump wrapper.
         amount = self.last_backdraw_amount
         try:
             self.cavro.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
@@ -169,7 +169,7 @@ class SpraycoaterController():
         Decorator that undoes a backdraw before executing the decorated function,
         and then backdraws after completion.
         """
-        #TODO: move into pump wrapper.
+        # TODO: move into pump wrapper.
         def wrapper(self, *args, **kwargs):
             if self.is_backdrawn:
                 print("Unbackdrawing")
@@ -232,7 +232,6 @@ class SpraycoaterController():
         else:
             self.ard.set_pin_low(30)
 
-
     def drop_and_extend(self, drop_len, drop_unit):
         """
         Drops the nozzle by a requested amount, and extends the nozzle tip.
@@ -241,7 +240,7 @@ class SpraycoaterController():
             drop_len : The value of the length to drop.
             drop_unit : The unit of the length to drop.
         """
-        #TODO: move into nozzle wrapper.
+        # TODO: move into nozzle wrapper.
         # ard = self._controllers["arduino"]
         p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
         self.nozzle.move_by(p, safe=True)
@@ -353,7 +352,7 @@ class SpraycoaterController():
         Args:
             speed : The value of the speed to dispense at.
             unit : The unit of the speed to dispense at.
-        """        #TODO: move into pump wrapper
+        """        # TODO: move into pump wrapper
         # ard = self._controllers["arduino"]
         if speed is None:
             mist_speed_counts = self.cavro.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
@@ -391,7 +390,7 @@ class SpraycoaterController():
 
         Args:
             id : the index of the slide to move towards.
-        """ #TODO: move to nozzle wrapper?
+        """ # TODO: move to nozzle wrapper?
         p = spraycoater_maps["slide_locations"][id]
         self.nozzle.move_to(point=p, safe=True)
 
@@ -401,7 +400,7 @@ class SpraycoaterController():
 
         Args:
             id : the index of the tray to move towards.
-        """ #TODO: move to nozzle wrapper?
+        """ # TODO: move to nozzle wrapper?
         p = spraycoater_maps["sample_trays"][id]
         self.nozzle.move_to(point=p, safe=True)
 
@@ -416,7 +415,7 @@ class SpraycoaterController():
 
         Returns:
             The volume drawn as reported by the Tecan pump, in mL.
-        """ #TODO: move to nozzle wrapper?
+        """ # TODO: move to nozzle wrapper?
         slide_locs = spraycoater_maps["slide_locations"]
         sample_trays = spraycoater_maps["sample_trays"]
         if id not in sample_trays.keys():
@@ -446,7 +445,7 @@ class SpraycoaterController():
 
         Returns:
             The volume dispensed as reported by the Tecan pump, in mL.
-        """ #TODO: move to nozzle wrapper?
+        """ # TODO: move to nozzle wrapper?
         slide_locs = spraycoater_maps["slide_locations"]
         loc = slide_locs[id]
         self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
@@ -471,7 +470,7 @@ class SpraycoaterController():
         Returns:
             [volume, time] where volume is the dispensed volume in mL, and
             pump_time is an estimate of the dispense duration in seconds.
-        """ #TODO: move to nozzle wrapper?
+        """ # TODO: move to nozzle wrapper?
         # Set motor speeds.
         axis_order = spraycoater_maps["axis_order"]
         axes = ["x", "y"]
@@ -518,7 +517,7 @@ class SpraycoaterController():
         Returns:
             [[volume, time], ...] where volume is the dispensed volume in mL, and
             pump_time is an estimate of the dispense duration in seconds.
-        """ #TODO: move to nozzle wrapper?
+        """ # TODO: move to nozzle wrapper?
         slide_locs = spraycoater_maps["slide_corners"]
         offset = Point({ # Offset to get to top centre of slide
                 "x": 2.54/2,
@@ -549,7 +548,7 @@ class SpraycoaterController():
             _rinse_volume : The amount to use during each rinse.
             waste_tray_id : The waste tray to purge into.
             num_flushes : The number of times to flush.
-        """ #TODO: move to nozzle wrapper?
+        """ # TODO: move to nozzle wrapper?
 
         if load_volume is None:
             load_volume = rinse_load_volume
@@ -597,7 +596,7 @@ class SpraycoaterController():
         Returns:
             [[volumes], [times]] where each volume is the dispensed volume in
             mL, and each time is an estimate of the dispense duration in seconds.
-        """ #TODO: move to nozzle wrapper?
+        """ # TODO: move to nozzle wrapper?
 
         self.nozzle.spray_on(ultrasonic_power)
         actual_dispense_time = []
@@ -646,7 +645,7 @@ class SpraycoaterController():
         Returns:
             [volume, time] where volume is the dispensed volume in
             mL, and time is an estimate of the dispense duration in seconds.
-        """ #TODO: move to nozzle wrapper?
+        """ # TODO: move to nozzle wrapper?
 
         # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
         # To calculate the amount of fluid sprayed, multiply flowrate*_time*num_passes
