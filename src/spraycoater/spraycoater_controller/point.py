@@ -1,17 +1,21 @@
-convert_to_meter = { "nm" : 1E-9,
-                     "um" : 1E-6,
-                     "mm" : 1E-3,
-                     "cm" : 1E-2,
-                     "m" : 1}
+convert_to_meter = {
+    "nm": 1E-9,
+    "um": 1E-6,
+    "mm": 1E-3,
+    "cm": 1E-2,
+    "m": 1
+}
 
-convert_from_meter = { "nm" : 1E9,
-                     "um" : 1E6,
-                     "mm" : 1E3,
-                     "cm" : 1E2,
-                     "m" : 1}
+convert_from_meter = {
+    "nm": 1E9,
+    "um": 1E6,
+    "mm": 1E3,
+    "cm": 1E2,
+    "m": 1
+}
 
-class Point():
 
+class Point:
     def __init__(self, in_point=None, units=None):
         self.p = {"x": 0,
                   "y": 0,
@@ -56,7 +60,6 @@ class Point():
         new_point.units = self.units
         return new_point
 
-
     def __rmul__(self, other):
         return self.__mul__(other)
 
@@ -89,19 +92,25 @@ class Point():
     def __neg__(self):
         return -1*self
 
-    #Convenience functions for accessing components.
+    # Convenience functions for accessing components.
     def __getitem__(self, key):
         return self.p[key]
+
     def x(self):
         return self.p["x"]
+
     def y(self):
         return self.p["y"]
+
     def z(self):
         return self.p["z"]
+
     def z1(self):
         return self.p["z1"]
+
     def z2(self):
         return self.p["z2"]
+
 
 if __name__ == "__main__":
     a = Point({"x": 20, "y": -50}, "cm")
