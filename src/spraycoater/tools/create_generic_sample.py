@@ -78,7 +78,7 @@ non_experimental_params = {
     "spray_generator_power": 50,  # %
     "rinse_volume": 0.5,  # mL
     "num_rinses": 1,
-    "solvent_load_volume": 0,  # mL
+    "solvent_load_volume": 0.2,  # mL
     "rinse_generator_power": 50,  # %
     "rinse_flow_rate": 0.3,  # mL /s
     "air_gap": 0.05,  # mL

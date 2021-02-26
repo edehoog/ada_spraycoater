@@ -88,6 +88,7 @@ class SpraycoaterController:
         self.rinse_generator_power = None
         self.rinse_flow_rate = None
         self.air_gap = None
+        self.pierce_method = None
 
     def init_nozzle(self):
         """
@@ -217,7 +218,7 @@ class SpraycoaterController:
 
         # Move to location above container, extend, and drop down.
         # plus_z_buffer = spraycoater_maps["plus_z_buffer"]
-        # self.nozzle.move_to(point=container_point + plus_z_buffer, safe=True, wait_until_idle=True)
+        self.nozzle.move_to(point=container_point, safe=True, wait_until_idle=True)
         # self.nozzle.extend()
         # time.sleep(wait_time)
         self.nozzle_pierce(method=method, wait_time=wait_time)
@@ -243,7 +244,7 @@ class SpraycoaterController:
             self.nozzle.move_by(point=plus_z_buffer, safe=False, wait_until_idle=True)
             self.nozzle.extend()
             time.sleep(wait_time)
-            self.nozzle.move_to(point=-plus_z_buffer, safe=False, wait_until_idle=True)
+            self.nozzle.move_by(point=-plus_z_buffer, safe=False, wait_until_idle=True)
         elif method == "air":
             self.nozzle.extend()
             time.sleep(wait_time)
@@ -828,6 +829,7 @@ class SpraycoaterController:
         spray_path = Point(parameters["spray_path"])
         starting_point_offset = Point(self.starting_point_offset)
         spray_height = Point(parameters["spray_height"])
+        print(self.sample_draw_location)
         sample_draw_location = Point(self.sample_draw_location)
 
         for k, v in parameters.items():

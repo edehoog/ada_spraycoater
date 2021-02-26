@@ -1,22 +1,38 @@
 from ftdi_serial import Serial
 from north_devices.pumps.tecan_cavro import TecanCavro
+import time
 
 serial = Serial(baudrate=9600)  # Cavro pumps default to 9600
-cavro = TecanCavro(serial, address=0, syringe_volume_ml=1000, counts_per_stroke=181490)
+# cavro = TecanCavro(serial, address=0, syringe_volume_ml=1000, counts_per_stroke=181490)
+cavro = TecanCavro(serial, address=0, syringe_volume_ml=12500, counts_per_stroke=181490, total_valve_positions=6)
+cavro.configure_pump(7) # See Centris manual for valve codes.
 # cavro = TecanCavro(serial, address=0, syringe_volume_ml=1000)
 
 print("Homing")
-cavro.home()
+time.sleep(2)
+cavro.command_request('Z', batch=False)
+# cavro.command_request('Z', batch=False)
+# cavro.home()
 # cavro.command_request('W', batch=False)
 # cavro.command_request('Z', batch=False)
-# cavro.wait_for_ready()
+cavro.wait_for_ready()
 # TecanCavro.home_all()  # Homes all TecanCavro pump instances
 # cavro.home()
 
 # you can change valve positions with `move_valve`
 print("Switch valve")
 cavro.switch_valve(1)  # moves valve to port 1
-
+print(cavro.command_request('?20').decode("utf-8"))
+cavro.switch_valve(2)  # moves valve to port 1
+print(cavro.command_request('?20').decode("utf-8"))
+cavro.switch_valve(3)  # moves valve to port 1
+print(cavro.command_request('?20').decode("utf-8"))
+cavro.switch_valve(4)  # moves valve to port 1
+print(cavro.command_request('?20').decode("utf-8"))
+cavro.switch_valve(5)  # moves valve to port 1
+print(cavro.command_request('?20').decode("utf-8"))
+cavro.switch_valve(6)  # moves valve to port 1
+print(cavro.command_request('?20').decode("utf-8"))
 # cavro.switch_valve(2)  # moves valve to port 1
 # you can perform absolute and relative moves in counts or mL, with optional velocity
 # cavro.command_request('A', [20000], batch=False)

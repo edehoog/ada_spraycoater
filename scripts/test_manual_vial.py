@@ -12,10 +12,10 @@ def spray_script(SCController):
 
     exp_params["spray_volume"] = 0.2
     exp_params["spray_flow_rate"] = 0.05
-    exp_params["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
     print(exp_params)
 
-    non_exp_params["pierce_method"] = "motors"
+    non_exp_params["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
+    non_exp_params["pierce_method"] = "air"
     print(non_exp_params)
 
     SCController.initialize_parameters(**non_exp_params)

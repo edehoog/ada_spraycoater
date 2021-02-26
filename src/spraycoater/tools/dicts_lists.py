@@ -99,6 +99,8 @@ cavro_units = ["mL", "uL", "counts", "%"]
 cavro_ports = { "solvent": 3,
                 "waste": 1,
                 "nozzle": 2 }
+# cavro_port_code = { "i": 1,
+#                     "e": 2,
+#                     "o": 3 }
 cavro_port_code = { "i": 1,
-                    "e": 2,
-                    "o": 3 }
+                    "o": 6 }

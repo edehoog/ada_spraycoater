@@ -63,7 +63,12 @@ class TecanCavroCentris(TecanCavro):
     @property
     def valve_position(self) -> int:
         """ Get the current valve position """
-        return port_code[self.command_request('?20').decode("utf-8")]
+        pos_str = self.command_request('?20').decode("utf-8")
+        if pos_str.isdigit():
+            return int(pos_str)
+        else:
+            return port_code[pos_str]
+        # return int(self.command_request('?20').decode("utf-8"))
         # return int(self.command_request('?20'))
 
     @property
