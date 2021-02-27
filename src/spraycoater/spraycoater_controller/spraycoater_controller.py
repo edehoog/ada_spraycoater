@@ -641,7 +641,7 @@ class SpraycoaterController:
                     self.nozzle.move_by(point=inc_path, safe=False, wait_until_idle=True)
             # return to initial position and wait for anneal.
             if _pass < num_passes - 1:  # After every pass except the last one:
-                self.nozzle.move_to(point=init_point, safe=False)
+                self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
                 time.sleep(pause_time)
 
         self.nozzle.spray_off()
@@ -834,7 +834,7 @@ class SpraycoaterController:
 
         for k, v in parameters.items():
             print(k, v)
-        air_buffer = 0.05  # mL
+        air_buffer = 0.00  # mL
 
         """ Rinse """
         self.refresh_solvent(rinse_volume=self.rinse_volume,
@@ -847,7 +847,7 @@ class SpraycoaterController:
         """ Fill air gap """
 
         self.draw_nozzle(self.air_gap + air_buffer, "mL", engage_needle=False)
-        self.mist(air_buffer, "mL", speed=0.01, wait=True)
+        # self.mist(air_buffer, "mL", speed=0.01, wait=True)
 
         """ Draw from container """
 
