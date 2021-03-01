@@ -1,4 +1,5 @@
 from simple_pid import PID as pid_control
+
 try:
     from src.spraycoater.tools.dicts_lists import arduino_analog_device_to_id
 except ModuleNotFoundError as e:
@@ -18,19 +19,19 @@ class DumbHotPlate():
         self.max_data_queue_length = 20
         self.ard = arduino_controller
         self.nidaq = nidaq_controller
-        self.temp_pid = pid_control(0.08, 0.00005, 0.3, setpoint=0, output_limits=(-0.2, 1.))
-        # self.temp_pid = pid_control(0.05, 0.00004, 1, setpoint=0, output_limits=(-0.2, 1.))
+        # self.temp_pid = pid_control(0.08, 0.00005, 0.3, setpoint=0, output_limits=(-0.2, 1.))
+        self.temp_pid = pid_control(0.05, 0.00004, 0.75, setpoint=0, output_limits=(-0.2, 1.))
         self.ramp_pid = pid_control(1, 0.0001, 0.01, setpoint=0, output_limits=(-0.2, 1.))
         self.mode = "temp"
         self.data_queue = []
         self.worker = threading.Thread(target=self.worker_loop, daemon=True)
         self.worker.start()
-        self.slide_index = 0 # Slide with TC on module index 3
+        # self.slide_index = 0 # Slide with TC on module index 3
+        self.slide_index = 3 # Slide with TC on module index 3
         self.secondary_index = 2 # Bare TC on module index 2
         self.duty_cycle = 0
 
     def set_temp(self, temp_setpoint):
-        print(temp_setpoint)
         self.temp_pid.setpoint = temp_setpoint
 
     def set_ramp(self, ramp_setpoint):
@@ -38,9 +39,7 @@ class DumbHotPlate():
 
     def worker_loop(self):
         while True:
-            print(self.duty_cycle)
             if self.mode == "temp":
-                # print(self.temp_pid.setpoint)
                 self.update_temp_pid()
             elif self.mode == "ramp":
                 self.update_ramp_pid()
@@ -63,7 +62,9 @@ class DumbHotPlate():
 
     def update_temp_pid(self):
         module, data, time = self.temp_measurement()
+        # measured_temp = data[self.slide_index]
         measured_temp = self.surface_mapped
+
         self.duty_cycle = self.temp_pid(measured_temp)
         self.set_duty_cycle(self.duty_cycle)
 
@@ -113,3 +114,4 @@ class DumbHotPlate():
     def internal_mapped(self):
         temp = self.surface_temperature
         return temp + CALIBRATION_OFFSET_POLY(temp)
+

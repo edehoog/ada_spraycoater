@@ -1,14 +1,17 @@
 import time
 from src.spraycoater.arduino_controller import DumbHotPlate
 import matplotlib.pyplot as plt
-import keyboard
+import matplotlib
+matplotlib.use('Tkagg')
 
 def spray_script(sc):
     print("Start DumbHotPlate test")
-    dhp = DumbHotPlate(sc._controllers["arduino"], sc._controllers["nidaq"])
-    setpoints = [i*50 for i in range(1, 9)]
-    setpoint = 50
-    dhp.set_temp(setpoint)
+    dhp = sc.hot_plate
+    # dhp = DumbHotPlate(sc._controllers["arduino"], sc._controllers["nidaq"])
+    # setpoints = [i*50 for i in range(1, 9)]
+    setpoints = [50, 100, 150, 200]
+    setpoint = 0
+    dhp.set_temp(0)
     plt.ion()
     fig = plt.figure()
     ax = fig.add_subplot(111)
@@ -27,22 +30,30 @@ def spray_script(sc):
     save_str += "\n"
     f.write(save_str)
     setpoint_time = None
+    count = 0
+    time.sleep(5)
+    setpoint = setpoints.pop(0)
+    dhp.set_temp(setpoint)
     while True:
-        if keyboard.is_pressed("ctrl+alt+shift+1"):
-            new_sp = input("\nChange setpoint to: ")
-            new_sp = new_sp.strip()
-            setpoint = float(new_sp)
-        else:
-            pass
-
+        count += 1
         # If this is the first time we've gotten close to the setpoint
         if abs(dhp.surface_temperature-setpoint) < 5 and setpoint_time is None:
             setpoint_time = time.time()
+        if count > 1000:
+            setpoint_time = time.time()
+        # if setpoint_time is None:
+        #     setpoint_time = time.time()
+
 
         # Go to the next setpoint if we've waited long enough.
-        if setpoint_time is not None and time.time() - setpoint_time > 900:
+        if setpoint_time is not None and time.time() - setpoint_time > 300:
+            if len(setpoints) == 0:
+                dhp.set_temp(0)
+                break
             setpoint_time = None
             setpoint = setpoints.pop(0)
+            dhp.set_temp(setpoint)
+            count = 0
 
         xs.append(time.time() - start_time)
         mapped.append(dhp.surface_mapped)
@@ -66,7 +77,7 @@ def spray_script(sc):
               f"PID: {dhp.duty_cycle:.2f}, "
               f"Setpoint: {dhp.temp_pid.setpoint}" )
         time_since_start_str = str(time.time() - start_time) + ","
-        temp_str = ",".join([str(dhp.surface_temperature), str(dhp.surface_mapped), str(dhp.temp_pid.setpoint)])
+        temp_str = ",".join([str(dhp.surface_temperature), str(dhp.surface_mapped), str(setpoint)])
         f.write(time_since_start_str + temp_str + "\n")
         f.flush()
         time.sleep(1)

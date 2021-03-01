@@ -82,7 +82,9 @@ non_experimental_params = {
     "rinse_generator_power": 50,  # %
     "rinse_flow_rate": 0.3,  # mL /s
     "air_gap": 0.05,  # mL
-    "pierce_method": "motor"
+    "pierce_method": "motor",
+    "use_hot_plate": False,
+    "use_air_blade": True
 }
 
 experimental_params = {
@@ -92,12 +94,12 @@ experimental_params = {
         "z": 10,
         "units": "mm"
     },
-    "spray_path": {  # the length of the pattern in mm this is likely fixed
+    "spray_length": {  # the length of the pattern in mm this is likely fixed
         "x": 0,
         "y": -50,
         "units": "mm"
     },
-    "total_increment": {
+    "spray_width": {
         "x": 24,
         "y": 0,
         "units": "mm"
@@ -105,6 +107,7 @@ experimental_params = {
     "num_lines": 3,
     "num_passes": 3,
     "combustion_time": 1,  # s
+    "combustion_temp": 70, # deg C
     "sample_draw_volume": 0.25
 }
 

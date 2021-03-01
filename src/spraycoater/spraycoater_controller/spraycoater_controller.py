@@ -89,6 +89,8 @@ class SpraycoaterController:
         self.rinse_flow_rate = None
         self.air_gap = None
         self.pierce_method = None
+        self.use_hot_plate = None
+        self.use_air_blade = None
 
     def init_nozzle(self):
         """
@@ -825,12 +827,12 @@ class SpraycoaterController:
         # - Solvent load volume
         # - Rinse flow rate
         # - Rinse generator power
-        total_increment = Point(parameters["total_increment"])
-        spray_path = Point(parameters["spray_path"])
+        spray_width = Point(parameters["spray_width"])
+        spray_length = Point(parameters["spray_length"])
         starting_point_offset = Point(self.starting_point_offset)
         spray_height = Point(parameters["spray_height"])
-        print(self.sample_draw_location)
         sample_draw_location = Point(self.sample_draw_location)
+        self.hot_plate.set_temp(parameters["combustion_temp"])
 
         for k, v in parameters.items():
             print(k, v)
@@ -857,6 +859,17 @@ class SpraycoaterController:
                                  wait_time=self.sample_draw_wait,
                                  method=self.pierce_method)
 
+        """ Wait for temperature to hit at least requested temperature """
+        # Should turn this into a function for prettiness
+        while True:
+            if self.hot_plate.surface_mapped >= parameters["combustion_temp"]:
+                print(f"Temperature reached. Requested:{parameters['combustion_temp']:.2f}, Measured:{self.hot_plate.surface_mapped:.2f}')")
+                break
+            time.sleep(0.25)
+
+
+
+
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
         slide_loc = spraycoater_maps["slide_corners"][self.slide_location_index]
@@ -865,9 +878,9 @@ class SpraycoaterController:
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
         """ Multiline dispense """
-        increment = total_increment/parameters["num_lines"]
+        increment = spray_width/parameters["num_lines"]
         _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
-        vols, ts = self.multi_line_dispense(spray_path=spray_path,
+        vols, ts = self.multi_line_dispense(spray_path=spray_length,
                                             inc_path=increment,
                                             _time=_time,
                                             num_passes=parameters["num_passes"],
