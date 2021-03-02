@@ -84,7 +84,8 @@ non_experimental_params = {
     "air_gap": 0.05,  # mL
     "pierce_method": "motor",
     "use_hot_plate": False,
-    "use_air_blade": True
+    "use_air_blade": True,
+    "min_temperature": 25
 }
 
 experimental_params = {
