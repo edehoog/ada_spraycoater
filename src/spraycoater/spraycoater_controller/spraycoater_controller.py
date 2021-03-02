@@ -835,6 +835,8 @@ class SpraycoaterController:
         sample_draw_location = Point(self.sample_draw_location)
         self.hot_plate.set_temp(parameters["combustion_temp"])
 
+        parameters = {'sample_draw_volume': 0.27, 'spray_volume': 0.25, 'spray_flow_rate': 0.05, 'spray_height': 28.681480407714844, 'spray_length': {'x': 0, 'y': -75, 'units': 'mm'}, 'spray_width': {'x': 24, 'y': 0, 'units': 'mm'}, 'num_lines': 22, 'num_passes': 2, 'combustion_time': 0, 'combustion_temp': 155}
+
         for k, v in parameters.items():
             print(k, v)
         air_buffer = 0.00  # mL

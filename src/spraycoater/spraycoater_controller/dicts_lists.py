@@ -220,7 +220,7 @@ rinse_load_volume = {"value": 1, "unit": "mL"}
 backdraw_amount = {"value": 0.001, "unit": "mL"}
 backdraw_speed = {"value": 0.05, "unit": "mL"}
 mist_speed = {"value": 0.001, "unit": "mL"}
-draw_speed = {"value": 0.01, "unit": "mL"}
+draw_speed = {"value": 0.05, "unit": "mL"}
 
 # generator_power_map = {"%": np.linspace(5, 100, 20),
 generator_power_map = {"%": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100],
