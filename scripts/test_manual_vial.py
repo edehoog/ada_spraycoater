@@ -16,16 +16,16 @@ def spray_script(SCController):
     print(exp_params)
 
     non_exp_params["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
-    non_exp_params["pierce_method"] = "air"
+    # non_exp_params["pierce_method"] = "air"
     print(non_exp_params)
     SCController.hot_plate.set_temp(0)
-    time.sleep(5) #time to give nidaq to start recording.
-    for i in range(50):
-        print(SCController.hot_plate.surface_temperature) # to see surface temperature (TC1)
+    # time.sleep(5) #time to give nidaq to start recording.
+    # for i in range(50):
+    #     print(SCController.hot_plate.surface_temperature) # to see surface temperature (TC1)
 
 
-    # SCController.initialize_parameters(**non_exp_params)
-    # SCController.perform_spraycoat(parameters=exp_params)
+    SCController.initialize_parameters(**non_exp_params)
+    SCController.perform_spraycoat(parameters=exp_params)
     # sample["spray_volume"] = 10
     # for vial in spraycoater_maps["manual_vials"]:
     #     print(vial)

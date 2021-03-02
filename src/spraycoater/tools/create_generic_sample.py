@@ -108,7 +108,7 @@ experimental_params = {
     "num_lines": 3,
     "num_passes": 3,
     "combustion_time": 1,  # s
-    "combustion_temp": 70, # deg C
+    "combustion_temp": 25, # deg C
     "sample_draw_volume": 0.25
 }
 
