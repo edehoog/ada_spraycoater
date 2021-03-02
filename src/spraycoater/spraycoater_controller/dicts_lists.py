@@ -200,9 +200,9 @@ spraycoater_maps = {
                         "vial_platform": Point({
                             "x": 436.25,
                             "y": -250.9,
-                            "z": -68,
+                            "z": -75,
                             "z1": 0,
-                            "z2": 0}, units="mm")
+                            "z2": -2}, units="mm")
                         ,
                         "waste_beaker": Point({
                             "x": 90.93,
