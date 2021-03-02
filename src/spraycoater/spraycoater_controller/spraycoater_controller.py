@@ -801,7 +801,7 @@ class SpraycoaterController:
             self.initialize_parameters(**get_non_experimental_params())
             print("No sample supplied, using generic sample.")
 
-        print(parameters)  # todo replace all print statements with logging
+        # print(parameters)  # todo replace all print statements with logging
 
         """ Parameter setup """
         # Something that traverses sample, and grabs relevant parameters
@@ -840,20 +840,22 @@ class SpraycoaterController:
         air_buffer = 0.00  # mL
 
         """ Rinse """
+        print(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
         self.refresh_solvent(rinse_volume=self.rinse_volume,
                              num_rinses=self.num_rinses,
                              load_volume=self.solvent_load_volume,
                              flow_rate=self.rinse_flow_rate,
                              generator_power=self.rinse_generator_power,
                              home_motors=True)
-
         """ Fill air gap """
 
+        print(f"Introducing air gap of {self.air_gap:.3f} mL.")
         self.draw_nozzle(self.air_gap + air_buffer, "mL", engage_needle=False)
         # self.mist(air_buffer, "mL", speed=0.01, wait=True)
 
         """ Draw from container """
 
+        print(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
         self.draw_from_container(container_point=sample_draw_location,
                                  draw_volume={"value": parameters["sample_draw_volume"],
                                               "unit": "mL"},
@@ -862,6 +864,7 @@ class SpraycoaterController:
 
         """ Wait for temperature to hit at least requested temperature """
         # Should turn this into a function for prettiness
+        print(f"Heating hot plate from {self.hot_plate.surface_mapped:.2f} to {parameters['combustion_temp']:.2f}.")
         while True:
             if self.hot_plate.surface_mapped >= parameters["combustion_temp"]:
                 print(f"Temperature reached. Requested:{parameters['combustion_temp']:.2f}, Measured:{self.hot_plate.surface_mapped:.2f}')")
@@ -876,6 +879,7 @@ class SpraycoaterController:
         slide_loc = spraycoater_maps["slide_corners"][self.slide_location_index]
         spray_loc = slide_loc + starting_point_offset + spray_height
 
+        print(f"Moving to {slide_loc}, spraying from {spray_height} above slide.")
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
         """ Multiline dispense """
@@ -897,7 +901,7 @@ class SpraycoaterController:
         self.hot_plate.set_temp(self.min_temperature)
 
         """ Rinse """
-
+        print(f"Post-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
         self.refresh_solvent(rinse_volume=self.rinse_volume,
                              num_rinses=self.num_rinses,
                              load_volume=self.solvent_load_volume,
@@ -905,6 +909,7 @@ class SpraycoaterController:
                              generator_power=self.rinse_generator_power,
                              home_motors=False)
 
+        print(f"Returning to home position.")
         self.nozzle.move_to(point=Point({"x": 0,
                                          "y": 0,
                                          "z": 0,
