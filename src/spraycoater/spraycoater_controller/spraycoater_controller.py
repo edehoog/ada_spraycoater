@@ -89,6 +89,7 @@ class SpraycoaterController:
         self.rinse_flow_rate = None
         self.air_gap = None
         self.pierce_method = None
+        self.min_temperature = None
         self.use_hot_plate = None
         self.use_air_blade = None
 
@@ -892,6 +893,8 @@ class SpraycoaterController:
         spray_t = sum(ts)
         print(sprayed_vol)
         print(spray_t)
+
+        self.hot_plate.set_temp(self.min_temperature)
 
         """ Rinse """
 
