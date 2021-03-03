@@ -853,15 +853,6 @@ class SpraycoaterController:
         self.draw_nozzle(self.air_gap + air_buffer, "mL", engage_needle=False)
         # self.mist(air_buffer, "mL", speed=0.01, wait=True)
 
-        """ Draw from container """
-
-        print(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
-        self.draw_from_container(container_point=sample_draw_location,
-                                 draw_volume={"value": parameters["sample_draw_volume"],
-                                              "unit": "mL"},
-                                 wait_time=self.sample_draw_wait,
-                                 method=self.pierce_method)
-
         """ Wait for temperature to hit at least requested temperature """
         # Should turn this into a function for prettiness
         print(f"Heating hot plate from {self.hot_plate.surface_mapped:.2f} to {parameters['combustion_temp']:.2f}.")
@@ -871,8 +862,13 @@ class SpraycoaterController:
                 break
             time.sleep(0.25)
 
-
-
+        """ Draw from container """
+        print(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
+        self.draw_from_container(container_point=sample_draw_location,
+                                 draw_volume={"value": parameters["sample_draw_volume"],
+                                              "unit": "mL"},
+                                 wait_time=self.sample_draw_wait,
+                                 method=self.pierce_method)
 
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
