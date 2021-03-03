@@ -1,9 +1,9 @@
 from simple_pid import PID as pid_control
 
 try:
-    from src.spraycoater.tools.dicts_lists import arduino_analog_device_to_id
+    from src.spraycoater.tools.dicts_lists import arduino_analog_device_to_id, arduino_digital_device_to_pin
 except ModuleNotFoundError as e:
-    from spraycoater.tools.dicts_lists import arduino_analog_device_to_id
+    from spraycoater.tools.dicts_lists import arduino_analog_device_to_id, arduino_digital_device_to_pin
 
 import time
 import numpy as np
@@ -30,6 +30,12 @@ class DumbHotPlate():
         self.slide_index = 3 # Slide with TC on module index 3
         self.secondary_index = 2 # Bare TC on module index 2
         self.duty_cycle = 0
+
+    def cooling_on(self):
+        self.ard.set_pin_low(arduino_digital_device_to_pin["air_blade_solenoid"])
+
+    def cooling_off(self):
+        self.ard.set_pin_high(arduino_digital_device_to_pin["air_blade_solenoid"])
 
     def set_temp(self, temp_setpoint):
         self.temp_pid.setpoint = temp_setpoint

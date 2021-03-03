@@ -857,6 +857,8 @@ class SpraycoaterController:
         # Should turn this into a function for prettiness
         print(f"Heating hot plate from {self.hot_plate.surface_mapped:.2f} to {parameters['combustion_temp']:.2f}.")
         while True:
+            # Use this when air blade is in so we're not waiting forever for temp drops:
+            # if abs(self.hot_plate.surface_mapped - parameters["combustion_temp"]) < 5:
             if self.hot_plate.surface_mapped >= parameters["combustion_temp"]:
                 print(f"Temperature reached. Requested:{parameters['combustion_temp']:.2f}, Measured:{self.hot_plate.surface_mapped:.2f}')")
                 break
