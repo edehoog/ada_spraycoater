@@ -10,7 +10,7 @@ def spray_script(SCController):
     exp_params = get_experimental_params()
     non_exp_params = get_non_experimental_params()
 
-    hotplate_temp = 60
+    exp_params["combustion_temp"] = 60
     exp_params["spray_volume"] = 500 / 1000 # mL
     exp_params["num_lines"] = 15
     exp_params["num_passes"] = 3
@@ -18,21 +18,21 @@ def spray_script(SCController):
     exp_params["sample_draw_volume"] = 0.55
     exp_params["spray_flow_rate"] = 0.005 # ml/s
     exp_params["spray_height"] = {
-        "z": 15,
+        "z": 12,
         "units": "mm"}
-    exp_params["spray_path"] = {  # the length of the pattern in mm this is likely fixed
+    exp_params["spray_length"] = {  # the length of the pattern in mm this is likely fixed
        "x": 0,
        "y": -30,
        "units": "mm"}
-    exp_params["total_increment"] = {
+    exp_params["spray_width"] = {
         "x": 25,
         "y": 0,
         "units": "mm"}
 
     print(exp_params)
 
-    non_exp_params["rinse_volume"] = 1  # mL
-    non_exp_params["num_rinses"] = 2
+    non_exp_params["rinse_volume"] = 0.7  # mL
+    non_exp_params["num_rinses"] = 1
     non_exp_params["rinse_flow_rate"] = 0.3  # mL /s
 
     non_exp_params["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
@@ -44,11 +44,6 @@ def spray_script(SCController):
         "units": "mm"}
 
     print(non_exp_params)
-    SCController.hot_plate.set_temp(hotplate_temp)
-    time.sleep(5) #time to give nidaq to start recording.
-    for i in range(50):
-        print(SCController.hot_plate.surface_temperature) # to see surface temperature (TC1)
-
 
     SCController.initialize_parameters(**non_exp_params)
     SCController.perform_spraycoat(parameters=exp_params)
