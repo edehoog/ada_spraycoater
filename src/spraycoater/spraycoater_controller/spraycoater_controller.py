@@ -18,25 +18,18 @@ from .dicts_lists import spraycoater_maps, \
                          rinse_load_volume, \
                          rinse_speed, \
                          rinse_volume
-
-# For random_within_circle:
 import random
 import numpy as np
 import warnings
 
 try:
     from src.spraycoater.tools.dicts_lists import cavro_ports, \
-                              arduino_digital_device_to_id
+                              arduino_digital_device_to_id, \
+                              arduino_digital_device_to_pin
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import cavro_ports, \
-                              arduino_digital_device_to_id
-
-
-def random_within_circle(self, radius):
-    theta = random.random()*2*np.pi
-    r = random.random()*radius
-    return Point({"x": r*np.cos(theta), "y": np.sin(theta)}, units="mm")
-
+                              arduino_digital_device_to_id, \
+                              arduino_digital_device_to_pin
 
 class SpraycoaterController:
     """
@@ -220,12 +213,8 @@ class SpraycoaterController:
             raise ValueError("Got 'None for draw_volume'")
 
         # Move to location above container, extend, and drop down.
-        # plus_z_buffer = spraycoater_maps["plus_z_buffer"]
         self.nozzle.move_to(point=container_point, safe=True, wait_until_idle=True)
-        # self.nozzle.extend()
-        # time.sleep(wait_time)
         self.nozzle_pierce(method=method, wait_time=wait_time)
-        # self.nozzle.move_to(point=container_point, safe=False, wait_until_idle=True)
         #Draw the requested amount of fluid.
         self.draw_nozzle(draw_volume["value"], draw_volume["unit"])
         self.nozzle.retract()
@@ -254,23 +243,9 @@ class SpraycoaterController:
 
     def sonicate_bath(self, state=True):
         if state:
-            self.ard.set_pin_high(30)
+            self.ard.set_pin_high(arduino_digital_device_to_pin["ultrasonic_bath"])
         else:
-            self.ard.set_pin_low(30)
-
-    def drop_and_extend(self, drop_len, drop_unit):
-        """
-        Drops the nozzle by a requested amount, and extends the nozzle tip.
-
-        Args:
-            drop_len : The value of the length to drop.
-            drop_unit : The unit of the length to drop.
-        """
-        # TODO: move into nozzle wrapper.
-        # ard = self._controllers["arduino"]
-        p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
-        self.nozzle.move_by(p, safe=True)
-        self.nozzle.extend()
+            self.ard.set_pin_low(arduino_digital_device_to_pin["ultrasonic_bath"])
 
     def draw_nozzle(self, volume, volume_unit, engage_needle=True):
         """
@@ -285,7 +260,6 @@ class SpraycoaterController:
         Returns:
             The volume drawn as reported by the Tecan pump, in mL.
         """
-        # ard = self._controllers["arduino"]
         self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
 
@@ -321,8 +295,6 @@ class SpraycoaterController:
                   movement is non-blocking.
         """
 
-        #speed in mL/s
-        # ard = self._controllers["arduino"]
         # move pump to nozzle port.
         self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
@@ -402,26 +374,6 @@ class SpraycoaterController:
         Stops the pump.
         """ # Move into pump wrapper
         self.cavro.stop(0)
-
-    def move_to_slide(self, id):
-        """
-        Move to a slide, given the slide ID.
-
-        Args:
-            id : the index of the slide to move towards.
-        """ # TODO: move to nozzle wrapper?
-        p = spraycoater_maps["slide_locations"][id]
-        self.nozzle.move_to(point=p, safe=True)
-
-    def move_to_tray(self, id):
-        """
-        Move to a slide, given the tray ID.
-
-        Args:
-            id : the index of the tray to move towards.
-        """ # TODO: move to nozzle wrapper?
-        p = spraycoater_maps["sample_trays"][id]
-        self.nozzle.move_to(point=p, safe=True)
 
     # @backdraw_deco
     def dispense_and_move(self, path, _time=1, dispense_rate=None, unit="mL"):
@@ -733,6 +685,39 @@ class SpraycoaterController:
 
 
     """ TO BE REMOVED: """
+    def move_to_slide(self, id):
+        """
+        Move to a slide, given the slide ID.
+
+        Args:
+            id : the index of the slide to move towards.
+        """ # TODO: move to nozzle wrapper?
+        p = spraycoater_maps["slide_locations"][id]
+        self.nozzle.move_to(point=p, safe=True)
+
+    def move_to_tray(self, id):
+        """
+        Move to a slide, given the tray ID.
+
+        Args:
+            id : the index of the tray to move towards.
+        """ # TODO: move to nozzle wrapper?
+        p = spraycoater_maps["sample_trays"][id]
+        self.nozzle.move_to(point=p, safe=True)
+
+    def drop_and_extend(self, drop_len, drop_unit):
+        """
+        Drops the nozzle by a requested amount, and extends the nozzle tip.
+
+        Args:
+            drop_len : The value of the length to drop.
+            drop_unit : The unit of the length to drop.
+        """
+        p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
+        self.nozzle.move_by(p, safe=True)
+        self.nozzle.extend()
+
+
     def spray_script(self):
         raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
 
