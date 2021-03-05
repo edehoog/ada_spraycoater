@@ -350,7 +350,6 @@ class SpraycoaterController:
             unit : The unit of the speed to move the syringe pump at.
             power: The applied generator power in percent.
         """
-        # ard = self._controllers["arduino"]
         if speed is None:
             mist_speed_counts = self.cavro.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
         else:
@@ -361,8 +360,6 @@ class SpraycoaterController:
 
         # Activate trigger
         self.nozzle.spray_on(power=generator_power, type="%")
-        # self.nozzle.trigger_on()
-        # self.nozzle.set_generator_power(power, type="%")
         time.sleep(0.1)
 
         # Start pump
@@ -379,7 +376,6 @@ class SpraycoaterController:
             speed : The value of the speed to dispense at.
             unit : The unit of the speed to dispense at.
         """        # TODO: move into pump wrapper
-        # ard = self._controllers["arduino"]
         if speed is None:
             mist_speed_counts = self.cavro.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
         else:
@@ -387,12 +383,9 @@ class SpraycoaterController:
 
         self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
-
         time.sleep(0.1)
-
         try:
             self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
-            # print("vel in counts:", self.cavro.cavro_list[0].velocity_counts)
         except Exception as e:
             print(e)
 
@@ -796,38 +789,11 @@ class SpraycoaterController:
             realised parameters are simply appended to the sample dictionary.
         """
         if parameters is None:
-            # parameters = get_generic_sample()
+            print("No sample supplied, using generic sample.")
             parameters = get_experimental_params()
             self.initialize_parameters(**get_non_experimental_params())
-            print("No sample supplied, using generic sample.")
-
-        # print(parameters)  # todo replace all print statements with logging
 
         """ Parameter setup """
-        # Something that traverses sample, and grabs relevant parameters
-        # Need to prepare:
-        # - Rinse volume
-        # - Number of rinses
-        # - Solvent load volume
-        # - Rinse flow rate
-        # - Rinse generator power
-        # - Air gap volume
-        # - Container Point
-        # - Sample draw volume
-        # - Slide Point
-        # - Spray path
-        # - Increment path
-        # - Spray time
-        # - Number of passes
-        # - Number of lines
-        # - Dispense flow rate
-        # - Dispense generator power
-        # - Dispense burn (anneal) time
-        # - Rinse volume
-        # - Number of rinses
-        # - Solvent load volume
-        # - Rinse flow rate
-        # - Rinse generator power
         spray_width = Point(parameters["spray_width"])
         spray_length = Point(parameters["spray_length"])
         starting_point_offset = Point(self.starting_point_offset)
@@ -837,7 +803,6 @@ class SpraycoaterController:
 
         for k, v in parameters.items():
             print(k, v)
-        air_buffer = 0.00  # mL
 
         """ Rinse """
         print(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
@@ -850,8 +815,7 @@ class SpraycoaterController:
         """ Fill air gap """
 
         print(f"Introducing air gap of {self.air_gap:.3f} mL.")
-        self.draw_nozzle(self.air_gap + air_buffer, "mL", engage_needle=False)
-        # self.mist(air_buffer, "mL", speed=0.01, wait=True)
+        self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
 
         """ Wait for temperature to hit at least requested temperature """
         # Should turn this into a function for prettiness
