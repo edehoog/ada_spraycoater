@@ -423,55 +423,6 @@ class SpraycoaterController:
         p = spraycoater_maps["sample_trays"][id]
         self.nozzle.move_to(point=p, safe=True)
 
-    def draw_sample(self, id=1, volume=0, volume_unit="mL"):
-        """
-        Move to a sample tray, and draw the requested volume.
-
-        Args:
-            id : the index of the sample tray to move towards.
-            volume: The value of the volume to draw.
-            volume_unit: The unit of the volume to draw.
-
-        Returns:
-            The volume drawn as reported by the Tecan pump, in mL.
-        """ # TODO: move to nozzle wrapper?
-        slide_locs = spraycoater_maps["slide_locations"]
-        sample_trays = spraycoater_maps["sample_trays"]
-        if id not in sample_trays.keys():
-            raise ValueError(f"Sample ID should be one of {sample_trays.keys()}.")
-        else:
-            # move to the sample tray
-            sample_loc = sample_trays[id]
-            self.nozzle.move_to(point=sample_loc, safe=True, wait_until_idle=True)
-            # draw some amount of sample
-            prev_volume = self.cavro.cavro_list[0].volume_ml
-            self.draw_nozzle(volume, volume_unit, return_after=False)
-            # valve should be at nozzle, backdraw.
-            actual_draw_volume = self.cavro.cavro_list[0].volume_ml - prev_volume
-            self.backdraw()
-            return actual_draw_volume
-
-    # @backdraw_deco
-    def dispense_to_slide(self, id, volume, volume_unit):
-        """
-        Dispense a certain volume to slide by id, with id = [0 .. 2]
-        No movement during dispense.
-
-        Args:
-            id : the index of the slide to dispense on.
-            volume: The value of the volume to draw.
-            volume_unit: The unit of the volume to draw.
-
-        Returns:
-            The volume dispensed as reported by the Tecan pump, in mL.
-        """ # TODO: move to nozzle wrapper?
-        slide_locs = spraycoater_maps["slide_locations"]
-        loc = slide_locs[id]
-        self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
-        prev_volume = self.cavro.cavro_list[0].volume_ml
-        self.mist(volume, volume_unit, return_after=False)
-        return prev_volume - self.cavro.cavro_list[0].volume_ml
-
     # @backdraw_deco
     def dispense_and_move(self, path, _time=1, dispense_rate=None, unit="mL"):
         """
@@ -517,40 +468,6 @@ class SpraycoaterController:
             ax_id = axis_order[ax]
             self.motors.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
         return dispensed_volume, pump_time
-
-    def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
-        """
-        Will dispense on all slides sequentially.
-        Relative move during dispense, given a path, time to complete movement,
-        and dispense rate.
-
-        Maybe need to expose offset as an input, for generality.
-
-        Args:
-            path : A Point describing the spray path that the nozzle will
-                   traverse.
-            _time : The time that the traversal will take.
-            dispense_rate : The value of the rate to dispense fluid.
-            unit : The unit of the rate to dispense fluid.
-
-        Returns:
-            [[volume, time], ...] where volume is the dispensed volume in mL, and
-            pump_time is an estimate of the dispense duration in seconds.
-        """ # TODO: move to nozzle wrapper?
-        slide_locs = spraycoater_maps["slide_corners"]
-        offset = Point({ # Offset to get to top centre of slide
-                "x": 2.54/2,
-                "y": -1,
-                "z": 0,
-                "z1": 0,
-                "z2": 0}, units="cm")
-        actual_dispense_data = []
-        for slide_loc in slide_locs:
-            loc = slide_loc + offset
-            self.nozzle.move_to(point=loc, safe=True, wait_until_idle=True)
-            # now at top centre of slide, begin dispense.
-            actual_dispense_data.append(self.dispense_and_move(path, _time, dispense_rate, unit))
-        return actual_dispense_data
 
     def load_new_solvent(self,
                          load_volume=None,
@@ -685,15 +602,6 @@ class SpraycoaterController:
         self.cavro.smart_load_solvent(0, requested_volume=load_volume,
                                       unit="mL", speed=flow_rate,
                                       return_after=True)
-        # if home_motors:
-        # self.motors.home_all_axes()
-
-    def spray_script(self):
-        """
-        Executes a spray_script, connected to the spray_script GUI element.
-        As of now, no longer implemented.
-        """
-        raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
 
     def wait_for_temp(self, desired_temp=50, temp_eps=5, timeout=7200, polling_period=1):
         """
@@ -822,3 +730,11 @@ class SpraycoaterController:
 
         return "Spraycoated."
         # do some file saves here or something.
+
+
+    """ TO BE REMOVED: """
+    def spray_script(self):
+        raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
+
+    def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
+        raise NotImplementedError("To be removed as soon as the GUI no longer requires the method declaration!")
