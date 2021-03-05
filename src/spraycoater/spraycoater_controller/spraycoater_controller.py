@@ -644,86 +644,6 @@ class SpraycoaterController:
 
         return actual_dispense_vol, actual_dispense_time
 
-    def linear_pattern_spray(self, len, dx, n_lines, n_passes, _time, flowrate, power, pause):
-        """
-        Non-general method for dispensing multiple lines, only vertical lines.
-        Assumes that the nozzle is at the starting location.
-        Consider using multi_line_dispense for generality.
-        Will eventually be phased out.
-
-        Args:
-            len : The length of the vertical line in mm.
-            dx : The increment distance in mm.
-            n_lines : The number of lines to draw per pass.
-            n_passes : The number of times to repeat the full pattern.
-            _time : The time that each traversal of spray_path will take (sec).
-            flowrate : The value of the rate to dispense fluid (mL).
-            power : The power to set the ultrasonic generator to (%).
-            pause : The time to wait for combusion between passes.
-
-        Returns:
-            [volume, time] where volume is the dispensed volume in
-            mL, and time is an estimate of the dispense duration in seconds.
-        """ # TODO: move to nozzle wrapper?
-
-        # this function is a simplified version of multi_line_dispense. This one can only do a vertical spray pattern.
-        # To calculate the amount of fluid sprayed, multiply flowrate*_time*num_passes
-        #   len = the length of the pattern in mm
-        #   dx = the incremental distance between each spray pass in mm
-        #   n_lines = the number of vertical lines in the pattern
-        #   n_passes = the number of times the pattern repeats and passes over itself
-        #   _time = the amount of time sprayed per pass in seconds
-        #   flowrate = the flow rate of spray in mL/s
-        #   power = the power of the ultrasonicator in % from max (50% = 3 watts)
-        #   pause = time paused between passes. To allow for combustion to happen.
-
-        warnings.warn(DeprecationWarning("linear_pattern_spray() will be \
-                                          phased out in the future. Consider \
-                                          using multi_line_dispense()"))
-
-        increment = Point({  # incremental distance between each spray pass
-            "x": dx}, units="mm")
-
-        # Activate ultrasonic generator
-        self.nozzle.trigger_on()
-        self.nozzle.set_generator_power(power,type="%")
-        # activate air solenoid
-        self.nozzle.air_on()
-
-        if n_lines % 2 == 0: #is even
-            return_path = Point({  # path of spray movement
-                "x": -1*dx*(n_lines-1)}, units="mm")
-        else: #is odd
-            return_path = Point({  # path of spray movement
-                "x": -1*dx*(n_lines-1),
-                "y": len}, units="mm")
-
-        sprayed_vol = 0
-        spray_t = 0
-        for k in range(n_passes):
-            j = -1
-            for i in range(n_lines):
-                spray_path = Point({  # path of spray movement
-                    "y": j*len}, units="mm")
-
-                dispense_vol, dispense_t = self.dispense_and_move(spray_path, _time, flowrate, "mL")
-                spray_t = spray_t + dispense_t
-                sprayed_vol = sprayed_vol + dispense_vol
-                if i < n_lines-1:
-                    self.nozzle.move_by(increment, safe=False)
-                j = j*-1
-            self.nozzle.move_by(return_path, safe=False, wait_until_idle=True)
-            if k < n_passes-1:
-                time.sleep(pause)
-
-
-
-        self.nozzle.air_off()
-        self.nozzle.set_generator_power(0, type="%")
-        self.nozzle.trigger_off()
-
-        return sprayed_vol, spray_t
-
     def refresh_solvent(self,
                         rinse_volume=1,
                         num_rinses=2,
@@ -775,6 +695,31 @@ class SpraycoaterController:
         """
         raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
 
+    def wait_for_temp(self, desired_temp=50, temp_eps=5, timeout=7200, polling_period=1):
+        """
+        Blocks until the desired temperature, or a given timeout is reached.
+
+        Args:
+            desired_temp : The temperature to wait for before continuing.
+            temp_eps : The temperature range to detect within.
+                       Blocking will end when the measured temperature is
+                       within temp_eps degrees of desired_temp.
+            timeout : The time in seconds to wait for before continuing.
+                      Defaults to 2 hours.
+            polling_period : Time in seconds between checking break conditions.
+        """
+        wait_time_start = time.time()
+        while True:
+            # Use this when air blade is in so we're not waiting forever for temp drops:
+            # if abs(self.hot_plate.surface_mapped - parameters["combustion_temp"]) < temp_eps:
+            if self.hot_plate.surface_mapped >= parameters["combustion_temp"]:
+                print(f"Temperature reached. Requested:{parameters['combustion_temp']:.2f}, Measured:{self.hot_plate.surface_mapped:.2f}')")
+                break
+            if time.time() - wait_time_start() > timeout:
+                print(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_mapped:.2f} degrees.")
+                break
+            time.sleep(polling_period)
+
     def perform_spraycoat(self, parameters=None):
         """
         Performs the spraycoat task.
@@ -818,15 +763,8 @@ class SpraycoaterController:
         self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
 
         """ Wait for temperature to hit at least requested temperature """
-        # Should turn this into a function for prettiness
         print(f"Heating hot plate from {self.hot_plate.surface_mapped:.2f} to {parameters['combustion_temp']:.2f}.")
-        while True:
-            # Use this when air blade is in so we're not waiting forever for temp drops:
-            # if abs(self.hot_plate.surface_mapped - parameters["combustion_temp"]) < 5:
-            if self.hot_plate.surface_mapped >= parameters["combustion_temp"]:
-                print(f"Temperature reached. Requested:{parameters['combustion_temp']:.2f}, Measured:{self.hot_plate.surface_mapped:.2f}')")
-                break
-            time.sleep(0.25)
+        self.wait_for_temp(desired_temp=parameters['combustion_temp'])
 
         """ Draw from container """
         print(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
@@ -855,6 +793,7 @@ class SpraycoaterController:
                                             dispense_rate_ml=parameters["spray_flow_rate"],
                                             ultrasonic_power=self.spray_generator_power,
                                             pause_time=parameters["combustion_time"])
+
         sprayed_vol = sum(vols)
         spray_t = sum(ts)
         print(sprayed_vol)
