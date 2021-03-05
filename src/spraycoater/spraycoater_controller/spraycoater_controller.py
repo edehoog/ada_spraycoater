@@ -313,33 +313,6 @@ class SpraycoaterController:
         #Deactivate trigger
         self.nozzle.trigger_off()
 
-    def start_spray(self, speed=None, unit="mL", generator_power=50):
-        """
-        Begins spraying with a given pump speed. Mostly used with controller.
-
-        Args:
-            speed : The value of the speed to move the syringe pump at.
-            unit : The unit of the speed to move the syringe pump at.
-            power: The applied generator power in percent.
-        """
-        if speed is None:
-            mist_speed_counts = self.cavro.get_in_counts(i=0, value=mist_speed["value"], prev_type=mist_speed["unit"])
-        else:
-            mist_speed_counts = self.cavro.get_in_counts(i=0, value=speed, prev_type=unit)
-
-        self.cavro.move_valve(i=0,
-                        valve_pos=cavro_ports["nozzle"])
-
-        # Activate trigger
-        self.nozzle.spray_on(power=generator_power, type="%")
-        time.sleep(0.1)
-
-        # Start pump
-        try:
-            self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
-        except Exception as e:
-            print(e)
-
     def start_pump(self, speed=None, unit="mL"):
         """
         Start pumping syringe pump out at specifed speed.
@@ -360,14 +333,6 @@ class SpraycoaterController:
             self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
         except Exception as e:
             print(e)
-
-    def stop_spray(self):
-        """
-        Stops the spray, by stopping the syringe pump and turning off the
-        atomizer.
-        """
-        self.cavro.stop(0)
-        self.nozzle.spray_off()
 
     def stop_pump(self):
         """
