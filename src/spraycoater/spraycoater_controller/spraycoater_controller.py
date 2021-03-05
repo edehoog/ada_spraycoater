@@ -313,6 +313,7 @@ class SpraycoaterController:
         #Deactivate trigger
         self.nozzle.trigger_off()
 
+
     def start_pump(self, speed=None, unit="mL"):
         """
         Start pumping syringe pump out at specifed speed.
@@ -688,3 +689,9 @@ class SpraycoaterController:
 
     def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
         raise NotImplementedError("To be removed as soon as the GUI no longer requires the method declaration!")
+
+    def start_spray(self, speed=None, unit="mL", generator_power=50):
+        pass
+
+    def stop_spray(self):
+        pass
