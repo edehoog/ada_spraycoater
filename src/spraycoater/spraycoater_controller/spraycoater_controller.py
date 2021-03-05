@@ -712,8 +712,8 @@ class SpraycoaterController:
         while True:
             # Use this when air blade is in so we're not waiting forever for temp drops:
             # if abs(self.hot_plate.surface_mapped - parameters["combustion_temp"]) < temp_eps:
-            if self.hot_plate.surface_mapped >= parameters["combustion_temp"]:
-                print(f"Temperature reached. Requested:{parameters['combustion_temp']:.2f}, Measured:{self.hot_plate.surface_mapped:.2f}')")
+            if self.hot_plate.surface_mapped >= desired_temp:
+                print(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_mapped:.2f}')")
                 break
             if time.time() - wait_time_start() > timeout:
                 print(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_mapped:.2f} degrees.")
