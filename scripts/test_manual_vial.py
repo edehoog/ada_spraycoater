@@ -16,7 +16,7 @@ def spray_script(SCController):
     exp_params["combustion_temp"] = 25
     print(exp_params)
 
-    non_exp_params["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
+    # non_exp_params["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
     # non_exp_params["pierce_method"] = "air"
     print(non_exp_params)
     SCController.hot_plate.set_temp(0)

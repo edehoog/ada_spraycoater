@@ -711,12 +711,12 @@ class SpraycoaterController:
         wait_time_start = time.time()
         while True:
             # Use this when air blade is in so we're not waiting forever for temp drops:
-            # if abs(self.hot_plate.surface_mapped - parameters["combustion_temp"]) < temp_eps:
-            if self.hot_plate.surface_mapped >= desired_temp:
-                print(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_mapped:.2f}')")
+            if abs(self.hot_plate.surface_temperature - desired_temp) < temp_eps:
+            # if self.hot_plate.surface_mapped >= desired_temp:
+                print(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}')")
                 break
-            if time.time() - wait_time_start() > timeout:
-                print(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_mapped:.2f} degrees.")
+            if time.time() - wait_time_start > timeout:
+                print(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
                 break
             time.sleep(polling_period)
 
@@ -763,7 +763,7 @@ class SpraycoaterController:
         self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
 
         """ Wait for temperature to hit at least requested temperature """
-        print(f"Heating hot plate from {self.hot_plate.surface_mapped:.2f} to {parameters['combustion_temp']:.2f}.")
+        print(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
 
         """ Draw from container """

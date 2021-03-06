@@ -4,8 +4,9 @@ import matplotlib.pyplot as plt
 
 def spray_script(sc):
     print("Start DumbHotPlate test")
-    dhp = DumbHotPlate(sc._controllers["arduino"], sc._controllers["nidaq"])
-    dhp.set_temp(25)
+    dhp = sc.hot_plate
+    # dhp = DumbHotPlate(sc._controllers["arduino"], sc._controllers["nidaq"])
+    dhp.set_temp(0)
 
     plt.ion()
     fig = plt.figure()
@@ -43,8 +44,7 @@ def spray_script(sc):
         plt.pause(0.005)
         print(f"Surface: {dhp.surface_temperature:.2f}, "
               f"Surface mapped:{dhp.surface_mapped:.2f}, "
-              f"Internal:{dhp.internal_temperature:.2f}, "
-              f"Internal mapped:{dhp.internal_mapped:.2f}, "
+              f"Setpoint:{dhp.temp_pid.setpoint:.2f}, "
               f"PID: {dhp.duty_cycle:.2f}")
         time_since_start_str = str(time.time() - start_time) + ","
         temp_str = ",".join([str(dhp.surface_temperature), str(dhp.surface_mapped)])

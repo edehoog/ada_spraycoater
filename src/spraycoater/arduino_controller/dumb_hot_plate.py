@@ -69,7 +69,8 @@ class DumbHotPlate():
     def update_temp_pid(self):
         module, data, time = self.temp_measurement()
         # measured_temp = data[self.slide_index]
-        measured_temp = self.surface_mapped
+        # measured_temp = self.surface_mapped
+        measured_temp = self.surface_temperature
 
         self.duty_cycle = self.temp_pid(measured_temp)
         self.set_duty_cycle(self.duty_cycle)

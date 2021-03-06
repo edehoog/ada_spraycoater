@@ -60,11 +60,30 @@ sample_draw_location = { # vial hand-off location.
 #           "air_gap": 0.05 # mL
 #           }
 
+# "x": 438.25,
+# "y": -256.40,
+# "z": -75.45,
+# "z1": 0,
+# "z2": 0}, units="mm")
+#
+# "sample_draw_location": {
+#     "x": 438.25,
+#     "y": -256.40,
+#     "z": -72.45,
+#     "units": "mm"
+#
+
 non_experimental_params = {
+    # "sample_draw_location": {
+    #     "x": 437,
+    #     "y": -250.9,
+    #     "z": -69,
+    #     "units": "mm"
+    # },
     "sample_draw_location": {
-        "x": 437,
-        "y": -250.9,
-        "z": -69,
+        "x": 438.25,
+        "y": -256.40,
+        "z": -72.45,
         "units": "mm"
     },
     "sample_draw_wait": 2,  # s
@@ -80,7 +99,7 @@ non_experimental_params = {
     "num_rinses": 1,
     "solvent_load_volume": 0.2,  # mL
     "rinse_generator_power": 50,  # %
-    "rinse_flow_rate": 0.3,  # mL /s
+    "rinse_flow_rate": 0.1,  # mL /s
     "air_gap": 0.05,  # mL
     "pierce_method": "motor",
     "use_hot_plate": False,
