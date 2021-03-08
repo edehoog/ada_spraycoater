@@ -275,6 +275,8 @@ class SpraycoaterController:
         except Exception as e:
             print(e)
 
+        time.sleep(5)
+
         if engage_needle:
             self.nozzle.retract()
 
@@ -565,15 +567,22 @@ class SpraycoaterController:
             self.initialize_parameters(**get_non_experimental_params())
 
         """ Parameter setup """
-        spray_width = Point(parameters["spray_width"])
-        spray_length = Point(parameters["spray_length"])
-        starting_point_offset = Point(self.starting_point_offset)
-        spray_height = Point(parameters["spray_height"])
-        sample_draw_location = Point(self.sample_draw_location)
         self.hot_plate.set_temp(parameters["combustion_temp"])
 
         for k, v in parameters.items():
             print(k, v)
+
+
+        # slide_loc = spraycoater_maps["slide_corners"][self.slide_location_index]
+        # starting_point_offset = Point(self.starting_point_offset)
+        # spray_height = Point(parameters["spray_height"])
+        # if spray_height.point_in_meters().z() < 0.008:
+        #     spray_height = Point({"z": 8, "units": "mm"})
+        # print(f"slide_loc: {slide_loc}")
+        # print(f"spray_height: {spray_height}")
+        # spray_loc = slide_loc + starting_point_offset + spray_height
+        # print(f"spray_loc: {spray_loc}")
+        # return
 
         """ Rinse """
         print(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
@@ -593,6 +602,7 @@ class SpraycoaterController:
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
 
         """ Draw from container """
+        sample_draw_location = Point(self.sample_draw_location)
         print(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
         self.draw_from_container(container_point=sample_draw_location,
                                  draw_volume={"value": parameters["sample_draw_volume"],
@@ -600,15 +610,31 @@ class SpraycoaterController:
                                  wait_time=self.sample_draw_wait,
                                  method=self.pierce_method)
 
+        """ Get rid of droplet over waste beaker """
+        waste_point = spraycoater_maps["waste_beaker"]
+        self.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
+        self.nozzle.spray_on(self.rinse_generator_power)
+        time.sleep(3)
+        self.nozzle.spray_off()
+
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
         slide_loc = spraycoater_maps["slide_corners"][self.slide_location_index]
+        starting_point_offset = Point(self.starting_point_offset)
+        spray_height = Point(parameters["spray_height"])
+        if spray_height.point_in_meters().z() < 0.008:
+            spray_height = Point({"z": 8, "units": "mm"})
+        print(f"slide_loc: {slide_loc}")
+        print(f"spray_height: {spray_height}")
         spray_loc = slide_loc + starting_point_offset + spray_height
+        print(f"spray_loc: {spray_loc}")
 
         print(f"Moving to {slide_loc}, spraying from {spray_height} above slide.")
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
         """ Multiline dispense """
+        spray_width = Point(parameters["spray_width"])
+        spray_length = Point(parameters["spray_length"])
         increment = spray_width/parameters["num_lines"]
         _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
         vols, ts = self.multi_line_dispense(spray_path=spray_length,
