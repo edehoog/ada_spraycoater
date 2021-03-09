@@ -76,19 +76,19 @@ class CentralController():
             print("Continuing using emulated NIDAQ controller")
             self.controllers["nidaq"] = EmulatedNIDAQController()
 
-    def init_hot_plate(self) -> None:
-        """
-        Start the connection to the hot plate. If no hot plate is detected,
-        use an emulated hot plate.
-        """
-        try:
-            self.controllers["hot_plate"] = HotPlateController()
-            self.controllers["hot_plate"].connect("COM3")
-            return self.controllers["hot_plate"]
-        except Exception as e:
-            print(e)
-            print("Continuing using emulated hot plate controller.")
-            self.controllers["hot_plate"] = EmulatedHotPlateController()
+    # def init_hot_plate(self) -> None:
+    #     """
+    #     Start the connection to the hot plate. If no hot plate is detected,
+    #     use an emulated hot plate.
+    #     """
+    #     try:
+    #         self.controllers["hot_plate"] = HotPlateController()
+    #         self.controllers["hot_plate"].connect("COM3")
+    #         return self.controllers["hot_plate"]
+    #     except Exception as e:
+    #         print(e)
+    #         print("Continuing using emulated hot plate controller.")
+    #         self.controllers["hot_plate"] = EmulatedHotPlateController()
 
     def init_motors(self) -> None:
         """
@@ -109,20 +109,20 @@ class CentralController():
             print("Continuing using emulated motor controller.")
             self.controllers["motors"] = EmulatedMotorController(num_devices=1, num_axes=5)
 
-    def init_peristaltic(self) -> None:
-        """
-        Start the ISMATEC Reglo ICC peristaltic pump connection
-        TODO: if failed, start an emulated controller.
-        """
-        try:
-            self.controllers["peristaltic"] = PeristalticController()
-            # self.controllers["peristaltic"].connect("COM4")  # On AdaMEA PC with RS232 card.
-            self.controllers["peristaltic"].connect("COM25252")  # Something non-existent.
-            self.controllers["peristaltic"].setup_init()
-        except Exception as e:
-            print(e)
-            print("No peristaltic detected, using EmulatedPeristalticController.")
-            self.controllers["peristaltic"] = EmulatedPeristalticController()
+    # def init_peristaltic(self) -> None:
+    #     """
+    #     Start the ISMATEC Reglo ICC peristaltic pump connection
+    #     TODO: if failed, start an emulated controller.
+    #     """
+    #     try:
+    #         self.controllers["peristaltic"] = PeristalticController()
+    #         # self.controllers["peristaltic"].connect("COM4")  # On AdaMEA PC with RS232 card.
+    #         self.controllers["peristaltic"].connect("COM25252")  # Something non-existent.
+    #         self.controllers["peristaltic"].setup_init()
+    #     except Exception as e:
+    #         print(e)
+    #         print("No peristaltic detected, using EmulatedPeristalticController.")
+    #         self.controllers["peristaltic"] = EmulatedPeristalticController()
 
     def init_arduino(self) -> None:
         """
