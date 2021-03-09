@@ -410,9 +410,6 @@ class SpraycoaterController:
             load_volume = rinse_load_volume
         if _rinse_volume is None:
             _rinse_volume = rinse_volume
-        # if waste_tray_id is None:
-        #     waste_tray_id = sample_tray_ids["waste"]
-        # rinse_loc = spraycoater_maps["sample_trays"][waste_tray_id]
         rinse_loc = spraycoater_maps["waste_beaker"]
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # home pumps
@@ -466,7 +463,6 @@ class SpraycoaterController:
                 if line % 2 == 1:
                     # start at end, and spray towards beginning.
                     _spray_path = -spray_path
-                # self.nozzle.move_by(point=_spray_path, safe=False, wait_until_idle=True) # move to start of line
                 dispense_vol, dispense_t = self.dispense_and_move(_spray_path, _time, dispense_rate_ml, "mL")
                 actual_dispense_vol.append(dispense_vol)
                 actual_dispense_time.append(dispense_t)
@@ -505,8 +501,6 @@ class SpraycoaterController:
         Returns:
             The volume drawn into the syringe on the final load step.
         """
-        # waste_tray_id = sample_tray_ids["waste"]
-        # waste_point = spraycoater_maps["sample_trays"][waste_tray_id]
         waste_point = spraycoater_maps["waste_beaker"]
         if home_motors:
             self.motors.home_all_axes()
@@ -571,18 +565,6 @@ class SpraycoaterController:
 
         for k, v in parameters.items():
             print(k, v)
-
-
-        # slide_loc = spraycoater_maps["slide_corners"][self.slide_location_index]
-        # starting_point_offset = Point(self.starting_point_offset)
-        # spray_height = Point(parameters["spray_height"])
-        # if spray_height.point_in_meters().z() < 0.008:
-        #     spray_height = Point({"z": 8, "units": "mm"})
-        # print(f"slide_loc: {slide_loc}")
-        # print(f"spray_height: {spray_height}")
-        # spray_loc = slide_loc + starting_point_offset + spray_height
-        # print(f"spray_loc: {spray_loc}")
-        # return
 
         """ Rinse """
         print(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
@@ -677,45 +659,6 @@ class SpraycoaterController:
 
 
     """ TO BE REMOVED: """
-    def move_to_slide(self, id):
-        """
-        Move to a slide, given the slide ID.
-
-        Args:
-            id : the index of the slide to move towards.
-        """ # TODO: move to nozzle wrapper?
-        p = spraycoater_maps["slide_locations"][id]
-        self.nozzle.move_to(point=p, safe=True)
-
-    def move_to_tray(self, id):
-        """
-        Move to a slide, given the tray ID.
-
-        Args:
-            id : the index of the tray to move towards.
-        """ # TODO: move to nozzle wrapper?
-        p = spraycoater_maps["sample_trays"][id]
-        self.nozzle.move_to(point=p, safe=True)
-
-    def drop_and_extend(self, drop_len, drop_unit):
-        """
-        Drops the nozzle by a requested amount, and extends the nozzle tip.
-
-        Args:
-            drop_len : The value of the length to drop.
-            drop_unit : The unit of the length to drop.
-        """
-        p = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": -float(drop_len)}, units=drop_unit)
-        self.nozzle.move_by(p, safe=True)
-        self.nozzle.extend()
-
-
-    def spray_script(self):
-        raise NotImplementedError("Go to spraycoater_controller.py and implement your own spray script!")
-
-    def dispense_on_all(self, path, _time, dispense_rate=None, unit="mL"):
-        raise NotImplementedError("To be removed as soon as the GUI no longer requires the method declaration!")
-
     def start_spray(self, speed=None, unit="mL", generator_power=50):
         pass
 

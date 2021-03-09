@@ -35,30 +35,6 @@ class SpraycoaterWidget(QWidget):
         self.mist_airflow_combo_box.addItems(["Air Off", "Air On"]) # add Air on and Air off
         self.createLayout([self.mist_volume_le, self.mist_volume_combo_box, self.mist_flowrate_le, mist_flowrate_label, self.mist_power_le, mist_power_label, self.mist_airflow_combo_box, self.mist_btn])
 
-        self.drop_and_extend_le = DoubleLineEdit(self)
-        self.drop_and_extend_btn = QPushButton(self, text="Drop and extend")
-        self.drop_and_extend_combo_box = QComboBox(self)
-        self.drop_and_extend_combo_box.addItems(zaber_length_units.keys())
-        self.createLayout([self.drop_and_extend_le, self.drop_and_extend_combo_box, self.drop_and_extend_btn])
-
-        self.slide_loc_btns = []
-        slide_loc_layout = QHBoxLayout()
-        for i in range(3):
-            btn = QPushButton(self, text=f"Move to slide {i+1}")
-            btn.id = i
-            slide_loc_layout.addWidget(btn)
-            self.slide_loc_btns.append(btn)
-        self.layouts.append(slide_loc_layout)
-
-        self.sample_loc_btns = []
-        sample_loc_layout = QHBoxLayout()
-        for i in range(1, 6):
-            btn = QPushButton(self, text=f"Move to tray {i}")
-            btn.id = i
-            sample_loc_layout.addWidget(btn)
-            self.sample_loc_btns.append(btn)
-        self.layouts.append(sample_loc_layout)
-
         dispense_and_move_x_label = QLabel(self, text="x (cm):")
         self.dispense_and_move_x_le = DoubleLineEdit(self)
         dispense_and_move_y_label = QLabel(self, text="y (cm):")
@@ -82,18 +58,9 @@ class SpraycoaterWidget(QWidget):
                            self.dispense_and_move_r_le,
                            self.dispense_and_move_btn])
 
-        self.dispense_on_all_btn = QPushButton(self, text="Dispense on all slides")
-        self.createLayout([self.dispense_on_all_btn])
-
         self.multi_line_btn = QPushButton(self, text="Mutli-line setup")
         self.multi_line_widget = MultiLineSetupWidget(self)
         self.createLayout([self.multi_line_btn])
-
-        # Button for running the spray script
-        # spray_script_label = QLabel(self, text="Run:")
-        # self.spray_script_le = DoubleLineEdit(self)
-        self.spray_script_btn = QPushButton(self, text="Run spray script")
-        self.createLayout([self.spray_script_btn])
 
         for l in self.layouts:
             self.layout.addLayout(l)
@@ -107,7 +74,6 @@ class SpraycoaterWidget(QWidget):
     def export_for_save(self):
         draw_nozzle = {}
         spray = {}
-        drop_and_extend = {}
         dispense = {}
         multi_line = {}
 
@@ -115,8 +81,6 @@ class SpraycoaterWidget(QWidget):
         draw_nozzle["unit"] = self.draw_nozzle_combo_box.currentText()
         spray["val"] = self.mist_le.text()
         spray["unit"] = self.mist_combo_box.currentText()
-        drop_and_extend["val"] = self.drop_and_extend_le.text()
-        drop_and_extend["unit"] = self.drop_and_extend_combo_box.currentText()
         dispense["x"] = self.dispense_and_move_x_le.text()
         dispense["y"] = self.dispense_and_move_y_le.text()
         dispense["time"] = self.dispense_and_move_t_le.text()
@@ -142,7 +106,6 @@ class SpraycoaterWidget(QWidget):
 
         export_data = { "draw_nozzle": draw_nozzle,
                         "spray": spray,
-                        "drop_and_extend": drop_and_extend,
                         "dispense": dispense,
                         "multi_line": multi_line
                       }
@@ -153,8 +116,6 @@ class SpraycoaterWidget(QWidget):
         self.draw_nozzle_combo_box.setCurrentText(d["draw_nozzle"]["unit"])
         self.mist_le.setText(d["spray"]["val"])
         self.mist_combo_box.setCurrentText(d["spray"]["unit"])
-        self.drop_and_extend_le.setText(d["drop_and_extend"]["val"])
-        self.drop_and_extend_combo_box.setCurrentText(d["drop_and_extend"]["unit"])
         self.dispense_and_move_x_le.setText(d["dispense"]["x"])
         self.dispense_and_move_y_le.setText(d["dispense"]["y"])
         self.dispense_and_move_t_le.setText(d["dispense"]["time"])

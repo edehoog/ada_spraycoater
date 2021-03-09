@@ -28,17 +28,6 @@ def spray_mist(sc_widget, c, q):
     airflow = sc_widget.mist_airflow_combo_box.currentText()
     set_queue(q, key, c.mist, [volume, volume_unit, speed, gen_power, airflow])
 
-def drop_and_extend(sc_widget, c, q):
-    drop_length = sc_widget.drop_and_extend_le.text()
-    drop_unit = sc_widget.drop_and_extend_combo_box.currentText()
-    set_queue(q, key, c.drop_and_extend, [drop_length, drop_unit])
-
-def move_to_slide(id, sc_widget, c, q):
-    set_queue(q, key, c.move_to_slide, [id])
-
-def move_to_tray(id, sc_widget, c, q):
-    set_queue(q, key, c.move_to_tray, [id])
-
 def dispense_and_move(sc_widget, c, q):
     x = float(sc_widget.dispense_and_move_x_le.text())
     y = float(sc_widget.dispense_and_move_y_le.text())
@@ -51,19 +40,6 @@ def dispense_and_move(sc_widget, c, q):
                 "z1": 0,
                 "z2": 0}, units="cm")
     set_queue(q, key, c.dispense_and_move, [path, t, r])
-
-def dispense_on_all(sc_widget, c, q):
-    x = float(sc_widget.dispense_and_move_x_le.text())
-    y = float(sc_widget.dispense_and_move_y_le.text())
-    t = float(sc_widget.dispense_and_move_t_le.text())
-    r = float(sc_widget.dispense_and_move_r_le.text())
-    path = Point({
-                "x": x,
-                "y": y,
-                "z": 0,
-                "z1": 0,
-                "z2": 0}, units="cm")
-    set_queue(q, key, c.dispense_on_all, [path, t, r])
 
 def open_multi_line_setup(sc_widget, c, q):
     ml_widget = sc_widget.multi_line_widget
@@ -116,7 +92,3 @@ def multi_line_dispense(sc_widget, c, q):
     args_list = [inc_path, spray_path, t, z_height, z_unit, z2_height, \
                  z2_unit, num_lines, rate, rate_unit]
     set_queue(q, key, c.multi_line_dispense, args_list)
-
-def spray_script(sc_widget, c, q):
-    #  run = float(sc_widget.spray_script_le.text())
-    set_queue(q, key, c.spray_script)

@@ -45,7 +45,7 @@ class GUIView():
         axis_names = kwargs.get("motor_axis_names")
         self.widgets["motors"].set_axis_names(axis_names)
 
-        self.create_hot_plate_page()
+        # self.create_hot_plate_page()
 
         task_keys = kwargs.get("task_keys", [])
         data_len = kwargs.get("nidaq_data_len", 2)
@@ -54,8 +54,8 @@ class GUIView():
         num_relays = kwargs.get("num_relays", 0)
         self.create_arduino_page(num_relays) # 8 relays so far.
 
-        num_peristaltic_channels = kwargs.get("num_peristaltic_channels", 0)
-        self.create_peristaltic_page(num_peristaltic_channels)
+        # num_peristaltic_channels = kwargs.get("num_peristaltic_channels", 0)
+        # self.create_peristaltic_page(num_peristaltic_channels)
 
         self.create_cavro_page(kwargs.get("num_cavro_pumps", 0))
         self.create_spraycoater_page()

@@ -3,17 +3,13 @@ import threading
 from collections import defaultdict
 import pygame
 
-#Zaber imports
-
 #Local imports
 from .gui_view import GUIView
 from src.spraycoater.central_controller import CentralController
 from .tools import save_values, load_values
-from .tools import motor_utils # motor movement functions
-from .tools import hot_plate_utils
+from .tools import motor_utils
 from .tools import nidaq_utils
 from .tools import arduino_utils
-from .tools import peristaltic_utils
 from .tools import cavro_utils
 from .tools import spraycoater_utils
 from .tools import dualshock_utils
@@ -76,15 +72,12 @@ class GUIController(CentralController):
     def update_dualshock(self):
         if self.joystick is not None:
             self.get_dualshock_events()
-        # self.get_dualshock_events()
         self.dualshock_timer.setInterval(self.dualshock_interval)
 
     def init_joystick(self):
-        # pygame.init()
         try:
             pygame.joystick.init() # To be able to read joystick inputs
             pygame.display.init() # To be able to use events.
-            # pygame.video.init()
             self.joystick = pygame.joystick.Joystick(0)
             self.joystick.init()
         except Exception as e:
@@ -172,46 +165,21 @@ class GUIController(CentralController):
         """
         self.background_update_map = defaultdict(list)
 
-        peristaltic_pairs = []
-        c = self.controllers["peristaltic"]
-        w = self.view.widgets["peristaltic"]
-        peristaltic_pairs.append([w.update_mode, c.get_mode_settings])
-        peristaltic_pairs.append([w.update_rpm, c.get_rpm_settings])
-        peristaltic_pairs.append([w.update_direction, c.get_direction_settings])
-        peristaltic_pairs.append([w.update_volume, c.get_volume_settings])
-        peristaltic_pairs.append([w.update_time, c.get_time_settings])
-        peristaltic_pairs.append([w.update_pause, c.get_pause_settings])
-        peristaltic_pairs.append([w.update_cycles, c.get_cycles_settings])
-        self.background_update_map["peristaltic"] = peristaltic_pairs
-
         nidaq_pairs = []
         c = self.controllers["nidaq"]
         nidaq_pairs.append([c.save_measurement, c.take_temp_measurement])
-        # nidaq_pairs.append([c.save_measurement, c.take_current_measurement])
         nidaq_pairs.append([self.view.widgets["nidaq"].plot, c.get_data])
         self.background_update_map["nidaq"] = nidaq_pairs
 
         motor_pairs = []
         w = self.view.widgets["motors"]
         c = self.controllers["motors"]
-        #Update the controller with the unit.
+        # Update the controller with the unit.
         motor_pairs.append([self.view.widgets["motors"].display_motor_positions, c.get_positions])
         motor_pairs.append([self.view.widgets["motors"].display_motor_busy, c.get_busy_list])
         motor_pairs.append([self.view.widgets["motors"].display_motor_units, c.get_units])
         motor_pairs.append([self.view.widgets["motors"].display_motor_speeds, c.get_speeds])
         self.background_update_map["motors"] = motor_pairs
-
-        hot_plate_pairs = []
-        w = self.view.widgets["hot_plate"]
-        c = self.controllers["hot_plate"]
-        hot_plate_pairs.append([w.serial_number_display.setText, c.get_serial_number])
-        hot_plate_pairs.append([w.plate_temp_display.setText, c.get_plate_temperature])
-        hot_plate_pairs.append([w.probe_temp_display.setText, c.get_probe_temperature])
-        hot_plate_pairs.append([w.current_target_temp_display.setText, c.get_target_temperature])
-        hot_plate_pairs.append([w.current_target_ramp_display.setText, c.get_target_ramp])
-        hot_plate_pairs.append([w.timer_display.setText, c.get_timer])
-        hot_plate_pairs.append([w.unit_display.setText, c.get_temp_units])
-        self.background_update_map["hot_plate"] = hot_plate_pairs
 
     def init_gui(self) -> None:
         """
@@ -225,11 +193,9 @@ class GUIController(CentralController):
                             num_motors=self.controllers["motors"].get_num_axes(),
                             motor_axis_names=self.controllers["motors"].get_axis_names(),
                             motor_axis_types=self.controllers["motors"].get_axis_types(),
-                            # motor_axis_names=motor_utils.get_axis_names(self.controllers["motors"]),
                             task_keys=list(self.controllers["nidaq"].tasks.keys()),
                             nidaq_data_len=initial_nidaq_data_len,
                             num_relays=8,
-                            num_peristaltic_channels=4,
                             num_cavro_pumps=2,
                             controller_keys=self.controllers.keys()
                             )
@@ -275,37 +241,6 @@ class GUIController(CentralController):
         w["motors"].home_all_btn.clicked.connect(lambda dummy, q=q: \
                                                 motor_utils.home_all_btn_response(self.controllers["motors"], q))
 
-        #### Ismatec peristaltic pump widget
-        c = self.controllers["peristaltic"]
-        q = self.command_queue_dict
-        for channel in w["peristaltic"].channels.values():
-            channel.rate_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                             peristaltic_utils.set_rate_button_response(channel, c, q))
-            channel.start_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                              peristaltic_utils.start_button_response(channel, c, q))
-            channel.stop_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                              peristaltic_utils.stop_button_response(channel, c, q))
-            channel.direction_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                              peristaltic_utils.direction_button_response(channel, c, q))
-            channel.direction_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                              peristaltic_utils.direction_button_response(channel, c, q))
-            channel.mode_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                             peristaltic_utils.mode_button_response(channel, c, q))
-            channel.volume_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                             peristaltic_utils.volume_button_response(channel, c, q))
-            channel.time_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                                   peristaltic_utils.time_button_response(channel, c, q))
-            channel.pause_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                                 peristaltic_utils.pause_button_response(channel, c, q))
-            channel.cycles_btn.clicked.connect(lambda dummy, channel=channel, c=c, q=q: \
-                                                  peristaltic_utils.cycles_button_response(channel, c, q))
-        w["peristaltic"].start_all_btn.clicked.connect(lambda dummy, c=c, q=q: \
-                                          peristaltic_utils.start_all_button_response(c, q))
-        w["peristaltic"].stop_all_btn.clicked.connect(lambda dummy, c=c, q=q: \
-                                          peristaltic_utils.stop_all_button_response(c, q))
-        w["peristaltic"].set_all_btn.clicked.connect(lambda dummy, w=self.view.widgets["peristaltic"],c=c, q=q: \
-                                          peristaltic_utils.set_all_button_response(w, c, q))
-
         #### Arduino widget - buttons for relays.
         c = self.controllers["arduino"]
         q = self.command_queue_dict
@@ -317,23 +252,6 @@ class GUIController(CentralController):
                                             arduino_utils.pwm_set_button_response(p, w, c, q))
         w["arduino"].set_all_btn.clicked.connect(lambda dummy, w=w, c=c, q=q: \
                                                  arduino_utils.set_all_button_response(w, c, q))
-
-        ####Hot plate widget
-        c = self.controllers["hot_plate"]
-        q = self.command_queue_dict
-        w["hot_plate"].set_target_temp_btn.clicked.connect(lambda: \
-                                                        hot_plate_utils.set_target_temp(self.view.widgets, self.controllers["hot_plate"], q))
-        w["hot_plate"].set_target_ramp_btn.clicked.connect(lambda: \
-                                                        hot_plate_utils.set_target_ramp(self.view.widgets, self.controllers["hot_plate"], q))
-        w["hot_plate"].set_timer_btn.clicked.connect(lambda: \
-                                                  hot_plate_utils.set_timer(self.view.widgets, self.controllers["hot_plate"], q))
-        w["hot_plate"].set_unit_btn.clicked.connect(lambda: \
-                                                 hot_plate_utils.set_unit_hot_plate(self.view.widgets, self.controllers["hot_plate"], q))
-        w["hot_plate"].stop_btn.clicked.connect(lambda: \
-                                             hot_plate_utils.stop_hot_plate(self.view.widgets, self.controllers["hot_plate"], q))
-        # w["hot_plate"].set_all_btn.clicked.connect(lambda: \
-        #                                         hot_plate_utils.set_all(self.view.widgets, self.controllers["hot_plate"], q))
-        w["hot_plate"].set_all_btn.clicked.connect(lambda dummy, q=q: w["hot_plate"].set_all)
 
         #### NIDAQ widget
         q = self.command_queue_dict
@@ -366,13 +284,7 @@ class GUIController(CentralController):
         sc_widget = w["spraycoater"]
         w["spraycoater"].draw_nozzle_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.draw_nozzle(sc, c, q))
         w["spraycoater"].mist_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.spray_mist(sc, c, q))
-        w["spraycoater"].drop_and_extend_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.drop_and_extend(sc, c, q))
-        for btn in w["spraycoater"].slide_loc_btns:
-            btn.clicked.connect(lambda dummy, id=btn.id, sc=sc_widget, c=c, q=q: spraycoater_utils.move_to_slide(id, sc, c, q))
-        for btn in w["spraycoater"].sample_loc_btns:
-            btn.clicked.connect(lambda dummy, id=btn.id, sc=sc_widget, c=c, q=q: spraycoater_utils.move_to_tray(id, sc, c, q))
         w["spraycoater"].dispense_and_move_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_and_move(sc, c, q))
-        w["spraycoater"].dispense_on_all_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.dispense_on_all(sc, c, q))
 
         #### Spraycoater multiline sub-widget
         w["spraycoater"].multi_line_btn.clicked.connect(lambda dummy, sc=sc_widget, c=c, q=q: spraycoater_utils.open_multi_line_setup(sc, c, q))
