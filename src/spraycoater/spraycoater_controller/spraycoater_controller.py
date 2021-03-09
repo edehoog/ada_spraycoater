@@ -455,10 +455,11 @@ class SpraycoaterController:
             prev_volume = self.cavro.cavro_list[0].volume_ml
             self.start_pump(spray_flow_rate, unit="mL")
             start_time = time.time()
-            time.sleep(pause_time)
+            time.sleep(_time)
             self.stop_pump()
             times.append(time.time() - start_time)
             vols.append(self.cavro.cavro_list[0].volume_ml - prev_volume)
+            time.sleep(pause_time)
         self.nozzle.spray_off()
         return vols, times
 
@@ -659,7 +660,7 @@ class SpraycoaterController:
         if parameters["num_lines"] == 0:
             # Do a spot dispense
             _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_passes"]
-            self.spot_dispense(spray_volume=parameters["spray_volume"],
+            vols, ts = self.spot_dispense(spray_volume=parameters["spray_volume"],
                                spray_flow_rate=parameters["spray_flow_rate"],
                                num_passes=parameters["num_passes"],
                                pause_time=parameters["combustion_time"],

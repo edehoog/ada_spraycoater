@@ -108,13 +108,13 @@ spraycoater_maps = {
                         # ],
                         "slide_corners": [ # indexed slide corner locations
                             Point({
-                                "x": 295.85,
+                                "x": 291.35,
                                 "y": -188.14,
                                 "z": -68.85,
                                 "z1": 0,
                                 "z2": 0}, units="mm"),
                             Point({
-                                "x": 295.85 + 40,
+                                "x": 291.35 + 40,
                                 "y": -188.14,
                                 "z": -68.85,
                                 "z1": 0,
