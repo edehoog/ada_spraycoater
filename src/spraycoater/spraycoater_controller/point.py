@@ -1,3 +1,5 @@
+import numpy as np
+
 convert_to_meter = {
     "nm": 1E-9,
     "um": 1E-6,
@@ -45,6 +47,9 @@ class Point:
             new_point.p[key] = self.p[key] * convert_to_meter[self.units]
         new_point.units = "m"
         return new_point
+
+    def magnitude_in_meters(self):
+        return np.sqrt(sum([val**2 for val in self.point_in_meters().p.values()]))
 
     def __mul__(self, other):
         new_point = Point()
@@ -124,3 +129,4 @@ if __name__ == "__main__":
     print(a*0 + b)
     # print(a+5)
     print(-a)
+    print(a.magnitude_in_meters())

@@ -331,7 +331,7 @@ class SpraycoaterController:
 
         self.cavro.move_valve(i=0,
                         valve_pos=cavro_ports["nozzle"])
-        time.sleep(0.1)
+        time.sleep(0.05)
         try:
             self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
         except Exception as e:
@@ -420,6 +420,47 @@ class SpraycoaterController:
             # dispense 1.5ml
             self.mist(rinse_volume["value"], rinse_volume["unit"], speed=rinse_volume["unit"])
         self.cavro.load_solvent(0, load_volume["value"], load_volume["unit"], return_after=True)
+
+    def spot_dispense(self,
+                      spray_volume=0,
+                      spray_flow_rate=0,
+                      num_passes=0,
+                      pause_time=0,
+                      ultrasonic_power=50):
+        """
+        General method for dispensing multiple lines.
+        Assumes that the nozzle is at the starting location.
+
+        Args:
+            spray_path : A Point describing the line that will be sprayed
+                         and repeated.
+            inc_path : A Point describing the increment path to traverse between
+                       each iteration of spray_path.
+            _time : The time that each traversal of spray_path will take (sec).
+            num_passes : The number of times to repeat the full pattern.
+            num_lines : The number of lines to draw per pass.
+            dispense_rate_ml : The value of the rate to dispense fluid (mL).
+            ultrasonic_power : The power to set the ultrasonic generator to (%).
+            pause_time : The time to wait for combusion between passes.
+
+        Returns:
+            [[volumes], [times]] where each volume is the dispensed volume in
+            mL, and each time is an estimate of the dispense duration in seconds.
+        """
+        _time = spray_volume / spray_flow_rate / num_passes
+        vols = []
+        times = []
+        self.nozzle.spray_on(ultrasonic_power)
+        for i in range(num_passes):
+            prev_volume = self.cavro.cavro_list[0].volume_ml
+            self.start_pump(spray_flow_rate, unit="mL")
+            start_time = time.time()
+            time.sleep(pause_time)
+            self.stop_pump()
+            times.append(time.time() - start_time)
+            vols.append(self.cavro.cavro_list[0].volume_ml - prev_volume)
+        self.nozzle.spray_off()
+        return vols, times
 
     def multi_line_dispense(self,
                             spray_path,
@@ -614,20 +655,30 @@ class SpraycoaterController:
         print(f"Moving to {slide_loc}, spraying from {spray_height} above slide.")
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
-        """ Multiline dispense """
-        spray_width = Point(parameters["spray_width"])
-        spray_length = Point(parameters["spray_length"])
-        increment = spray_width/parameters["num_lines"]
-        _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
-        vols, ts = self.multi_line_dispense(spray_path=spray_length,
-                                            inc_path=increment,
-                                            _time=_time,
-                                            num_passes=parameters["num_passes"],
-                                            num_lines=parameters["num_lines"],
-                                            dispense_rate_ml=parameters["spray_flow_rate"],
-                                            ultrasonic_power=self.spray_generator_power,
-                                            pause_time=parameters["combustion_time"])
-
+        """ Dispense fluid """
+        if parameters["num_lines"] == 0:
+            # Do a spot dispense
+            _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_passes"]
+            self.spot_dispense(spray_volume=parameters["spray_volume"],
+                               spray_flow_rate=parameters["spray_flow_rate"],
+                               num_passes=parameters["num_passes"],
+                               pause_time=parameters["combustion_time"],
+                               ultrasonic_power=self.spray_generator_power
+                               )
+            pass
+        else:
+            spray_width = Point(parameters["spray_width"])
+            spray_length = Point(parameters["spray_length"])
+            increment = spray_width/parameters["num_lines"]
+            _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
+            vols, ts = self.multi_line_dispense(spray_path=spray_length,
+                                                inc_path=increment,
+                                                _time=_time,
+                                                num_passes=parameters["num_passes"],
+                                                num_lines=parameters["num_lines"],
+                                                dispense_rate_ml=parameters["spray_flow_rate"],
+                                                ultrasonic_power=self.spray_generator_power,
+                                                pause_time=parameters["combustion_time"])
         sprayed_vol = sum(vols)
         spray_t = sum(ts)
         print(sprayed_vol)
