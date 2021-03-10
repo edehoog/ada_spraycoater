@@ -49,10 +49,10 @@ package_list = [
                 "arduino_controller",
                 "cavro_controller",
                 "central_controller",
-                "hot_plate_controller",
+                # "hot_plate_controller",
                 "motor_controller",
                 "nidaq_controller",
-                "peristaltic_controller",
+                # "peristaltic_controller",
                 "spraycoater_controller",
                 "tools",
                 ]
