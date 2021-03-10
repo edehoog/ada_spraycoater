@@ -70,15 +70,6 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         self.arduino.set_high(id=arduino_digital_device_to_id["nozzle_solenoid"])
         self.is_extended = False
 
-    def set_generator_trigger(self, state=False):
-        """
-        Turn on or turn off generator trigger.
-        """
-        if state:
-            self.trigger_on()
-        else:
-            self.trigger_off()
-
     def trigger_on(self):
         """ Activate generator trigger """
         self.arduino.set_low(id=arduino_digital_device_to_id["generator_trigger"])
