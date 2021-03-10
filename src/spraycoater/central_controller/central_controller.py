@@ -25,6 +25,8 @@ except ModuleNotFoundError as e:
     from spraycoater.cavro_controller import CavroController
     from spraycoater.cavro_controller import EmulatedCavroController
 
+from unittest.mock import MagicMock
+
 class CentralController():
     """
     Main class for central control, based on the old GUIController, but
@@ -34,13 +36,10 @@ class CentralController():
         self.controllers = {}
         self._running = True
 
-
     def init_all(self) -> None:
         self.init_motors()
-        # self.init_hot_plate()
         self.init_nidaq()
         self.init_arduino()
-        # self.init_peristaltic()
         self.init_cavro()
         self.init_spraycoater()
 
@@ -62,7 +61,8 @@ class CentralController():
             self.controllers["cavro"] = CavroController(s)
         except Exception as e:
             print(e)
-            self.controllers["cavro"] = EmulatedCavroController()
+            print("Continuing using emulated CavroController")
+            self.controllers["cavro"] = MagicMock()
 
     def init_nidaq(self) -> None:
         """
@@ -76,53 +76,18 @@ class CentralController():
             print("Continuing using emulated NIDAQ controller")
             self.controllers["nidaq"] = EmulatedNIDAQController()
 
-    # def init_hot_plate(self) -> None:
-    #     """
-    #     Start the connection to the hot plate. If no hot plate is detected,
-    #     use an emulated hot plate.
-    #     """
-    #     try:
-    #         self.controllers["hot_plate"] = HotPlateController()
-    #         self.controllers["hot_plate"].connect("COM3")
-    #         return self.controllers["hot_plate"]
-    #     except Exception as e:
-    #         print(e)
-    #         print("Continuing using emulated hot plate controller.")
-    #         self.controllers["hot_plate"] = EmulatedHotPlateController()
-
     def init_motors(self) -> None:
         """
         Start the Zaber connection, and initialise the motor controller.
         If no stages are connected, initialise an emulated motor controller.
         """
         try:
-            # connection = Connection.open_serial_port("COM8") # For Daniel's CAD PC
-            # connection = Connection.open_serial_port("COM7") # For spraycoater PC
-            # connection = Connection.open_serial_port("COM10")  # For spraycoater PC, anker hub #2
-            # connection = Connection.open_serial_port("COM13")  # For spraycoater PC, anker hub #2
             connection = Connection.open_serial_port("COM5")  # Bismuth PC.
-            # connection = Connection.open_serial_port("COM5") # For imaging station PC
-            # connection = Connection.open_serial_port("/dev/ttyACM0")
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
             print(e)
             print("Continuing using emulated motor controller.")
             self.controllers["motors"] = EmulatedMotorController(num_devices=1, num_axes=5)
-
-    # def init_peristaltic(self) -> None:
-    #     """
-    #     Start the ISMATEC Reglo ICC peristaltic pump connection
-    #     TODO: if failed, start an emulated controller.
-    #     """
-    #     try:
-    #         self.controllers["peristaltic"] = PeristalticController()
-    #         # self.controllers["peristaltic"].connect("COM4")  # On AdaMEA PC with RS232 card.
-    #         self.controllers["peristaltic"].connect("COM25252")  # Something non-existent.
-    #         self.controllers["peristaltic"].setup_init()
-    #     except Exception as e:
-    #         print(e)
-    #         print("No peristaltic detected, using EmulatedPeristalticController.")
-    #         self.controllers["peristaltic"] = EmulatedPeristalticController()
 
     def init_arduino(self) -> None:
         """
@@ -132,14 +97,12 @@ class CentralController():
         try:
             self.controllers["arduino"] = ArduinoController()
             self.controllers["arduino"].connect("COM4") # Bismuth PC.
-            # self.controllers["arduino"].connect("COM9")
-            # self.controllers["arduino"].connect("COM20")  # Spraycoater PC, anker HUB #4
             self.controllers["arduino"].setup_init()
             return self.controllers["arduino"]
         except Exception as e:
             print(e)
-            print("No arduino detected.")
-            self.controllers["arduino"] = EmulatedArduinoController()
+            print("No arduino detected, emulated Arduino.")
+            self.controllers["arduino"] = MagicMock()
 
     @property
     def is_running(self):

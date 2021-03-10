@@ -16,13 +16,6 @@ Dullahan will take care of the rest.
 # from scripts import move_to_vial_platform as test_to_run
 # from scripts import test_perform_spraycoat as test_to_run
 from scripts import test_manual_vial as test_to_run
-# from scripts import load_new_solvent as test_to_run
-# from scripts import reload_solvent as test_to_run
-# from scripts import video_20201214 as test_to_run
-# from scripts import test_bath as test_to_run
-# from scripts import test0 as test_to_run
-# from scripts import test_hot_plate_setpoints as test_to_run
-# from scripts import test_hot_plate as test_to_run
 
 
 ################################################
@@ -46,18 +39,3 @@ def main():
 if __name__ == "__main__":
     main()
     print("Finished2")
-
-# # Legacy code for reference.
-# def main():
-#     cc = CentralController()
-#     cc.init_all()
-#     sc = SpraycoaterController(cc.controllers)
-#
-# ##############################################################################
-#
-#     test.test_func(sc)
-#
-# ##############################################################################
-#
-# if __name__ == "__main__":
-#     main()
