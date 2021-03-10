@@ -432,16 +432,11 @@ class SpraycoaterController:
         Assumes that the nozzle is at the starting location.
 
         Args:
-            spray_path : A Point describing the line that will be sprayed
-                         and repeated.
-            inc_path : A Point describing the increment path to traverse between
-                       each iteration of spray_path.
-            _time : The time that each traversal of spray_path will take (sec).
-            num_passes : The number of times to repeat the full pattern.
-            num_lines : The number of lines to draw per pass.
-            dispense_rate_ml : The value of the rate to dispense fluid (mL).
-            ultrasonic_power : The power to set the ultrasonic generator to (%).
+            spray_volume : The total volume to spray (mL).
+            spray_flow_rate: The rate at which fluid is sprayed (mL/s).
+            num_passes : The number of times to repeat the spot deposition.
             pause_time : The time to wait for combusion between passes.
+            ultrasonic_power : The power to set the ultrasonic generator to (%).
 
         Returns:
             [[volumes], [times]] where each volume is the dispensed volume in
