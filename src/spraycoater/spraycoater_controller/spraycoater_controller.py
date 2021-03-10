@@ -555,7 +555,7 @@ class SpraycoaterController:
         slide_loc = spraycoater_maps["slide_corners"][self.slide_location_index]
         starting_point_offset = Point(self.starting_point_offset)
         spray_height = Point(parameters["spray_height"])
-        if spray_height.point_in_meters().z() < 0.008:
+        if spray_height.point_in_meters().z < 0.008:
             spray_height = Point({"z": 8, "units": "mm"})
         print(f"slide_loc: {slide_loc}")
         print(f"spray_height: {spray_height}")

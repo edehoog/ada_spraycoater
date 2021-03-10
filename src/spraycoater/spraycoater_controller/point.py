@@ -101,18 +101,23 @@ class Point:
     def __getitem__(self, key):
         return self.p[key]
 
+    @property
     def x(self):
         return self.p["x"]
 
+    @property
     def y(self):
         return self.p["y"]
 
+    @property
     def z(self):
         return self.p["z"]
 
+    @property
     def z1(self):
         return self.p["z1"]
 
+    @property
     def z2(self):
         return self.p["z2"]
 
