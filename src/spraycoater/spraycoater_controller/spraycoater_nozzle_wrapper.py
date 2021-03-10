@@ -36,25 +36,32 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         """
         self.arduino = arduino
         SpraycoaterArduinoWrapper.__init__(self, self.arduino)
-        self.retract()
         self.motors = motors
         SpraycoaterMotionWrapper.__init__(self, self.motors)
         self.is_extended = False
         self.retract()
 
-    def test(self):
+    def coord_to_motor_point(self, in_point):
         """
-        Test for sanity check of Arduino.
+        Convert from an x, y, z coordinate point to a x, y, z, z2 coordinate.
+        """
+        
+        pass
 
-        First extends the nozzle head.
-        2 seconds later, retracts the nozzle head.
+    def move_to(self,
+                point=None,
+                wait_until_idle=False,
+                safe=True):
         """
-        self.extend()
-        time.sleep(2)
-        self.retract()
-        time.sleep(5)
-        self.move_by(["x"], [30], ["cm"], wait_until_idle=True)
-        self.move_to(["x"], [0], ["cm"], wait_until_idle=True)
+        Wrapped version of SpraycoaterMotionWrapper's move_to().
+        Takes in a Point with x, y, z defined, and converts it to the
+        x, y, z, z2 Point that the motor understands.
+        """
+        motor_point = self.coord_to_motor_point(point)
+        SpraycoaterMotionWrapper.move_to(point=motor_point,
+                                         wait_until_idle=wait_until_idle,
+                                         safe=safe)
+
 
     def extend(self, *args, **kwargs):
         """
@@ -100,10 +107,8 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         self.arduino.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power)
 
     def spray_on(self, power, type="%"):
-        # Activate ultrasonic generator
         self.trigger_on()
         self.set_generator_power(power,type=type)
-        # activate air solenoid
         self.air_on()
 
     def spray_off(self):

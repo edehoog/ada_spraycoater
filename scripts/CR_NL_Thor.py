@@ -1,5 +1,5 @@
 import time
-from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
+from src.spraycoater.spraycoater_controller.spraycoater_points import spraycoater_points
 from src.spraycoater.spraycoater_controller.point import Point
 try:
     from src.spraycoater.tools.create_generic_sample import get_generic_sample, get_non_experimental_params, get_experimental_params
@@ -35,7 +35,7 @@ def spray_script(SCController):
     non_exp_params["num_rinses"] = 1
     non_exp_params["rinse_flow_rate"] = 0.3  # mL /s
 
-    non_exp_params["sample_draw_location"] = spraycoater_maps["manual_vials"][0]
+    non_exp_params["sample_draw_location"] = spraycoater_points["manual_vials"][0]
     non_exp_params["pierce_method"] = "air"
     non_exp_params["starting_point_offset"] = {  # Use this to add an offset to slide_loc.
         "x": 0,

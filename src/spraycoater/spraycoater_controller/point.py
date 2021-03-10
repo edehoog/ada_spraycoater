@@ -1,4 +1,6 @@
 import numpy as np
+# import .dicts_lists
+from .dicts_lists import spraycoater_maps
 
 convert_to_meter = {
     "nm": 1E-9,
@@ -16,7 +18,6 @@ convert_from_meter = {
     "m": 1
 }
 
-
 class Point:
     def __init__(self, in_point=None, units=None):
         self.p = {"x": 0,
@@ -26,7 +27,7 @@ class Point:
                   "z2": 0}
         self.units = "mm"
         # Set all the given components to the input component.
-        if isinstance(in_point, Point):
+        if isinstance(in_point, (Point, NozzlePoint)):
             self.p = in_point.p
             self.units = in_point.units
             return
@@ -120,6 +121,15 @@ class Point:
     @property
     def z2(self):
         return self.p["z2"]
+
+class NozzlePoint(Point):
+    """
+    A xyz-only implementation of Point to obfuscate motor details from the user.
+    """
+    def __init__(self, in_point=None, units=None):
+        Point.__init__(self, in_point=in_point, units=units)
+        # Now a valid Point. Restructure the z-axis z and z2 components.
+
 
 
 if __name__ == "__main__":

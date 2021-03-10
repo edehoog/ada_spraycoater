@@ -9,6 +9,7 @@ except ModuleNotFoundError as e:
     from spraycoater.tools.create_generic_sample import get_non_experimental_params, get_experimental_params
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .point import Point
+from .spraycoater_points import spraycoater_points
 from .dicts_lists import spraycoater_maps, \
                          mist_speed, \
                          draw_speed, \
@@ -149,7 +150,7 @@ class SpraycoaterController:
             wait_time : the time to wait after the pierce in seconds.
         """
         if method == "motor":
-            plus_z_buffer = spraycoater_maps["plus_z_buffer"]
+            plus_z_buffer = spraycoater_points["plus_z_buffer"]
             self.nozzle.move_by(point=plus_z_buffer, safe=False, wait_until_idle=True)
             self.nozzle.extend()
             time.sleep(wait_time)
@@ -324,7 +325,7 @@ class SpraycoaterController:
             load_volume = rinse_load_volume
         if _rinse_volume is None:
             _rinse_volume = rinse_volume
-        rinse_loc = spraycoater_maps["waste_beaker"]
+        rinse_loc = spraycoater_points["waste_beaker"]
         self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
         # home pumps
         self.cavro.home(0)
@@ -452,7 +453,7 @@ class SpraycoaterController:
         Returns:
             The volume drawn into the syringe on the final load step.
         """
-        waste_point = spraycoater_maps["waste_beaker"]
+        waste_point = spraycoater_points["waste_beaker"]
         if home_motors:
             self.motors.home_all_axes()
         self.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
@@ -544,7 +545,7 @@ class SpraycoaterController:
                                  method=self.pierce_method)
 
         """ Get rid of droplet over waste beaker """
-        waste_point = spraycoater_maps["waste_beaker"]
+        waste_point = spraycoater_points["waste_beaker"]
         self.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
         self.nozzle.spray_on(self.rinse_generator_power)
         time.sleep(3)
@@ -552,7 +553,7 @@ class SpraycoaterController:
 
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
-        slide_loc = spraycoater_maps["slide_corners"][self.slide_location_index]
+        slide_loc = spraycoater_points["slide_corners"][self.slide_location_index]
         starting_point_offset = Point(self.starting_point_offset)
         spray_height = Point(parameters["spray_height"])
         if spray_height.point_in_meters().z < 0.008:
