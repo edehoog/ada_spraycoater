@@ -3,18 +3,15 @@ import time
 #                               arduino_digital_device_to_id
 try:
     from src.spraycoater.arduino_controller import DumbHotPlate
-    from src.spraycoater.tools.create_generic_sample import get_generic_sample, get_non_experimental_params, get_experimental_params
+    from src.spraycoater.tools.create_generic_sample import get_non_experimental_params, get_experimental_params
 except ModuleNotFoundError as e:
     from spraycoater.arduino_controller import DumbHotPlate
-    from spraycoater.tools.create_generic_sample import get_generic_sample, get_non_experimental_params, get_experimental_params
+    from spraycoater.tools.create_generic_sample import get_non_experimental_params, get_experimental_params
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .point import Point
 from .dicts_lists import spraycoater_maps, \
-                         backdraw_amount, \
-                         backdraw_speed, \
                          mist_speed, \
                          draw_speed, \
-                         sample_tray_ids, \
                          rinse_load_volume, \
                          rinse_speed, \
                          rinse_volume
@@ -46,13 +43,9 @@ class SpraycoaterController:
                 objects which interact with the syringe pumps.
         motors : MotorController object, owns all of the Zaber stages.
                  Responsible for moving the stage assembly.
-        is_backdrawn : Boolean, to keep track of whether a cavro action
-                       executed a backdraw to prevent droplet accumulation.
         nozzle : SpraycoaterNozzleWrapper object, requires access to arduino and
                  motor controllers. Abstracts away the motors and the arduino,
                  in favour of usage like nozzle.move_to(), nozzle.extend().
-        last_backdraw_amount : Dictionary with "value" and "unit" representing
-                               the last requested backdraw volume.
     """
 
     def __init__(self, controllers):
@@ -67,8 +60,6 @@ class SpraycoaterController:
                              Controllers dict: {self._controllers}")
         self.init_nozzle()
         self.init_hot_plate()
-        self.is_backdrawn = False
-        self.last_backdraw_amount = 0
 
         self.sample_draw_location = None
         self.sample_draw_wait = None
@@ -118,80 +109,6 @@ class SpraycoaterController:
     def initialize_parameters(self, **kwargs):
         for key, val in kwargs.items():
             setattr(self, key, val)
-
-    def backdraw(self, amount=None, speed=None):
-        """
-        Performs a backdraw of a given amount.
-
-        Args:
-            amount : Dictionary with "value" and "unit" representing requested
-                     backdraw volume.
-            speed : Dictionary with "value" and "unit" representing requested
-                    backdraw rate.
-        """
-        # TODO: move into pump wrapper.
-        if amount is None:
-            amount = backdraw_amount
-        if speed is None:
-            speed = backdraw_speed
-
-        try:
-            self.cavro.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
-            speed_in_counts = self.cavro.get_in_counts(i=0, value=speed["value"], prev_type=speed["unit"])
-            self.cavro.move_rel(i=0, val=amount["value"], unit=amount["unit"], speed_in_counts=speed_in_counts)
-            self.cavro.wait_for_ready()
-            self.is_backdrawn = True
-            self.last_backdraw_amount = amount
-        except Exception as e:
-            print(e)
-
-    def unbackdraw(self):
-        """
-        Reverses the last backdraw that was performed.
-        """
-        # TODO: move into pump wrapper.
-        amount = self.last_backdraw_amount
-        try:
-            self.cavro.move_valve(i=0, valve_pos=cavro_ports["nozzle"])
-            speed_in_counts = self.cavro.get_in_counts(i=0, value=backdraw_speed["value"], prev_type=backdraw_speed["unit"])
-            self.cavro.move_rel(i=0, val=-amount["value"], unit=amount["unit"], speed_in_counts=speed_in_counts)
-            self.cavro.wait_for_ready()
-            self.is_backdrawn = False
-            self.last_backdraw_amount = 0
-        except Exception as e:
-            print(e)
-
-    def backdraw_deco(func):
-        """
-        Decorator that undoes a backdraw before executing the decorated function,
-        and then backdraws after completion.
-        """
-        # TODO: move into pump wrapper.
-        def wrapper(self, *args, **kwargs):
-            if self.is_backdrawn:
-                print("Unbackdrawing")
-                self.unbackdraw()
-            func(self, *args, **kwargs)
-            print("Backdrawing")
-            self.backdraw()
-        return wrapper
-
-    def return_after_deco(func):
-        """
-        Decorator that returns the cavro valve to it's original position after
-        executing the decorated function.
-        """
-        #TODO: move into pump wrapper.
-        def wrapper(self, *args, **kwargs):
-            return_after = kwargs.get("return_after", False)
-            # save the port to return to, if requested
-            if return_after:
-                return_pos = self.cavro.cavro_list[0].valve_position
-            func(self, *args, **kwargs)
-            # return to original valve position if requested
-            if return_after:
-                self.cavro.move_valve(i=0, valve_pos=return_pos)
-        return wrapper
 
     def draw_from_container(self, container_point=None, draw_volume=None, wait_time=0, method="motor"):
         """
@@ -282,8 +199,6 @@ class SpraycoaterController:
 
         return self.cavro.cavro_list[0].volume_ml - prev_volume
 
-    #@return_after_deco
-    #@backdraw_deco
     def mist(self, volume, volume_unit, speed=0.1, generator_power=50, wait=True):
         """
         Begins misting a volume of liquid at the requested flow rate.
@@ -343,7 +258,6 @@ class SpraycoaterController:
         """ # Move into pump wrapper
         self.cavro.stop(0)
 
-    # @backdraw_deco
     def dispense_and_move(self, path, _time=1, dispense_rate=None, unit="mL"):
         """
         Relative move during dispense, given a path, time to complete movement,

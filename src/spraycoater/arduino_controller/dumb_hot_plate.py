@@ -24,12 +24,12 @@ class DumbHotPlate():
         self.ramp_pid = pid_control(1, 0.0001, 0.01, setpoint=0, output_limits=(-0.2, 1.))
         self.mode = "temp"
         self.data_queue = []
+        self.slide_index = 3 # Using TC index 3
+        self.secondary_index = 2 # Using TC index 2
+        self.duty_cycle = 0
+
         self.worker = threading.Thread(target=self.worker_loop, daemon=True)
         self.worker.start()
-        # self.slide_index = 0 # Slide with TC on module index 3
-        self.slide_index = 3 # Slide with TC on module index 3
-        self.secondary_index = 2 # Bare TC on module index 2
-        self.duty_cycle = 0
 
     def cooling_on(self):
         self.ard.set_pin_low(arduino_digital_device_to_pin["air_blade_solenoid"])
@@ -121,4 +121,3 @@ class DumbHotPlate():
     def internal_mapped(self):
         temp = self.surface_temperature
         return temp + CALIBRATION_OFFSET_POLY(temp)
-

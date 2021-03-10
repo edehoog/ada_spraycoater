@@ -19,13 +19,15 @@ class ArduinoController():
     May be extended in the future to accommodate more pins, functions, etc.
     Controls Arduino via serial communication.
     """
-    def __init__(self):
+    def __init__(self, com_port="COM4"):
         """
         Constructor for the ArduinoController. Doesn't need to do too much.
         """
         self.arduino = None
         self.lock = threading.Lock()
         print("Setting up Arduino...")
+        self.connect(com_port)
+        self.setup_init()
 
     def __del__(self):
         """
@@ -54,23 +56,6 @@ class ArduinoController():
         self.arduino.write(str.encode("p\n"))
         #read until message is received to ensure that operation carries out properly.
         self.arduino.read_until(str.encode("\n"))
-
-    def test(self):
-        """
-        Quick sanity check sequence, will:
-        1. Ping the arduino.
-        2. Clear digital pin 23.
-        3. Set digital pin 23.
-        """
-        self.arduino.write(str.encode("p\n"))
-        message = self.arduino.read_until(str.encode("\n"))
-        print(message)
-        self.arduino.write(str.encode("c23\n"))
-        message = self.arduino.read_until(str.encode("\n"))
-        print(message)
-        self.arduino.write(str.encode("s23\n"))
-        message = self.arduino.read_until(str.encode("\n"))
-        print(message)
 
     def setup_init(self):
         """
