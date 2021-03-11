@@ -293,5 +293,5 @@ class SpraycoaterMotionWrapper():
         return dict(zip(axes, coord_positions))
 
     def get_current_point(self):
-        loc = self.get_positions(units="cm")
-        return Point(loc, units="cm")
+        loc = self.get_positions(units="mm")
+        return Point(loc, units="mm")

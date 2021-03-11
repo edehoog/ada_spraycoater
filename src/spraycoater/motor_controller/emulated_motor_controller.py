@@ -8,6 +8,21 @@ except ModuleNotFoundError as e:
 
 # from src.spraycoater.tools.dicts_lists import zaber_length_units
 
+convert_to_meter = {
+    "nm": 1E-9,
+    "um": 1E-6,
+    "mm": 1E-3,
+    "cm": 1E-2,
+    "m": 1
+}
+
+convert_from_meter = {
+    "nm": 1E9,
+    "um": 1E6,
+    "mm": 1E3,
+    "cm": 1E2,
+    "m": 1
+}
 
 class EmulatedMotorController():
     """
@@ -29,9 +44,10 @@ class EmulatedMotorController():
         for i in range(self.num_axes):
             self.axes_list.append(EmulatedAxis(i))
         print(self.get_axis_names())
+        self.positions_in_mm = [0]*num_axes
 
     def get_positions(self, units="native"):
-        return [random.random() for axis in range(self.num_axes)]
+        return self.positions_in_mm
 
     def get_units(self):
         return self.units_list
@@ -42,6 +58,7 @@ class EmulatedMotorController():
     def move_relative(self, id, distance, units, wait_until_idle=False) -> None:
         """ Relative movement response """
         print(f"EmulatedMotorController::move_relative(id={id}, distance={distance}, units={units}, wait_until_idle={wait_until_idle})")
+        self.positions_in_mm[id] += distance * convert_to_meter[units]*convert_from_meter["mm"]
         # print("EmulatedMotorController::move()")
         # print("id={}, distance={}, units={}".format(id, distance, units, wait_until_idle))
 
@@ -62,6 +79,7 @@ class EmulatedMotorController():
     def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
         """ Absolute movement response """
         print(f"EmulatedMotorController::move_absolute(id={id}, location={location}, units={units}, wait_until_idle={wait_until_idle})")
+        self.positions_in_mm[id] = location * convert_to_meter[units]*convert_from_meter["mm"]
 
     def stop(self, id) -> None:
         """ Motor stop response """

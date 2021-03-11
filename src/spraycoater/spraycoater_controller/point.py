@@ -179,6 +179,8 @@ class NozzlePoint(Point):
             # Set the Z component to its limit, and z2 to the remainder.
             new_point.p["z2"] = new_point.z - dir_coeff["z"]*limits["z"]
             new_point.p["z"] = dir_coeff["z"]*limits["z"]
+        else:
+            new_point.p["z2"] = 0
         return new_point
 
     def __mul__(self, other):

@@ -61,6 +61,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         """
         if isinstance(point, NozzlePoint): # xyz representation, change to xyzz1z2
             motor_point = point.as_point()
+            print("ASDF",motor_point)
         else:
             motor_point = point
         SpraycoaterMotionWrapper.move_to(self,
