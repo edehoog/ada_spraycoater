@@ -10,7 +10,7 @@ try:
     from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
 except ModuleNotFoundError as e:
     from spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
-
+import copy
 
 convert_to_meter = {
     "nm": 1E-9,
@@ -38,8 +38,8 @@ class Point:
         self.units = "mm"
         # Set all the given components to the input component.
         if isinstance(in_point, (Point, NozzlePoint)):
-            self.p = in_point.p
-            self.units = in_point.units
+            self.p = copy.deepcopy(in_point.p)
+            self.units = copy.deepcopy(in_point.units)
             return
         if in_point:
             for key in in_point:
@@ -48,18 +48,18 @@ class Point:
         if units is None:
             # No explicit unit provided, check dictionary for units.
             if in_point is not None and "units" in in_point:
-                self.units = in_point["units"]
+                self.units = copy.deepcopy(in_point["units"])
         else:
             self.units = units
 
-    def point_in_meters(self):
+    def in_meters(self):
         new_point = Point()
         for key in self.p:
             new_point.p[key] = self.p[key] * convert_to_meter[self.units]
         new_point.units = "m"
         return new_point
 
-    def point_in_units(self, units="mm"):
+    def in_units(self, units="mm"):
         new_point = Point()
         for key in self.p:
             new_point.p[key] = self.p[key] * convert_to_meter[self.units] * convert_from_meter[units]
@@ -67,7 +67,13 @@ class Point:
         return new_point
 
     def magnitude_in_meters(self):
-        return np.sqrt(sum([val**2 for val in self.point_in_meters().p.values()]))
+        return np.sqrt(sum([val**2 for val in self.in_meters().p.values()]))
+
+    def __eq__(self, other):
+        print(self, other)
+        if type(other) is type(self):
+            return self.__dict__ == other.__dict__
+        return False
 
     def __mul__(self, other):
         new_point = Point()
@@ -88,18 +94,18 @@ class Point:
 
     def __add__(self, other):
         new_point = Point()
-        p0 = self.point_in_meters()
-        p1 = other.point_in_meters()
+        p0 = self.in_meters()
+        p1 = other.in_meters()
         for key in self.p:
             new_point.p[key] = p0.p[key] + p1.p[key]
         new_point.units = self.units
-        new_point = new_point*convert_from_meter[self.units]
+        new_point = new_point * convert_from_meter[self.units]
         return new_point
 
     def __sub__(self, other):
         new_point = Point()
-        p0 = self.point_in_meters()
-        p1 = other.point_in_meters()
+        p0 = self.in_meters()
+        p1 = other.in_meters()
         for key in self.p:
             new_point.p[key] = p0.p[key] - p1.p[key]
         new_point.units = self.units
@@ -145,23 +151,24 @@ class NozzlePoint(Point):
     """
     def __init__(self, in_point=None, units=None):
         Point.__init__(self, in_point=in_point, units=units)
-        # Now a valid Point. Restructure the z-axis z and z2 components.
-        point_in_mm = Point.point_in_units(self, units="mm")
-        self.__dict__.update(point_in_mm.__dict__)
-        self.p.pop("z1")
-        self.p.pop("z2")
+        if "z2" in self.p:
+            self.p["z"] += self.p["z2"]
+        # Remove Z1, Z2 axis.
+        self._unused_keys = ["z1", "z2"]
+        self._strip_unused_keys()
 
-    def point_in_meters(self):
-        new_point = Point.point_in_meters()
-        new_point.p.pop("z1")
-        new_point.p.pop("z2")
-        return new_point
+    def _strip_unused_keys(self):
+        for key in self._unused_keys:
+            if key in self.p:
+                self.p.pop(key)
 
-    def point_in_units(self, units="mm"):
-        new_point = Point.point_in_units(units)
-        new_point.p.pop("z1")
-        new_point.p.pop("z2")
-        return new_point
+    def in_meters(self):
+        new_point = Point.in_meters(self)
+        return NozzlePoint(new_point)
+
+    def in_units(self, units="mm"):
+        new_point = Point.in_units(self, units)
+        return NozzlePoint(new_point)
 
     def as_point(self):
         limits = spraycoater_maps["max_limits_mm"]
@@ -173,6 +180,26 @@ class NozzlePoint(Point):
             new_point.p["z2"] = new_point.z - dir_coeff["z"]*limits["z"]
             new_point.p["z"] = dir_coeff["z"]*limits["z"]
         return new_point
+
+    def __mul__(self, other):
+        new_point = Point.__mul__(self, other)
+        return NozzlePoint(new_point)
+
+    def __truediv__(self, other):
+        new_point = Point.__truediv__(self, other)
+        return NozzlePoint(new_point)
+
+    def __rmul__(self, other):
+        new_point = Point.__rmul__(self, other)
+        return NozzlePoint(new_point)
+
+    def __add__(self, other):
+        new_point = Point.__add__(self, other)
+        return NozzlePoint(new_point)
+
+    def __sub__(self, other):
+        new_point = Point.__sub__(self, other)
+        return NozzlePoint(new_point)
 
     def __str__(self):
         return f"NozzlePoint: {str(self.p)}, Units: {str(self.units)}"

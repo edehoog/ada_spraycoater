@@ -3,6 +3,7 @@ from .spraycoater_arduino_wrapper import SpraycoaterArduinoWrapper
 # from src.spraycoater.tools.dicts_lists import arduino_digital_device_to_id, \
 #                               arduino_analog_device_to_id
 from .dicts_lists import generator_power_map
+from .point import Point, NozzlePoint
 # from src.spraycoater.spraycoater_controller import generator_power_map
 import time
 from scipy import interpolate
@@ -43,24 +44,56 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
 
     def coord_to_motor_point(self, in_point):
         """
-        Convert from an x, y, z coordinate point to a x, y, z, z2 coordinate.
+        Convert from an NozzlePoint (xyz) to a Point (xyz).
+        If it is already a Point
         """
-        return in_point
+        if isinstance(in_point, NozzlePoint):
+            return in_point.as_point()
+        else:
+            return in_point
 
     def move_to(self,
                 point=None,
                 wait_until_idle=False,
                 safe=True):
         """
-        Wrapped version of SpraycoaterMotionWrapper's move_to().
-        Takes in a Point with x, y, z defined, and converts it to the
-        x, y, z, z2 Point that the motor understands.
+        Wrapped version of SpraycoaterMotionWrapper's move_to(), handles xyz points.
         """
-        motor_point = self.coord_to_motor_point(point)
+        if isinstance(point, NozzlePoint): # xyz representation, change to xyzz1z2
+            motor_point = point.as_point()
+        else:
+            motor_point = point
         SpraycoaterMotionWrapper.move_to(self,
                                          point=motor_point,
                                          wait_until_idle=wait_until_idle,
                                          safe=safe)
+
+    def move_by(self,
+                point=None,
+                wait_until_idle=False,
+                safe=True):
+        """
+        Wrapped version of SpraycoaterMotionWrapper's move_by().
+        Handles the z-component of moving motors.
+        """
+        if isinstance(point, NozzlePoint): # xyz representation, change to xyzz1z2
+            # Convert the current Point to a NozzlePoint
+            # add the move_by amount
+            # move to the new NozzlePoint
+            motor_point = point.as_point()
+
+            current_location = SpraycoaterMotionWrapper.get_current_point(self)
+            # Use the Z-axis movement first.
+            SpraycoaterMotionWrapper.move_by(self,
+                                             point=motor_point,
+                                             wait_until_idle=wait_until_idle,
+                                             safe=safe)
+        else:
+            motor_point = point
+            SpraycoaterMotionWrapper.move_by(self,
+                                             point=motor_point,
+                                             wait_until_idle=wait_until_idle,
+                                             safe=safe)
 
 
     def extend(self, *args, **kwargs):
