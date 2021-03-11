@@ -173,7 +173,7 @@ class NozzlePoint(Point):
     def as_point(self):
         limits = spraycoater_maps["max_limits_mm"]
         dir_coeff = spraycoater_maps["coord_direction"]
-        new_point = Point(in_point=self)
+        new_point = Point(in_point=self.in_units("mm"))
         if dir_coeff["z"]*new_point.z > limits["z"]:
             # Z component is farther than the allowed limit.
             # Set the Z component to its limit, and z2 to the remainder.

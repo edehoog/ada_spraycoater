@@ -78,16 +78,14 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         """
         if isinstance(point, NozzlePoint): # xyz representation, change to xyzz1z2
             # Convert the current Point to a NozzlePoint
+            current_location_np = NozzlePoint(SpraycoaterMotionWrapper.get_current_point(self))
             # add the move_by amount
+            final_location_np = current_location_np + point
             # move to the new NozzlePoint
-            motor_point = point.as_point()
-
-            current_location = SpraycoaterMotionWrapper.get_current_point(self)
-            # Use the Z-axis movement first.
-            SpraycoaterMotionWrapper.move_by(self,
-                                             point=motor_point,
+            SpraycoaterMotionWrapper.move_to(self,
+                                             point=final_location_np.as_point(),
                                              wait_until_idle=wait_until_idle,
-                                             safe=safe)
+                                             safe=safe)            # Use the Z-axis movement first.
         else:
             motor_point = point
             SpraycoaterMotionWrapper.move_by(self,
