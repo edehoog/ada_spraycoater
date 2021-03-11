@@ -1,6 +1,16 @@
 import numpy as np
-# import .dicts_lists
-from .dicts_lists import spraycoater_maps
+
+# from src.spraycoater.tools import create_generic_sample
+
+# import .dicts_lists.spraycoater_maps as spraycoater_maps
+# from .dicts_lists import
+# from .dicts_lists import spraycoater_maps
+try:
+    # import src.spraycoater.spraycoater_controller.dicts_lists.spraycoater_maps
+    from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
+except ModuleNotFoundError as e:
+    from spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
+
 
 convert_to_meter = {
     "nm": 1E-9,
@@ -47,6 +57,13 @@ class Point:
         for key in self.p:
             new_point.p[key] = self.p[key] * convert_to_meter[self.units]
         new_point.units = "m"
+        return new_point
+
+    def point_in_units(self, units="mm"):
+        new_point = Point()
+        for key in self.p:
+            new_point.p[key] = self.p[key] * convert_to_meter[self.units] * convert_from_meter[units]
+        new_point.units = units
         return new_point
 
     def magnitude_in_meters(self):
@@ -129,8 +146,36 @@ class NozzlePoint(Point):
     def __init__(self, in_point=None, units=None):
         Point.__init__(self, in_point=in_point, units=units)
         # Now a valid Point. Restructure the z-axis z and z2 components.
+        point_in_mm = Point.point_in_units(self, units="mm")
+        self.__dict__.update(point_in_mm.__dict__)
+        self.p.pop("z1")
+        self.p.pop("z2")
 
+    def point_in_meters(self):
+        new_point = Point.point_in_meters()
+        new_point.p.pop("z1")
+        new_point.p.pop("z2")
+        return new_point
 
+    def point_in_units(self, units="mm"):
+        new_point = Point.point_in_units(units)
+        new_point.p.pop("z1")
+        new_point.p.pop("z2")
+        return new_point
+
+    def as_point(self):
+        limits = spraycoater_maps["max_limits_mm"]
+        dir_coeff = spraycoater_maps["coord_direction"]
+        new_point = Point(in_point=self)
+        if dir_coeff["z"]*new_point.z > limits["z"]:
+            # Z component is farther than the allowed limit.
+            # Set the Z component to its limit, and z2 to the remainder.
+            new_point.p["z2"] = new_point.z - dir_coeff["z"]*limits["z"]
+            new_point.p["z"] = dir_coeff["z"]*limits["z"]
+        return new_point
+
+    def __str__(self):
+        return f"NozzlePoint: {str(self.p)}, Units: {str(self.units)}"
 
 if __name__ == "__main__":
     a = Point({"x": 20, "y": -50}, "cm")
@@ -145,3 +190,5 @@ if __name__ == "__main__":
     # print(a+5)
     print(-a)
     print(a.magnitude_in_meters())
+    a = Point({"x": 20, "y": -50, "z": -70}, "mm")
+    print(a.__dict__)

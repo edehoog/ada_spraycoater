@@ -45,8 +45,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         """
         Convert from an x, y, z coordinate point to a x, y, z, z2 coordinate.
         """
-        
-        pass
+        return in_point
 
     def move_to(self,
                 point=None,
@@ -58,7 +57,8 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         x, y, z, z2 Point that the motor understands.
         """
         motor_point = self.coord_to_motor_point(point)
-        SpraycoaterMotionWrapper.move_to(point=motor_point,
+        SpraycoaterMotionWrapper.move_to(self,
+                                         point=motor_point,
                                          wait_until_idle=wait_until_idle,
                                          safe=safe)
 
