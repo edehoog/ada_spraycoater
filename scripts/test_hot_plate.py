@@ -6,7 +6,7 @@ def spray_script(sc):
     print("Start DumbHotPlate test")
     dhp = sc.hot_plate
     # dhp = DumbHotPlate(sc._controllers["arduino"], sc._controllers["nidaq"])
-    dhp.set_temp(0)
+    dhp.set_temp(50)
 
     plt.ion()
     fig = plt.figure()

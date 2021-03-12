@@ -8,7 +8,7 @@ except ModuleNotFoundError as e:
     from spraycoater.arduino_controller import DumbHotPlate
     from spraycoater.tools.create_generic_sample import get_non_experimental_params, get_experimental_params
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
-from .point import Point
+from .point import Point, NozzlePoint
 from .spraycoater_points import spraycoater_points
 from .dicts_lists import spraycoater_maps, \
                          mist_speed, \
@@ -485,8 +485,8 @@ class SpraycoaterController:
         wait_time_start = time.time()
         while True:
             # Use this when air blade is in so we're not waiting forever for temp drops:
+            print(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}.")
             if abs(self.hot_plate.surface_temperature - desired_temp) < temp_eps:
-            # if self.hot_plate.surface_mapped >= desired_temp:
                 print(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}')")
                 break
             if time.time() - wait_time_start > timeout:
@@ -533,10 +533,13 @@ class SpraycoaterController:
 
         """ Wait for temperature to hit at least requested temperature """
         print(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
+        self.hot_plate.enable_air_cooling = True
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
+        self.hot_plate.enable_air_cooling = False
 
         """ Draw from container """
-        sample_draw_location = Point(self.sample_draw_location)
+        # sample_draw_location = Point(self.sample_draw_location)
+        sample_draw_location = NozzlePoint(self.sample_draw_location)
         print(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
         self.draw_from_container(container_point=sample_draw_location,
                                  draw_volume={"value": parameters["sample_draw_volume"],
@@ -554,10 +557,10 @@ class SpraycoaterController:
         """ Move to slide location """
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
         slide_loc = spraycoater_points["slide_corners"][self.slide_location_index]
-        starting_point_offset = Point(self.starting_point_offset)
-        spray_height = Point(parameters["spray_height"])
+        starting_point_offset = NozzlePoint(self.starting_point_offset)
+        spray_height = NozzlePoint(parameters["spray_height"])
         if spray_height.in_meters().z < 0.008:
-            spray_height = Point({"z": 8, "units": "mm"})
+            spray_height = NozzlePoint({"z": 8, "units": "mm"})
         print(f"slide_loc: {slide_loc}")
         print(f"spray_height: {spray_height}")
         spray_loc = slide_loc + starting_point_offset + spray_height
@@ -578,8 +581,8 @@ class SpraycoaterController:
                                )
             pass
         else:
-            spray_width = Point(parameters["spray_width"])
-            spray_length = Point(parameters["spray_length"])
+            spray_width = NozzlePoint(parameters["spray_width"])
+            spray_length = NozzlePoint(parameters["spray_length"])
             increment = spray_width/parameters["num_lines"]
             _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
             vols, ts = self.multi_line_dispense(spray_path=spray_length,
@@ -607,11 +610,9 @@ class SpraycoaterController:
                              home_motors=False)
 
         print(f"Returning to home position.")
-        self.nozzle.move_to(point=Point({"x": 0,
+        self.nozzle.move_to(point=NozzlePoint({"x": 0,
                                          "y": 0,
-                                         "z": 0,
-                                         "z1": 0,
-                                         "z2": 0}, units="mm"),
+                                         "z": 0}, units="mm"),
                                          safe=True, wait_until_idle=True)
 
         """ Data organisation """

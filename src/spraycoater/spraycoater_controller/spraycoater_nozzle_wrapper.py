@@ -59,9 +59,8 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         """
         Wrapped version of SpraycoaterMotionWrapper's move_to(), handles xyz points.
         """
-        if isinstance(point, NozzlePoint): # xyz representation, change to xyzz1z2
+        if isinstance(point, NozzlePoint):
             motor_point = point.as_point()
-            print("ASDF",motor_point)
         else:
             motor_point = point
         SpraycoaterMotionWrapper.move_to(self,
