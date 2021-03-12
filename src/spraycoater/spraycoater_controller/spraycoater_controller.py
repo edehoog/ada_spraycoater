@@ -537,6 +537,10 @@ class SpraycoaterController:
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
         self.hot_plate.enable_air_cooling = False
 
+        """ Move to intermediate location, prevent collision with stuff. """
+        sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
+        self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
+
         """ Draw from container """
         # sample_draw_location = Point(self.sample_draw_location)
         sample_draw_location = NozzlePoint(self.sample_draw_location)
@@ -546,6 +550,10 @@ class SpraycoaterController:
                                               "unit": "mL"},
                                  wait_time=self.sample_draw_wait,
                                  method=self.pierce_method)
+
+        """ Move to intermediate location, prevent collision with stuff. """
+        sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
+        self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
 
         """ Get rid of droplet over waste beaker """
         waste_point = spraycoater_points["waste_beaker"]
