@@ -21,7 +21,8 @@ spraycoater_maps = {
                             "z2" : 101,
                             "x" : 514,
                             "z" : 75,
-                            "y" : 260
+                            # "y" : 260
+                            "y" : 243
                     },
                     "coord_direction" : {
                         "z1": -1,
