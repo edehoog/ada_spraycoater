@@ -27,6 +27,7 @@ class DumbHotPlate():
         self.slide_index = 3 # Using TC index 3
         self.secondary_index = 2 # Using TC index 2
         self.duty_cycle = 0
+        self.enable_air_cooling = False
 
         self.worker = threading.Thread(target=self.worker_loop, daemon=True)
         self.worker.start()
@@ -84,6 +85,10 @@ class DumbHotPlate():
         """
         Converts duty cycle from 0-1 to 0-255, and sends the command to the Arduino.
         """
+        if duty_cycle < 0 and self.enable_air_cooling:
+            self.cooling_on()
+        else:
+            self.cooling_off()
         pwm_val = min(max(0, duty_cycle), 1)
         self.ard.set_pwm(arduino_analog_device_to_id["hot_plate"], int(pwm_val*255))
 
