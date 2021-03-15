@@ -25,7 +25,7 @@ INSTALL_REQUIRES = [
     'protobuf',
     'pygame',
     'pyparsing',
-    'pypiwin32',
+    'pypiwin32; platform_system == "Windows',
     'PyQt5',
     'PyQt5-sip',
     'pyqtgraph',
