@@ -1,4 +1,5 @@
 from setuptools import setup, find_packages
+import sys
 
 PACKAGE = 'spraycoater'
 # NAME = f'ada_tools.{PACKAGE}'
@@ -25,22 +26,22 @@ INSTALL_REQUIRES = [
     'protobuf',
     'pygame',
     'pyparsing',
-    'pypiwin32; platform_system == "Windows',
+    # 'pypiwin32; platform_system == "Windows',
     'PyQt5',
     'PyQt5-sip',
     'pyqtgraph',
     'pyserial',
     'python-dateutil',
-    'pywin32',
+    # 'pywin32',
     'Rx',
     'scipy',
     'simple-pid',
     'six',
     'typing-extensions',
     'zaber-motion',
-    'zaber-motion-bindings-windows',
-
-]
+    'zaber-motion-bindings-windows'] \
+    + \
+    ["pypiwin32, pywin32"] if sys.platform.startswith("win") else []
 
 EXTRA_REQUIRES = {
 }
