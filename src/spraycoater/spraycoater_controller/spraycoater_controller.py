@@ -645,7 +645,7 @@ class SpraycoaterController:
     def stop_spray(self):
         pass
 
-    def get_update_status(self):
+    def get_status_update(self):
         return self._update_msg
 
     def set_update_status(self, msg):

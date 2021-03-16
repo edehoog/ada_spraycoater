@@ -104,12 +104,12 @@ spraycoater_points = {
                             "y": -27.51,
                             "z": -100.96}, units="mm")
                         ,
-                        "sample_draw_intermediate": NozzlePoint({
-                            "x": 438.25,
-                            "y": -150.00,
-                            "z": 0}, units="mm")
                         # "sample_draw_intermediate": NozzlePoint({
-                        #     "x": 250,
-                        #     "y": 0,
+                        #     "x": 438.25,
+                        #     "y": -150.00,
                         #     "z": 0}, units="mm")
+                        "sample_draw_intermediate": NozzlePoint({
+                            "x": 200,
+                            "y": 0,
+                            "z": 0}, units="mm")
                     }
