@@ -41,7 +41,7 @@ INSTALL_REQUIRES = [
     'zaber-motion',
     'zaber-motion-bindings-windows'] \
     + \
-    ["pypiwin32, pywin32"] if sys.platform.startswith("win") else []
+    ['pypiwin32', 'pywin32'] if sys.platform.startswith("win") else []
 
 EXTRA_REQUIRES = {
 }
