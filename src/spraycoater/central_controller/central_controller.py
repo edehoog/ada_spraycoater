@@ -26,6 +26,11 @@ except ModuleNotFoundError as e:
     from spraycoater.cavro_controller import EmulatedCavroController
 
 from unittest.mock import MagicMock
+import logging
+import os
+import sys
+import time
+import coloredlogs
 
 class CentralController():
     """
@@ -33,9 +38,26 @@ class CentralController():
     without all the fuss for starting and maintaining an active GUI.
     """
     def __init__(self):
+        self._start_timestamp = time.strftime("%Y%m%d_%H%M%S")
         self.controllers = {}
         self._running = True
+        self.init_logging()
+        logging.warning("HELLO")
 
+    def init_logging(self):
+        logger = logging.getLogger()
+        # logging.getLogger('matplotlib.font_manager').disabled = True
+        # logging.getLogger('pyvisa').disabled = True
+        logger.setLevel(logging.DEBUG)
+        path = os.path.join("logs", self._start_timestamp+".txt")
+        output_file_handler = logging.FileHandler(path)
+        stdout_handler = logging.StreamHandler(sys.stdout)
+        formatter = logging.Formatter('%(asctime)s::%(levelname)s::%(message)s', '%Y-%m-%d %H:%M:%S')
+        output_file_handler.setFormatter(formatter)
+        stdout_handler.setFormatter(formatter)
+        logger.addHandler(output_file_handler)
+        logger.addHandler(stdout_handler)
+        coloredlogs.install(level='DEBUG', logger=logger)
     def init_all(self) -> None:
         self.init_motors()
         self.init_nidaq()

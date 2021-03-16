@@ -5,7 +5,7 @@ try:
     from src.spraycoater.tools.dicts_lists import zaber_length_units
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import zaber_length_units
-
+import logging
 # from src.spraycoater.tools.dicts_lists import zaber_length_units
 
 convert_to_meter = {
@@ -23,6 +23,8 @@ convert_from_meter = {
     "cm": 1E2,
     "m": 1
 }
+
+logger = logging.getLogger(__name__)
 
 class EmulatedMotorController():
     """
@@ -43,7 +45,7 @@ class EmulatedMotorController():
         self.axes_list = []
         for i in range(self.num_axes):
             self.axes_list.append(EmulatedAxis(i))
-        print(self.get_axis_names())
+        logger.info(self.get_axis_names())
         self.positions_in_mm = [0]*num_axes
 
     def get_positions(self, units="native"):
@@ -57,15 +59,12 @@ class EmulatedMotorController():
 
     def move_relative(self, id, distance, units, wait_until_idle=False) -> None:
         """ Relative movement response """
-        print(f"EmulatedMotorController::move_relative(id={id}, distance={distance}, units={units}, wait_until_idle={wait_until_idle})")
+        logger.info(f"EmulatedMotorController::move_relative(id={id}, distance={distance}, units={units}, wait_until_idle={wait_until_idle})")
         self.positions_in_mm[id] += distance * convert_to_meter[units]*convert_from_meter["mm"]
-        # print("EmulatedMotorController::move()")
-        # print("id={}, distance={}, units={}".format(id, distance, units, wait_until_idle))
 
     def jog(self, id, speed, units, wait_until_idle=False) -> None:
         """ Jogging movement response """
-        print(f"EmulatedMotorController::jog(id={id}, speed={speed}, units={units}, wait_until_idle={wait_until_idle})")
-        # print("id={}, speed={}, units={}".format(id, speed, units, wait_until_idle))
+        logger.info(f"EmulatedMotorController::jog(id={id}, speed={speed}, units={units}, wait_until_idle={wait_until_idle})")
 
     def get_num_axes(self) -> int:
         """ Returns number of detected axes """
@@ -78,19 +77,18 @@ class EmulatedMotorController():
 
     def move_absolute(self, id, location, units, wait_until_idle=False) -> None:
         """ Absolute movement response """
-        print(f"EmulatedMotorController::move_absolute(id={id}, location={location}, units={units}, wait_until_idle={wait_until_idle})")
+        logger.info(f"EmulatedMotorController::move_absolute(id={id}, location={location}, units={units}, wait_until_idle={wait_until_idle})")
         self.positions_in_mm[id] = location * convert_to_meter[units]*convert_from_meter["mm"]
 
     def stop(self, id) -> None:
         """ Motor stop response """
-        print(f"EmulatedMotorController::stop(id={id})")
+        logger.info(f"EmulatedMotorController::stop(id={id})")
 
     def get_axis_names(self):
         return [axis.name for axis in self.axes_list]
 
     def set_speed(self, id=0, speed=0, unit="cm"):
-        print(f"EmulatedMotorController::set_speed(id={id}, speed={speed}, unit={unit})")
-        # print("id={}, speed={}, unit={}".format(id, speed, unit))
+        logger.info(f"EmulatedMotorController::set_speed(id={id}, speed={speed}, unit={unit})")
         self.speeds[id] = speed
         self.units_list[id] = unit
 
@@ -101,10 +99,10 @@ class EmulatedMotorController():
         return axis_types
 
     def home_axis(self, id=0):
-        print("Axis ", id+1, "homed")
+        logger.info("Axis ", id+1, "homed")
 
     def home_all_axes(self):
-        print("All axes homed")
+        logger.info("All axes homed")
 
     def is_busy(self, axis_ind):
         return self.axes_list[axis_ind].is_busy()
@@ -116,10 +114,10 @@ class EmulatedMotorController():
         return [False for i in range(len(self.axes_list))]
 
     def set_min_limit(self, id=0, limit=0, units=Units.NATIVE):
-        print("Set id {} minimum to {} {}.".format(id, limit, units))
+        logger.info("Set id {} minimum to {} {}.".format(id, limit, units))
 
     def set_max_limit(self, id=0, limit=0, units=Units.NATIVE):
-        print("Set id {} maximum to {} {}.".format(id, limit, units))
+        logger.info("Set id {} maximum to {} {}.".format(id, limit, units))
 
     def get_min_limit(self, id=0):
         return 0
