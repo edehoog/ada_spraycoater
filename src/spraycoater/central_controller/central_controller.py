@@ -50,6 +50,8 @@ class CentralController():
         # logging.getLogger('pyvisa').disabled = True
         logger.setLevel(logging.DEBUG)
         path = os.path.join("logs", self._start_timestamp+".txt")
+        if not os.path.exists(path):
+            os.makedirs(path, exist_ok=True)
         output_file_handler = logging.FileHandler(path)
         stdout_handler = logging.StreamHandler(sys.stdout)
         formatter = logging.Formatter('%(asctime)s::%(levelname)s::%(message)s', '%Y-%m-%d %H:%M:%S')
@@ -57,6 +59,7 @@ class CentralController():
         stdout_handler.setFormatter(formatter)
         logger.addHandler(output_file_handler)
         logger.addHandler(stdout_handler)
+
         coloredlogs.install(level='DEBUG', logger=logger)
     def init_all(self) -> None:
         self.init_motors()
