@@ -59,6 +59,7 @@ class SpraycoaterController:
             raise ValueError(f"Error when trying to access \
                              arduino, cavro, and motor controllers.\n \
                              Controllers dict: {self._controllers}")
+        self._update_msg = "Spraycoater object initializing."
         self.init_nozzle()
         self.init_hot_plate()
 
@@ -519,6 +520,7 @@ class SpraycoaterController:
             print(k, v)
 
         """ Rinse """
+        self.set_update_status("Pre-spray rinse")
         print(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
         self.refresh_solvent(rinse_volume=self.rinse_volume,
                              num_rinses=self.num_rinses,
@@ -527,21 +529,24 @@ class SpraycoaterController:
                              generator_power=self.rinse_generator_power,
                              home_motors=True)
         """ Fill air gap """
-
+        self.set_update_status("Fill air gap")
         print(f"Introducing air gap of {self.air_gap:.3f} mL.")
         self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
 
         """ Wait for temperature to hit at least requested temperature """
+        self.set_update_status("Changing temperature to setpoint")
         print(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
         self.hot_plate.enable_air_cooling = True
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
         self.hot_plate.enable_air_cooling = False
 
         """ Move to intermediate location, prevent collision with stuff. """
+        self.set_update_status("Move to sample location")
         sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
         self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
 
         """ Draw from container """
+        self.set_update_status("Draw from container")
         # sample_draw_location = Point(self.sample_draw_location)
         sample_draw_location = NozzlePoint(self.sample_draw_location)
         print(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
@@ -552,6 +557,7 @@ class SpraycoaterController:
                                  method=self.pierce_method)
 
         """ Move to intermediate location, prevent collision with stuff. """
+        self.set_update_status("Move to waste")
         sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
         self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
 
@@ -563,6 +569,7 @@ class SpraycoaterController:
         self.nozzle.spray_off()
 
         """ Move to slide location """
+        self.set_update_status("Move to slide location")
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
         slide_loc = spraycoater_points["slide_corners"][self.slide_location_index]
         starting_point_offset = NozzlePoint(self.starting_point_offset)
@@ -578,6 +585,7 @@ class SpraycoaterController:
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
         """ Dispense fluid """
+        self.set_update_status("Spraying")
         if parameters["num_lines"] == 0:
             # Do a spot dispense
             _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_passes"]
@@ -609,6 +617,7 @@ class SpraycoaterController:
         self.hot_plate.set_temp(self.min_temperature)
 
         """ Rinse """
+        self.set_update_status("Post-cycle rinse")
         print(f"Post-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
         self.refresh_solvent(rinse_volume=self.rinse_volume,
                              num_rinses=self.num_rinses,
@@ -635,3 +644,9 @@ class SpraycoaterController:
 
     def stop_spray(self):
         pass
+
+    def get_update_status(self):
+        return self._update_msg
+
+    def set_update_status(self, msg):
+        self._update_msg = msg

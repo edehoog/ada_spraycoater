@@ -115,3 +115,6 @@ class CentralController():
     def initialize_parameters(self, **kwargs):
         print(f"Received parameters: {kwargs}")
         return self.controllers["spraycoater"].initialize_parameters(**kwargs)
+
+    def get_status_update(self):
+        return self.controllers["spraycoater"].get_status_update()
