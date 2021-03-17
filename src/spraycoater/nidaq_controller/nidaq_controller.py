@@ -2,6 +2,9 @@ import nidaqmx
 from nidaqmx import Task
 from collections import defaultdict
 import time
+import logging
+
+logger = logging.getLogger(__name__)
 
 class NIDAQController():
     def __init__(self):
@@ -15,8 +18,8 @@ class NIDAQController():
         self.saved_data = defaultdict(lambda: defaultdict(list))
         #Initialise the NIDAQ system
         self.system = nidaqmx.system.System.local()
-        print("{} devices detected.".format(len(self.system.devices)))
-        print("NIDAQ modules detected: {}".format(self.system.devices))
+        logger.info("{} devices detected.".format(len(self.system.devices)))
+        logger.info("NIDAQ modules detected: {}".format(self.system.devices))
         #Can use one big task to take care of all measurements from the entire DAQ,
         #but should probably separate tasks to take care of a single card each.
 
@@ -49,10 +52,10 @@ class NIDAQController():
         """
         Destructor to ensure that all tasks are closed.
         """
-        print("NIDAQ file closed.")
+        logger.debug("NIDAQ file closed.")
         for task in self.tasks.values():
             task.close()
-        print("NIDAQ tasks closed.")
+        logger.debug("NIDAQ tasks closed.")
 
     def save_measurement(self, measurement):
         """

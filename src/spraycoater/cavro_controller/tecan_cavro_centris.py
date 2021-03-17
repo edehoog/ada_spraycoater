@@ -5,6 +5,7 @@ try:
     from src.spraycoater.tools.dicts_lists import cavro_port_code as port_code
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import cavro_port_code as port_code
+import logging
 
 VALVE_NONE = 0  # NoVlv
 VALVE_3_PORT = 1  # 3-way
@@ -17,6 +18,8 @@ VALVE_DUAL_LOOP = 9  # 2loop
 
 BAUD_9600 = 41
 BAUD_38400 = 47
+
+logger = logging.getLogger(__name__)
 
 class TecanCavroCentris(TecanCavro):
     def __init__(self, serial: Serial, address: int, syringe_volume_ml: float=1.0, counts_per_stroke: int=3000, velocity_scale: float=1.0,

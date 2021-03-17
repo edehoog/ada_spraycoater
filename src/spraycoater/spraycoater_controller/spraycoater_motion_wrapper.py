@@ -8,6 +8,9 @@ try:
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import zaber_length_units
 
+import logging
+
+logger = logging.getLogger(__name__)
 
 #TODO: save coordinates
 #TODO: lag after mist problem
@@ -52,7 +55,7 @@ class SpraycoaterMotionWrapper():
         """
         Return motor limits to its original values.
         """
-        print("Returning motors to old limit values.")
+        logger.info("Returning motors to old limit values.")
         for key, val in spraycoater_maps["axis_order"].items():
             self.motors.set_min_limit(val, self.original_motor_settings["limit_min"][key])
             self.motors.set_max_limit(val, self.original_motor_settings["limit_max"][key])
@@ -221,7 +224,6 @@ class SpraycoaterMotionWrapper():
         axes = list(axes)
         locs = list(locs)
 
-        print()
         # move only the horizontal components
         for a, d, u in zip(axes, locs, units):
             if a not in v_axes: # should always be true if v_axes is empty.

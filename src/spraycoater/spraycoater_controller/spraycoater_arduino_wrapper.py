@@ -13,7 +13,6 @@ class SpraycoaterArduinoWrapper():
         if arduino is None:
             raise ValueError("No Arduino controller provided.")
         self.arduino = arduino
-        # self.arduino.setup_init()
 
     def set_high(self, ind):
         self.arduino.set_high(id)
