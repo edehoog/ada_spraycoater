@@ -573,7 +573,8 @@ class SpraycoaterController:
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
         slide_loc = spraycoater_points["slide_corners"][self.slide_location_index]
         starting_point_offset = NozzlePoint(self.starting_point_offset)
-        spray_height = NozzlePoint(parameters["spray_height"])
+        spray_height = NozzlePoint({"z": parameters["spray_height"]}, units="mm")
+        # spray_height = NozzlePoint(parameters["spray_height"])
         if spray_height.in_meters().z < 0.008:
             spray_height = NozzlePoint({"z": 8, "units": "mm"})
         print(f"slide_loc: {slide_loc}")
