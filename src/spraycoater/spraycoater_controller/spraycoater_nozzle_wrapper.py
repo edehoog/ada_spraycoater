@@ -15,9 +15,9 @@ try:
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import arduino_digital_device_to_id, \
                               arduino_analog_device_to_id
-import logging
+# import logging
 
-logger = logging.getLogget(__name__)
+# logger = logging.getLogger(__name__)
 
 def power_2_generator_percent(power):
     p = generator_power_map["%"]
