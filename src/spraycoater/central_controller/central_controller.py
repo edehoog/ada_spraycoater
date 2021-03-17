@@ -32,6 +32,10 @@ import sys
 import time
 import coloredlogs
 
+logger = logging.getLogger(__name__)
+LOG_LEVEL = "INFO"
+# LOG_LEVEL = "DEBUG"
+
 class CentralController():
     """
     Main class for central control, based on the old GUIController, but
@@ -42,16 +46,14 @@ class CentralController():
         self.controllers = {}
         self._running = True
         self.init_logging()
-        logging.warning("HELLO")
+        logger.warning("HELLO")
+        logger.info("HELLO")
 
     def init_logging(self):
-        logger = logging.getLogger()
-        # logging.getLogger('matplotlib.font_manager').disabled = True
-        # logging.getLogger('pyvisa').disabled = True
-        logger.setLevel(logging.DEBUG)
-        path = os.path.join("logs", self._start_timestamp+".txt")
-        if not os.path.exists(path):
-            os.makedirs(path, exist_ok=True)
+        dir_path = "logs"
+        if not os.path.exists(dir_path):
+            os.makedirs(dir_path, exist_ok=True)
+        path = os.path.join(dir_path, self._start_timestamp+".txt")
         output_file_handler = logging.FileHandler(path)
         stdout_handler = logging.StreamHandler(sys.stdout)
         formatter = logging.Formatter('%(asctime)s::%(levelname)s::%(message)s', '%Y-%m-%d %H:%M:%S')
@@ -59,8 +61,8 @@ class CentralController():
         stdout_handler.setFormatter(formatter)
         logger.addHandler(output_file_handler)
         logger.addHandler(stdout_handler)
+        coloredlogs.install(level=LOG_LEVEL, logger=logger)
 
-        coloredlogs.install(level='DEBUG', logger=logger)
     def init_all(self) -> None:
         self.init_motors()
         self.init_nidaq()

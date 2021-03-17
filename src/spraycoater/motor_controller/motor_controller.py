@@ -11,21 +11,15 @@ try:
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
     from spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
+import logging
 
-# from src.spraycoater.tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
-# from src.spraycoater.spraycoater_controller.dicts_lists import spraycoater_maps
+logger = logging.getLogger(__name__)
 
-# TODO keyboard control of motor movement
-# TODO initial length scale unit to mm
 class MotorController():
     """
     Class to emulate the motor controller, so that GUI functionality
     can still be tested when not connected to any stages.
     Devices to axes relationship is 1-to-many.
-
-    TODO:
-    Add in a wait_until_idle option in the GUI, and make use of axis.is_busy
-    or the all_axes.is_busy methods to do a sequenced move.
 
     Class attributes:
         axes_list - list of connected axes. Typically commands will be
@@ -39,12 +33,12 @@ class MotorController():
         Parameters:
             connection - Zaber connection object for communication.
         """
-        print("Initialise motors...")
+        logger.debug("Initialise motors...")
         self.connection = connection
         Library.enable_device_db_store()
         self.connection.renumber_devices()
         device_list = self.connection.detect_devices()
-        print("{} motor devices:{}".format(len(device_list), device_list))
+        logger.debug("{} motor devices:{}".format(len(device_list), device_list))
         self.speeds = []
         self.units_list = []
         self.axes_list = []
@@ -57,7 +51,7 @@ class MotorController():
                 elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
 
-        print("{} motor axes:{}".format(len(self.axes_list), self.axes_list))
+        logger.debug("{} motor axes:{}".format(len(self.axes_list), self.axes_list))
 
     def close(self):
         """
@@ -132,7 +126,7 @@ class MotorController():
             units - The units associated with the mvoement.
             wait_until_idle - Whether to be blocking or non-blocking.
         """
-        # print("MotorController::move()")
+        logger.debug("MotorController::move()")
         axis = self.axes_list[id]
         if axis.axis_type == AxisType.LINEAR:
             axis.move_relative(distance, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
@@ -149,7 +143,7 @@ class MotorController():
             units - The units associated with the mvoement.
             wait_until_idle - Whether to be blocking or non-blocking.
         """
-        # print("MotorController::jog()")
+        logger.debug("MotorController::jog()")
         axis = self.axes_list[id]
         if axis.axis_type == AxisType.LINEAR:
             axis.move_velocity(speed, unit=zaber_velocity_units[units])
@@ -180,7 +174,7 @@ class MotorController():
         Parameters:
             id - The id of the axis to actuate.
         """
-        #print("MotorController::stop()")
+        logger.debug(f"MotorController::stop motor {id}")
         axis = self.axes_list[id]
         axis.stop()
 
@@ -202,7 +196,7 @@ class MotorController():
             axis.settings.set("maxspeed", speed_in_native)
             self.speeds[id] = speed
         except CommandFailedException as e:
-            print("Set speed failed, speed: {}, unit: {}".format(speed, unit))
+            logger.debug("Set speed failed, speed: {}, unit: {}".format(speed, unit))
 
     def home_axis(self, id=0, wait_until_idle=False):
         """
