@@ -43,22 +43,8 @@ class TecanCavroCentris(TecanCavro):
                     self.wait_for_ready()
                 return
             except Exception as e:
-                print(e)
-                print(f"Trying again, {attempts-1-i} attempts remaining")
-
-
-
-        # self.command_request("Z", batch=False)
-        # if wait:
-        #     self.wait_for_ready()
-        # print("Init valve")
-        # self.command_request("w", batch=False)
-        # if wait:
-        #     self.wait_for_ready()
-        # print("Init plunger")
-        # self.command_request("W", batch=False)
-        # if wait:
-        #     self.wait_for_ready()
+                logging.info(e)
+                logging.info(f"Trying again, {attempts-1-i} attempts remaining")
 
     @property
     def valve_position(self) -> int:
@@ -68,8 +54,6 @@ class TecanCavroCentris(TecanCavro):
             return int(pos_str)
         else:
             return port_code[pos_str]
-        # return int(self.command_request('?20').decode("utf-8"))
-        # return int(self.command_request('?20'))
 
     @property
     def velocity_counts(self) -> int:

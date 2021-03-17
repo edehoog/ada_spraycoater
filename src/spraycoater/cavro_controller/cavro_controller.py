@@ -5,7 +5,9 @@ try:
     from src.spraycoater.tools.dicts_lists import cavro_ports as port
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import cavro_ports as port
+import logging
 
+logger = logging.getLogger(__name__)
 
 class CavroController():
     """
@@ -16,7 +18,7 @@ class CavroController():
     """
 
     def __init__(self, connection=None):
-        print("Initialise Cavro pumps...")
+        logger.debug("Initialise Cavro pumps...")
         self.cavro_list = []
         try:
             if connection is None:
@@ -40,8 +42,8 @@ class CavroController():
             # Initial max speed traverses entire stroke in 1 second.
             self.max_speeds = [c.counts_per_stroke for c in self.cavro_list]
         except Exception as e:
-            print(e)
-            print("No CavroController will be instantiated.")
+            logger.info(e)
+            logger.info("No CavroController will be instantiated.")
 
     def set_max_speed(self, speeds=None, ids=None, units=None):
         """
@@ -97,7 +99,6 @@ class CavroController():
         if speed_in_counts is None:
             speed_in_counts = self.speeds[i]
         safe_speed = min(speed_in_counts, self.max_speeds[i])
-        # c.move_relative_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
         c.move_relative_counts(d_counts, velocity_counts=safe_speed, **kwargs)
 
     def move_abs_counts(self, i, d_counts, speed_in_counts=None, *args, **kwargs):
@@ -105,7 +106,6 @@ class CavroController():
             speed_in_counts = self.speeds[i]
         safe_speed = min(speed_in_counts, self.max_speeds[i])
         c = self.cavro_list[i]
-        # c.move_absolute_counts(d_counts, velocity_counts=speed_in_counts, **kwargs)
         c.move_absolute_counts(d_counts, velocity_counts=safe_speed, **kwargs)
 
     def stop(self, i, *args):
@@ -243,11 +243,11 @@ class CavroController():
 if __name__ == "__main__":
     serial = Serial(baudrate=9600)
     cavro = CavroController(serial)
-    print("Home")
+    logger.info("Home")
     c = cavro.cavro_list[0]
     cavro.home(0)
     c.wait_for_ready()
-    print("Cavro move")
+    logger.info("Cavro move")
     c.speed(velocity_ml=500*60)
     c.move_absolute_ml(500)
     c.move_absolute_ml(0)
@@ -260,4 +260,4 @@ if __name__ == "__main__":
     c.move_absolute_counts(c.counts_per_stroke/2, velocity_ml=500)
     c.move_absolute_counts(0, velocity_ml=500*60)
     c.wait_for_ready()
-    print("Finished")
+    logger.info("Finished")
