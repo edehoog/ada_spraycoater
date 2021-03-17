@@ -10,8 +10,10 @@ except ModuleNotFoundError as e:
                                   arduino_relay_ports_map, \
                                   arduino_state_map, \
                                   arduino_pwm_id_to_pin
-
+import logging
 import threading
+
+logger = logging.getLogger(__name__)
 
 class ArduinoController():
     """
@@ -25,7 +27,7 @@ class ArduinoController():
         """
         self.arduino = None
         self.lock = threading.Lock()
-        print("Setting up Arduino...")
+        logger.debug("Setting up Arduino...")
         self.connect(com_port)
         self.setup_init()
 
@@ -35,7 +37,7 @@ class ArduinoController():
         """
         if self.arduino:
             self.arduino.close()
-            print("Arduino connection closed.")
+            logger.debug("Arduino connection closed.")
 
     def connect(self, port):
         """
@@ -44,7 +46,7 @@ class ArduinoController():
         Parameters:
             port - Name of serial port to connect to.
         """
-        print("Connecting to Arduino over serial.")
+        logger.debug("Connecting to Arduino over serial.")
         self.arduino = serial.Serial(port,
                                   baudrate=115200,
                                   bytesize=serial.EIGHTBITS,
@@ -65,7 +67,7 @@ class ArduinoController():
         cmd_str = "m["+",".join(int_states)+"]" #m for multiple
         self.arduino.write(str.encode(cmd_str+"\n"))
         message = self.arduino.read_until(str.encode("\n"))
-        print("Arduino setup complete.")
+        logger.info("Arduino setup complete.")
 
     def set_high(self, id):
         """

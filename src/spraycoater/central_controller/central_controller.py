@@ -9,21 +9,18 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 try:
     from src.spraycoater.motor_controller import MotorController, EmulatedMotorController
     from src.spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
-    from src.spraycoater.arduino_controller import ArduinoController, EmulatedArduinoController
+    from src.spraycoater.arduino_controller import ArduinoController
     from src.spraycoater.spraycoater_controller import SpraycoaterController
     try:
         from src.spraycoater.cavro_controller import CavroController
     except ImportError as e:
         print(e)
-        print("Importing EmulatedCavroController instead.")
-        from src.spraycoater.cavro_controller import EmulatedCavroController
 except ModuleNotFoundError as e:
     from spraycoater.motor_controller import MotorController, EmulatedMotorController
     from spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
-    from spraycoater.arduino_controller import ArduinoController, EmulatedArduinoController
+    from spraycoater.arduino_controller import ArduinoController
     from spraycoater.spraycoater_controller import SpraycoaterController
     from spraycoater.cavro_controller import CavroController
-    from spraycoater.cavro_controller import EmulatedCavroController
 
 from unittest.mock import MagicMock
 import logging
@@ -46,8 +43,8 @@ class CentralController():
         self.controllers = {}
         self._running = True
         self.init_logging()
-        logger.warning("HELLO")
-        logger.info("HELLO")
+        # logger.warning("HELLO")
+        # logger.info("HELLO")
 
     def init_logging(self):
         dir_path = "logs"
@@ -87,9 +84,10 @@ class CentralController():
             s = FTDISerial(baudrate=9600)
             self.controllers["cavro"] = CavroController(s)
         except Exception as e:
-            print(e)
-            print("Continuing using emulated CavroController")
+            logger.info(e)
+            logger.info("No Cavro detected, emulating Cavro...")
             self.controllers["cavro"] = MagicMock()
+            logger.info("Cavro emulated.")
 
     def init_nidaq(self) -> None:
         """
@@ -99,9 +97,10 @@ class CentralController():
         try:
             self.controllers["nidaq"] = NIDAQController()
         except Exception as e:
-            print(e)
-            print("Continuing using emulated NIDAQ controller")
+            logger.info(e)
+            logger.info("No NIDAQ detected, emulating NIDAQ...")
             self.controllers["nidaq"] = EmulatedNIDAQController()
+            logger.info("NIDAQ emulated.")
 
     def init_motors(self) -> None:
         """
@@ -112,9 +111,10 @@ class CentralController():
             connection = Connection.open_serial_port("COM5")  # Bismuth PC.
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
-            print(e)
-            print("Continuing using emulated motor controller.")
+            logger.info(e)
+            logger.info("No motors detected, emulating motors...")
             self.controllers["motors"] = EmulatedMotorController(num_devices=1, num_axes=5)
+            logger.info("Motors emulated.")
 
     def init_arduino(self) -> None:
         """
@@ -127,20 +127,21 @@ class CentralController():
             self.controllers["arduino"].setup_init()
             return self.controllers["arduino"]
         except Exception as e:
-            print(e)
-            print("No arduino detected, emulated Arduino.")
+            logger.info(e)
+            logger.info("No arduino detected, emulating Arduino...")
             self.controllers["arduino"] = MagicMock()
+            logger.info("Arduino emulated.")
 
     @property
     def is_running(self):
         return self._running
 
     def perform_spraycoat(self, parameters):
-        print(f"Received parameters: {parameters}")
+        logger.info(f"Received parameters: {parameters}")
         return self.controllers["spraycoater"].perform_spraycoat(parameters)
 
     def initialize_parameters(self, **kwargs):
-        print(f"Received parameters: {kwargs}")
+        logger.info(f"Received parameters: {kwargs}")
         return self.controllers["spraycoater"].initialize_parameters(**kwargs)
 
     def get_status_update(self):
