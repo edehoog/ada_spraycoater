@@ -1,6 +1,8 @@
 import time
 from src.spraycoater.spraycoater_controller.point import Point, NozzlePoint
 from zaber_motion import Units, Measurement
+import numpy as np
+import matplotlib.pyplot as plt
 
 home = Point({"x": 0, "y": 0, "z": 0, "z1": 0, "z2": 0}, "mm")
 
@@ -55,44 +57,54 @@ def spray_script(SCController):
     noz = SCController.nozzle
     noz.home(wait_until_idle=True)
 
-    # d = NozzlePoint({"x": 20, "y": -20}, "mm")
-    # noz.move_by(d, wait_until_idle=True)
-    # noz.move_by(d, wait_until_idle=True)
-    # noz.move_by(d, wait_until_idle=True)
-    #
-    # noz.move_to(home)
-
     device_list = noz.motors.connection.detect_devices()
 
     print(device_list)
 
     motor = noz.motors
     motor.create_streams_and_buffers()
-    # motor.streams["x"].wait(120, Units.TIME_MILLISECONDS)
-    motor.set_speed_stream([50, 50])
-    motor.move_relative_stream([20,20])
-    motor.set_speed_stream([5, 5])
-    motor.move_relative_stream([20,20])
-    motor.set_speed_stream([50, 50])
-    motor.move_absolute_stream([0, 0])
+    motor.streams["x"].wait(80, Units.TIME_MILLISECONDS)
+    # motor.set_speed_stream([50, 50])
+    # motor.move_relative_stream([100,100])
+    # motor.streams["x"].wait(1500, Units.TIME_MILLISECONDS)
+    # motor.streams["y"].wait(1500, Units.TIME_MILLISECONDS)
+    # motor.set_speed_stream([5, 5])
+    # motor.move_relative_stream([-20,-20])
+    # motor.set_speed_stream([50, 50])
+    # motor.move_absolute_stream([0, 0])
+    # motor.start_stream_movements()
+    x_translate = 100
+    y_translate = -100
+    num_vertices = 100
+    speed = 20
+    r = 50 # in mm
+    theta = np.linspace(0, 2*np.pi, num_vertices+1, endpoint=True)
+    x = r*np.cos(theta)
+    y = r*np.sin(theta)
+    x += x_translate
+    y += y_translate
+    # plt.plot(x, y)
+    # plt.show()
 
+    # print(zip(x, y))
+    points = np.array((x, y)).T
+    for i, point in enumerate(points):
+        # motor.set_speed_stream([5, 5])
+        # skip the first item
+        if i > 0:
+            # Get the unit vector from previous point to here.
+            vector = point - points[i-1]
+            # print(vector)
+            unit_vector = vector/np.linalg.norm(vector)
+            # scale the unit vector by the velocity to obtain constant speed.
+            unit_vel = unit_vector*speed
+            # Change the speed of the motors by the absolute value of the unit_velocity vector.
+            motor.set_speed_stream([np.abs(unit_vel[0]), np.abs(unit_vel[1])])
+            # add the point in question to the stream
+            motor.move_absolute_stream(point)
+    # Move to starting location
+    first_point = NozzlePoint({"x": x[0], "y": y[0]}, "mm")
+    noz.move_to(first_point, wait_until_idle=True)
+
+    # Start the circle?
     motor.start_stream_movements()
-    # for i in range(2):
-    #     x_stream, x_stream_buffer, y_stream, y_stream_buffer = create_streams_and_buffers(device_list)
-    #
-    #     x_stream.wait(120, Units.TIME_MILLISECONDS)
-    #
-    #     line_relative(x_stream, y_stream, [20, 20])
-    #     line_relative(x_stream, y_stream, [20, 20])
-    #     x_stream.set_max_speed(0.5, Units.VELOCITY_CENTIMETRES_PER_SECOND)
-    #     y_stream.set_max_speed(0.5, Units.VELOCITY_CENTIMETRES_PER_SECOND)
-    #     line_relative(x_stream, y_stream, [20, 20])
-    #     x_stream.set_max_speed(5, Units.VELOCITY_CENTIMETRES_PER_SECOND)
-    #     y_stream.set_max_speed(5, Units.VELOCITY_CENTIMETRES_PER_SECOND)
-    #     line_absolute(x_stream, y_stream, [0, 0])
-    #
-    #     start_stream_movements(x_stream, x_stream_buffer, y_stream, y_stream_buffer)
-
-
-
-    # noz.move_to(home)

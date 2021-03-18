@@ -5,6 +5,7 @@ from zaber_motion.ascii import AxisType
 from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
 import time
+import threading
 
 try:
     from src.spraycoater.tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
@@ -80,11 +81,12 @@ class MotorController():
             stream.disable()
             stream.setup_live(1)
 
+
         keys = ["x", "y"] # Try to start the streams at roughly the same time.
         for key in keys:
             self.streams[key].call(self.buffers[key])
-        for key in keys:
-            self.streams[key].wait_until_idle()
+        # for key in keys:
+        #     self.streams[key].wait_until_idle()
 
     def move_relative_stream(self, point):
         self.streams["x"].line_relative(Measurement(point[0], Units.LENGTH_MILLIMETRES))
