@@ -25,7 +25,7 @@ class CavroController():
                 raise ValueError("No serial connection found for Cavro pump.")
             # 181490 counts for total 30mm travel distance for Centris
             self.cavro_list.append(TecanCavroCentris(
-                    connection,
+                                connection,
                                 address=0,
                                 syringe_volume_ml=12.5,
                                 counts_per_stroke=181490,

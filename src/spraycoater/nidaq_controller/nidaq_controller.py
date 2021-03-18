@@ -25,17 +25,10 @@ class NIDAQController():
 
         task = Task()
         task.ai_channels.add_ai_thrmcpl_chan("cDAQ9188-1B5782AMod3/ai0:3",
-        # task.ai_channels.add_ai_thrmcpl_chan("cDAQ9188-1B5782AMod3/ai0:3",
                                              name_to_assign_to_channel="thermocouples",
                                              max_val=350, min_val=0,
                                              units=nidaqmx.constants.TemperatureUnits.DEG_C,
-                                             # thermocouple_type=nidaqmx.constants.ThermocoupleType.N)
                                              thermocouple_type=nidaqmx.constants.ThermocoupleType.K)
-        # task.ai_channels.add_ai_thrmcpl_chan("cDAQ9188-1B5782AMod3/ai3",
-        #                                      name_to_assign_to_channel="thermocouples",
-        #                                      max_val=350, min_val=0,
-        #                                      units=nidaqmx.constants.TemperatureUnits.DEG_C,
-        #                                      thermocouple_type=nidaqmx.constants.ThermocoupleType.N)
         self.tasks["thermocouple"] = task
         # Take a dummy measurement, and format the data list for the number of points received from this measurement.
         _, data_length, __ = self.take_temp_measurement()

@@ -123,8 +123,6 @@ class CentralController():
         """
         try:
             self.controllers["arduino"] = ArduinoController()
-            # self.controllers["arduino"].connect("COM4") # Bismuth PC.
-            self.controllers["arduino"].setup_init()
             return self.controllers["arduino"]
         except Exception as e:
             logger.info(e)

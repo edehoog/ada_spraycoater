@@ -242,7 +242,6 @@ class MotorController():
         curr_speeds = self.speeds.copy()
         curr_units = self.units_list.copy()
 
-
         homing_order = [[],[]]
         v_axes = spraycoater_maps["v_axes"]
         for a in spraycoater_maps["axis_order"].keys(): # For all motors
