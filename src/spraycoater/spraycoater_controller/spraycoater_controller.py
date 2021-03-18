@@ -521,7 +521,7 @@ class SpraycoaterController:
         self.hot_plate.set_temp(parameters["combustion_temp"])
 
         for k, v in parameters.items():
-            logging.info(k, v)
+            logging.info(f"{k}: {v}")
 
         """ Rinse """
         self.set_update_status("Pre-spray rinse")
