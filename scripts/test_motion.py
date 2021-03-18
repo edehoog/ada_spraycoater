@@ -17,12 +17,6 @@ def motion_test(noz, point):
 def spray_script(SCController):
     noz = SCController.nozzle
     noz.home(wait_until_idle=True)
-    # a = Point({"x": 100, "y": -100}, "mm")
-    # motion_test(noz, a)
-    # b = NozzlePoint(a)
-    # motion_test(noz, b)
-    # c = Point({"x": 0, "y": 0, "z": -37.5, "z1": 0, "z2": 0}, "mm")
-    # motion_test(noz, c)
     d = NozzlePoint({"x": 0, "y": -10, "z": -40}, "mm")
     motion_test(noz, d)
     noz.move_by(d)

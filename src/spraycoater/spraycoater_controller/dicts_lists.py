@@ -9,6 +9,13 @@ spraycoater_maps = {
                             "z" : 3,
                             "y" : 4
                     },
+                    "device_order" : {
+                        "z1" : 0,
+                        "z2" : 0,
+                        "x" : 1,
+                        "z" : 2,
+                        "y" : 3
+                    },
                     "min_limits_mm": {
                         "z1": 0,
                         "z2": 0,

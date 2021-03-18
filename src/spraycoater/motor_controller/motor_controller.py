@@ -1,9 +1,10 @@
 #Zaber imports
 from zaber_motion import Library
-from zaber_motion import Units
+from zaber_motion import Units, Measurement
 from zaber_motion.ascii import AxisType
 from zaber_motion.exceptions.command_failed_exception import CommandFailedException
 import re
+import time
 
 try:
     from src.spraycoater.tools.dicts_lists import zaber_length_units, zaber_velocity_units, zaber_ang_position_units, zaber_ang_velocity_units
@@ -50,8 +51,52 @@ class MotorController():
                     self.units_list.append(list(zaber_length_units.keys())[2]) # initialize with mm units
                 elif device.get_axis(i+1).axis_type == AxisType.ROTARY:
                     self.units_list.append(list(zaber_ang_position_units.keys())[0])
-
+        self.streams = {}
+        self.buffers = {}
         logger.debug("{} motor axes:{}".format(len(self.axes_list), self.axes_list))
+
+    def create_streams_and_buffers(self):
+        device_list = self.connection.detect_devices()
+        for key, val in spraycoater_maps["device_order"].items():
+            if key == "x" or key == "y":
+                device = device_list[val]
+                stream = device.get_stream(1) # Stream number 1 on this device
+                stream.disable()
+                buffer = device.get_stream_buffer(1) # Stream buffer number 1 on this device
+                buffer.erase()
+                time.sleep(0.1)
+                stream.setup_store(buffer, 1)
+                self.streams[key] = stream
+                self.buffers[key] = buffer
+
+    def start_stream_movements(self):
+        print(self.streams)
+        print(self.buffers)
+        for key in self.streams.keys():
+            buffer = self.buffers[key]
+            stream = self.streams[key]
+            content = buffer.get_content()
+            logger.info(f"{key} stream instruction queue: {content}.")
+            stream.disable()
+            stream.setup_live(1)
+
+        keys = ["x", "y"] # Try to start the streams at roughly the same time.
+        for key in keys:
+            self.streams[key].call(self.buffers[key])
+        for key in keys:
+            self.streams[key].wait_until_idle()
+
+    def move_relative_stream(self, point):
+        self.streams["x"].line_relative(Measurement(point[0], Units.LENGTH_MILLIMETRES))
+        self.streams["y"].line_relative(Measurement(point[1], Units.LENGTH_MILLIMETRES))
+
+    def move_absolute_stream(self, point):
+        self.streams["x"].line_absolute(Measurement(point[0], Units.LENGTH_MILLIMETRES))
+        self.streams["y"].line_absolute(Measurement(point[1], Units.LENGTH_MILLIMETRES))
+
+    def set_speed_stream(self, speeds):
+        self.streams["x"].set_max_speed(speeds[0], Units.VELOCITY_MILLIMETRES_PER_SECOND)
+        self.streams["y"].set_max_speed(speeds[1], Units.VELOCITY_MILLIMETRES_PER_SECOND)
 
     def close(self):
         """
