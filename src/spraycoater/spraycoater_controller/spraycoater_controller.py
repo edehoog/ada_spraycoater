@@ -236,7 +236,6 @@ class SpraycoaterController:
         #Deactivate trigger
         self.nozzle.trigger_off()
 
-
     def start_pump(self, speed=None, unit="mL"):
         """
         Start pumping syringe pump out at specifed speed.

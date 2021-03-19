@@ -70,6 +70,10 @@ class MotorController():
                 self.streams[key] = stream
                 self.buffers[key] = buffer
 
+        # Add in wait so that the streams trigger at the same time
+        self.streams["x"].wait(80, Units.TIME_MILLISECONDS)
+
+
     def start_stream_movements(self):
         print(self.streams)
         print(self.buffers)
@@ -77,24 +81,29 @@ class MotorController():
             buffer = self.buffers[key]
             stream = self.streams[key]
             content = buffer.get_content()
+            print(key, content)
             logger.info(f"{key} stream instruction queue: {content}.")
             stream.disable()
             stream.setup_live(1)
 
+        # time.sleep(1)
 
         keys = ["x", "y"] # Try to start the streams at roughly the same time.
         for key in keys:
             self.streams[key].call(self.buffers[key])
+
         # for key in keys:
         #     self.streams[key].wait_until_idle()
 
     def move_relative_stream(self, point):
-        self.streams["x"].line_relative(Measurement(point[0], Units.LENGTH_MILLIMETRES))
-        self.streams["y"].line_relative(Measurement(point[1], Units.LENGTH_MILLIMETRES))
+        dir_coeff = spraycoater_maps["coord_direction"]
+        self.streams["x"].line_relative(Measurement(dir_coeff["x"]*point[0], Units.LENGTH_MILLIMETRES))
+        self.streams["y"].line_relative(Measurement(dir_coeff["y"]*point[1], Units.LENGTH_MILLIMETRES))
 
     def move_absolute_stream(self, point):
-        self.streams["x"].line_absolute(Measurement(point[0], Units.LENGTH_MILLIMETRES))
-        self.streams["y"].line_absolute(Measurement(point[1], Units.LENGTH_MILLIMETRES))
+        dir_coeff = spraycoater_maps["coord_direction"]
+        self.streams["x"].line_absolute(Measurement(dir_coeff["x"]*point[0], Units.LENGTH_MILLIMETRES))
+        self.streams["y"].line_absolute(Measurement(dir_coeff["y"]*point[1], Units.LENGTH_MILLIMETRES))
 
     def set_speed_stream(self, speeds):
         self.streams["x"].set_max_speed(speeds[0], Units.VELOCITY_MILLIMETRES_PER_SECOND)

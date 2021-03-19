@@ -63,7 +63,7 @@ def spray_script(SCController):
 
     motor = noz.motors
     motor.create_streams_and_buffers()
-    motor.streams["x"].wait(80, Units.TIME_MILLISECONDS)
+    # motor.streams["x"].wait(80, Units.TIME_MILLISECONDS)
     # motor.set_speed_stream([50, 50])
     # motor.move_relative_stream([100,100])
     # motor.streams["x"].wait(1500, Units.TIME_MILLISECONDS)
@@ -78,6 +78,8 @@ def spray_script(SCController):
     num_vertices = 100
     speed = 20
     r = 50 # in mm
+
+
     theta = np.linspace(0, 2*np.pi, num_vertices+1, endpoint=True)
     x = r*np.cos(theta)
     y = r*np.sin(theta)
@@ -86,25 +88,39 @@ def spray_script(SCController):
     # plt.plot(x, y)
     # plt.show()
 
+
+    # # for i in range(50):
+    # motor.set_speed_stream([50, 50])
+    # motor.move_relative_stream([0,100])
+    # motor.streams["x"].wait(1500, Units.TIME_MILLISECONDS)
+    # motor.streams["y"].wait(1500, Units.TIME_MILLISECONDS)
+    # motor.set_speed_stream([5, 5])
+    # motor.move_relative_stream([-20,-20])
+    # motor.set_speed_stream([50, 50])
+    # motor.move_absolute_stream([0, 0])
+
     # print(zip(x, y))
+
     points = np.array((x, y)).T
-    for i, point in enumerate(points):
-        # motor.set_speed_stream([5, 5])
-        # skip the first item
-        if i > 0:
-            # Get the unit vector from previous point to here.
-            vector = point - points[i-1]
-            # print(vector)
-            unit_vector = vector/np.linalg.norm(vector)
-            # scale the unit vector by the velocity to obtain constant speed.
-            unit_vel = unit_vector*speed
-            # Change the speed of the motors by the absolute value of the unit_velocity vector.
-            motor.set_speed_stream([np.abs(unit_vel[0]), np.abs(unit_vel[1])])
-            # add the point in question to the stream
-            motor.move_absolute_stream(point)
+    noz.prepare_trajectory(points, speed)
+    # for i, point in enumerate(points):
+    #     # motor.set_speed_stream([5, 5])
+    #     # skip the first item
+    #     if i > 0:
+    #         # Get the unit vector from previous point to here.
+    #         vector = point - points[i-1]
+    #         # print(vector)
+    #         unit_vector = vector/np.linalg.norm(vector)
+    #         # scale the unit vector by the velocity to obtain constant speed.
+    #         unit_vel = unit_vector*speed
+    #         # Change the speed of the motors by the absolute value of the unit_velocity vector.
+    #         motor.set_speed_stream([np.abs(unit_vel[0]), np.abs(unit_vel[1])])
+    #         # add the point in question to the stream
+    #         motor.move_absolute_stream(point)
     # Move to starting location
-    first_point = NozzlePoint({"x": x[0], "y": y[0]}, "mm")
-    noz.move_to(first_point, wait_until_idle=True)
+    # first_point = NozzlePoint({"x": x[0], "y": y[0]}, "mm")
+    # noz.move_to(first_point, wait_until_idle=True)
 
     # Start the circle?
-    motor.start_stream_movements()
+    # motor.start_stream_movements()
+    noz.start_trajectory()

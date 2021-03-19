@@ -1,6 +1,6 @@
 # from src.spraycoater.tools.dicts_lists import zaber_length_units
 from .dicts_lists import spraycoater_maps
-from .point import Point
+from .point import Point, NozzlePoint
 from collections import defaultdict
 
 try:
@@ -9,6 +9,7 @@ except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import zaber_length_units
 
 import logging
+import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -297,3 +298,36 @@ class SpraycoaterMotionWrapper():
     def get_current_point(self):
         loc = self.get_positions(units="mm")
         return Point(loc, units="mm")
+
+    def prepare_trajectory(self, trajectory_points, speed):
+        """
+        Prepare the stream and buffer for a user defined trajectory.
+        Current implementation does not include Z heights in trajectory, will be performed at whatever Z-height the nozzle is at.
+        Constant linear nozzle speed will be maintained throughout the trajectory.
+        Args:
+            trajectory_points: Numpy array or other iterable with shape [[x0,y0], [x1,y1], ..., [xn, yn]].
+                               Defines the trajectory that will be taken by the nozzle tip.
+                               x, y are floats measured in mm.
+            speed: the linear speed of the nozzle to maintain, in mm/s
+        """
+
+        # points = np.array((x, y)).T
+        for i, point in enumerate(trajectory_points):
+            # motor.set_speed_stream([5, 5])
+            # skip the first item
+            if i > 0:
+                # Get the unit vector from previous point to here.
+                vector = point - trajectory_points[i-1]
+                unit_vector = vector/np.linalg.norm(vector)
+                # scale the unit vector by the velocity to obtain constant speed.
+                unit_vel = unit_vector*speed
+                # Change the speed of the motors by the absolute value of the unit_velocity vector.
+                self.motors.set_speed_stream([np.abs(unit_vel[0]), np.abs(unit_vel[1])])
+                # add the point in question to the stream
+                self.motors.move_absolute_stream(point)
+
+        first_point = NozzlePoint({"x": trajectory_points[0][0], "y": trajectory_points[0][1]}, "mm")
+        self.move_to(first_point, wait_until_idle=True)
+
+    def start_trajectory(self):
+        self.motors.start_stream_movements()
