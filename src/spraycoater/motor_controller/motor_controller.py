@@ -57,6 +57,11 @@ class MotorController():
         logger.debug("{} motor axes:{}".format(len(self.axes_list), self.axes_list))
 
     def create_streams_and_buffers(self):
+        # Erase previous stream if it already exists.
+        if self.streams:
+            for key in self.streams.keys():
+                self.streams[key].disable()
+                self.buffers[key].erase()
         device_list = self.connection.detect_devices()
         for key, val in spraycoater_maps["device_order"].items():
             if key == "x" or key == "y":
@@ -71,7 +76,7 @@ class MotorController():
                 self.buffers[key] = buffer
 
         # Add in wait so that the streams trigger at the same time
-        self.streams["x"].wait(80, Units.TIME_MILLISECONDS)
+        # self.streams["x"].wait(20, Units.TIME_MILLISECONDS)
 
 
     def start_stream_movements(self):
@@ -86,14 +91,9 @@ class MotorController():
             stream.disable()
             stream.setup_live(1)
 
-        # time.sleep(1)
-
         keys = ["x", "y"] # Try to start the streams at roughly the same time.
         for key in keys:
             self.streams[key].call(self.buffers[key])
-
-        # for key in keys:
-        #     self.streams[key].wait_until_idle()
 
     def move_relative_stream(self, point):
         dir_coeff = spraycoater_maps["coord_direction"]

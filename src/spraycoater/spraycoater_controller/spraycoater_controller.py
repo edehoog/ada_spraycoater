@@ -9,6 +9,7 @@ except ModuleNotFoundError as e:
     from spraycoater.tools.create_generic_sample import get_non_experimental_params, get_experimental_params
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .point import Point, NozzlePoint
+from .create_geometry import circle
 from .spraycoater_points import spraycoater_points
 from .dicts_lists import spraycoater_maps, \
                          mist_speed, \
@@ -590,7 +591,8 @@ class SpraycoaterController:
 
         """ Dispense fluid """
         self.set_update_status("Spraying")
-        if parameters["num_lines"] == 0:
+        # if parameters["num_lines"] == 0:
+        if self.path_type == 'spot':
             # Do a spot dispense
             _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_passes"]
             vols, ts = self.spot_dispense(spray_volume=parameters["spray_volume"],
@@ -600,7 +602,7 @@ class SpraycoaterController:
                                ultrasonic_power=self.spray_generator_power
                                )
             pass
-        else:
+        elif self.path_type == 'raster':
             spray_width = NozzlePoint(parameters["spray_width"])
             spray_length = NozzlePoint(parameters["spray_length"])
             increment = spray_width/parameters["num_lines"]
@@ -613,6 +615,15 @@ class SpraycoaterController:
                                                 dispense_rate_ml=parameters["spray_flow_rate"],
                                                 ultrasonic_power=self.spray_generator_power,
                                                 pause_time=parameters["combustion_time"])
+        elif self.path_type == 'circle':
+            cp = self.circle_params
+            vols, ts = self.circle_dispense(center=cp['center'],radius=cp['radius'],num_vertices=cp['num_vertices'])
+            motor = self.motors
+            motor.create_streams_and_buffers()
+            cp = self.circle_params
+            circle_trajectory = circle(center=cp['center'],radius=cp['radius'],num_vertices=cp['num_vertices'])
+            self.nozzle.prepare_trajectory(circle_trajectory, cp['speed'])
+            self.nozzle.start_trajectory()
         sprayed_vol = sum(vols)
         spray_t = sum(ts)
         logging.info(f"Total sprayed volume:{abs(sprayed_vol)}")

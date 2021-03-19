@@ -28,8 +28,21 @@ def spray_script(SCController):
     # non_exp_params["sample_draw_location"] = spraycoater_points["manual_vials"][0]
     non_exp_params["sample_draw_location"] = manual_vial
     # non_exp_params["sample_draw_location"] = spraycoater_maps["vial_platform"]
-    non_exp_params["starting_point_offset"] = {'x': 12.5, 'y': -30, 'z': 0, 'units': 'mm'}
     # non_exp_params["pierce_method"] = "air"
+    non_exp_params["starting_point_offset"] = {'x': 12.5, 'y': -30, 'z': 0, 'units': 'mm'}
+    non_exp_params["path"] = 'circle'
+    non_exp_params["circle_params"] = { 'center': [100, -100], # in mm
+                                        'num_vertices': 100,
+                                        'speed': 20, # in mm/s
+                                        'radius': 50 # in mm
+                                        }
+
+    x_translate = 100
+    y_translate = -100
+    num_vertices = 100
+    speed = 20
+    r = 50 # in mm
+
     print(non_exp_params)
     SCController.hot_plate.set_temp(0)
 
