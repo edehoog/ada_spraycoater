@@ -10,6 +10,7 @@ try:
     from src.spraycoater.motor_controller import MotorController, EmulatedMotorController
     from src.spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
     from src.spraycoater.arduino_controller import ArduinoController
+    from src.spraycoater.obs_controller import ObsController
     from src.spraycoater.spraycoater_controller import SpraycoaterController
     try:
         from src.spraycoater.cavro_controller import CavroController
@@ -19,6 +20,7 @@ except ModuleNotFoundError as e:
     from spraycoater.motor_controller import MotorController, EmulatedMotorController
     from spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
     from spraycoater.arduino_controller import ArduinoController
+    from spraycoater.obs_controller import ObsController
     from spraycoater.spraycoater_controller import SpraycoaterController
     from spraycoater.cavro_controller import CavroController
 
@@ -68,6 +70,14 @@ class CentralController():
         self.init_arduino()
         self.init_cavro()
         self.init_spraycoater()
+        self.init_obs()
+
+    def init_obs(self):
+        try:
+            self.controllers["obs"] = ObsController()
+        except Exception as e:
+            logger.info(e)
+            logger.info("OBS could not be instantiated.")
 
     def init_spraycoater(self) -> None:
         """
@@ -146,3 +156,9 @@ class CentralController():
 
     def get_status_update(self):
         return self.controllers["spraycoater"].get_status_update()
+
+    def start_recording(self, recording_folder=None, max_recording_time=7200):
+        self.controllers["obs"].start_recording(recording_folder=recording_folder,max_recording_time=max_recording_time)
+
+    def stop_recording(self):
+        self.controllers["obs"].stop_recording()
