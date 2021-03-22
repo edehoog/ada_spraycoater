@@ -37,6 +37,9 @@ class ObsController:
         # Always be streaming
         self.start_streaming()
 
+    def __del__(self):
+        self.stop_streaming()
+        self.stop_recording()
 
     def connect(self, retries=3):
         for _ in range(retries):
@@ -108,8 +111,6 @@ class ObsController:
             else:
                 raise err
 
-    # EXPOSE VIDEO CONTROLS TO STATION
-
     def recording_timer(self, timer_in_seconds):
         self.last_record_start = time.time()
         self.is_recording = True
@@ -119,7 +120,6 @@ class ObsController:
             else:
                 logger.debug(f"{time.time() - self.last_record_start}, {timer_in_seconds}")
                 time.sleep(1)
-
 
     def start_streaming(self):
         try:
