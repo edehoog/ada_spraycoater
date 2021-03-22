@@ -29,6 +29,7 @@ import sys
 import time
 import coloredlogs
 
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 LOG_LEVEL = "INFO"
 # LOG_LEVEL = "DEBUG"
@@ -58,7 +59,8 @@ class CentralController():
         stdout_handler.setFormatter(formatter)
         logger.addHandler(output_file_handler)
         logger.addHandler(stdout_handler)
-        coloredlogs.install(level=LOG_LEVEL, logger=logger)
+        coloredlogs.install(level=LOG_LEVEL)
+        logger.info("test")
 
     def init_all(self) -> None:
         self.init_motors()
