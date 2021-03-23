@@ -86,6 +86,7 @@ class ObsController:
             self.request(requests.StartRecording())
             self.timer = threading.Thread(target=self.recording_timer, args=(max_recording_time,))
             self.timer.start()
+            logger.info(f"Starting recording, auto-shutoff set to {max_recording_time} seconds.")
         except ObsVideoResponseError as err:
             # if the recording is already active, try stopping it before starting the recording again
             if err.response_error == 'recording already active' and retries > 0:
@@ -104,6 +105,7 @@ class ObsController:
             self.request(requests.StopRecording())
             self.is_recording = False
             self.last_record_start = None
+            logger.info(f"Recording stopped.")
         except ObsVideoResponseError as err:
             # catch response errors, and ignore the error if the recording is already stopped
             if err.response_error == 'recording not active':
@@ -124,6 +126,7 @@ class ObsController:
     def start_streaming(self):
         try:
             self.request(requests.StartStreaming())
+            logger.info(f"Starting stream.")
         except ObsVideoResponseError as err:
             if err.response_error == 'streaming already active':
                 logger.debug("OBS: streaming already active, ignoring.")
@@ -133,6 +136,7 @@ class ObsController:
     def stop_streaming(self):
         try:
             self.request(requests.StopStreaming())
+            logger.info(f"Stopping stream.")
         except ObsVideoResponseError as err:
             if err.response_error == 'streaming not active':
                 logger.debug("OBS: streaming not active, ignoring.")
