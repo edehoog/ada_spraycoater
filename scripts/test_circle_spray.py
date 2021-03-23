@@ -21,6 +21,10 @@ def spray_script(SCController):
     exp_params["spray_length"] = {'x': 0, 'y': -30, 'units': 'mm'}
     exp_params["spray_width"] = {'x': 18, 'y': 0, 'units': 'mm'}
     exp_params["sample_draw_volume"] = 0.11
+    exp_params["circle_params"] = { 'num_vertices': 100,
+                                    'radius': 5 # in mm
+                                    }
+
     print(exp_params)
     manual_vial = NozzlePoint({ "x": 15.00,
                                 "y": -237.84,
@@ -31,12 +35,13 @@ def spray_script(SCController):
     non_exp_params["stream_video"] = True
     non_exp_params["record_video"] = True
     non_exp_params["starting_point_offset"] = {'x': 12.5, 'y': -30, 'z': 0, 'units': 'mm'}
-
-
     non_exp_params["path_type"] = 'circle'
-    non_exp_params["circle_params"] = { 'num_vertices': 100,
-                                        'radius': 5 # in mm
-                                        }
+
+
+    # non_exp_params["path_type"] = 'circle'
+    # non_exp_params["circle_params"] = { 'num_vertices': 100,
+    #                                     'radius': 5 # in mm
+    #                                     }
 
     print(non_exp_params)
     SCController.hot_plate.set_temp(0)

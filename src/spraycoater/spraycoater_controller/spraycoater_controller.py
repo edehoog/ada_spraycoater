@@ -659,7 +659,7 @@ class SpraycoaterController:
                                                 ultrasonic_power=self.spray_generator_power,
                                                 pause_time=parameters["combustion_time"])
         elif self.path_type == 'circle':
-            cp = self.circle_params
+            cp = parameters['circle_params']
             cp['center'] = NozzlePoint(self.nozzle.get_current_point()) # use current location as center
             vols, ts = self.circle_dispense(center=cp['center'],
                                             radius=cp['radius'],
