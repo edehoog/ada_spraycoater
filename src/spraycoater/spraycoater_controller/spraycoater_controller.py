@@ -17,6 +17,7 @@ from .dicts_lists import spraycoater_maps, \
                          rinse_load_volume, \
                          rinse_speed, \
                          rinse_volume
+import os
 import random
 import numpy as np
 import warnings
@@ -29,7 +30,7 @@ except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import cavro_ports, \
                               arduino_digital_device_to_id, \
                               arduino_digital_device_to_pin
-
+from unittest.mock import MagicMock
 import logging
 logger = logging.getLogger(__name__)
 
@@ -54,12 +55,14 @@ class SpraycoaterController:
                  in favour of usage like nozzle.move_to(), nozzle.extend().
     """
 
-    def __init__(self, controllers):
+    def __init__(self, parent=None, controllers=None):
         self._controllers = controllers
+        self._parent = parent
         try:
             self.ard = self._controllers["arduino"]
             self.cavro = self._controllers["cavro"]
             self.motors = self._controllers["motors"]
+            self.obs = MagicMock()
         except Exception as e:
             raise ValueError(f"Error when trying to access \
                              arduino, cavro, and motor controllers.\n \
@@ -97,7 +100,7 @@ class SpraycoaterController:
                 raise ValueError("No motor controller provided to spraycoater_controller")
             self.nozzle = SpraycoaterNozzleWrapper(self._controllers["arduino"], self._controllers["motors"])
         except Exception as e:
-            logging.info(e)
+            logger.info(e)
 
     def init_hot_plate(self):
         """
@@ -111,7 +114,7 @@ class SpraycoaterController:
             self.hot_plate = DumbHotPlate(self._controllers["arduino"], self._controllers["nidaq"])
             self.hot_plate.set_temp(0)
         except Exception as e:
-            logging.info(e)
+            logger.info(e)
 
     def initialize_parameters(self, **kwargs):
         for key, val in kwargs.items():
@@ -197,7 +200,7 @@ class SpraycoaterController:
             speed_in_counts = self.cavro.get_in_counts(i=0, value=draw_speed["value"], prev_type=draw_speed["unit"])
             self.cavro.move_rel(i=0, val=volume, unit=volume_unit, speed_in_counts=speed_in_counts)
         except Exception as e:
-            logging.info(e)
+            logger.info(e)
 
         time.sleep(5)
 
@@ -233,7 +236,7 @@ class SpraycoaterController:
         try:
             self.cavro.move_rel(i=0, val=-volume, unit=volume_unit, wait=wait)
         except Exception as e:
-            logging.info(e)
+            logger.info(e)
         #Deactivate trigger
         self.nozzle.trigger_off()
 
@@ -256,7 +259,7 @@ class SpraycoaterController:
         try:
             self.cavro.move_abs(i=0, val=0, unit="mL", speed_in_counts=mist_speed_counts, wait=False)
         except Exception as e:
-            logging.info(e)
+            logger.info(e)
 
     def stop_pump(self):
         """
@@ -490,12 +493,12 @@ class SpraycoaterController:
         wait_time_start = time.time()
         while True:
             # Use this when air blade is in so we're not waiting forever for temp drops:
-            logging.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}.")
+            logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}.")
             if abs(self.hot_plate.surface_temperature - desired_temp) < temp_eps:
-                logging.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}')")
+                logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}')")
                 break
             if time.time() - wait_time_start > timeout:
-                logging.info(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
+                logger.info(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
                 break
             time.sleep(polling_period)
 
@@ -513,7 +516,7 @@ class SpraycoaterController:
             realised parameters are simply appended to the sample dictionary.
         """
         if parameters is None:
-            logging.info("No sample supplied, using generic sample.")
+            logger.info("No sample supplied, using generic sample.")
             parameters = get_experimental_params()
             self.initialize_parameters(**get_non_experimental_params())
 
@@ -521,11 +524,18 @@ class SpraycoaterController:
         self.hot_plate.set_temp(parameters["combustion_temp"])
 
         for k, v in parameters.items():
-            logging.info(k, v)
+            logger.info(f"{k}: {v}")
+
+        # """ Start OBS recording test"""
+        # base_folder = r'D:\spraycoater_video'
+        # campaign_number = '7394023'
+        # sample_number = '112'
+        # recording_folder = os.path.join(base_folder, campaign_number,sample_number)
+        # self.obs.start_recording(recording_folder=recording_folder, max_recording_time=10)
 
         """ Rinse """
         self.set_update_status("Pre-spray rinse")
-        logging.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
+        logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
         self.refresh_solvent(rinse_volume=self.rinse_volume,
                              num_rinses=self.num_rinses,
                              load_volume=self.solvent_load_volume,
@@ -534,12 +544,12 @@ class SpraycoaterController:
                              home_motors=True)
         """ Fill air gap """
         self.set_update_status("Fill air gap")
-        logging.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
+        logger.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
         self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
 
         """ Wait for temperature to hit at least requested temperature """
         self.set_update_status("Changing temperature to setpoint")
-        logging.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
+        logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
         self.hot_plate.enable_air_cooling = True
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
         self.hot_plate.enable_air_cooling = False
@@ -553,7 +563,7 @@ class SpraycoaterController:
         self.set_update_status("Draw from container")
         # sample_draw_location = Point(self.sample_draw_location)
         sample_draw_location = NozzlePoint(self.sample_draw_location)
-        logging.info(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
+        logger.info(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
         self.draw_from_container(container_point=sample_draw_location,
                                  draw_volume={"value": parameters["sample_draw_volume"],
                                               "unit": "mL"},
@@ -581,12 +591,12 @@ class SpraycoaterController:
         # spray_height = NozzlePoint(parameters["spray_height"])
         if spray_height.in_meters().z < 0.008:
             spray_height = NozzlePoint({"z": 8, "units": "mm"})
-        logging.info(f"slide_loc: {slide_loc}")
-        logging.info(f"spray_height: {spray_height}")
+        logger.info(f"slide_loc: {slide_loc}")
+        logger.info(f"spray_height: {spray_height}")
         spray_loc = slide_loc + starting_point_offset + spray_height
-        logging.info(f"spray_loc: {spray_loc}")
+        logger.info(f"spray_loc: {spray_loc}")
 
-        logging.info(f"Moving to {slide_loc}, spraying from {spray_height} above slide.")
+        logger.info(f"Moving to {slide_loc}, spraying from {spray_height} above slide.")
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
         """ Dispense fluid """
@@ -626,14 +636,14 @@ class SpraycoaterController:
             self.nozzle.start_trajectory()
         sprayed_vol = sum(vols)
         spray_t = sum(ts)
-        logging.info(f"Total sprayed volume:{abs(sprayed_vol)}")
-        logging.info(f"Total spray time: {spray_t}")
+        logger.info(f"Total sprayed volume:{abs(sprayed_vol)}")
+        logger.info(f"Total spray time: {spray_t}")
 
         self.hot_plate.set_temp(self.min_temperature)
 
         """ Rinse """
         self.set_update_status("Post-cycle rinse")
-        logging.info(f"Post-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
+        logger.info(f"Post-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
         self.refresh_solvent(rinse_volume=self.rinse_volume,
                              num_rinses=self.num_rinses,
                              load_volume=self.solvent_load_volume,
@@ -641,7 +651,7 @@ class SpraycoaterController:
                              generator_power=self.rinse_generator_power,
                              home_motors=False)
 
-        logging.info(f"Returning to home position.")
+        logger.info(f"Returning to home position.")
         self.nozzle.move_to(point=NozzlePoint({"x": 0,
                                          "y": 0,
                                          "z": 0}, units="mm"),

@@ -22,6 +22,10 @@ except ModuleNotFoundError as e:
     from spraycoater.spraycoater_controller import SpraycoaterController
     from spraycoater.cavro_controller import CavroController
 
+try:
+    from ada_tools.obs_video import ObsVideo
+except Exception as e:
+    print(e)
 from unittest.mock import MagicMock
 import logging
 import os
@@ -29,6 +33,7 @@ import sys
 import time
 import coloredlogs
 
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 LOG_LEVEL = "INFO"
 # LOG_LEVEL = "DEBUG"
@@ -58,7 +63,8 @@ class CentralController():
         stdout_handler.setFormatter(formatter)
         logger.addHandler(output_file_handler)
         logger.addHandler(stdout_handler)
-        coloredlogs.install(level=LOG_LEVEL, logger=logger)
+        coloredlogs.install(level=LOG_LEVEL)
+        logger.info("test")
 
     def init_all(self) -> None:
         self.init_motors()
@@ -67,6 +73,18 @@ class CentralController():
         self.init_cavro()
         self.init_spraycoater()
 
+    def init_obs(self, streaming=True, recording=True):
+        try:
+            obs = ObsVideo(streaming=streaming, recording=recording)
+            if obs.initialize_success:
+                self.controllers["obs"] = obs
+            else:
+                self.controllers["obs"] = MagicMock()
+        except Exception as e:
+            logger.info(e)
+            logger.info("OBS could not be instantiated, using Emulated OBS.")
+            self.controllers["obs"] = MagicMock()
+
     def init_spraycoater(self) -> None:
         """
         Start the spraycoater_controller, a container that has access to all other instantiated controllers.
@@ -74,7 +92,7 @@ class CentralController():
         """
         # SpraycoaterController doesn't do any connecting so it shouldn't fail.
         # No need for try/except
-        self.controllers["spraycoater"] = SpraycoaterController(self.controllers)
+        self.controllers["spraycoater"] = SpraycoaterController(parent=self, controllers=self.controllers)
 
     def init_cavro(self) -> None:
         """
@@ -140,7 +158,15 @@ class CentralController():
 
     def initialize_parameters(self, **kwargs):
         logger.info(f"Received parameters: {kwargs}")
+        self.init_obs(streaming=kwargs.get('stream_video', True), recording=kwargs.get('record_video', True))
+        self.controllers["spraycoater"].obs = self.controllers["obs"]
         return self.controllers["spraycoater"].initialize_parameters(**kwargs)
 
     def get_status_update(self):
         return self.controllers["spraycoater"].get_status_update()
+
+    def start_recording(self, recording_folder=None, max_recording_time=7200):
+        self.controllers["obs"].start_recording(recording_folder=recording_folder,max_recording_time=max_recording_time)
+
+    def stop_recording(self):
+        self.controllers["obs"].stop_recording()

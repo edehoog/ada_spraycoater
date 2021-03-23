@@ -23,6 +23,7 @@ INSTALL_REQUIRES = [
     'north-devices',
     'north-utils',
     'numpy',
+    'obs-websocket-py',
     'protobuf',
     'pygame',
     'pyparsing',
@@ -39,7 +40,8 @@ INSTALL_REQUIRES = [
     'six',
     'typing-extensions',
     'zaber-motion',
-    'zaber-motion-bindings-windows'] \
+    'zaber-motion-bindings-windows',
+    "ada_tools.obs_video @ git+https://gitlab.com/ada-chem/ada_tools.git@master#egg=ada_tools.obs_video&subdirectory=packages/obs_video"] \
     + \
     ['pypiwin32', 'pywin32'] if sys.platform.startswith("win") else []
 
@@ -53,6 +55,7 @@ package_list = [
                 # "hot_plate_controller",
                 "motor_controller",
                 "nidaq_controller",
+                # "obs_controller",
                 # "peristaltic_controller",
                 "spraycoater_controller",
                 "tools",

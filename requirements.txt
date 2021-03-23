@@ -7,6 +7,7 @@ nidaqmx
 north-devices
 north-utils
 numpy
+obs-websocket-py
 protobuf
 pygame
 pyparsing
@@ -24,3 +25,5 @@ six
 typing-extensions
 zaber-motion
 zaber-motion-bindings-windows
+
+git+https://gitlab.com/ada-chem/ada_tools.git#egg=ada_tools.obs_video&subdirectory=packages/obs_video

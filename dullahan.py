@@ -1,5 +1,6 @@
 from src.spraycoater.central_controller import CentralController
 import sys
+import logging
 ################################################
 """
 To run your headless script:
