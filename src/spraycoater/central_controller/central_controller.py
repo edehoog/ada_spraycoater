@@ -10,7 +10,6 @@ try:
     from src.spraycoater.motor_controller import MotorController, EmulatedMotorController
     from src.spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
     from src.spraycoater.arduino_controller import ArduinoController
-    from src.spraycoater.obs_controller import ObsController
     from src.spraycoater.spraycoater_controller import SpraycoaterController
     try:
         from src.spraycoater.cavro_controller import CavroController
@@ -20,10 +19,13 @@ except ModuleNotFoundError as e:
     from spraycoater.motor_controller import MotorController, EmulatedMotorController
     from spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
     from spraycoater.arduino_controller import ArduinoController
-    from spraycoater.obs_controller import ObsController
     from spraycoater.spraycoater_controller import SpraycoaterController
     from spraycoater.cavro_controller import CavroController
 
+try:
+    from ada_tools.obs_video import ObsVideo
+except Exception as e:
+    print(e)
 from unittest.mock import MagicMock
 import logging
 import os
@@ -70,14 +72,18 @@ class CentralController():
         self.init_arduino()
         self.init_cavro()
         self.init_spraycoater()
-        self.init_obs()
 
-    def init_obs(self):
+    def init_obs(self, streaming=True, recording=True):
         try:
-            self.controllers["obs"] = ObsController()
+            obs = ObsVideo(streaming=streaming, recording=recording)
+            if obs.initialize_success:
+                self.controllers["obs"] = obs
+            else:
+                self.controllers["obs"] = MagicMock()
         except Exception as e:
             logger.info(e)
-            logger.info("OBS could not be instantiated.")
+            logger.info("OBS could not be instantiated, using Emulated OBS.")
+            self.controllers["obs"] = MagicMock()
 
     def init_spraycoater(self) -> None:
         """
@@ -86,7 +92,7 @@ class CentralController():
         """
         # SpraycoaterController doesn't do any connecting so it shouldn't fail.
         # No need for try/except
-        self.controllers["spraycoater"] = SpraycoaterController(self.controllers)
+        self.controllers["spraycoater"] = SpraycoaterController(parent=self, controllers=self.controllers)
 
     def init_cavro(self) -> None:
         """
@@ -152,6 +158,8 @@ class CentralController():
 
     def initialize_parameters(self, **kwargs):
         logger.info(f"Received parameters: {kwargs}")
+        self.init_obs(streaming=kwargs.get('stream_video', True), recording=kwargs.get('record_video', True))
+        self.controllers["spraycoater"].obs = self.controllers["obs"]
         return self.controllers["spraycoater"].initialize_parameters(**kwargs)
 
     def get_status_update(self):

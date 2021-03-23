@@ -16,6 +16,7 @@ from .dicts_lists import spraycoater_maps, \
                          rinse_load_volume, \
                          rinse_speed, \
                          rinse_volume
+import os
 import random
 import numpy as np
 import warnings
@@ -28,7 +29,7 @@ except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import cavro_ports, \
                               arduino_digital_device_to_id, \
                               arduino_digital_device_to_pin
-
+from unittest.mock import MagicMock
 import logging
 logger = logging.getLogger(__name__)
 
@@ -53,12 +54,14 @@ class SpraycoaterController:
                  in favour of usage like nozzle.move_to(), nozzle.extend().
     """
 
-    def __init__(self, controllers):
+    def __init__(self, parent=None, controllers=None):
         self._controllers = controllers
+        self._parent = parent
         try:
             self.ard = self._controllers["arduino"]
             self.cavro = self._controllers["cavro"]
             self.motors = self._controllers["motors"]
+            self.obs = MagicMock()
         except Exception as e:
             raise ValueError(f"Error when trying to access \
                              arduino, cavro, and motor controllers.\n \
@@ -522,6 +525,13 @@ class SpraycoaterController:
 
         for k, v in parameters.items():
             logger.info(f"{k}: {v}")
+
+        # """ Start OBS recording test"""
+        # base_folder = r'D:\spraycoater_video'
+        # campaign_number = '7394023'
+        # sample_number = '112'
+        # recording_folder = os.path.join(base_folder, campaign_number,sample_number)
+        # self.obs.start_recording(recording_folder=recording_folder, max_recording_time=10)
 
         """ Rinse """
         self.set_update_status("Pre-spray rinse")
