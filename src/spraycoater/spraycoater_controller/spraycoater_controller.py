@@ -381,6 +381,40 @@ class SpraycoaterController:
         self.nozzle.spray_off()
         return vols, times
 
+    def circle_dispense(self,
+                        center=100,
+                        radius=20,
+                        num_vertices=100,
+                        num_passes=1,
+                        spray_flow_rate=0,
+                        spray_volume=0,
+                        ultrasonic_power=50,
+                        pause_time=0,
+                        height=0):
+        motor = self.motors
+        motor.create_streams_and_buffers()
+        circle_trajectory = circle(center=center,radius=radius,num_vertices=num_vertices)
+        spray_time = spray_volume/spray_flow_rate/num_passes # in seconds
+        nozzle_speed = 2*np.pi*radius/spray_time
+        self.nozzle.prepare_trajectory(circle_trajectory, nozzle_speed, height)
+        vols = []
+        times = []
+        self.nozzle.spray_on(ultrasonic_power)
+        for _ in range(num_passes):
+            prev_volume = self.cavro.cavro_list[0].volume_ml
+            self.start_pump(spray_flow_rate, unit="mL")
+            start_time = time.time()
+            self.nozzle.start_trajectory()
+            while self.nozzle.motors.is_busy_any():
+                pass
+            self.stop_pump()
+            times.append(time.time() - start_time)
+            vols.append(self.cavro.cavro_list[0].volume_ml - prev_volume)
+            time.sleep(pause_time)
+        self.nozzle.spray_off()
+        return vols, times
+
+
     def multi_line_dispense(self,
                             spray_path,
                             inc_path,
@@ -611,7 +645,6 @@ class SpraycoaterController:
                                pause_time=parameters["combustion_time"],
                                ultrasonic_power=self.spray_generator_power
                                )
-            pass
         elif self.path_type == 'raster':
             spray_width = NozzlePoint(parameters["spray_width"])
             spray_length = NozzlePoint(parameters["spray_length"])
@@ -627,13 +660,16 @@ class SpraycoaterController:
                                                 pause_time=parameters["combustion_time"])
         elif self.path_type == 'circle':
             cp = self.circle_params
-            vols, ts = self.circle_dispense(center=cp['center'],radius=cp['radius'],num_vertices=cp['num_vertices'])
-            motor = self.motors
-            motor.create_streams_and_buffers()
-            cp = self.circle_params
-            circle_trajectory = circle(center=cp['center'],radius=cp['radius'],num_vertices=cp['num_vertices'])
-            self.nozzle.prepare_trajectory(circle_trajectory, cp['speed'])
-            self.nozzle.start_trajectory()
+            cp['center'] = NozzlePoint(self.nozzle.get_current_point()) # use current location as center
+            vols, ts = self.circle_dispense(center=cp['center'],
+                                            radius=cp['radius'],
+                                            num_vertices=cp['num_vertices'],
+                                            num_passes=parameters["num_passes"],
+                                            spray_volume=parameters["spray_volume"],
+                                            spray_flow_rate=parameters["spray_flow_rate"],
+                                            ultrasonic_power=self.spray_generator_power,
+                                            pause_time=parameters["combustion_time"],
+                                            height=spray_loc.z)
         sprayed_vol = sum(vols)
         spray_t = sum(ts)
         logger.info(f"Total sprayed volume:{abs(sprayed_vol)}")
@@ -661,7 +697,6 @@ class SpraycoaterController:
 
         return "Spraycoated."
         # do some file saves here or something.
-
 
     """ TO BE REMOVED: """
     def start_spray(self, speed=None, unit="mL", generator_power=50):

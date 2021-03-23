@@ -64,7 +64,6 @@ class CentralController():
         logger.addHandler(output_file_handler)
         logger.addHandler(stdout_handler)
         coloredlogs.install(level=LOG_LEVEL)
-        logger.info("test")
 
     def init_all(self) -> None:
         self.init_motors()

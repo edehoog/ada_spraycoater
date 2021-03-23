@@ -14,8 +14,8 @@ Dullahan will take care of the rest.
 # from scripts import PdNafion_20210120 as test_to_run
 # from scripts import move_to_vial_platform as test_to_run
 # from scripts import test_perform_spraycoat as test_to_run
-# from scripts import test_manual_vial as test_to_run
-from scripts import test_compare_motion as test_to_run
+from scripts import test_manual_vial as test_to_run
+# from scripts import test_compare_motion as test_to_run
 # from scripts import test_hot_plate as test_to_run
 # from scripts import point_test as test_to_run
 # from scripts import test_motion as test_to_run

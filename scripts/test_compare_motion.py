@@ -35,9 +35,12 @@ def spray_script(SCController):
 
     # noz.prepare_trajectory(points, speed)
     noz.prepare_trajectory(circle_trajectory, speed)
+    d = NozzlePoint({"z": -40}, "mm")
+    noz.move_by(d)
+
 
     noz.start_trajectory()
-
+    print("after starting trajectory")
     xs = []
     ys = []
     while noz.motors.is_busy_any():

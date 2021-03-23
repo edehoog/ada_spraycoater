@@ -299,7 +299,7 @@ class SpraycoaterMotionWrapper():
         loc = self.get_positions(units="mm")
         return Point(loc, units="mm")
 
-    def prepare_trajectory(self, trajectory_points, speed):
+    def prepare_trajectory(self, trajectory_points, speed, height):
         """
         Prepare the stream and buffer for a user defined trajectory.
         Current implementation does not include Z heights in trajectory, will be performed at whatever Z-height the nozzle is at.
@@ -326,7 +326,7 @@ class SpraycoaterMotionWrapper():
                 # add the point in question to the stream
                 self.motors.move_absolute_stream(point)
 
-        first_point = NozzlePoint({"x": trajectory_points[0][0], "y": trajectory_points[0][1]}, "mm")
+        first_point = NozzlePoint({"x": trajectory_points[0][0], "y": trajectory_points[0][1], "z": height}, "mm")
         self.move_to(first_point, wait_until_idle=True)
 
     def start_trajectory(self):
