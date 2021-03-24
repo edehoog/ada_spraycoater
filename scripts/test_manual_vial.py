@@ -10,17 +10,16 @@ def spray_script(SCController):
     exp_params = get_experimental_params()
     non_exp_params = get_non_experimental_params()
 
-    exp_params["spray_volume"] = 0.1
+    exp_params["spray_volume"] = 0.4
     exp_params["spray_flow_rate"] = 0.005
-    exp_params["combustion_temp"] = 25
-    exp_params["combustion_time"] = 1
-    # exp_params["spray_height"] = {'z': 15, 'units': 'mm'}
-    exp_params["spray_height"] = 15 # in mm
-    exp_params["num_lines"] = 2
-    exp_params["num_passes"] = 2
+    exp_params["combustion_temp"] = 200
+    exp_params["combustion_time"] = 0
+    exp_params["spray_height"] = 8 # in mm
+    exp_params["num_lines"] = 10
+    exp_params["num_passes"] = 3
     exp_params["spray_length"] = {'x': 0, 'y': -30, 'units': 'mm'}
     exp_params["spray_width"] = {'x': 18, 'y': 0, 'units': 'mm'}
-    exp_params["sample_draw_volume"] = 0.11
+    exp_params["sample_draw_volume"] = 0.42
     print(exp_params)
     manual_vial = NozzlePoint({ "x": 15.00,
                                 "y": -237.84,
@@ -32,10 +31,10 @@ def spray_script(SCController):
     non_exp_params["record_video"] = True
     # non_exp_params["pierce_method"] = "air"
     # non_exp_params["starting_point_offset"] = {'x': 12.5, 'y': -30, 'z': 0, 'units': 'mm'}
-    non_exp_params["starting_point_offset"] = {'x': 3, 'y': -22.5, 'z': 0, 'units': 'mm'}
+    non_exp_params["starting_point_offset"] = {'x': 3.5, 'y': -20, 'z': 0, 'units': 'mm'}
 
 
-    non_exp_params["path_type"] = 'raster'
+    non_exp_params["path_type"] = 'raster'#'spot'
     # non_exp_params["path_type"] = 'circle'
     # non_exp_params["circle_params"] = { 'num_vertices': 100,
     #                                     'radius': 5 # in mm
