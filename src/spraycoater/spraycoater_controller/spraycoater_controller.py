@@ -144,7 +144,8 @@ class SpraycoaterController:
         self.nozzle_pierce(method=method, wait_time=wait_time)
         #Draw the requested amount of fluid.
         self.draw_nozzle(draw_volume["value"], draw_volume["unit"])
-        self.nozzle.retract()
+        # self.nozzle.retract()
+        self.nozzle_unpierce(method=method, wait_time=wait_time)
         time.sleep(wait_time)
 
     def nozzle_pierce(self, method="motor", wait_time=0):
@@ -167,6 +168,26 @@ class SpraycoaterController:
         elif method == "air":
             self.nozzle.extend()
             time.sleep(wait_time)
+
+    def nozzle_unpierce(self, method="motor", wait_time=0):
+        """
+        Uses the nozzle to pierce a seal for a sample. Assume current location
+        is suitable for extending and drawing sample.
+
+        Args:
+            method : Either "motor" or "air".
+                     If motor, the piercing action will be carried out by the motor descending on the seal.
+                     If air, the piercing action will be carried out pneumatically.
+            wait_time : the time to wait after the pierce in seconds.
+        """
+        if method == "motor":
+            plus_z_buffer = spraycoater_points["plus_z_buffer"]
+            self.nozzle.move_by(point=plus_z_buffer, safe=False, wait_until_idle=True)
+            time.sleep(wait_time)
+            self.nozzle.retract()
+        elif method == "air":
+            time.sleep(wait_time)
+            self.nozzle.retract()
 
     def sonicate_bath(self, state=True):
         if state:
