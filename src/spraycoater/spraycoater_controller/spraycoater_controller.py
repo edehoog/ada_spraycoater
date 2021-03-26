@@ -62,7 +62,7 @@ class SpraycoaterController:
             self.ard = self._controllers["arduino"]
             self.cavro = self._controllers["cavro"]
             self.motors = self._controllers["motors"]
-            self.obs = MagicMock()
+            # self.obs = MagicMock()
         except Exception as e:
             raise ValueError(f"Error when trying to access \
                              arduino, cavro, and motor controllers.\n \
