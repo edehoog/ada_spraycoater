@@ -76,6 +76,7 @@ class CentralController():
         try:
             obs = ObsVideo(streaming=streaming, recording=recording)
             if obs.initialize_success:
+                logger.info("OBS successfully initialized.")
                 self.controllers["obs"] = obs
             else:
                 self.controllers["obs"] = MagicMock()
