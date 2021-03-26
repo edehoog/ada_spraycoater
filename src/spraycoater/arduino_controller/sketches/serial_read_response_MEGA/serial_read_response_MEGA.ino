@@ -39,6 +39,8 @@ void setup() {
     for(int i=2; i<=13; i++) {
       pinMode(i, OUTPUT);
     }
+    pinMode(53, INPUT);
+
     // PWM pins D9 and D10 to frequency 30.64Hz
     TCCR2B = TCCR2B & B11111000 | B00000111;  // for PWM frequency of 30.64 Hz
 }
@@ -111,10 +113,20 @@ void loop() {
     //   Serial.println();
     // }
 
+    if (cmd == 'g'){
+      readGenerator();
+    }
+
     in_string = ""; // Clear the message buffer
     end_input = false; // Reset the flag
   }
   delay(100);        // delay in between reads for stability
+}
+
+void readGenerator() {
+  int val = digitalRead(53);   // read the input pin
+  Serial.print("Generator error: ");
+  Serial.println(val);
 }
 
 void serial_event() {
