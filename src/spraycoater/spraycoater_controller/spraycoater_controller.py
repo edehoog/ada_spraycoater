@@ -637,6 +637,21 @@ class SpraycoaterController:
         time.sleep(3)
         self.nozzle.spray_off()
 
+        """ Try to spray, check for errors."""
+        extra_volume = parameters["sample_draw_volume"]*0.05
+        self.nozzle.spray_on(self.rinse_generator_power)
+        self.cavro.set_speed(0, speed_in_ml=parameters["spray_flow_rate"])
+        self.cavro.move_rel(i=0, val=-extra_volume, unit="mL")
+        for i in range(10):
+            errored_out = self.ard.read_generator_error()
+        self.cavro.cavro_list[0].wait_for_ready()
+        self.nozzle.spray_off()
+        if errored_out:
+            for i in range(5):
+                self.nozzle.spray_on(self.rinse_generator_power)
+                time.sleep(1)
+                self.nozzle.spray_off()
+
         """ Move to slide location """
         self.set_update_status("Move to slide location")
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.

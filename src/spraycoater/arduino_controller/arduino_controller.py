@@ -137,3 +137,13 @@ class ArduinoController():
             self.arduino.write(str.encode("d{},{}\n".format(int(pin_num), int(pwm_val))))
             message = self.arduino.read_until(str.encode("\n"))
             return message
+
+    def read_generator_error(self, retries=5):
+        with self.lock:
+            for i in range(retries):
+                self.arduino.write(str.encode("g\n"))
+                message = self.arduino.read_until(str.encode("\n"))
+                logger.info(message)
+                if "1" in message:
+                    return True
+        return False
