@@ -143,7 +143,9 @@ class ArduinoController():
             for i in range(retries):
                 self.arduino.write(str.encode("g\n"))
                 message = self.arduino.read_until(str.encode("\n"))
-                logger.info(message)
-                if "1" in message:
+                # logger.info(message)
+                if "1" in message.decode():
+                    logger.info("Error detected on spray.")
                     return True
+        logger.info("No error detected on spray.")
         return False
