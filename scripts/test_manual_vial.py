@@ -7,12 +7,17 @@ except ModuleNotFoundError as e:
     from spraycoater.tools.create_generic_sample import get_non_experimental_params, get_experimental_params
 
 def spray_script(SCController):
+    # cavro = SCController.cavro
+    # cavro.set_speed(0, speed_in_ml=0.004)
+    # while True:
+    #     print("Hi")
+
     exp_params = get_experimental_params()
     non_exp_params = get_non_experimental_params()
 
     exp_params["spray_volume"] = 0.25 # 0.1, 0.25
     exp_params["spray_flow_rate"] = 0.003
-    exp_params["combustion_temp"] = 30
+    exp_params["combustion_temp"] = 220
     exp_params["combustion_time"] = 5
     exp_params["spray_height"] = 10 # in mm
     # exp_params["num_lines"] = 10

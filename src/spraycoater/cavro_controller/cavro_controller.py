@@ -27,7 +27,7 @@ class CavroController():
             self.cavro_list.append(TecanCavroCentris(
                                 connection,
                                 address=0,
-                                syringe_volume_ml=12.5,
+                                syringe_volume_ml=2.5,
                                 counts_per_stroke=181490,
                                 total_valve_positions=6))
             self.cavro_list[0].configure_pump(7) # See Centris manual for valve codes.

@@ -1,6 +1,10 @@
-from north_devices.pumps.tecan_cavro import TecanCavro
+from north_devices.pumps.tecan_cavro import TecanCavro, \
+                                            TecanCavroInvalidSpeedError, \
+                                            TecanCavroDeviceError, \
+                                            TecanCavroInvalidPositionError
 from typing import Optional
 from ftdi_serial import Serial
+from north_utils.motion import ml_to_counts, counts_to_ml
 try:
     from src.spraycoater.tools.dicts_lists import cavro_port_code as port_code
 except ModuleNotFoundError as e:
@@ -48,6 +52,30 @@ class TecanCavroCentris(TecanCavro):
             except Exception as e:
                 logging.info(e)
                 logging.info(f"Trying again, {attempts-1-i} attempts remaining")
+
+    def speed(self, velocity_ml: Optional[float]=None, velocity_counts: Optional[int]=None):
+        """
+        Change the default velocity
+
+        :param velocity_ml: [Optional] The new velocity in mL / s
+        :param velocity_counts: [Optional] The new velocity in counts / s
+        """
+        # velocity = self.ml_min_to_counts(velocity_ml, velocity_counts, self.counts_per_ml)
+        velocity = ml_to_counts(velocity_ml, self.counts_per_ml)
+
+        if velocity is None:
+            raise TecanCavroInvalidSpeedError(f'One of `velocity_ml` or `velocity_counts` required')
+
+        try:
+            self.command_request('V', [int(velocity * self.velocity_scale)])
+        except TecanCavroDeviceError as err:
+            if err.status == TecanCavroDeviceError.INVALID_OPERAND:
+                raise TecanCavroInvalidPositionError(f'Invalid velocity: {velocity_ml or velocity_counts}')
+            else:
+                raise err
+
+        self._velocity_counts = velocity
+
 
     @property
     def valve_position(self) -> int:

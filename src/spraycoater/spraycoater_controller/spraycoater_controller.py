@@ -638,7 +638,7 @@ class SpraycoaterController:
         self.nozzle.spray_off()
 
         """ Try to spray, check for errors."""
-        extra_volume = parameters["sample_draw_volume"]*0.05
+        extra_volume = parameters["sample_draw_volume"]*0.025
         self.nozzle.spray_on(self.rinse_generator_power)
         self.cavro.set_speed(0, speed_in_ml=parameters["spray_flow_rate"])
         self.cavro.move_rel(i=0, val=-extra_volume, unit="mL")
