@@ -11,15 +11,15 @@ def spray_script(SCController):
     exp_params = get_experimental_params()
     non_exp_params = get_non_experimental_params()
 
-    exp_params["spray_volume"] = 0.25 # 0.1, 0.25
-    exp_params["sample_draw_volume"] = 0.27
-    exp_params["spray_flow_rate"] = 0.005
+    exp_params["spray_volume"] = 0.1
+    exp_params["sample_draw_volume"] = 0.11
+    exp_params["spray_flow_rate"] = 0.01
     exp_params["combustion_temp"] = 50
     non_exp_params["min_temperature"] = 25
     exp_params["combustion_time"] = 0
     exp_params["spray_height"] = 10 # in mm
     exp_params["num_lines"] = 10
-    exp_params["num_passes"] = 10
+    exp_params["num_passes"] = 1
     exp_params["spray_length"] = {'x': 0, 'y': -30, 'units': 'mm'}
     exp_params["spray_width"] = {'x': 18, 'y': 0, 'units': 'mm'}
 
