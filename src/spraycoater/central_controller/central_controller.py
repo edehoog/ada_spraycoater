@@ -33,8 +33,8 @@ import sys
 import time
 import coloredlogs
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 LOG_LEVEL = "INFO"
 # LOG_LEVEL = "DEBUG"
 
@@ -56,14 +56,16 @@ class CentralController():
         if not os.path.exists(dir_path):
             os.makedirs(dir_path, exist_ok=True)
         path = os.path.join(dir_path, self._start_timestamp+".txt")
-        output_file_handler = logging.FileHandler(path)
+        # output_file_handler = logging.FileHandler(path)
         stdout_handler = logging.StreamHandler(sys.stdout)
         formatter = logging.Formatter('%(asctime)s::%(levelname)s::%(message)s', '%Y-%m-%d %H:%M:%S')
-        output_file_handler.setFormatter(formatter)
+        # output_file_handler.setFormatter(formatter)
         stdout_handler.setFormatter(formatter)
-        logger.addHandler(output_file_handler)
+        # logger.addHandler(output_file_handler)
         logger.addHandler(stdout_handler)
         coloredlogs.install(level=LOG_LEVEL)
+        # logging.basicConfig(filename=path, level=logging.INFO)
+        # logging.basicConfig(level=logging.INFO, handlers=[output_file_handler, stdout_handler])
 
     def init_all(self) -> None:
         self.init_motors()

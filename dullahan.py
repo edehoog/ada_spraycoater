@@ -1,6 +1,13 @@
 from src.spraycoater.central_controller import CentralController
 import sys
 import logging
+import os
+import time
+from src.spraycoater.tools.init_logging import get_logger
+
+# logger = get_logger(dir_path="logs", log_level=logging.INFO)
+filename = os.path.join("logs", time.strftime("%Y%m%d_%H%M%S") +".txt")
+logging.basicConfig(filename=filename, level=logging.INFO)
 ################################################
 """
 To run your headless script:
