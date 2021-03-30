@@ -33,6 +33,10 @@ import sys
 import time
 import coloredlogs
 
+filename = os.path.join("logs", time.strftime("%Y%m%d_%H%M%S") +".txt")
+logging.basicConfig(filename=filename, level=logging.INFO, format='%(asctime)s::%(levelname)s::%(message)s')
+
+
 logger = logging.getLogger(__name__)
 
 LOG_LEVEL = "INFO"

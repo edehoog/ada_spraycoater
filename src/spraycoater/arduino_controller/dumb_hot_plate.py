@@ -9,6 +9,9 @@ import time
 import numpy as np
 import threading
 
+import logging
+logger = logging.getLogger(__name__)
+
 CALIBRATION_OFFSET_POLY = np.poly1d([ 4.18522519E-6,
                                       -1.33977538E-3,
                                       1.50966991E-1,
@@ -44,6 +47,24 @@ class DumbHotPlate():
 
     def set_ramp(self, ramp_setpoint):
         self.ramp_pid.setpoint = ramp_setpoint
+
+    def go_to_temp(self, target_temp, temp_eps):
+        go_to_temp_thread = threading.Thread(target=self._go_to_temp, args=(target_temp, temp_eps))
+        go_to_temp_thread.start()
+
+    def _go_to_temp(self, target_temp, temp_eps):
+        # First ramp towards the temperature setpoint
+        logger.info(f"Starting ramp towards {target_temp} from {self.surface_temperature}, will switch to temp control when within {temp_eps} deg C.")
+        self.mode = "ramp"
+        while abs(target_temp - self.surface_temperature) > temp_eps:
+            if target_temp < self.surface_temperature:
+                self.set_ramp(-10)
+            else:
+                self.set_ramp(10)
+        # Can now go back to temperature mode
+        self.mode = "temp"
+        logger.info(f"Current temp: {self.surface_temperature}. Switching back to temperature control.")
+
 
     def worker_loop(self):
         while True:
@@ -98,7 +119,7 @@ class DumbHotPlate():
             new_data = self.data_queue[-1]
             new_temp = new_data["data"][self.slide_index]
             old_temp = old_data["data"][self.slide_index]
-            return (new_temp - old_temp) / (new_data["time"] - old_data["time"]).total_seconds()
+            return (new_temp - old_temp) / (new_data["time"] - old_data["time"])
         else:
             return 0.0
 

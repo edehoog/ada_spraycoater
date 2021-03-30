@@ -143,7 +143,7 @@ class SpraycoaterController:
         self.nozzle.move_to(point=container_point, safe=True, wait_until_idle=True)
         self.nozzle_pierce(method=method, wait_time=wait_time)
         #Draw the requested amount of fluid.
-        self.draw_nozzle(draw_volume["value"], draw_volume["unit"])
+        self.draw_nozzle(draw_volume["value"], draw_volume["unit"], engage_needle=False)
         # self.nozzle.retract()
         self.nozzle_unpierce(method=method, wait_time=wait_time)
         time.sleep(wait_time)
@@ -181,9 +181,14 @@ class SpraycoaterController:
             wait_time : the time to wait after the pierce in seconds.
         """
         if method == "motor":
+            logging.info("Unpiercing")
             plus_z_buffer = spraycoater_points["plus_z_buffer"]
+            logging.info("Moving up")
             self.nozzle.move_by(point=plus_z_buffer, safe=False, wait_until_idle=True)
+            self.nozzle.wait_until_idle()
+            logging.info(f"Waiting for {wait_time}")
             time.sleep(wait_time)
+            logging.info("Retracting")
             self.nozzle.retract()
         elif method == "air":
             time.sleep(wait_time)
@@ -546,6 +551,7 @@ class SpraycoaterController:
             polling_period : Time in seconds between checking break conditions.
         """
         wait_time_start = time.time()
+        self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps)
         while True:
             # Use this when air blade is in so we're not waiting forever for temp drops:
             logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}.")

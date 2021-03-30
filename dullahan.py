@@ -6,8 +6,8 @@ import time
 from src.spraycoater.tools.init_logging import get_logger
 
 # logger = get_logger(dir_path="logs", log_level=logging.INFO)
-filename = os.path.join("logs", time.strftime("%Y%m%d_%H%M%S") +".txt")
-logging.basicConfig(filename=filename, level=logging.INFO)
+# filename = os.path.join("logs", time.strftime("%Y%m%d_%H%M%S") +".txt")
+# logging.basicConfig(filename=filename, level=logging.INFO)
 ################################################
 """
 To run your headless script:
@@ -17,19 +17,8 @@ To run your headless script:
 Dullahan will take care of the rest.
 """
 
-# from scripts import CR_NL_Thor as test_to_run
-# from scripts import PdNafion_20210120 as test_to_run
-# from scripts import move_to_vial_platform as test_to_run
-# from scripts import test_perform_spraycoat as test_to_run
-from scripts import test_manual_vial as test_to_run
-# from scripts import test_spray_error as test_to_run
-# from scripts import test_circle_spray as test_to_run
-# from scripts import test_compare_motion as test_to_run
-# from scripts import test_hot_plate as test_to_run
-# from scripts import point_test as test_to_run
-# from scripts import test_motion as test_to_run
-# from scripts import test_air_blade as test_to_run
-# from scripts import test_flight_check as test_to_run
+# from scripts import test_manual_vial as test_to_run
+from scripts import test_flight_check_20210330 as test_to_run
 
 
 ################################################
