@@ -80,14 +80,14 @@ class MotorController():
 
 
     def start_stream_movements(self):
-        print(self.streams)
-        print(self.buffers)
+        logger.debug(self.streams)
+        logger.debug(self.buffers)
         for key in self.streams.keys():
             buffer = self.buffers[key]
             stream = self.streams[key]
             content = buffer.get_content()
-            print(key, content)
-            logger.info(f"{key} stream instruction queue: {content}.")
+            logger.debug(key, content)
+            logger.debug(f"{key} stream instruction queue: {content}.")
             stream.disable()
             stream.setup_live(1)
 

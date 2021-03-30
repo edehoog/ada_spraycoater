@@ -147,5 +147,5 @@ class ArduinoController():
                 if "1" in message.decode():
                     logger.info("Error detected on spray.")
                     return True
-        logger.info("No error detected on spray.")
+        # logger.info("No error detected on spray.")
         return False

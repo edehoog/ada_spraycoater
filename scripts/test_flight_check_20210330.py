@@ -7,14 +7,7 @@ except ModuleNotFoundError as e:
     from spraycoater.tools.create_generic_sample import get_non_experimental_params, get_experimental_params
 
 def spray_script(SCController):
-    # cavro = SCController.cavro
-    # cavro.set_speed(0, speed_in_ml=0.004)
-    # while True:
-    #     print("Hi")
 
-    # SCController.nozzle_pierce(wait_time=2)
-    # SCController.nozzle_unpierce(wait_time=2)
-    # return
     exp_params = get_experimental_params()
     non_exp_params = get_non_experimental_params()
 
@@ -35,8 +28,8 @@ def spray_script(SCController):
                                 "y": -237.84,
                                 "z": -135.09}, units="mm")
     # non_exp_params["sample_draw_location"] = spraycoater_points["manual_vials"][0]
-    non_exp_params["sample_draw_location"] = manual_vial
-    # non_exp_params["sample_draw_location"] = spraycoater_points["vial_platform"]
+    # non_exp_params["sample_draw_location"] = manual_vial
+    non_exp_params["sample_draw_location"] = spraycoater_points["vial_platform"]
     non_exp_params["stream_video"] = True
     non_exp_params["record_video"] = True
 
