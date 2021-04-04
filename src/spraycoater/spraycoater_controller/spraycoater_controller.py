@@ -548,7 +548,7 @@ class SpraycoaterController:
         """
         wait_time_start = time.time()
         self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps)
-        while True:
+        while not self.hot_plate.ramp_temp_reached:
             # Use this when air blade is in so we're not waiting forever for temp drops:
             logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}.")
             if abs(self.hot_plate.surface_temperature - desired_temp) < temp_eps:

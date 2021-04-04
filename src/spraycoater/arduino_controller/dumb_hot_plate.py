@@ -32,6 +32,7 @@ class DumbHotPlate():
         self.secondary_index = 2 # Using TC index 2
         self.duty_cycle = 0
         self.enable_air_cooling = False
+        self.ramp_temp_reached = False
 
         self.worker = threading.Thread(target=self.worker_loop, daemon=True)
         self.worker.start()
@@ -49,6 +50,7 @@ class DumbHotPlate():
         self.ramp_pid.setpoint = ramp_setpoint
 
     def go_to_temp(self, target_temp, temp_eps):
+        self.ramp_temp_reached = False
         go_to_temp_thread = threading.Thread(target=self._go_to_temp, args=(target_temp, temp_eps))
         go_to_temp_thread.start()
 
@@ -64,6 +66,7 @@ class DumbHotPlate():
         # Can now go back to temperature mode
         self.mode = "temp"
         logger.info(f"Current temp: {self.surface_temperature}. Switching back to temperature control.")
+        self.ramp_temp_reached = True
 
 
     def worker_loop(self):
