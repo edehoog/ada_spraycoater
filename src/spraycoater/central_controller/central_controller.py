@@ -176,3 +176,15 @@ class CentralController():
 
     def stop_recording(self):
         self.controllers["obs"].stop_recording()
+
+    def preheat(self, target_temp, temp_eps):
+        """
+        Starts preheating the hot plate.
+        Args:
+            target_temp:
+            temp_eps:
+
+        Returns:
+
+        """
+        return self.controllers["spraycoater"].preheat(target_temp=target_temp, temp_eps=temp_eps)

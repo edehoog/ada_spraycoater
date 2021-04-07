@@ -734,6 +734,17 @@ class SpraycoaterController:
         return "Spraycoated."
         # do some file saves here or something.
 
+    def get_status_update(self):
+        return self._update_msg
+
+    def set_update_status(self, msg):
+        self._update_msg = msg
+
+    def preheat(self, target_temp, temp_eps=5):
+        self.hot_plate.go_to_temp(target_temp=target_temp, temp_eps=temp_eps)
+
+
+
     """ TO BE REMOVED: """
     def start_spray(self, speed=None, unit="mL", generator_power=50):
         pass
@@ -741,8 +752,3 @@ class SpraycoaterController:
     def stop_spray(self):
         pass
 
-    def get_status_update(self):
-        return self._update_msg
-
-    def set_update_status(self, msg):
-        self._update_msg = msg
