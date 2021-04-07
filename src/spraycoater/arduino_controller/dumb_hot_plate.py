@@ -66,6 +66,7 @@ class DumbHotPlate():
         # First ramp towards the temperature setpoint
         logger.info(f"Starting ramp towards {target_temp} from {self.surface_temperature}, will switch to temp control when within {temp_eps} deg C.")
         self.mode = "ramp"
+        self.enable_air_cooling = True
         while abs(target_temp - self.surface_temperature) > temp_eps:
             if self.ramp_thread_cancel:
                 break
@@ -73,6 +74,7 @@ class DumbHotPlate():
                 self.set_ramp(-10)
             else:
                 self.set_ramp(10)
+        self.enable_air_cooling = False
         # Can now go back to temperature mode
         self.mode = "temp"
         logger.info(f"Current temp: {self.surface_temperature}. Switching back to temperature control.")

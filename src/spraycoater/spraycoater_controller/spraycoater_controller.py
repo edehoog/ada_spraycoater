@@ -605,9 +605,9 @@ class SpraycoaterController:
         """ Wait for temperature to hit at least requested temperature """
         self.set_update_status("Changing temperature to setpoint")
         logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
-        self.hot_plate.enable_air_cooling = True
+        # self.hot_plate.enable_air_cooling = True
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
-        self.hot_plate.enable_air_cooling = False
+        # self.hot_plate.enable_air_cooling = False
 
         """ Move to intermediate location, prevent collision with stuff. """
         self.set_update_status("Move to sample location")
