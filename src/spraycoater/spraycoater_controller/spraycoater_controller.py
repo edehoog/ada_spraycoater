@@ -557,6 +557,21 @@ class SpraycoaterController:
             time.sleep(polling_period)
         logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}')")
 
+    def ultrasonic_dip(self, repeats=5, period=1):
+        """
+        Repeatedly dips the needle into a sonic solvent bath.
+        The needle will be dipped and retracted once every period.
+        """
+        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath"], safe=True, wait_until_idle=True)
+        self.sonicate_bath(state=True)
+        for i in range(repeats):
+            time.sleep(period/2)
+            self.nozzle.extend()
+            time.sleep(period/2)
+            self.nozzle.retract()
+
+        self.sonicate_bath(state=False)
+
     def perform_spraycoat(self, parameters=None):
         """
         Performs the spraycoat task.
@@ -597,6 +612,7 @@ class SpraycoaterController:
                              flow_rate=self.rinse_flow_rate,
                              generator_power=self.rinse_generator_power,
                              home_motors=True)
+        self.ultrasonic_dip(repeats=5, period=1)
         """ Fill air gap """
         self.set_update_status("Fill air gap")
         logger.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
@@ -722,6 +738,7 @@ class SpraycoaterController:
                              flow_rate=self.rinse_flow_rate,
                              generator_power=self.rinse_generator_power,
                              home_motors=False)
+        self.ultrasonic_dip(repeats=5, period=1)
 
         logger.info(f"Returning to home position.")
         self.nozzle.move_to(point=NozzlePoint({"x": 0,
