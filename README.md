@@ -1,11 +1,12 @@
 # Spraycoater
 
-Repo for the initial setup and workings of the AdaMEA spraycoater.
+Repository for the AdaMEA spraycoater, codename Aquaman.
+<!--
 Initial vision is to have the nozzle mounted onto a 2-link telescoping Z stage, all of which is mounted to an XY stage from above.
 The nozzle will be able to position itself (*within an enclosure?*) above a substrate, and deposit material on the substrate.
-
+ -->
 ## Check your equipment:
-* Multiple Zaber stages:
+* Motion setup:
 
 | Stage Part # | Max Travel | Max Speed | Steps per rev. | Distance per rev. | Link |
 |--------------|------------|-----------|----------------|-------------------|------|
@@ -17,64 +18,52 @@ The nozzle will be able to position itself (*within an enclosure?*) above a subs
 
 Refer to [here](https://www.zaber.com/id-mapping?fw=7.12) for peripheral IDs that should be set during first-time setup.
 
-* Piezoelectric nozzle
-* Arduino
-    * In the lab we use the Arduino DUE, with a relay module on pins 22-29 inclusive.
-* Ultrasonic broadband piezo signal generator
-* TECAN syringe pumps
-* Hot plate
-    * Here we use the [Torrey Pines Scientific HP60](https://torreypinesscientific.com/product/digital-programmable-hot-plate/).
-    * Features include:
-        * RS232 serial communication
-        * Programmable temperature, ramp rate, timer.
-        * Up to 450 deg C plate temperatures advertised.
+* Nozzle setup:
+    * Piezoelectric nozzle
+    * Ultrasonic broadband piezo signal generator
+    * Stainless steel needle
+    * Pneumatic needle actuator
+* Hot plate setup:
+    * Corning 420D, PID controlled using an Arduino.
+* Arduino setup:
+    * Arduino MEGA 2560.
+    * Using low-pass filter to convert PWM pins into true analog pins.
+    * Communicates with Python program through serial communication.
+* TECAN syringe pump setup:
+    * Using a Tecan Cavro Centris with a 2.5mL syringe.
+* Ultrasonic bath
+* Waste beaker
+* Vial tray for sample reception from Zippleback.
 
 <!-- Markdown test for anchors: [click here](#deployment) -->
 ## Getting Started
 
-Work-in-progress. This section should provide details on how to set up each part of the system. See [the deployment section](#deployment) for notes on how to deploy the project on a live system.
+This section provides details on how to install prerequisites for running the spraycoater software.
+At the end of this section you should be able to run the spraycoater locally.
+<!-- Work-in-progress. This section should provide details on how to set up each part of the system. -->
+See [the deployment section](#deployment) for notes on how to deploy the spraycoater as a server.
 
 ### Prerequisites
 
-Add a bit about installing Python 3, and probably an IDE as well for Windows systems. The lab seems to use PyCharm already on some machines.
-Some others might prefer to use a different IDE/editor, and run the scripts from command line. Choice is yours.
 
-**On Windows**:
+#### Required Python packages
 
+**Windows, PyCharm**:
 PyCharm can be downloaded from [here](https://www.jetbrains.com/pycharm/download/#section=windows).
-PyCharm installs Python, so you won't have to explicitly install it yourself unless you want to use a different IDE.
+Make sure to set up PyCharm with `Python 3.8`
+If you would like to set up a virtual environment, now is the time to do so,
+
+Open `requirements.txt` in PyCharm.
+At some point, PyCharm will ask to install all packages found in `requirements.txt`.
+Accept, and move on to the next step.
 
 **On Ubuntu:**
 
 Python comes pre-installed on Ubuntu. If you're looking for an IDE and aren't already a vim-head, I recommend [Atom](https://atom.io/).
-
-### Installing
-Set up your virtual environment if you wish.
-
-#### TL;DR
-```
-pygame
-PyQt5=5.15.0
-PyQt5-sip=12.8.0
-ftdi-serial=0.1.9
-nidaqmx=0.5.7
-north_devices=0.3.5
-north_utils=0.0.13
-pyqtgraph=0.11.0
-pyserial=3.4
-zaber-motion=1.4.4
-zaber-motion-bindings-windows=1.4.4
-```
-
-Use the `requirements.txt` file to install all the dependencies using pip.
-On Linux this is:
+Navigate to the project directory and do:
 ```
 pip install -r requirements.txt
 ```
-PyCharm can also do it as a context action within `requirements.txt`.
-If all else fails, install each of the above packages by hand.
-
-
 
 #### Installing Arduino IDE
 **Platform Independent:**
@@ -82,7 +71,7 @@ Visit [the Arduino software page](https://www.arduino.cc/en/Main/Software), down
 
 **Ubuntu users:** don't install the one from PPAs, the official page has the most up to date software.
 
-#### Installing pip3
+<!-- #### Installing pip3
 **On Windows:**
 
 Dependencies will be installed through PyCharm, skip installing pip3.
@@ -137,7 +126,7 @@ Navigate as in the [Pyserial installation step](#install-pyserial-for-serial-com
 ```
 pip3 install zaber-motion
 ```
-Add in an example for how to get the stages to move, as a check that everything was done correctly.
+Add in an example for how to get the stages to move, as a check that everything was done correctly. -->
 
 #### Install NI-DAQmx
 **On Windows:**
@@ -149,12 +138,9 @@ The Python package relies on the Windows libraries the Windows installation.
 **On Ubuntu:**
 
 People have had varying success with NI-DAQmx on anything more recent than Ubuntu 10.04, so much so that it can be considered unsupported for Linux systems.
-Maybe one day they'll get their head in the game.
-Until then, you can aim your complaints at their [official support page](https://www.ni.com/en-ca/support.html).
+Until NI decides to support it, you can aim your complaints at their [official support page](https://www.ni.com/en-ca/support.html).
 
-## Running the tests
-
-For simply checking if each item works, you can use the test sequences found in SpraycoaterController.
+## Running a test spray
 
 ### The tests:
 
