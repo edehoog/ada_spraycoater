@@ -140,32 +140,26 @@ The Python package relies on the Windows libraries the Windows installation.
 People have had varying success with NI-DAQmx on anything more recent than Ubuntu 10.04, so much so that it can be considered unsupported for Linux systems.
 Until NI decides to support it, you can aim your complaints at their [official support page](https://www.ni.com/en-ca/support.html).
 
+## Running the GUI:
+The spraycoater software has a primitive GUI associated with it.
+The GUI provides options for controlling the motors, Arduino, and individual components of the spraycoater.
+Extending the GUI to provide more advanced actions is a work-in-progress.
+You can run the GUI by running `main.py`.
+
 ## Running a test spray
 
 ### The tests:
 
-#### Nozzle test
+In the `scripts` directory, you will find many `test_ABC.py` scripts.
+These scripts can be used to quickly initialize and perform a spraycoater sequence.
+To use these scripts, edit `dullahan.py` to import the test you want to use (e.g. `import test_ABC as test_to_run`) and run `dullahan.py`.
 
-This tests the extension and retraction capabilities of the nozzle, as well as motor access of the nozzle object.
-TODO: piezoelectric generator.
-
-#### Hot plate test
-
-Turns the hot plate to 25 degrees, with a 20 second timer.
-When the timer expires, the hot plate will begin to beep.
-The hot plate is then activated again, at a 20 degree setpoint, and stopped after 5 seconds.
-
-**SOUND WARNING - the hot plate will continue to beep at an annoying pitch and rate until manual intervention.**
-
-```
-Give an example
-```
 
 ## Deployment
 
->TODO: Will need to fill this out after setting up lab spraycoater PC, and after getting initial setup done with Zaber stages.
+To deploy the spraycoater in a production run in tandem with Zippleback, visit [the `spraycoater_server` repository](https://gitlab.com/ada-chem/ada_tools/-/tree/master/packages/spraycoater)
 
-## Ideas list:
+<!-- ## Ideas list:
 * ~~Create a GUI, may be useful for system diagnosis? Will definitely help get stages coordinated and set up.~~
 * ~~Autodetect devices.~~
 * ~~Emulated motor controller for GUI functionality testing.~~
@@ -198,16 +192,16 @@ Give an example
 * Mass flow controllers - 40-20mA
 * ~~Humidity sensors - I2C~~
 * ~~Arduino control of piezoelectric nozzle.~~
-* Checkpoints on the working area, e.g. slide position, handoff position, etc.
+* Checkpoints on the working area, e.g. slide position, handoff position, etc. -->
 
-##Just for me:
+<!-- ##Just for me:
 List all .py files and print the number of lines of code in each:
 ```
 git ls-files | grep "\.py$" | xargs wc -l
-```
+``` -->
 
-Inspiration for running multiple NI-DAQmx tasks at the same time: [link](https://stackoverflow.com/questions/59695813/ni-daqmx-python-sync-analog-inputs)
+<!-- Inspiration for running multiple NI-DAQmx tasks at the same time: [link](https://stackoverflow.com/questions/59695813/ni-daqmx-python-sync-analog-inputs) -->
 
 ## Authors
 
-* **Nathan Chiu** - *Initial work*
+* **Nathan Chiu**
