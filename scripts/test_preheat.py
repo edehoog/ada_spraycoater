@@ -18,3 +18,4 @@ def spray_script(sc):
     logger.info("Overriding preheat")
     sc.wait_for_temp(desired_temp=150, temp_eps=5, timeout=7200, polling_period=2)
     logger.info("Finished waiting for temperature.")
+
