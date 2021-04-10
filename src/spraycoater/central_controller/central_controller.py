@@ -1,3 +1,5 @@
+run_from_package = False
+
 # Python package imports
 from ftdi_serial import Serial as FTDISerial
 
@@ -16,6 +18,7 @@ try:
     except ImportError as e:
         print(e)
 except ModuleNotFoundError as e:
+    run_from_package = True
     from spraycoater.motor_controller import MotorController, EmulatedMotorController
     from spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
     from spraycoater.arduino_controller import ArduinoController
@@ -52,24 +55,17 @@ class CentralController():
         self.controllers = {}
         self._running = True
         self.init_logging()
-        # logger.warning("HELLO")
-        # logger.info("HELLO")
 
     def init_logging(self):
         dir_path = "logs"
         if not os.path.exists(dir_path):
             os.makedirs(dir_path, exist_ok=True)
         path = os.path.join(dir_path, self._start_timestamp+".txt")
-        # output_file_handler = logging.FileHandler(path)
         stdout_handler = logging.StreamHandler(sys.stdout)
         formatter = logging.Formatter('%(asctime)s::%(levelname)s::%(message)s', '%Y-%m-%d %H:%M:%S')
-        # output_file_handler.setFormatter(formatter)
         stdout_handler.setFormatter(formatter)
-        # logger.addHandler(output_file_handler)
         logger.addHandler(stdout_handler)
         coloredlogs.install(level=LOG_LEVEL)
-        # logging.basicConfig(filename=path, level=logging.INFO)
-        # logging.basicConfig(level=logging.INFO, handlers=[output_file_handler, stdout_handler])
 
     def init_all(self) -> None:
         self.init_motors()
@@ -89,6 +85,7 @@ class CentralController():
         except Exception as e:
             logger.info(e)
             logger.info("OBS could not be instantiated, using Emulated OBS.")
+            self.check_for_emulation(e=e, controller_description="obs")
             self.controllers["obs"] = MagicMock()
 
     def init_spraycoater(self) -> None:
@@ -110,6 +107,7 @@ class CentralController():
         except Exception as e:
             logger.info(e)
             logger.info("No Cavro detected, emulating Cavro...")
+            self.check_for_emulation(e=e, controller_description="cavro")
             self.controllers["cavro"] = MagicMock()
             logger.info("Cavro emulated.")
 
@@ -123,8 +121,18 @@ class CentralController():
         except Exception as e:
             logger.info(e)
             logger.info("No NIDAQ detected, emulating NIDAQ...")
+            self.check_for_emulation(e=e, controller_description="nidaq")
             self.controllers["nidaq"] = EmulatedNIDAQController()
             logger.info("NIDAQ emulated.")
+
+    def check_for_emulation(self, e, controller_description):
+        if run_from_package:
+            input_res = input(f"Do you want to emulate the {controller_description} controller? y/n")
+            print(input_res != "Y" and input_res != "y")
+            if input_res != "Y" and input_res != "y":
+                logger.info(f"No {controller_description} emulated, please try instantiating again.")
+                raise e
+
 
     def init_motors(self) -> None:
         """
@@ -137,6 +145,7 @@ class CentralController():
         except ConnectionFailedException as e:
             logger.info(e)
             logger.info("No motors detected, emulating motors...")
+            self.check_for_emulation(e=e, controller_description="motor")
             self.controllers["motors"] = EmulatedMotorController(num_devices=1, num_axes=5)
             logger.info("Motors emulated.")
 
@@ -151,6 +160,7 @@ class CentralController():
         except Exception as e:
             logger.info(e)
             logger.info("No arduino detected, emulating Arduino...")
+            self.check_for_emulation(e=e, controller_description="arduino")
             self.controllers["arduino"] = MagicMock()
             logger.info("Arduino emulated.")
 
