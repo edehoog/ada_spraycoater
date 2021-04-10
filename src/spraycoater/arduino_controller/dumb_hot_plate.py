@@ -27,6 +27,7 @@ class DumbHotPlate():
         # self.temp_pid = pid_control(0.2, 0.00004, 5, setpoint=0, output_limits=(-0.2, 1.))
         self.temp_pid = pid_control(0.2, 0.0004, 0.3, setpoint=0, output_limits=(-0.2, 1.))
         self.ramp_pid = pid_control(1, 0.0001, 0.01, setpoint=0, output_limits=(-0.2, 1.))
+        self.target_temp = 20
         self.mode = "temp"
         self.data_queue = []
         self.slide_index = 3 # Using TC index 3
@@ -37,6 +38,8 @@ class DumbHotPlate():
 
         self.worker = threading.Thread(target=self.worker_loop, daemon=True)
         self.worker.start()
+        self.ramp_thread_cancel = False
+        self.go_to_temp_thread = None
 
     def cooling_on(self):
         self.ard.set_pin_low(arduino_digital_device_to_pin["air_blade_solenoid"])
@@ -51,23 +54,36 @@ class DumbHotPlate():
         self.ramp_pid.setpoint = ramp_setpoint
 
     def go_to_temp(self, target_temp, temp_eps):
+        self.set_temp(target_temp)
         self.ramp_temp_reached = False
-        go_to_temp_thread = threading.Thread(target=self._go_to_temp, args=(target_temp, temp_eps))
-        go_to_temp_thread.start()
+        if self.go_to_temp_thread is not None:
+            # New heating request, cancel the previous one and start another one.
+            self.ramp_thread_cancel = True
+            self.go_to_temp_thread.join()
+            self.ramp_temp_reached = False
+            self.ramp_thread_cancel = False
+        self.go_to_temp_thread = threading.Thread(target=self._go_to_temp, args=(target_temp, temp_eps))
+        self.go_to_temp_thread.start()
+        self.ramp_thread_cancel = False
 
     def _go_to_temp(self, target_temp, temp_eps):
         # First ramp towards the temperature setpoint
         logger.info(f"Starting ramp towards {target_temp} from {self.surface_temperature}, will switch to temp control when within {temp_eps} deg C.")
         self.mode = "ramp"
+        self.enable_air_cooling = True
         while abs(target_temp - self.surface_temperature) > temp_eps:
+            if self.ramp_thread_cancel:
+                break
             if target_temp < self.surface_temperature:
                 self.set_ramp(-10)
             else:
                 self.set_ramp(10)
+        self.enable_air_cooling = False
         # Can now go back to temperature mode
         self.mode = "temp"
         logger.info(f"Current temp: {self.surface_temperature}. Switching back to temperature control.")
-        self.ramp_temp_reached = True
+        if not self.ramp_thread_cancel:
+            self.ramp_temp_reached = True
 
 
     def worker_loop(self):

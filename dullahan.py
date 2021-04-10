@@ -18,7 +18,8 @@ Dullahan will take care of the rest.
 """
 
 # from scripts import test_manual_vial as test_to_run
-from scripts import test_flight_check_20210330 as test_to_run
+# from scripts import test_flight_check_20210330 as test_to_run
+from scripts import test_preheat as test_to_run
 
 
 ################################################

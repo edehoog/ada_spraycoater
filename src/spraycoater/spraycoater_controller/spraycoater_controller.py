@@ -550,12 +550,12 @@ class SpraycoaterController:
         self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps)
         while not self.hot_plate.ramp_temp_reached:
             # Use this when air blade is in so we're not waiting forever for temp drops:
-            logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}.")
+            logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}, Setpoint: {self.hot_plate.temp_pid.setpoint:.2f}.")
             if time.time() - wait_time_start > timeout:
                 logger.info(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
                 break
             time.sleep(polling_period)
-        logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}')")
+        logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}', Setpoint: {self.hot_plate.temp_pid.setpoint:.2f})")
 
     def perform_spraycoat(self, parameters=None):
         """
@@ -605,9 +605,9 @@ class SpraycoaterController:
         """ Wait for temperature to hit at least requested temperature """
         self.set_update_status("Changing temperature to setpoint")
         logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
-        self.hot_plate.enable_air_cooling = True
+        # self.hot_plate.enable_air_cooling = True
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
-        self.hot_plate.enable_air_cooling = False
+        # self.hot_plate.enable_air_cooling = False
 
         """ Move to intermediate location, prevent collision with stuff. """
         self.set_update_status("Move to sample location")
@@ -734,6 +734,17 @@ class SpraycoaterController:
         return "Spraycoated."
         # do some file saves here or something.
 
+    def get_status_update(self):
+        return self._update_msg
+
+    def set_update_status(self, msg):
+        self._update_msg = msg
+
+    def preheat(self, target_temp, temp_eps=5):
+        self.hot_plate.go_to_temp(target_temp=target_temp, temp_eps=temp_eps)
+
+
+
     """ TO BE REMOVED: """
     def start_spray(self, speed=None, unit="mL", generator_power=50):
         pass
@@ -741,8 +752,3 @@ class SpraycoaterController:
     def stop_spray(self):
         pass
 
-    def get_status_update(self):
-        return self._update_msg
-
-    def set_update_status(self, msg):
-        self._update_msg = msg
