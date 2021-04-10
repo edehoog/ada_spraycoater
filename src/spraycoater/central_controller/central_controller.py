@@ -127,8 +127,9 @@ class CentralController():
 
     def check_for_emulation(self, e, controller_description):
         if run_from_package:
-            input_res = input(f"Do you want to emulate the {controller_description} controller? y/n")
-            print(input_res != "Y" and input_res != "y")
+            logger.info(f"Do you want to emulate the {controller_description} controller? y/n")
+            input_res = input()
+            # print(input_res != "Y" and input_res != "y")
             if input_res != "Y" and input_res != "y":
                 logger.info(f"No {controller_description} emulated, please try instantiating again.")
                 raise e
