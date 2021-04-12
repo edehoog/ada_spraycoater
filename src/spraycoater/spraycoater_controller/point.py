@@ -220,4 +220,10 @@ if __name__ == "__main__":
     print(-a)
     print(a.magnitude_in_meters())
     a = Point({"x": 20, "y": -50, "z": -70}, "mm")
+    c = Point({"x": 20, "y": -50, "z": -70}, "mm")
     print(a.__dict__)
+    print(a==a)
+    print(a==b)
+    print(a==c)
+    _l = [Point({"x": 20, "y": -50, "z": -70}, "mm")]
+    print(a in _l)
