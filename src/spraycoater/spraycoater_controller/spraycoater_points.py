@@ -105,7 +105,13 @@ spraycoater_points = {
                             "z": -100.96}, units="mm")
                         ,
                         # This is currently the waste beaker location, change when location fixed.
-                        "ultrasonic_bath": NozzlePoint({
+                        "ultrasonic_bath_needle_dip": NozzlePoint({
+                            "x": 90.93,
+                            "y": -27.51,
+                            "z": -100.96}, units="mm")
+                        ,
+                        # This is currently the waste beaker location, change when location fixed.
+                        "ultrasonic_bath_nozzle_dip": NozzlePoint({
                             "x": 90.93,
                             "y": -27.51,
                             "z": -100.96}, units="mm")

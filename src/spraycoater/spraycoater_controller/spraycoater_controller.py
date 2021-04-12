@@ -557,20 +557,36 @@ class SpraycoaterController:
             time.sleep(polling_period)
         logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}')")
 
-    def ultrasonic_dip(self, repeats=5, period=1):
+    def ultrasonic_dip(self, repeats=5, period=1, purge_time=5):
         """
-        Repeatedly dips the needle into a sonic solvent bath.
-        The needle will be dipped and retracted once every period.
+        Repeatedly performs a needle cleaning step:
+            1. Dips the nozzle into the solvent bath, turns on the bath, and repeatedly extends/retracts.
+            2. Repeatedly extends the needle into the solvent bath, retracts the needle, and turns on the nozzle generator.
         """
-        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath"], safe=True, wait_until_idle=True)
-        self.sonicate_bath(state=True)
-        for i in range(repeats):
-            time.sleep(period/2)
-            self.nozzle.extend()
-            time.sleep(period/2)
-            self.nozzle.retract()
+        def extend_retract(repeats, period, spray=False):
+            """Repeatedly extends/retracts the needle."""
+            for i in range(repeats):
+                self.nozzle.extend()
+                time.sleep(period/2)
+                self.nozzle.retract()
+                if spray:
+                    self.nozzle.spray_on()
+                time.sleep(period/2)
+                if spray:
+                    self.nozzle.spray_off()
 
+        # First do nozzle dip without nozzle generator.
+        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath_nozzle_dip"], safe=True, wait_until_idle=True)
+        self.sonicate_bath(state=True)
+        extend_retract(repeats, period, spray=False)
+        # Second do needle dip with nozzle generator.
+        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath_needle_dip"], safe=False, wait_until_idle=True)
+        extend_retract(repeats, period, spray=True)
         self.sonicate_bath(state=False)
+        # Run the nozzle for 5 seconds, to get it as clean as we can.
+        self.nozzle.spray_on()
+        time.sleep(purge_time)
+        self.nozzle.spray_off()
 
     def perform_spraycoat(self, parameters=None):
         """
