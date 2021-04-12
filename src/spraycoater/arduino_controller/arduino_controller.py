@@ -97,9 +97,10 @@ class ArduinoController():
         Parameters:
             pin - pin number to set low.
         """
-        self.arduino.write(str.encode("c{}\n".format(pin)))
-        message = self.arduino.read_until(str.encode("\n"))
-        return message
+        with self.lock:
+            self.arduino.write(str.encode("c{}\n".format(pin)))
+            message = self.arduino.read_until(str.encode("\n"))
+            return message
 
     def set_pin_high(self, pin):
         """
@@ -107,9 +108,10 @@ class ArduinoController():
         Parameters:
             pin - pin number to set high.
         """
-        self.arduino.write(str.encode("s{}\n".format(pin)))
-        message = self.arduino.read_until(str.encode("\n"))
-        return message
+        with self.lock:
+            self.arduino.write(str.encode("s{}\n".format(pin)))
+            message = self.arduino.read_until(str.encode("\n"))
+            return message
 
 
     def set_all(self, relay_states, pwm_states):

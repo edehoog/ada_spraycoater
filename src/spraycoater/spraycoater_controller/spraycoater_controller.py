@@ -557,6 +557,37 @@ class SpraycoaterController:
             time.sleep(polling_period)
         logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}', Setpoint: {self.hot_plate.temp_pid.setpoint:.2f})")
 
+    def ultrasonic_dip(self, repeats=5, period=1, purge_time=5):
+        """
+        Repeatedly performs a needle cleaning step:
+            1. Dips the nozzle into the solvent bath, turns on the bath, and repeatedly extends/retracts.
+            2. Repeatedly extends the needle into the solvent bath, retracts the needle, and turns on the nozzle generator.
+        """
+        def extend_retract(repeats, period, spray=False):
+            """Repeatedly extends/retracts the needle."""
+            for i in range(repeats):
+                self.nozzle.extend()
+                time.sleep(period/2)
+                self.nozzle.retract()
+                if spray:
+                    self.nozzle.spray_on(power=50)
+                time.sleep(period/2)
+                if spray:
+                    self.nozzle.spray_off()
+
+        # First do nozzle dip without nozzle generator.
+        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath_nozzle_dip"], safe=True, wait_until_idle=True)
+        self.sonicate_bath(state=True)
+        extend_retract(repeats, period, spray=False)
+        # Second do needle dip with nozzle generator.
+        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath_needle_dip"], safe=False, wait_until_idle=True)
+        extend_retract(repeats, period, spray=True)
+        self.sonicate_bath(state=False)
+        # Run the nozzle for some seconds, to get it as clean as we can.
+        self.nozzle.spray_on(power=50)
+        time.sleep(purge_time)
+        self.nozzle.spray_off()
+
     def perform_spraycoat(self, parameters=None):
         """
         Performs the spraycoat task.
@@ -581,13 +612,8 @@ class SpraycoaterController:
         for k, v in parameters.items():
             logger.info(f"{k}: {v}")
 
-        # """ Start OBS recording test"""
-        # base_folder = r'D:\spraycoater_video'
-        # campaign_number = '7394023'
-        # sample_number = '112'
-        # recording_folder = os.path.join(base_folder, campaign_number,sample_number)
-        # self.obs.start_recording(recording_folder=recording_folder, max_recording_time=10)
-
+        self.motors.home_all_axes()
+        self.ultrasonic_dip(repeats=5, period=1)
         """ Rinse """
         self.set_update_status("Pre-spray rinse")
         logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
@@ -596,7 +622,7 @@ class SpraycoaterController:
                              load_volume=self.solvent_load_volume,
                              flow_rate=self.rinse_flow_rate,
                              generator_power=self.rinse_generator_power,
-                             home_motors=True)
+                             home_motors=False)
         """ Fill air gap """
         self.set_update_status("Fill air gap")
         logger.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
@@ -609,10 +635,11 @@ class SpraycoaterController:
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
         # self.hot_plate.enable_air_cooling = False
 
-        """ Move to intermediate location, prevent collision with stuff. """
-        self.set_update_status("Move to sample location")
-        sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
-        self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
+        """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
+        if self.sample_draw_location in spraycoater_points["manual_vials"]:
+            self.set_update_status("Move to sample location")
+            sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
+            self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
 
         """ Draw from container """
         self.set_update_status("Draw from container")
@@ -626,9 +653,13 @@ class SpraycoaterController:
                                  method=self.pierce_method)
 
         """ Move to intermediate location, prevent collision with stuff. """
-        self.set_update_status("Move to waste")
-        sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
-        self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
+        if self.sample_draw_location in spraycoater_points["manual_vials"]:
+            self.set_update_status("Move to waste")
+            sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
+            self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
+        # self.set_update_status("Move to waste")
+        # sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
+        # self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
 
         """ Get rid of droplet over waste beaker """
         waste_point = spraycoater_points["waste_beaker"]
@@ -722,6 +753,7 @@ class SpraycoaterController:
                              flow_rate=self.rinse_flow_rate,
                              generator_power=self.rinse_generator_power,
                              home_motors=False)
+        self.ultrasonic_dip(repeats=5, period=1)
 
         logger.info(f"Returning to home position.")
         self.nozzle.move_to(point=NozzlePoint({"x": 0,
