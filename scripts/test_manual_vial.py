@@ -22,8 +22,8 @@ def spray_script(SCController):
     non_exp_params["min_temperature"] = 25
     exp_params["combustion_time"] = 0
     exp_params["spray_height"] = 10 # in mm
-    exp_params["num_lines"] = 10
-    exp_params["num_passes"] = 10
+    exp_params["num_lines"] = 5
+    exp_params["num_passes"] = 3
     exp_params["spray_length"] = {'x': 0, 'y': -30, 'units': 'mm'}
     exp_params["spray_width"] = {'x': 18, 'y': 0, 'units': 'mm'}
 
@@ -32,8 +32,8 @@ def spray_script(SCController):
                                 "y": -237.84,
                                 "z": -135.09}, units="mm")
     # non_exp_params["sample_draw_location"] = spraycoater_points["manual_vials"][0]
-    non_exp_params["sample_draw_location"] = manual_vial
-    # non_exp_params["sample_draw_location"] = spraycoater_points["vial_platform"]
+    # non_exp_params["sample_draw_location"] = manual_vial
+    non_exp_params["sample_draw_location"] = spraycoater_points["vial_platform"]
     non_exp_params["stream_video"] = True
     non_exp_params["record_video"] = True
 
