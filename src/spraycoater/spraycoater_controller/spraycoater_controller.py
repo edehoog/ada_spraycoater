@@ -119,6 +119,9 @@ class SpraycoaterController:
     def initialize_parameters(self, **kwargs):
         for key, val in kwargs.items():
             setattr(self, key, val)
+            
+    def is_light_curtain_blocked(self):
+        return not self.ard.read_light_curtain()
 
     def draw_from_container(self, container_point=None, draw_volume=None, wait_time=0, method="motor"):
         """

@@ -5,23 +5,9 @@ int          BUFFER_SIZE            =     200;
 int          relay_pins[8]          =      {};
 float        humidity               =       0;
 float        temperatureC           =       0;
-//float        hot_plate_duty_cycle   =     0.0;
-//int          hot_plate_pin          =       9;
-
-// void setPWM(float dutyCycle) {
-//   // convert from float to int
-//   int value = int(255 * dutyCycle);
-//   if ((value >= 0) && (value <= 255)) {
-//     analogWrite(pwmOut, value);
-//     hot_plate_duty_cycle = dutyCycle;
-//     Serial.print("DUTY CYCLE SET TO: ");
-//     Serial.println(dutyCycle);
-//   } else {
-//     Serial.print("ERROR: 0 >= DUTY CYCLE >= 1, got ");
-//     Serial.println(dutyCycle);
-//   }
-// }
-
+int          bath_pin               =      30;
+int          light_curtain_pin      =      31;
+int          generator_error_pin    =      53;
 void setup() {
   // initialize serial communication at 115200 bits per second:
     Serial.begin(115200);
@@ -34,12 +20,13 @@ void setup() {
       digitalWrite(i, HIGH);
       j++;
     }
-    pinMode(30, OUTPUT);
-    digitalWrite(30, LOW);
+    pinMode(bath_pin, OUTPUT);
+    pinMode(light_curtain_pin, INPUT);
+    digitalWrite(bath_pin, LOW);
     for(int i=2; i<=13; i++) {
       pinMode(i, OUTPUT);
     }
-    pinMode(53, INPUT);
+    pinMode(generator_error_pin, INPUT);
 
     // PWM pins D9 and D10 to frequency 30.64Hz
     TCCR2B = TCCR2B & B11111000 | B00000111;  // for PWM frequency of 30.64 Hz
@@ -95,15 +82,10 @@ void loop() {
     }
 
     if (cmd == 'r'){ // Read analog inputs.
-      for (int i=0; i<=15; i++) {
-        Serial.print("A");
-        Serial.print(i);
-        Serial.print(": ");
-        Serial.print(float(analogRead(i))/1024.0*5.0);
-        Serial.println("V.");
-      }
+      numerical_val = strtol( in_string.c_str(), &p_end, 10);
+      int result = digitalRead(int(numerical_val));
+      Serial.println(result);
     }
-
 
     if (cmd == 'p'){ // Ping
       Serial.println("Arduino is active and listening.");
@@ -124,7 +106,7 @@ void loop() {
 }
 
 void readGenerator() {
-  int val = digitalRead(53);   // read the input pin
+  int val = digitalRead(generator_error_pin);   // read the input pin
   Serial.print("Generator error: ");
   Serial.println(val);
 }

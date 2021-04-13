@@ -4,12 +4,14 @@ try:
     from src.spraycoater.tools.dicts_lists import arduino_relay_ports, \
                                   arduino_relay_ports_map, \
                                   arduino_state_map, \
-                                  arduino_pwm_id_to_pin
+                                  arduino_pwm_id_to_pin,\
+                                  arduino_digital_device_to_pin
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import arduino_relay_ports, \
                                   arduino_relay_ports_map, \
                                   arduino_state_map, \
-                                  arduino_pwm_id_to_pin
+                                  arduino_pwm_id_to_pin, \
+                                  arduino_digital_device_to_pin
 import logging
 import threading
 
@@ -143,11 +145,25 @@ class ArduinoController():
     def read_generator_error(self, retries=5):
         with self.lock:
             for i in range(retries):
-                self.arduino.write(str.encode("g\n"))
+                generator_error_pin = arduino_digital_device_to_pin["generator_error"]
+                self.arduino.write(str.encode(f"r{generator_error_pin}\n"))
                 message = self.arduino.read_until(str.encode("\n"))
-                # logger.info(message)
                 if "1" in message.decode():
                     logger.info("Error detected on spray.")
                     return True
-        # logger.info("No error detected on spray.")
         return False
+
+    def read_light_curtain(self, samples=5):
+        with self.lock:
+            sample_list = []
+            for i in range(samples):
+                light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
+                self.arduino.write(str.encode(f"r{light_curtain_pin}\n"))
+                message = self.arduino.read_until(str.encode("\n"))
+                sample_list.append(int(message))
+            if sum(sample_list) > samples/2.0:
+                # More 1's than 0's.
+                return True
+            else:
+                # More 0's than 1's.
+                return False
