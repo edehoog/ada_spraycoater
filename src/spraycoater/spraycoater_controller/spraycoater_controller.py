@@ -616,7 +616,7 @@ class SpraycoaterController:
             logger.info(f"{k}: {v}")
 
         self.motors.home_all_axes()
-        self.ultrasonic_dip(repeats=5, period=1)
+        self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
         """ Rinse """
         self.set_update_status("Pre-spray rinse")
         logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
