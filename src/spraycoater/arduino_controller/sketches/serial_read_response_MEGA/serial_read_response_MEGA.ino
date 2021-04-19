@@ -1,4 +1,6 @@
+#include <Adafruit_MAX31856.h>
 #include <Wire.h>
+
 String       in_string              =      "";
 boolean      end_input              =   false;
 int          BUFFER_SIZE            =     200;
@@ -8,6 +10,16 @@ float        temperatureC           =       0;
 int          bath_pin               =      30;
 int          light_curtain_pin      =      31;
 int          generator_error_pin    =      53;
+int          tc0_pin                =      49;
+Adafruit_MAX31856 maxthermo         =  Adafruit_MAX31856(tc0_pin);
+//unsigned long WATCHDOG_TIMEOUT = 600000; // 10 minutes in milliseconds.
+//unsigned long WATCHDOG_TIMEOUT = 7200000; // 2 hours in milliseconds.
+unsigned long WATCHDOG_TIMEOUT = 5000; // 5 seconds in milliseconds.
+unsigned long last_message_time = 0;
+bool IS_TIMED_OUT = false;
+
+
+
 void setup() {
   // initialize serial communication at 115200 bits per second:
     Serial.begin(115200);
@@ -30,6 +42,15 @@ void setup() {
 
     // PWM pins D9 and D10 to frequency 30.64Hz
     TCCR2B = TCCR2B & B11111000 | B00000111;  // for PWM frequency of 30.64 Hz
+
+    if (!maxthermo.begin()) {
+      Serial.println("Could not initialize thermocouple.");
+      while (1) delay(10);
+    }
+    maxthermo.setThermocoupleType(MAX31856_TCTYPE_J);
+
+    last_message_time = millis(); // for timeout tracking.
+    
 }
 void loop() {
 
@@ -91,24 +112,25 @@ void loop() {
       Serial.println("Arduino is active and listening.");
     }
 
-    // if (cmd == 'h'){
-    //   Serial.println();
-    // }
-
-    if (cmd == 'g'){
-      readGenerator();
+    if (cmd == 't'){ // Read temperature
+       readThermocouple();
     }
 
     in_string = ""; // Clear the message buffer
     end_input = false; // Reset the flag
   }
   delay(100);        // delay in between reads for stability
+  checkTimeout();
 }
+//
+//void readGenerator() {
+//  int val = digitalRead(generator_error_pin);   // read the input pin
+//  Serial.print("Generator error: ");
+//  Serial.println(val);
+//}
 
-void readGenerator() {
-  int val = digitalRead(generator_error_pin);   // read the input pin
-  Serial.print("Generator error: ");
-  Serial.println(val);
+void readThermocouple(){
+  Serial.println(maxthermo.readThermocoupleTemperature());
 }
 
 void serial_event() {
@@ -118,5 +140,21 @@ void serial_event() {
     if (in_char == '\n') {
       end_input= true; // Flag saying that the message is ready.
     }
+    IS_TIMED_OUT = false;
+    last_message_time = millis();
+  }
+}
+
+void checkTimeout() {
+  if (!IS_TIMED_OUT) {
+    if( millis() - last_message_time > WATCHDOG_TIMEOUT ) {
+    // If time between now and last message exceeds timeout, set PWM to 0.
+      // Don't need to constantly set to low once watchdog times out, just do it once.
+//      setPWM(0);
+//      digitalWrite(LED_BUILTIN, LOW);
+      IS_TIMED_OUT = true;
+    }
+  } else {
+//    Serial.println("TIMED OUT.");
   }
 }
