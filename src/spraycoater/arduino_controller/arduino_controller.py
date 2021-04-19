@@ -154,6 +154,15 @@ class ArduinoController():
         return False
 
     def read_light_curtain(self, samples=5):
+        """
+
+        Args:
+            samples: number of samples to take.
+
+        Returns:
+            Returns true if the average sample indicates no obstacles in the light curtain.
+            Returns false otherwise.
+        """
         with self.lock:
             sample_list = []
             for i in range(samples):

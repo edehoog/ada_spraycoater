@@ -18,8 +18,6 @@ unsigned long WATCHDOG_TIMEOUT = 5000; // 5 seconds in milliseconds.
 unsigned long last_message_time = 0;
 bool IS_TIMED_OUT = false;
 
-
-
 void setup() {
   // initialize serial communication at 115200 bits per second:
     Serial.begin(115200);
@@ -55,9 +53,7 @@ void setup() {
 void loop() {
 
   serial_event(); // Check for messages coming in from serial port
-
   if(end_input){ // If a complete message has been found...
-
     long numerical_val = 0;
     char* p_end;
 
@@ -148,13 +144,8 @@ void serial_event() {
 void checkTimeout() {
   if (!IS_TIMED_OUT) {
     if( millis() - last_message_time > WATCHDOG_TIMEOUT ) {
-    // If time between now and last message exceeds timeout, set PWM to 0.
-      // Don't need to constantly set to low once watchdog times out, just do it once.
-//      setPWM(0);
-//      digitalWrite(LED_BUILTIN, LOW);
       IS_TIMED_OUT = true;
     }
   } else {
-//    Serial.println("TIMED OUT.");
   }
 }
