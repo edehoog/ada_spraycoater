@@ -47,7 +47,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
     def block_with_light_curtain(func):
         def wrapper(self, *args, **kwargs):
             logger.debug("Check for light curtain before performing task.")
-            while not self.ard.read_light_curtain():
+            while not self.arduino.read_light_curtain():
                 time.sleep(1)
                 logger.info("Light curtain is blocked.")
             logger.debug("Light curtain is clear, performing task.")
@@ -106,6 +106,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
                                              safe=safe)
 
 
+    @block_with_light_curtain
     def extend(self, *args, **kwargs):
         """
         Actuate the relay to extend the nozzle out of its casing.
