@@ -13,8 +13,8 @@ int          generator_error_pin    =      53;
 int          tc0_pin                =      49;
 Adafruit_MAX31856 maxthermo         =  Adafruit_MAX31856(tc0_pin);
 //unsigned long WATCHDOG_TIMEOUT = 600000; // 10 minutes in milliseconds.
-//unsigned long WATCHDOG_TIMEOUT = 7200000; // 2 hours in milliseconds.
-unsigned long WATCHDOG_TIMEOUT = 5000; // 5 seconds in milliseconds.
+unsigned long WATCHDOG_TIMEOUT = 7200000; // 2 hours in milliseconds.
+// unsigned long WATCHDOG_TIMEOUT = 5000; // 5 seconds in milliseconds.
 unsigned long last_message_time = 0;
 bool IS_TIMED_OUT = false;
 
