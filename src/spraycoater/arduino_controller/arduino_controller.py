@@ -66,7 +66,7 @@ class ArduinoController():
         Sets all relays to HIGH for initialization, so that relays are off. (Active LOW)
         """
         int_states = ["1"]*8
-        cmd_str = "m["+",".join(int_states)+"]" #m for multiple
+        cmd_str = "MULTISET ["+",".join(int_states)+"]" #m for multiple
         self.arduino.write(str.encode(cmd_str+"\n"))
         message = self.arduino.read_until(str.encode("\n"))
         logger.info("Arduino setup complete.")
@@ -78,7 +78,7 @@ class ArduinoController():
             id - The ID of the relay, from 0~7 inclusive. Will be mapped to the output pins via relay_ports_map
         """
         with self.lock:
-            self.arduino.write(str.encode("s{}\n".format(arduino_relay_ports_map[id])))
+            self.arduino.write(str.encode(f"SET {arduino_relay_ports_map[id]}\n"))
             message = self.arduino.read_until(str.encode("\n"))
             return message
 
@@ -89,7 +89,7 @@ class ArduinoController():
             id - The ID of the relay, from 0~7 inclusive. Will be mapped to the output pins via relay_ports_map
         """
         with self.lock:
-            self.arduino.write(str.encode("c{}\n".format(arduino_relay_ports_map[id])))
+            self.arduino.write(str.encode(f"CLEAR {arduino_relay_ports_map[id]}\n"))
             message = self.arduino.read_until(str.encode("\n"))
             return message
 
@@ -100,7 +100,7 @@ class ArduinoController():
             pin - pin number to set low.
         """
         with self.lock:
-            self.arduino.write(str.encode("c{}\n".format(pin)))
+            self.arduino.write(str.encode(f"CLEAR {pin}\n"))
             message = self.arduino.read_until(str.encode("\n"))
             return message
 
@@ -111,7 +111,7 @@ class ArduinoController():
             pin - pin number to set high.
         """
         with self.lock:
-            self.arduino.write(str.encode("s{}\n".format(pin)))
+            self.arduino.write(str.encode(f"SET {pin}\n"))
             message = self.arduino.read_until(str.encode("\n"))
             return message
 
@@ -125,7 +125,7 @@ class ArduinoController():
         """
         with self.lock:
             int_states = [arduino_state_map[s] for s in relay_states]
-            cmd_str = "m["+",".join(int_states)+"]" #m for multiple
+            cmd_str = f"MULTISET [{','.join(int_states)}]" #m for multiple
             self.arduino.write(str.encode(cmd_str+"\n"))
             message = self.arduino.read_until(str.encode("\n"))
             for i, pwm in enumerate(pwm_states):
@@ -138,32 +138,39 @@ class ArduinoController():
         """
         with self.lock:
             pin_num = arduino_pwm_id_to_pin[id]
-            self.arduino.write(str.encode("d{},{}\n".format(int(pin_num), int(pwm_val))))
+            self.arduino.write(str.encode(f"PWM {pin_num},{pwm_val}\n"))
+            message = self.arduino.read_until(str.encode("\n"))
+            return message
+
+    def readDigital(self, pin):
+        with self.lock:
+            self.arduino.write(str.encode(f"READ {pin}\n"))
             message = self.arduino.read_until(str.encode("\n"))
             return message
 
     def read_generator_error(self, retries=5):
-        with self.lock:
-            for i in range(retries):
-                generator_error_pin = arduino_digital_device_to_pin["generator_error"]
-                self.arduino.write(str.encode(f"r{generator_error_pin}\n"))
-                message = self.arduino.read_until(str.encode("\n"))
-                if "1" in message.decode():
-                    logger.info("Error detected on spray.")
-                    return True
+        # with self.lock:
+        for i in range(retries):
+            generator_error_pin = arduino_digital_device_to_pin["generator_error"]
+            message = self.readDigital(pin=generator_error_pin)
+            if "1" in message.decode():
+                logger.info("Error detected on spray.")
+                return True
         return False
 
     def read_light_curtain(self, samples=5):
-        with self.lock:
-            sample_list = []
-            for i in range(samples):
-                light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
-                self.arduino.write(str.encode(f"r{light_curtain_pin}\n"))
-                message = self.arduino.read_until(str.encode("\n"))
-                sample_list.append(int(message))
-            if sum(sample_list) > samples/2.0:
-                # More 1's than 0's.
-                return True
-            else:
-                # More 0's than 1's.
-                return False
+        # with self.lock:
+        sample_list = []
+        for i in range(samples):
+            light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
+            generator_error_pin = arduino_digital_device_to_pin["generator_error"]
+            message = self.readDigital(pin=generator_error_pin)
+            # self.arduino.write(str.encode(f"r{light_curtain_pin}\n"))
+            # message = self.arduino.read_until(str.encode("\n"))
+            sample_list.append(int(message))
+        if sum(sample_list) > samples/2.0:
+            # More 1's than 0's.
+            return True
+        else:
+            # More 0's than 1's.
+            return False
