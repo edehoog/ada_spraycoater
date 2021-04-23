@@ -79,11 +79,26 @@ class FilmingWidget(QWidget):
         draw_locations["vial_platform"] = spraycoater_points["vial_platform"]
         draw_locations["manual_vial"] = spraycoater_points["manual_vials"][0]
         draw_combo_box.addItems(list(draw_locations.keys()))
-        amount_label = QLabel("Amount in mL: ")
-        draw_amount = DoubleLineEdit(self)
+        draw_amount_label = QLabel("Amount in mL: ")
+        draw_amount_le = DoubleLineEdit(self)
+        draw_amount_le.setText("0.1")
         draw_button = QPushButton(self, text="Draw")
-        self.createLayout([draw_label, draw_combo_box, amount_label, draw_amount, draw_button])
-        draw_button.clicked.connect(partial(self.draw_sample, draw_combo_box, draw_locations, draw_amount))
+        self.createLayout([draw_label, draw_combo_box, draw_amount_label, draw_amount_le, draw_button])
+        draw_button.clicked.connect(partial(self.draw_sample, draw_combo_box, draw_locations, draw_amount_le))
+
+        spray_amount_label = QLabel(self, text="Amount to spray in mL: ")
+        spray_amount_le = DoubleLineEdit(self)
+        spray_amount_le.setText("0.1")
+        spray_flowrate_label = QLabel(self, text="Spray speed in mL/s: ")
+        spray_flowrate_le = DoubleLineEdit(self)
+        spray_flowrate_le.setText("0.5")
+        spray_btn = QPushButton(self, text="Spray here")
+        self.createLayout([spray_amount_label, spray_amount_le, spray_flowrate_label, spray_flowrate_le, spray_btn])
+
+
+
+
+
 
 
 
