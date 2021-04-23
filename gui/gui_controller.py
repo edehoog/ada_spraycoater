@@ -197,7 +197,8 @@ class GUIController(CentralController):
                             nidaq_data_len=initial_nidaq_data_len,
                             num_relays=8,
                             num_cavro_pumps=2,
-                            controller_keys=self.controllers.keys()
+                            controller_keys=self.controllers.keys(),
+                            controllers=self.controllers
                             )
         self.set_gui_btn_commands()
 
