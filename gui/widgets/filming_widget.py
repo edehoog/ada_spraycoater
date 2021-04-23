@@ -3,6 +3,7 @@ from .line_edits import DoubleLineEdit, PlusMinusLineEdit, GoLineEdit
 from src.spraycoater.tools.dicts_lists import cavro_units, zaber_length_units
 from .multiline_setup_widget import MultiLineSetupWidget
 from .controller_widget import ControllerWidget
+from src.spraycoater.spraycoater_controller.spraycoater_points import spraycoater_points
 from src.spraycoater.spraycoater_controller.point import NozzlePoint
 from functools import partial
 import logging
@@ -48,31 +49,34 @@ class FilmingWidget(QWidget):
 
         # Move to
         x_move_to = GoLineEdit(self, "X")
+        x_move_to.go_button.clicked.connect(partial(self.move_to, "X", x_move_to))
         y_move_to = GoLineEdit(self, "Y")
+        y_move_to.go_button.clicked.connect(partial(self.move_to, "Y", y_move_to))
         z_move_to = GoLineEdit(self, "Z")
+        z_move_to.go_button.clicked.connect(partial(self.move_to, "Z", z_move_to))
         self.createLayout([x_move_to, y_move_to, z_move_to])
+
+        location_combo_box = QComboBox(self)
+        locations = {}
+        locations["home"] = spraycoater_points["home"]
+        locations["vial_platform"] = spraycoater_points["vial_platform"]
+        self.inc_combo_box.addItems(cavro_units)
+
 
         for l in self.layouts:
             self.layout.addLayout(l)
 
+    def move_to(self, axis, go_le):
+        value = float(go_le.le.text())
+        point = NozzlePoint({axis.lower(): value})
+        self.sc.nozzle.move_to(point=point)
+
     def move_by(self, axis, direction, pm_le):
         value = float(pm_le.le.text())
-        logger.info(f"{axis}, {direction}, {value}")
         if direction == "-":
             value = -value
         point = NozzlePoint({axis.lower(): value})
         self.sc.nozzle.move_by(point=point)
-    # def create_separator(self, text):
-    #     separator = QWidget()
-    #     layout = QHBoxLayout()
-    #     text = QLabel(separator, text=text)
-    #     line = QFrame()
-    #     line.setFrameShape(QFrame.HLine)
-    #     line.setFrameShadow(QFrame.Raised)
-    #     layout.addWidget(text)
-    #     layout.addWidget(line)
-    #     separator.setLayout(layout)
-    #     return separator
 
     def home_everything(self):
         self.home_motors()
