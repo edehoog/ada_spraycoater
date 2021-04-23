@@ -56,15 +56,28 @@ class FilmingWidget(QWidget):
         z_move_to.go_button.clicked.connect(partial(self.move_to, "Z", z_move_to))
         self.createLayout([x_move_to, y_move_to, z_move_to])
 
+        location_label = QLabel(self, text="Key locations: ")
         location_combo_box = QComboBox(self)
+        location_go_button = QPushButton(self, text="Go")
         locations = {}
         locations["home"] = spraycoater_points["home"]
         locations["vial_platform"] = spraycoater_points["vial_platform"]
-        self.inc_combo_box.addItems(cavro_units)
-
+        locations["waste_beaker"] = spraycoater_points["waste_beaker"]
+        locations["manual_vial"] = spraycoater_points["manual_vials"][0]
+        locations["slide_corner"] = spraycoater_points["slide_corners"][1]
+        locations["slide_center"] = spraycoater_points["slide_locations"][1]
+        locations["bath"] = spraycoater_points["ultrasonic_bath_needle_dip"]
+        location_combo_box.addItems(list(locations.keys()))
+        self.createLayout([location_label, location_combo_box, location_go_button])
+        location_go_button.clicked.connect(partial(self.move_to_named, location_combo_box))
 
         for l in self.layouts:
             self.layout.addLayout(l)
+
+    def move_to_named(self, location_combo_box):
+        key = location_combo_box.currentText()
+        point = locations[key]
+        self.sc.nozzle.move_to(point=point)
 
     def move_to(self, axis, go_le):
         value = float(go_le.le.text())
