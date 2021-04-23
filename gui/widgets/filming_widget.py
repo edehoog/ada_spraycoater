@@ -35,15 +35,15 @@ class FilmingWidget(QWidget):
         self.createLayout([home_all_btn, home_motors_btn, home_cavro_btn])
 
         # Move by
-        self.x_move_by = PlusMinusLineEdit(self, "X")
-        self.x_move_by.plus_button.clicked.connect(partial(self.move_by, "X", "+"))
-        self.x_move_by.minus_button.clicked.connect(partial(self.move_by, "X", "-"))
+        x_move_by = PlusMinusLineEdit(self, "X")
+        x_move_by.plus_button.clicked.connect(partial(self.move_by, "X", "+", x_move_by))
+        x_move_by.minus_button.clicked.connect(partial(self.move_by, "X", "-", x_move_by))
         y_move_by = PlusMinusLineEdit(self, "Y")
-        y_move_by.plus_button.clicked.connect(partial(self.move_by, "Y", "+"))
-        y_move_by.minus_button.clicked.connect(partial(self.move_by, "Y", "-"))
+        y_move_by.plus_button.clicked.connect(partial(self.move_by, "Y", "+", y_move_by))
+        y_move_by.minus_button.clicked.connect(partial(self.move_by, "Y", "-", y_move_by))
         z_move_by = PlusMinusLineEdit(self, "Z")
-        z_move_by.plus_button.clicked.connect(partial(self.move_by, "Z", "+"))
-        z_move_by.minus_button.clicked.connect(partial(self.move_by, "Z", "-"))
+        z_move_by.plus_button.clicked.connect(partial(self.move_by, "Z", "+", z_move_by))
+        z_move_by.minus_button.clicked.connect(partial(self.move_by, "Z", "-", z_move_by))
         self.createLayout([x_move_by, y_move_by, z_move_by])
 
         # Move to
@@ -55,11 +55,13 @@ class FilmingWidget(QWidget):
         for l in self.layouts:
             self.layout.addLayout(l)
 
-    def move_by(self, axis, direction):
-        logger.info(f"{axis}, {direction}")
-        if axis == "X":
-            value =
-        point = NozzlePoint({axis: 15.00, "y": -237.84 + 26.093, "z": -135.09})
+    def move_by(self, axis, direction, pm_le):
+        value = float(pm_le.le.text())
+        logger.info(f"{axis}, {direction}, {value}")
+        if direction == "-":
+            value = -value
+        point = NozzlePoint({axis.lower(): value})
+        self.sc.nozzle.move_by(point=point)
     # def create_separator(self, text):
     #     separator = QWidget()
     #     layout = QHBoxLayout()
