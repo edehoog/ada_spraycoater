@@ -7,6 +7,7 @@ from src.spraycoater.spraycoater_controller.spraycoater_points import spraycoate
 from src.spraycoater.spraycoater_controller.point import NozzlePoint
 from functools import partial
 import logging
+import threading
 
 logger = logging.getLogger(__name__)
 
@@ -69,37 +70,80 @@ class FilmingWidget(QWidget):
         locations["bath"] = spraycoater_points["ultrasonic_bath_needle_dip"]
         location_combo_box.addItems(list(locations.keys()))
         self.createLayout([location_label, location_combo_box, location_go_button])
-        location_go_button.clicked.connect(partial(self.move_to_named, location_combo_box))
+        location_go_button.clicked.connect(partial(self.move_to_named, location_combo_box, locations))
+
+        draw_label = QLabel(self, text="Draw from: ")
+        draw_combo_box = QComboBox(self)
+        draw_locations = {}
+        draw_locations["here"] = None
+        draw_locations["vial_platform"] = spraycoater_points["vial_platform"]
+        draw_locations["manual_vial"] = spraycoater_points["manual_vials"][0]
+        draw_combo_box.addItems(list(draw_locations.keys()))
+        amount_label = QLabel("Amount in mL: ")
+        draw_amount = DoubleLineEdit(self)
+        draw_button = QPushButton(self, text="Draw")
+        self.createLayout([draw_label, draw_combo_box, amount_label, draw_amount, draw_button])
+        draw_button.clicked.connect(partial(self.draw_sample, draw_combo_box, draw_locations, draw_amount))
+
+
 
         for l in self.layouts:
             self.layout.addLayout(l)
 
-    def move_to_named(self, location_combo_box):
+    def draw_sample(self, location_combo_box, locations, amount_le):
+        key = location_combo_box.currentText()
+        if key == "here":
+            point = self.sc.nozzle.get_current_point()
+        else:
+            point = locations[key]
+        amount_in_ml = float(amount_le.text())
+        thread = threading.Thread(target=self.sc.draw_from_container,
+                                  kwargs={"container_point": point,
+                                          "draw_volume": {"value": amount_in_ml,
+                                                          "unit": "mL"},
+                                          "wait_time": 2
+                                         })
+        thread.start()
+
+    def move_to_named(self, location_combo_box, locations):
         key = location_combo_box.currentText()
         point = locations[key]
-        self.sc.nozzle.move_to(point=point)
+        thread = threading.Thread(target=self.sc.nozzle.move_to, kwargs={"point": point})
+        thread.start()
+        # self.sc.nozzle.move_to(point=point)
 
     def move_to(self, axis, go_le):
+        point = self.sc.nozzle.get_current_point()
         value = float(go_le.le.text())
-        point = NozzlePoint({axis.lower(): value})
-        self.sc.nozzle.move_to(point=point)
+        point.p[axis.lower()] = value
+        # point = NozzlePoint({axis.lower(): value})
+        thread = threading.Thread(target=self.sc.nozzle.move_to, kwargs={"point": point})
+        thread.start()
+        # self.sc.nozzle.move_to(point=point)
 
     def move_by(self, axis, direction, pm_le):
         value = float(pm_le.le.text())
         if direction == "-":
             value = -value
         point = NozzlePoint({axis.lower(): value})
-        self.sc.nozzle.move_by(point=point)
+        thread = threading.Thread(target=self.sc.nozzle.move_to, kwargs={"point": point})
+        thread.start()
+        # self.sc.nozzle.move_by(point=point)
 
     def home_everything(self):
         self.home_motors()
         self.home_cavro()
 
     def home_motors(self):
-        self.sc.nozzle.home()
+        thread = threading.Thread(target=self.sc.nozzle.home,
+                                  kwargs={"wait_until_idle": True})
+        thread.start()
+        # self.sc.nozzle.home()
 
     def home_cavro(self):
-        self.sc.cavro.home(0)
+        thread = threading.Thread(target=self.sc.cavro.home, args=(0,))
+        thread.start()
+        # self.sc.cavro.home(0)
 
     def createLayout(self, widgets):
         new_layout = QHBoxLayout()
