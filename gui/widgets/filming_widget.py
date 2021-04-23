@@ -1,8 +1,13 @@
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QFrame
-from .line_edits import DoubleLineEdit
+from .line_edits import DoubleLineEdit, PlusMinusLineEdit, GoLineEdit
 from src.spraycoater.tools.dicts_lists import cavro_units, zaber_length_units
 from .multiline_setup_widget import MultiLineSetupWidget
 from .controller_widget import ControllerWidget
+from src.spraycoater.spraycoater_controller.point import NozzlePoint
+from functools import partial
+import logging
+
+logger = logging.getLogger(__name__)
 
 class QHLine(QFrame):
     def __init__(self):
@@ -29,8 +34,43 @@ class FilmingWidget(QWidget):
         home_cavro_btn.clicked.connect(self.home_cavro)
         self.createLayout([home_all_btn, home_motors_btn, home_cavro_btn])
 
+        # Move by
+        self.x_move_by = PlusMinusLineEdit(self, "X")
+        self.x_move_by.plus_button.clicked.connect(partial(self.move_by, "X", "+"))
+        self.x_move_by.minus_button.clicked.connect(partial(self.move_by, "X", "-"))
+        y_move_by = PlusMinusLineEdit(self, "Y")
+        y_move_by.plus_button.clicked.connect(partial(self.move_by, "Y", "+"))
+        y_move_by.minus_button.clicked.connect(partial(self.move_by, "Y", "-"))
+        z_move_by = PlusMinusLineEdit(self, "Z")
+        z_move_by.plus_button.clicked.connect(partial(self.move_by, "Z", "+"))
+        z_move_by.minus_button.clicked.connect(partial(self.move_by, "Z", "-"))
+        self.createLayout([x_move_by, y_move_by, z_move_by])
+
+        # Move to
+        x_move_to = GoLineEdit(self, "X")
+        y_move_to = GoLineEdit(self, "Y")
+        z_move_to = GoLineEdit(self, "Z")
+        self.createLayout([x_move_to, y_move_to, z_move_to])
+
         for l in self.layouts:
             self.layout.addLayout(l)
+
+    def move_by(self, axis, direction):
+        logger.info(f"{axis}, {direction}")
+        if axis == "X":
+            value =
+        point = NozzlePoint({axis: 15.00, "y": -237.84 + 26.093, "z": -135.09})
+    # def create_separator(self, text):
+    #     separator = QWidget()
+    #     layout = QHBoxLayout()
+    #     text = QLabel(separator, text=text)
+    #     line = QFrame()
+    #     line.setFrameShape(QFrame.HLine)
+    #     line.setFrameShadow(QFrame.Raised)
+    #     layout.addWidget(text)
+    #     layout.addWidget(line)
+    #     separator.setLayout(layout)
+    #     return separator
 
     def home_everything(self):
         self.home_motors()
