@@ -1,10 +1,10 @@
 from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QFrame
-from .line_edits import DoubleLineEdit, PlusMinusLineEdit, GoLineEdit
+from .line_edits import DoubleLineEdit, PlusMinusLineEdit, GoLineEdit, IntLineEdit
 from src.spraycoater.tools.dicts_lists import cavro_units, zaber_length_units
 from .multiline_setup_widget import MultiLineSetupWidget
 from .controller_widget import ControllerWidget
 from src.spraycoater.spraycoater_controller.spraycoater_points import spraycoater_points
-from src.spraycoater.spraycoater_controller.point import NozzlePoint
+from src.spraycoater.spraycoater_controller.point import NozzlePoint, Point
 from functools import partial
 import logging
 import threading
@@ -65,8 +65,11 @@ class FilmingWidget(QWidget):
         locations["vial_platform"] = spraycoater_points["vial_platform"]
         locations["waste_beaker"] = spraycoater_points["waste_beaker"]
         locations["manual_vial"] = spraycoater_points["manual_vials"][0]
-        locations["slide_corner"] = spraycoater_points["slide_corners"][1]
-        locations["slide_center"] = spraycoater_points["slide_locations"][1]
+        spray_height = Point({"z": 8, "units": "mm"})
+        corner_to_center_offset = Point({"x": 12.5, 'y': -30})
+        locations["slide_corner"] = spraycoater_points["slide_corners"][1] + spray_height
+        # locations["slide_center"] = spraycoater_points["slide_locations"][1] + spray_height
+        locations["slide_center"] = locations["slide_corner"] + corner_to_center_offset
         locations["bath"] = spraycoater_points["ultrasonic_bath_needle_dip"]
         location_combo_box.addItems(list(locations.keys()))
         self.createLayout([location_label, location_combo_box, location_go_button])
@@ -91,20 +94,119 @@ class FilmingWidget(QWidget):
         spray_amount_le.setText("0.1")
         spray_flowrate_label = QLabel(self, text="Spray speed in mL/s: ")
         spray_flowrate_le = DoubleLineEdit(self)
-        spray_flowrate_le.setText("0.5")
+        spray_flowrate_le.setText("0.05")
         spray_btn = QPushButton(self, text="Spray here")
         self.createLayout([spray_amount_label, spray_amount_le, spray_flowrate_label, spray_flowrate_le, spray_btn])
+        spray_btn.clicked.connect(partial(self.spray, spray_amount_le, spray_flowrate_le))
 
+        adv_spray_label = QLabel(self, text="Advanced spray:")
+        self.createLayout([adv_spray_label])
+        adv_spray_amount_label = QLabel(self, text="Amount to spray in mL: ")
+        adv_spray_amount_le = DoubleLineEdit(self)
+        adv_spray_amount_le.setText("0.1")
+        adv_spray_flowrate_label = QLabel(self, text="Spray speed in mL/s: ")
+        adv_spray_flowrate_le = DoubleLineEdit(self)
+        adv_spray_flowrate_le.setText("0.05")
+        self.createLayout([adv_spray_amount_label, adv_spray_amount_le, adv_spray_flowrate_label, adv_spray_flowrate_le])
 
-
-
-
-
-
+        adv_spray_type_label = QLabel(self, text="Routine: ")
+        adv_spray_type = QComboBox()
+        spray_types = ["spot", "circle", "raster"]
+        adv_spray_type.addItems(spray_types)
+        passes_label = QLabel(self, text="Passes: ")
+        passes_le = IntLineEdit(self)
+        passes_le.setText("1")
+        lines_label = QLabel(self, text="Lines: ")
+        lines_le = IntLineEdit(self)
+        lines_le.setText("1")
+        radius_label = QLabel(self, text="Radius: ")
+        radius_le = DoubleLineEdit(self)
+        radius_le.setText("10")
+        adv_spray_btn = QPushButton(self, text="Spray slide")
+        self.createLayout([adv_spray_type_label, adv_spray_type,
+                           passes_label, passes_le,
+                           lines_label, lines_le,
+                           radius_label, radius_le,
+                           adv_spray_btn])
+        adv_spray_btn.clicked.connect(partial(self.spray_routine, adv_spray_amount_le, adv_spray_flowrate_le, adv_spray_type, passes_le, lines_le, locations, radius_le))
 
         for l in self.layouts:
             self.layout.addLayout(l)
 
+    def spray_routine(self, amount_le, flowrate_le, type_combo_box, passes_le, lines_le, locations, radius_le):
+        type = type_combo_box.currentText()
+        if type == "circle" or type == "spot":
+            spray_loc = locations["slide_center"]
+        elif type == "raster":
+            spray_loc = locations["slide_corner"] + Point({"x": 3.5})
+
+        self.sc.nozzle.move_to(point=spray_loc, wait_until_idle=True)
+        amount = float(amount_le.text())
+        flowrate = float(flowrate_le.text())
+        passes = int(passes_le.text())
+        lines = int(lines_le.text())
+        radius = int(radius_le.text())
+        if type == "spot":
+            thread = threading.Thread(target=self.sc.spot_dispense,
+                                      kwargs= {"spray_volume": amount,
+                                               "spray_flow_rate": flowrate,
+                                               "num_passes": 1})
+            thread.start()
+        elif type == "circle":
+            spray_loc = NozzlePoint(self.sc.nozzle.get_current_point())
+            thread = threading.Thread(target=self.sc.circle_dispense,
+                                      kwargs={"center": spray_loc,
+                                             "radius": radius,
+                                             "num_vertices": 200,
+                                             "num_passes": passes,
+                                             "spray_volume": amount,
+                                             "spray_flow_rate": flowrate,
+                                             "ultrasonic_power": 50,
+                                             "pause_time": 0,
+                                             "height": spray_loc.z })
+            thread.start()
+        elif type == "raster":
+            spray_width = NozzlePoint({
+                                "x": 24,
+                                "y": 0,
+                                "units": "mm"
+                            })
+            spray_length = NozzlePoint({  # the length of the pattern in mm this is likely fixed
+                                "x": 0,
+                                "y": -50,
+                                "units": "mm"
+                            })
+            increment = spray_width/lines
+            _time = amount/flowrate/lines/passes
+            thread = threading.Thread(target=self.sc.multi_line_dispense,
+                                      kwargs={"spray_path": spray_length,
+                                              "inc_path": increment,
+                                              "_time": _time,
+                                              "num_passes": passes,
+                                              "num_lines": lines,
+                                              "dispense_rate_ml": flowrate,
+                                              "ultrasonic_power": 50,
+                                              "pause_time": 0
+                                      })
+            thread.start()
+
+
+
+    def spray(self, amount_le, flowrate_le):
+        amount = float(amount_le.text())
+        flowrate = float(flowrate_le.text())
+        thread = threading.Thread(target=self.sc.spot_dispense,
+                                  kwargs= {"spray_volume": amount,
+                                           "spray_flow_rate": flowrate,
+                                           "num_passes": 1})
+        thread.start()
+        # self.sc.spot_dispense()
+        # def spot_dispense(self,
+        #                   spray_volume=0,
+        #                   spray_flow_rate=0,
+        #                   num_passes=0,
+        #                   pause_time=0,
+        #                   ultrasonic_power=50):
     def draw_sample(self, location_combo_box, locations, amount_le):
         key = location_combo_box.currentText()
         if key == "here":
@@ -141,7 +243,7 @@ class FilmingWidget(QWidget):
         if direction == "-":
             value = -value
         point = NozzlePoint({axis.lower(): value})
-        thread = threading.Thread(target=self.sc.nozzle.move_to, kwargs={"point": point})
+        thread = threading.Thread(target=self.sc.nozzle.move_by, kwargs={"point": point})
         thread.start()
         # self.sc.nozzle.move_by(point=point)
 
