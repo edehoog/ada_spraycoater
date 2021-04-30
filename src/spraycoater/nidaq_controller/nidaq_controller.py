@@ -13,6 +13,7 @@ class NIDAQController():
         Will create separate tasks for each measurement type (thermal, electric current, etc.).
         Measurements will also be saved to their own individual data save slots.
         """
+        self._start_time = time.time()
         self.tasks = {}
         self.num_saved_points = 5
         self.saved_data = defaultdict(lambda: defaultdict(list))
@@ -31,15 +32,24 @@ class NIDAQController():
                                              thermocouple_type=nidaqmx.constants.ThermocoupleType.K)
         self.tasks["thermocouple"] = task
         # Take a dummy measurement, and format the data list for the number of points received from this measurement.
-        _, data_length, __ = self.take_temp_measurement()
-        self.saved_data["thermocouple"]["measurement"] = [[] for _ in range(len(data_length))]
+        _, data, __ = self.take_temp_measurement()
+        self.saved_data["thermocouple"]["measurement"] = [[] for _ in range(len(data))]
+
+        self.temp_file = open(f"saved_data/hot_plate/{time.strftime('%Y%m%d_%H%M%S')}.txt", "w+")
+        save_str = "time," + "sec_from_start," + ",".join(["temperature{}(C)".format(i) for i in range(len(data))])
+        save_str += "\n"
+        self.temp_file.write(save_str)
+        self.temp_file.flush()
+
 
         # task = Task()
         # task.ai_channels.add_ai_current_chan("cDAQ9188-1B5782AMod1/ai0:7")
         # task.ai_channels.add_ai_current_chan("cDAQ9188-1B5782AMod2/ai0:7")
         # self.tasks["current"] = task
         # _, data_length, __ = self.take_current_measurement()
-        self.saved_data["current"]["measurement"] = [[] for _ in range(len(data_length))]
+        self.saved_data["current"]["measurement"] = [[] for _ in range(len(data))]
+
+
 
     def __del__(self) -> None:
         """
@@ -58,10 +68,21 @@ class NIDAQController():
         # Get currently saved data
         saved_data = self.saved_data[module]
 
-        if module == "thermocouple":
-            f = open("saved_data/hot_plate_test.txt", "a+")
-            f.write("{} {}\n".format(meas, time.ctime()))
-            f.close()
+        # if module == "thermocouple":
+        #     # filename = os.path.join("logs", time.strftime("%Y%m%d_%H%M%S") +".txt")
+        #     # f = open(f"saved_data/{time.strftime('%Y%m%d_%H%M%S')}.txt", "a+")
+        #     # self.temp_file.write("{} {}\n".format(meas, time.ctime()))
+        #     # self.temp_file.flush()
+        #     saved_terms = []
+        #     saved_terms.append(time.strftime("%Y%m%d_%H%M%S")) # Current time as string
+        #     saved_terms.append(self.time_since_start)
+        #     # data = [item for sublist in meas for item in sublist] #flatten the data list
+        #     saved_terms = saved_terms + list(map(str, meas))
+        #     saved_terms = map(str, saved_terms)
+        #     saved_str = ",".join(saved_terms) + "\n"
+        #     self.temp_file.write(saved_str)
+        #     self.temp_file.flush()
+        #     time.sleep(0.5)
 
         # Save the time data, keeping only the self.num_saved_points most recent samples
         # Time samples only have 1 data point per sample.
@@ -73,6 +94,21 @@ class NIDAQController():
             saved_data["measurement"][i].append(m)
             saved_data["measurement"][i] = saved_data["measurement"][i][-self.num_saved_points:]
 
+    def save_measurement_to_file(self, measurement):
+        module, meas, time_ = measurement
+
+        if module == "thermocouple":
+            saved_terms = []
+            saved_terms.append(time.strftime("%Y%m%d_%H%M%S")) # Current time as string
+            saved_terms.append(self.time_since_start)
+            # data = [item for sublist in meas for item in sublist] #flatten the data list
+            saved_terms = saved_terms + list(map(str, meas))
+            saved_terms = map(str, saved_terms)
+            saved_str = ",".join(saved_terms) + "\n"
+            self.temp_file.write(saved_str)
+            self.temp_file.flush()
+            time.sleep(0.5)
+
     def take_measurement(self, module):
         """
         Take a measurement, using the task keyed by module.
@@ -81,12 +117,14 @@ class NIDAQController():
         time_ = time.time()
         return [module, data, time_]
 
-    def take_temp_measurement(self):
+    def take_temp_measurement(self, save=False):
         """
         Convenience function to take a temperature measurement.
         """
         measurement = self.take_measurement("thermocouple")
         module, data, time_ = measurement
+        if save:
+            self.save_measurement_to_file(measurement)
         return measurement
 
     def get_temp_data(self):
@@ -100,3 +138,7 @@ class NIDAQController():
     def get_data(self):
         """ Return the electric current saved data. """
         return self.saved_data
+
+    @property
+    def time_since_start(self):
+        return time.time() - self._start_time

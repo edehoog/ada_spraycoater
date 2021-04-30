@@ -105,7 +105,7 @@ class DumbHotPlate():
             self.data_queue.pop(0)
 
     def temp_measurement(self):
-        meas = self.nidaq.take_temp_measurement()
+        meas = self.nidaq.take_temp_measurement(save=True)
         self.add_to_queue(meas)
         return meas
 
