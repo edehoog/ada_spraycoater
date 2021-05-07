@@ -15,6 +15,11 @@ Adafruit_MAX31856   maxthermo              =  Adafruit_MAX31856(tc0_pin);
 unsigned long       WATCHDOG_TIMEOUT       =                     7200000; // 2 hours in milliseconds.
 unsigned long       last_message_time      =                           0;
 bool                IS_TIMED_OUT           =                       false;
+int                 colour[4]              =                   {0,0,0,0};
+int                 red_led                =                          13;
+int                 green_led              =                          12;
+int                 blue_led               =                          11;
+int                 white_led              =                           8;
 
 String              COMMAND_PWM            =                       "PWM";
 String              COMMAND_SET            =                       "SET";
@@ -23,7 +28,7 @@ String              COMMAND_MULTISET       =                  "MULTISET";
 String              COMMAND_READ           =                      "READ";
 String              COMMAND_PING           =                      "PING";
 String              COMMAND_THERMOCOUPLE   =              "THERMOCOUPLE";
-
+String              COMMAND_LED            =              "LED";
 void setup() {
   // initialize serial communication at 115200 bits per second:
     Serial.begin(115200);
@@ -60,6 +65,28 @@ void loop() {
   readSerial();  
   checkTimeout();
 }
+
+void setLEDColour(String in_string){
+        if ( sscanf(in_string.c_str(), "[%d,%d,%d,%d]\n", &colour[0], &colour[1], &colour[2], &colour[3])) {
+          Serial.print("Setting LED RGBW:");
+          Serial.print(colour[0]);
+          Serial.print(" ");
+          Serial.print(colour[1]);
+          Serial.print(" ");
+          Serial.print(colour[2]);
+          Serial.print(" ");
+          Serial.print(colour[3]);
+          Serial.println("");
+//          set_solid_LED_colour(colour);
+          analogWrite(red_led, colour[0]);
+          analogWrite(green_led, colour[1]);
+          analogWrite(blue_led, colour[2]);
+          analogWrite(white_led, colour[3]);
+          
+        }  
+}
+
+
 
 void readThermocouple(int channel){
   Serial.print("Thermocouple ");
@@ -98,6 +125,8 @@ void readSerial() {
       ping();
     } else if (input.substring(0, COMMAND_THERMOCOUPLE.length()) == COMMAND_THERMOCOUPLE) {
       readThermocouple(input.substring(COMMAND_THERMOCOUPLE.length()).toFloat());
+    } else if (input.substring(0, COMMAND_LED.length()) == COMMAND_LED) {
+      setLEDColour(input.substring(COMMAND_LED.length()));
     } else {
        Serial.print("INVALID INPUT: ");
        Serial.println(input);

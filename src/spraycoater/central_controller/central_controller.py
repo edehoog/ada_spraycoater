@@ -36,8 +36,8 @@ import sys
 import time
 import coloredlogs
 
-filename = os.path.join("logs", time.strftime("%Y%m%d_%H%M%S") +".txt")
-logging.basicConfig(filename=filename, level=logging.INFO, format='%(asctime)s::%(levelname)s::%(message)s')
+# filename = os.path.join("saved_data", "logs", time.strftime("%Y%m%d_%H%M%S") +".txt")
+# logging.basicConfig(filename=filename, level=logging.INFO, format='%(asctime)s::%(levelname)s::%(message)s')
 
 
 logger = logging.getLogger(__name__)
@@ -54,13 +54,26 @@ class CentralController():
         self._start_timestamp = time.strftime("%Y%m%d_%H%M%S")
         self.controllers = {}
         self._running = True
+        self.create_save_dir()
         self.init_logging()
+        # self.start_time = time.time()
 
-    def init_logging(self):
-        dir_path = "logs"
+    def create_save_dir(self):
+        dir_path = os.path.join("saved_data", self._start_timestamp)
         if not os.path.exists(dir_path):
             os.makedirs(dir_path, exist_ok=True)
-        path = os.path.join(dir_path, self._start_timestamp+".txt")
+        self.save_data_path = dir_path
+
+    def init_logging(self):
+        dir_path = os.path.join("saved_data", "logs")
+        # dir_path = "logs"
+        if not os.path.exists(dir_path):
+            os.makedirs(dir_path, exist_ok=True)
+        # path = os.path.join(dir_path, self._start_timestamp+".txt")
+
+        filename = os.path.join(self.save_data_path, "spraycoater.log")
+        logging.basicConfig(filename=filename, level=logging.INFO, format='%(asctime)s::%(levelname)s::%(message)s')
+
         stdout_handler = logging.StreamHandler(sys.stdout)
         formatter = logging.Formatter('%(asctime)s::%(levelname)s::%(message)s', '%Y-%m-%d %H:%M:%S')
         stdout_handler.setFormatter(formatter)
@@ -95,7 +108,7 @@ class CentralController():
         """
         # SpraycoaterController doesn't do any connecting so it shouldn't fail.
         # No need for try/except
-        self.controllers["spraycoater"] = SpraycoaterController(parent=self, controllers=self.controllers)
+        self.controllers["spraycoater"] = SpraycoaterController(parent=self, controllers=self.controllers, save_file_path=self.save_data_path)
 
     def init_cavro(self) -> None:
         """
@@ -117,7 +130,7 @@ class CentralController():
         use an emulated module.
         """
         try:
-            self.controllers["nidaq"] = NIDAQController()
+            self.controllers["nidaq"] = NIDAQController(save_file_path=self.save_data_path)
         except Exception as e:
             logger.info(e)
             logger.info("No NIDAQ detected, emulating NIDAQ...")
@@ -188,7 +201,7 @@ class CentralController():
     def stop_recording(self):
         self.controllers["obs"].stop_recording()
 
-    def preheat(self, target_temp, temp_eps):
+    def preheat(self, target_temp, temp_eps, ramp):
         """
         Starts preheating the hot plate.
         Args:
@@ -198,4 +211,4 @@ class CentralController():
         Returns:
 
         """
-        return self.controllers["spraycoater"].preheat(target_temp=target_temp, temp_eps=temp_eps)
+        return self.controllers["spraycoater"].preheat(target_temp=target_temp, temp_eps=temp_eps, ramp=ramp)
