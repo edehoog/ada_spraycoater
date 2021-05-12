@@ -23,9 +23,9 @@ def spray_script(sc):
     logger.info("Finished cooling.")
 
     sc.use_air_blade = False
-    sc.hot_plate.ramp_pid = pid_control(10, 0.15, 0.01, setpoint=0, output_limits=(-0.2, 1.))
+    sc.hot_plate.ramp_pid = pid_control(10, 0.25, 0.01, setpoint=0, output_limits=(-0.2, 1.))
     preheat_temp = 280
-    ramp = 0.05
+    ramp = 0.1
     sc.preheat(target_temp=preheat_temp, temp_eps=5, ramp=ramp)
     # while sc.hot_plate.surface_temperature < 25 or sc.hot_plate.surface_temperature > 35:
     while sc.hot_plate.mode == "ramp":

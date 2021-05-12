@@ -100,6 +100,8 @@ class DumbHotPlate():
 
     def go_to_temp(self, target_temp, temp_eps, ramp, enable_air_cooling):
         self.mode = "ramp"
+        self.ramp_pid.reset()
+        self.temp_pid.reset()
         self.set_temp(target_temp)
         self.ramp_temp_reached = False
         if self.go_to_temp_thread is not None:
