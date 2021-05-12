@@ -550,7 +550,7 @@ class SpraycoaterController:
             polling_period : Time in seconds between checking break conditions.
         """
         wait_time_start = time.time()
-        self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps, ramp=10)
+        self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps, ramp=10, enable_air_cooling=self.use_air_blade)
         while not self.hot_plate.ramp_temp_reached:
             # Use this when air blade is in so we're not waiting forever for temp drops:
             logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}, Setpoint: {self.hot_plate.temp_pid.setpoint:.2f}.")
@@ -634,9 +634,7 @@ class SpraycoaterController:
         """ Wait for temperature to hit at least requested temperature """
         self.set_update_status("Changing temperature to setpoint")
         logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
-        # self.hot_plate.enable_air_cooling = True
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
-        # self.hot_plate.enable_air_cooling = False
 
         """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
         if self.sample_draw_location in spraycoater_points["manual_vials"]:
@@ -776,7 +774,10 @@ class SpraycoaterController:
         self._update_msg = msg
 
     def preheat(self, target_temp, temp_eps=5, ramp=10):
-        self.hot_plate.go_to_temp(target_temp=target_temp, temp_eps=temp_eps, ramp=ramp)
+        self.hot_plate.go_to_temp(target_temp=target_temp,
+                                  temp_eps=temp_eps,
+                                  ramp=ramp,
+                                  enable_air_cooling=self.use_air_blade)
 
 
 

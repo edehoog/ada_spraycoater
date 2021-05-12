@@ -98,7 +98,7 @@ class DumbHotPlate():
     def set_ramp(self, ramp_setpoint):
         self.ramp_pid.setpoint = ramp_setpoint
 
-    def go_to_temp(self, target_temp, temp_eps, ramp):
+    def go_to_temp(self, target_temp, temp_eps, ramp, enable_air_cooling):
         self.mode = "ramp"
         self.set_temp(target_temp)
         self.ramp_temp_reached = False
@@ -108,15 +108,15 @@ class DumbHotPlate():
             self.go_to_temp_thread.join()
             self.ramp_temp_reached = False
             self.ramp_thread_cancel = False
-        self.go_to_temp_thread = threading.Thread(target=self._go_to_temp, args=(target_temp, temp_eps, ramp))
+        self.go_to_temp_thread = threading.Thread(target=self._go_to_temp, args=(target_temp, temp_eps, ramp, enable_air_cooling))
         self.go_to_temp_thread.start()
         self.ramp_thread_cancel = False
 
-    def _go_to_temp(self, target_temp, temp_eps, ramp):
+    def _go_to_temp(self, target_temp, temp_eps, ramp, enable_air_cooling=True):
         # First ramp towards the temperature setpoint
         logger.info(f"Starting ramp towards {target_temp} from {self.surface_temperature}, will switch to temp control when within {temp_eps} deg C.")
         self.mode = "ramp"
-        self.enable_air_cooling = True
+        self.enable_air_cooling = enable_air_cooling
         while abs(target_temp - self.surface_temperature) > temp_eps:
             if self.ramp_thread_cancel:
                 break
