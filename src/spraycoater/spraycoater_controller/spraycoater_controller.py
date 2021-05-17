@@ -553,7 +553,9 @@ class SpraycoaterController:
         self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps, ramp=10, enable_air_cooling=self.use_air_blade)
         while not self.hot_plate.ramp_temp_reached:
             # Use this when air blade is in so we're not waiting forever for temp drops:
-            logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}, Setpoint: {self.hot_plate.temp_pid.setpoint:.2f}.")
+            logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}, \
+                          Setpoint: {self.hot_plate.temp_pid.setpoint:.2f}, \
+                          Duty cycle: {self.hot_plate.duty_cycle:.2f}.")
             if time.time() - wait_time_start > timeout:
                 logger.info(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
                 break

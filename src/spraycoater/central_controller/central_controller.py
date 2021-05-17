@@ -51,6 +51,7 @@ class CentralController():
     without all the fuss for starting and maintaining an active GUI.
     """
     def __init__(self):
+        self._start_time = time.time()
         self._start_timestamp = time.strftime("%Y%m%d_%H%M%S")
         self.controllers = {}
         self._running = True

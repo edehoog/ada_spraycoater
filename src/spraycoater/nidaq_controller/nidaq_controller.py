@@ -37,6 +37,7 @@ class NIDAQController():
         _, data, __ = self.take_temp_measurement()
         self.saved_data["thermocouple"]["measurement"] = [[] for _ in range(len(data))]
 
+        # Initialize the save file
         if save_file_path is None:
             self.temp_file = open(f"saved_data/data/nidaq.csv", "w+")
         else:
