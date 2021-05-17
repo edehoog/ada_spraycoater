@@ -19,10 +19,10 @@ CALIBRATION_OFFSET_POLY = np.poly1d([ 4.18522519E-6,
 
 class DumbHotPlate():
     def __init__(self, arduino_controller, nidaq_controller, save_file_path):
-        self._start_time = time.time()
         self.max_data_queue_length = 20
         self.ard = arduino_controller
         self.nidaq = nidaq_controller
+        self._start_time = self.nidaq._start_time
         # self.temp_pid = pid_control(0.08, 0.00005, 0.3, setpoint=0, output_limits=(-0.2, 1.))
         # self.temp_pid = pid_control(0.05, 0.00004, 0.75, setpoint=0, output_limits=(-0.2, 1.))
         # self.temp_pid = pid_control(0.2, 0.00004, 5, setpoint=0, output_limits=(-0.2, 1.))

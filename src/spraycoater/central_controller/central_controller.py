@@ -10,7 +10,7 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 # Local imports
 try:
     from src.spraycoater.motor_controller import MotorController, EmulatedMotorController
-    from src.spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
+    from src.spraycoater.nidaq_controller import NIDAQController, NIDAQJITController, EmulatedNIDAQController
     from src.spraycoater.arduino_controller import ArduinoController
     from src.spraycoater.spraycoater_controller import SpraycoaterController
     try:
@@ -20,7 +20,7 @@ try:
 except ModuleNotFoundError as e:
     run_from_package = True
     from spraycoater.motor_controller import MotorController, EmulatedMotorController
-    from spraycoater.nidaq_controller import NIDAQController, EmulatedNIDAQController
+    from spraycoater.nidaq_controller import NIDAQController, NIDAQJITController, EmulatedNIDAQController
     from spraycoater.arduino_controller import ArduinoController
     from spraycoater.spraycoater_controller import SpraycoaterController
     from spraycoater.cavro_controller import CavroController
@@ -131,7 +131,8 @@ class CentralController():
         use an emulated module.
         """
         try:
-            self.controllers["nidaq"] = NIDAQController(save_file_path=self.save_data_path)
+            # self.controllers["nidaq"] = NIDAQController(save_file_path=self.save_data_path)
+            self.controllers["nidaq"] = NIDAQJITController(save_file_path=self.save_data_path, start_time=self._start_time)
         except Exception as e:
             logger.info(e)
             logger.info("No NIDAQ detected, emulating NIDAQ...")

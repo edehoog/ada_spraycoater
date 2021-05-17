@@ -10,13 +10,14 @@ import os
 
 logger = logging.getLogger(__name__)
 
-class NIDAQController():
-    def __init__(self, start_time=None):
+class NIDAQJITController():
+    def __init__(self, start_time=None, save_file_path=None):
         """
         Constructor for the NIDAQController.
         Will create separate tasks for each measurement type (thermal, electric current, etc.).
         Measurements will also be saved to their own individual data save slots.
         """
+        self.save_data_path = save_file_path
         if start_time is None:
             self._start_time = time.time()
         else:
@@ -31,7 +32,6 @@ class NIDAQController():
         logger.info("NIDAQ modules detected: {}".format(self.system.devices))
 
         _, data, __ = self.take_temp_measurement(save=False)
-        logger.info(len(data))
         self.saved_data["thermocouple"]["measurement"] = [[] for _ in range(len(data))]
 
     def save_measurement(self, module, meas, time_):
@@ -80,9 +80,12 @@ class NIDAQController():
         """ Return the temperature saved data. """
         return self.saved_data["thermocouple"]
 
+    def get_data(self):
+        return self.saved_data
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format='%(asctime)s::%(levelname)s::%(message)s')
-    nc = NIDAQController(start_time=time.time())
+    nc = NIDAQJITController(start_time=time.time())
     for i in range(10):
         data = nc.take_temp_measurement(save=True)
         logger.info(f"{data}")

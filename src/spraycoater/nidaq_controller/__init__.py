@@ -1,2 +1,3 @@
 from .nidaq_controller import NIDAQController
 from .emulated_nidaq_controller import EmulatedNIDAQController
+from .nidaq_jit_controller import NIDAQJITController
