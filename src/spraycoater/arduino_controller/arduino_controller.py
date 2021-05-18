@@ -163,8 +163,8 @@ class ArduinoController():
         sample_list = []
         for i in range(samples):
             light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
-            generator_error_pin = arduino_digital_device_to_pin["generator_error"]
-            message = self.readDigital(pin=generator_error_pin)
+            # generator_error_pin = arduino_digital_device_to_pin["generator_error"]
+            message = self.readDigital(pin=light_curtain_pin)
             # self.arduino.write(str.encode(f"r{light_curtain_pin}\n"))
             # message = self.arduino.read_until(str.encode("\n"))
             sample_list.append(int(message))
