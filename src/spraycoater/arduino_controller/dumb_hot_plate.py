@@ -52,7 +52,10 @@ class DumbHotPlate():
                      "surface_temp", "surface_ramp",
                      "temp_p", "temp_i", "temp_d",
                      "ramp_p", "ramp_i", "ramp_d",
-                     "duty_cycle"]
+                     "duty_cycle",
+                     "temp_p_val", "temp_i_val", "temp_d_val",
+                     "ramp_p_val", "ramp_i_val", "ramp_d_val",
+                     ]
         save_str = ",".join(save_strs)
         save_str += "\n"
         self.temp_file.write(save_str)
@@ -79,6 +82,12 @@ class DumbHotPlate():
         saved_terms.append(self.ramp_pid.Ki)
         saved_terms.append(self.ramp_pid.Kd)
         saved_terms.append(self.duty_cycle)
+        saved_terms.append(self.temp_pid._proportional)
+        saved_terms.append(self.temp_pid._integral)
+        saved_terms.append(self.temp_pid._derivative)
+        saved_terms.append(self.ramp_pid._proportional)
+        saved_terms.append(self.ramp_pid._integral)
+        saved_terms.append(self.ramp_pid._derivative)
 
         saved_terms = map(str, saved_terms)
         saved_str = ",".join(saved_terms) + "\n"
