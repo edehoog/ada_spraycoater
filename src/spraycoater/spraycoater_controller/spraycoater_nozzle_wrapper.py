@@ -15,9 +15,8 @@ try:
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import arduino_digital_device_to_id, \
                               arduino_analog_device_to_id
-# import logging
-
-# logger = logging.getLogger(__name__)
+import logging
+logger = logging.getLogger(__name__)
 
 def power_2_generator_percent(power):
     p = generator_power_map["%"]
@@ -44,6 +43,16 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         SpraycoaterMotionWrapper.__init__(self, self.motors)
         self.is_extended = False
         self.retract()
+
+    def block_with_light_curtain(func):
+        def wrapper(self, *args, **kwargs):
+            logger.debug("Check for light curtain before performing task.")
+            while not self.arduino.read_light_curtain():
+                time.sleep(1)
+                logger.info("Light curtain is blocked.")
+            logger.debug("Light curtain is clear, performing task.")
+            func(self, *args, **kwargs)
+        return wrapper
 
     def coord_to_motor_point(self, in_point):
         """
@@ -97,6 +106,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
                                              safe=safe)
 
 
+    @block_with_light_curtain
     def extend(self, *args, **kwargs):
         """
         Actuate the relay to extend the nozzle out of its casing.
@@ -140,6 +150,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
             power = power_2_generator_percent(power)
         self.arduino.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power)
 
+    @block_with_light_curtain
     def spray_on(self, power, type="%"):
         self.trigger_on()
         self.set_generator_power(power,type=type)

@@ -18,11 +18,12 @@ Dullahan will take care of the rest.
 """
 
 # from scripts import test_manual_vial as test_to_run
-from scripts import test_manual_vial_NC as test_to_run
+# from scripts import test_manual_vial_NC as test_to_run
 # from scripts import test_generator_error as test_to_run
+# from scripts import test_manual_vial as test_to_run
 # from scripts import test_light_curtain_read as test_to_run
 # from scripts import test_flight_check_20210330 as test_to_run
-# from scripts import test_ultrasonic_dip as test_to_run
+from scripts import test_ultrasonic_dip as test_to_run
 # from scripts import test_point_compare as test_to_run
 ################################################
 class Dullahan(CentralController):
