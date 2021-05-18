@@ -150,6 +150,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
             power = power_2_generator_percent(power)
         self.arduino.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power)
 
+    @block_with_light_curtain
     def spray_on(self, power, type="%"):
         self.trigger_on()
         self.set_generator_power(power,type=type)
