@@ -3,11 +3,13 @@ from nidaqmx import Task
 from collections import defaultdict
 import time
 import logging
+import os
+
 
 logger = logging.getLogger(__name__)
 
 class NIDAQController():
-    def __init__(self):
+    def __init__(self, save_file_path=None):
         """
         Constructor for the NIDAQController.
         Will create separate tasks for each measurement type (thermal, electric current, etc.).
@@ -35,7 +37,12 @@ class NIDAQController():
         _, data, __ = self.take_temp_measurement()
         self.saved_data["thermocouple"]["measurement"] = [[] for _ in range(len(data))]
 
-        self.temp_file = open(f"saved_data/hot_plate/{time.strftime('%Y%m%d_%H%M%S')}.txt", "w+")
+        # Initialize the save file
+        if save_file_path is None:
+            self.temp_file = open(f"saved_data/data/nidaq.csv", "w+")
+        else:
+            path = os.path.join(save_file_path, "nidaq.csv")
+            self.temp_file = open(path, "w+")
         save_str = "time," + "sec_from_start," + ",".join(["temperature{}(C)".format(i) for i in range(len(data))])
         save_str += "\n"
         self.temp_file.write(save_str)
@@ -67,22 +74,6 @@ class NIDAQController():
         module, meas, time_ = measurement
         # Get currently saved data
         saved_data = self.saved_data[module]
-
-        # if module == "thermocouple":
-        #     # filename = os.path.join("logs", time.strftime("%Y%m%d_%H%M%S") +".txt")
-        #     # f = open(f"saved_data/{time.strftime('%Y%m%d_%H%M%S')}.txt", "a+")
-        #     # self.temp_file.write("{} {}\n".format(meas, time.ctime()))
-        #     # self.temp_file.flush()
-        #     saved_terms = []
-        #     saved_terms.append(time.strftime("%Y%m%d_%H%M%S")) # Current time as string
-        #     saved_terms.append(self.time_since_start)
-        #     # data = [item for sublist in meas for item in sublist] #flatten the data list
-        #     saved_terms = saved_terms + list(map(str, meas))
-        #     saved_terms = map(str, saved_terms)
-        #     saved_str = ",".join(saved_terms) + "\n"
-        #     self.temp_file.write(saved_str)
-        #     self.temp_file.flush()
-        #     time.sleep(0.5)
 
         # Save the time data, keeping only the self.num_saved_points most recent samples
         # Time samples only have 1 data point per sample.

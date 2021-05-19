@@ -69,6 +69,16 @@ class ArduinoController():
         cmd_str = "MULTISET ["+",".join(int_states)+"]" #m for multiple
         self.arduino.write(str.encode(cmd_str+"\n"))
         message = self.arduino.read_until(str.encode("\n"))
+        self.set_leds(100,0,0,0)
+        time.sleep(0.5)
+        self.set_leds(0,100,0,0)
+        time.sleep(0.5)
+        self.set_leds(0,0,100,0)
+        time.sleep(0.5)
+        self.set_leds(0,0,0,100)
+        time.sleep(0.5)
+        self.set_leds(0,0,0,0)
+        time.sleep(0.5)
         logger.info("Arduino setup complete.")
 
     def set_high(self, id):
@@ -149,28 +159,30 @@ class ArduinoController():
             return message
 
     def read_generator_error(self, retries=5):
-        # with self.lock:
-        for i in range(retries):
-            generator_error_pin = arduino_digital_device_to_pin["generator_error"]
-            message = self.readDigital(pin=generator_error_pin)
-            if "1" in message.decode():
-                logger.info("Error detected on spray.")
-                return True
-        return False
+        with self.lock:
+            for i in range(retries):
+                generator_error_pin = arduino_digital_device_to_pin["generator_error"]
+                message = self.readDigital(pin=generator_error_pin)
+                if "1" in message.decode():
+                    logger.info("Error detected on spray.")
+                    return True
+            return False
 
     def read_light_curtain(self, samples=5):
-        # with self.lock:
-        sample_list = []
-        for i in range(samples):
-            light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
-            # generator_error_pin = arduino_digital_device_to_pin["generator_error"]
-            message = self.readDigital(pin=light_curtain_pin)
-            # self.arduino.write(str.encode(f"r{light_curtain_pin}\n"))
+        with self.lock:
+            sample_list = []
+            for i in range(samples):
+                light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
+                message = self.readDigital(pin=light_curtain_pin)
+                sample_list.append(int(message))
+            if sum(sample_list) > samples/2.0:
+                # More 1's than 0's.
+                return True
+            else:
+                # More 0's than 1's.
+                return False
+
+    def set_leds(self, R, G, B, W):
+        with self.lock:
+            self.arduino.write(str.encode(f"LED[{R},{G},{B},{W}]\n"))
             # message = self.arduino.read_until(str.encode("\n"))
-            sample_list.append(int(message))
-        if sum(sample_list) > samples/2.0:
-            # More 1's than 0's.
-            return True
-        else:
-            # More 0's than 1's.
-            return False
