@@ -1,8 +1,18 @@
-from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel
+from PyQt5.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QFrame
 from .line_edits import DoubleLineEdit
 from src.spraycoater.tools.dicts_lists import cavro_units, zaber_length_units
 from .multiline_setup_widget import MultiLineSetupWidget
 from .controller_widget import ControllerWidget
+
+# from PyQt5.QtGui import QFrame
+
+
+class QHLine(QFrame):
+    def __init__(self):
+        super(QHLine, self).__init__()
+        self.setFrameShape(QFrame.HLine)
+        self.setFrameShadow(QFrame.Sunken)
+
 
 class SpraycoaterWidget(QWidget):
     """
@@ -138,20 +148,3 @@ class SpraycoaterWidget(QWidget):
         mlw.z2_height_le.setText(data["z2_height"]["val"])
         mlw.z2_height_combo_box.setCurrentText(data["z2_height"]["unit"])
         mlw.num_lines_le.setText(data["num_lines"])
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        return

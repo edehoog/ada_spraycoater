@@ -7,3 +7,4 @@ from .arduino_widget import ArduinoWidget
 from .peristaltic_widget import PeristalticWidget
 from .cavro_widget import CavroWidget
 from .spraycoater_widget import SpraycoaterWidget
+from .filming_widget import FilmingWidget
