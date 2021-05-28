@@ -12,7 +12,7 @@ def spray_script(SCController):
 
     exp_params["spray_volume"] = 0.1
     exp_params["spray_flow_rate"] = 0.005
-    exp_params["combustion_temp"] = 25
+    exp_params["combustion_temp"] = 0
     exp_params["combustion_time"] = 1
     # exp_params["spray_height"] = {'z': 15, 'units': 'mm'}
     exp_params["spray_height"] = 15 # in mm
@@ -32,8 +32,8 @@ def spray_script(SCController):
     # non_exp_params["sample_draw_location"] = spraycoater_points["manual_vials"][0]
     # non_exp_params["sample_draw_location"] = manual_vial
     non_exp_params["sample_draw_location"] = spraycoater_points["vial_platform"]
-    non_exp_params["stream_video"] = True
-    non_exp_params["record_video"] = True
+    non_exp_params["stream_video"] = False
+    non_exp_params["record_video"] = False
     non_exp_params["starting_point_offset"] = {'x': 12.5, 'y': -30, 'z': 0, 'units': 'mm'}
     non_exp_params["path_type"] = 'circle'
 
@@ -44,7 +44,7 @@ def spray_script(SCController):
     #                                     }
 
     print(non_exp_params)
-    SCController.hot_plate.set_temp(0)
+    SCController.hot_plate.set_temp(25)
 
     SCController._parent.initialize_parameters(**non_exp_params)
     SCController.perform_spraycoat(parameters=exp_params)
