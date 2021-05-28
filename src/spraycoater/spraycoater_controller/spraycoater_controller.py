@@ -55,7 +55,7 @@ class SpraycoaterController:
                  in favour of usage like nozzle.move_to(), nozzle.extend().
     """
 
-    def __init__(self, parent=None, controllers=None):
+    def __init__(self, parent=None, controllers=None, save_file_path=None):
         self._controllers = controllers
         self._parent = parent
         try:
@@ -69,7 +69,7 @@ class SpraycoaterController:
                              Controllers dict: {self._controllers}")
         self._update_msg = "Spraycoater object initializing."
         self.init_nozzle()
-        self.init_hot_plate()
+        self.init_hot_plate(save_file_path)
 
         self.sample_draw_location = None
         self.sample_draw_wait = None
@@ -102,7 +102,7 @@ class SpraycoaterController:
         except Exception as e:
             logger.info(e)
 
-    def init_hot_plate(self):
+    def init_hot_plate(self, save_file_path=None):
         """
         The hot plate requires that the Arduino and NIDAQ controllers be present.
         """
@@ -111,7 +111,7 @@ class SpraycoaterController:
                 raise ValueError("No arduino controller provided to spraycoater_controller")
             if "nidaq" not in self._controllers:
                 raise ValueError("No motor controller provided to spraycoater_controller")
-            self.hot_plate = DumbHotPlate(self._controllers["arduino"], self._controllers["nidaq"])
+            self.hot_plate = DumbHotPlate(self._controllers["arduino"], self._controllers["nidaq"], save_file_path)
             self.hot_plate.set_temp(0)
         except Exception as e:
             logger.info(e)
@@ -550,10 +550,12 @@ class SpraycoaterController:
             polling_period : Time in seconds between checking break conditions.
         """
         wait_time_start = time.time()
-        self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps)
+        self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps, ramp=10, enable_air_cooling=self.use_air_blade)
         while not self.hot_plate.ramp_temp_reached:
             # Use this when air blade is in so we're not waiting forever for temp drops:
-            logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}, Setpoint: {self.hot_plate.temp_pid.setpoint:.2f}.")
+            logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}, \
+                          Setpoint: {self.hot_plate.temp_pid.setpoint:.2f}, \
+                          Duty cycle: {self.hot_plate.duty_cycle:.2f}.")
             if time.time() - wait_time_start > timeout:
                 logger.info(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
                 break
@@ -634,9 +636,7 @@ class SpraycoaterController:
         """ Wait for temperature to hit at least requested temperature """
         self.set_update_status("Changing temperature to setpoint")
         logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
-        # self.hot_plate.enable_air_cooling = True
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
-        # self.hot_plate.enable_air_cooling = False
 
         """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
         if self.sample_draw_location in spraycoater_points["manual_vials"]:
@@ -775,8 +775,11 @@ class SpraycoaterController:
     def set_update_status(self, msg):
         self._update_msg = msg
 
-    def preheat(self, target_temp, temp_eps=5):
-        self.hot_plate.go_to_temp(target_temp=target_temp, temp_eps=temp_eps)
+    def preheat(self, target_temp, temp_eps=5, ramp=10):
+        self.hot_plate.go_to_temp(target_temp=target_temp,
+                                  temp_eps=temp_eps,
+                                  ramp=ramp,
+                                  enable_air_cooling=self.use_air_blade)
 
 
 

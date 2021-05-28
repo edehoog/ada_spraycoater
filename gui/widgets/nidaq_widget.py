@@ -3,8 +3,10 @@ from pyqtgraph import GraphicsLayoutWidget, mkPen, ValueLabel
 from PyQt5.QtGui import QIntValidator, QDoubleValidator
 from PyQt5 import QtCore
 import time
-
+import logging
 from src.spraycoater.tools.dicts_lists import kelly_colours
+
+logger = logging.getLogger(__name__)
 
 class NIDAQWidget(QWidget):
     """
@@ -70,13 +72,18 @@ class NIDAQWidget(QWidget):
         Get the correct data and send update the plots in-place.
         """
         module = self.current_plot
-        time = data[module]["time"]
-        vals = data[module]["measurement"]
-        if len(vals) == len(self.p):
-            for i, val in enumerate(vals):
-                # if i != 0:
-                self.p[i].setData(time, val)
-                self.temp_fields[i].setText(str(vals[i][-1]))
+        try:
+            time_ = data[module]["time"]
+            vals = data[module]["measurement"]
+            if len(vals) == len(self.p):
+                for i, val in enumerate(vals):
+                    # if i != 0:
+                    self.p[i].setData(time_, val)
+                    self.temp_fields[i].setText(str(vals[i][-1]))
+        except Exception as e:
+            logger.info(f"Error with plot: {e}, skipping plots for 2 seconds.")
+            time.sleep(2)
+            # logger.info("Skipping plot.")
 
     def set_plot_target(self, module, n):
         """

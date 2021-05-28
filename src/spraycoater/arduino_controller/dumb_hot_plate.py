@@ -8,7 +8,7 @@ except ModuleNotFoundError as e:
 import time
 import numpy as np
 import threading
-
+import os
 import logging
 logger = logging.getLogger(__name__)
 
@@ -18,16 +18,19 @@ CALIBRATION_OFFSET_POLY = np.poly1d([ 4.18522519E-6,
                                       -2.61330053E0])
 
 class DumbHotPlate():
-    def __init__(self, arduino_controller, nidaq_controller):
+    def __init__(self, arduino_controller, nidaq_controller, save_file_path):
         self.max_data_queue_length = 20
         self.ard = arduino_controller
         self.nidaq = nidaq_controller
+        self._start_time = self.nidaq._start_time
         # self.temp_pid = pid_control(0.08, 0.00005, 0.3, setpoint=0, output_limits=(-0.2, 1.))
         # self.temp_pid = pid_control(0.05, 0.00004, 0.75, setpoint=0, output_limits=(-0.2, 1.))
         # self.temp_pid = pid_control(0.2, 0.00004, 5, setpoint=0, output_limits=(-0.2, 1.))
         self.temp_pid = pid_control(0.2, 0.0004, 0.3, setpoint=0, output_limits=(-0.2, 1.))
-        self.ramp_pid = pid_control(1, 0.0001, 0.01, setpoint=0, output_limits=(-0.2, 1.))
-        self.target_temp = 20
+        # self.ramp_pid = pid_control(1, 0.0001, 0.01, setpoint=0, output_limits=(-0.2, 1.))
+        self.ramp_pid = pid_control(10, 0, 0, setpoint=0, output_limits=(-0.2, 1.))
+        # self.target_temp = 20
+        # self.target_ramp = 20
         self.mode = "temp"
         self.data_queue = []
         self.slide_index = 3 # Using TC index 3
@@ -36,10 +39,61 @@ class DumbHotPlate():
         self.enable_air_cooling = False
         self.ramp_temp_reached = False
 
+        if save_file_path is None:
+            self.temp_file = open(f"saved_data/data/hotplate.csv", "w+")
+        else:
+            path = os.path.join(save_file_path, "hotplate.csv")
+            self.temp_file = open(path, "w+")
+        # self.temp_file = open(f"saved_data/hot_plate/dumbhotplate_{time.strftime('%Y%m%d_%H%M%S')}.txt", "w+")
+        # save_str = "time," + "sec_from_start," + "temp_setpoint," + "ramp_setpoint," + "surface_temp," + "surface_ramp"
+        # save_str = "time," + "sec_from_start," + "temp_setpoint," + "ramp_setpoint," + "surface_temp," + "surface_ramp"
+        save_strs = ["time", "sec_from_start",
+                     "temp_setpoint", "ramp_setpoint",
+                     "surface_temp", "surface_ramp",
+                     "temp_p", "temp_i", "temp_d",
+                     "ramp_p", "ramp_i", "ramp_d",
+                     "duty_cycle",
+                     "temp_p_val", "temp_i_val", "temp_d_val",
+                     "ramp_p_val", "ramp_i_val", "ramp_d_val",
+                     ]
+        save_str = ",".join(save_strs)
+        save_str += "\n"
+        self.temp_file.write(save_str)
+        self.temp_file.flush()
+
         self.worker = threading.Thread(target=self.worker_loop, daemon=True)
         self.worker.start()
         self.ramp_thread_cancel = False
         self.go_to_temp_thread = None
+
+    def save_measurement_to_file(self):
+        saved_terms = []
+        saved_terms.append(time.strftime("%Y%m%d_%H%M%S")) # Current time as string
+        saved_terms.append(self.time_since_start)
+
+        saved_terms.append(self.temp_pid.setpoint)
+        saved_terms.append(self.ramp_pid.setpoint)
+        saved_terms.append(self.surface_temperature)
+        saved_terms.append(self.heating_rate)
+        saved_terms.append(self.temp_pid.Kp)
+        saved_terms.append(self.temp_pid.Ki)
+        saved_terms.append(self.temp_pid.Kd)
+        saved_terms.append(self.ramp_pid.Kp)
+        saved_terms.append(self.ramp_pid.Ki)
+        saved_terms.append(self.ramp_pid.Kd)
+        saved_terms.append(self.duty_cycle)
+        saved_terms.append(self.temp_pid._proportional)
+        saved_terms.append(self.temp_pid._integral)
+        saved_terms.append(self.temp_pid._derivative)
+        saved_terms.append(self.ramp_pid._proportional)
+        saved_terms.append(self.ramp_pid._integral)
+        saved_terms.append(self.ramp_pid._derivative)
+
+        saved_terms = map(str, saved_terms)
+        saved_str = ",".join(saved_terms) + "\n"
+        self.temp_file.write(saved_str)
+        self.temp_file.flush()
+        # time.sleep(0.5)
 
     def cooling_on(self):
         self.ard.set_pin_low(arduino_digital_device_to_pin["air_blade_solenoid"])
@@ -53,7 +107,10 @@ class DumbHotPlate():
     def set_ramp(self, ramp_setpoint):
         self.ramp_pid.setpoint = ramp_setpoint
 
-    def go_to_temp(self, target_temp, temp_eps):
+    def go_to_temp(self, target_temp, temp_eps, ramp, enable_air_cooling):
+        self.mode = "ramp"
+        self.ramp_pid.reset()
+        self.temp_pid.reset()
         self.set_temp(target_temp)
         self.ramp_temp_reached = False
         if self.go_to_temp_thread is not None:
@@ -62,22 +119,26 @@ class DumbHotPlate():
             self.go_to_temp_thread.join()
             self.ramp_temp_reached = False
             self.ramp_thread_cancel = False
-        self.go_to_temp_thread = threading.Thread(target=self._go_to_temp, args=(target_temp, temp_eps))
+        self.go_to_temp_thread = threading.Thread(target=self._go_to_temp, args=(target_temp, temp_eps, ramp, enable_air_cooling))
         self.go_to_temp_thread.start()
         self.ramp_thread_cancel = False
 
-    def _go_to_temp(self, target_temp, temp_eps):
+    def _go_to_temp(self, target_temp, temp_eps, ramp, enable_air_cooling=True):
         # First ramp towards the temperature setpoint
         logger.info(f"Starting ramp towards {target_temp} from {self.surface_temperature}, will switch to temp control when within {temp_eps} deg C.")
         self.mode = "ramp"
-        self.enable_air_cooling = True
+        self.enable_air_cooling = enable_air_cooling
         while abs(target_temp - self.surface_temperature) > temp_eps:
             if self.ramp_thread_cancel:
                 break
+            # if target_temp < self.surface_temperature:
+            #     self.set_ramp(-10)
+            # else:
+            #     self.set_ramp(10)
             if target_temp < self.surface_temperature:
-                self.set_ramp(-10)
+                self.set_ramp(-abs(ramp))
             else:
-                self.set_ramp(10)
+                self.set_ramp(abs(ramp))
         self.enable_air_cooling = False
         # Can now go back to temperature mode
         self.mode = "temp"
@@ -85,14 +146,30 @@ class DumbHotPlate():
         if not self.ramp_thread_cancel:
             self.ramp_temp_reached = True
 
+    def shut_off(self):
+        self.mode = "off"
+        self.duty_cycle = 0
+        self.cooling_off()
 
     def worker_loop(self):
         while True:
+            module, data, _time = self.temp_measurement()
             if self.mode == "temp":
                 self.update_temp_pid()
             elif self.mode == "ramp":
                 self.update_ramp_pid()
-            time.sleep(0.5)
+            else:
+                self.shut_off()
+            self.update_led_indicator()
+            self.save_measurement_to_file()
+            time.sleep(0.1)
+
+    def update_led_indicator(self):
+        surface_temp = self.surface_temperature
+        red_component = min(100, max(0, 2*surface_temp - 100))
+        blue_component = 100 - red_component
+        self.ard.set_leds(int(red_component), 0, int(blue_component), 0)
+        # logger.info(f"{red_component}, {blue_component}")
 
     def add_to_queue(self, meas):
         """
@@ -110,14 +187,12 @@ class DumbHotPlate():
         return meas
 
     def update_temp_pid(self):
-        module, data, time = self.temp_measurement()
         measured_temp = self.surface_temperature
 
         self.duty_cycle = self.temp_pid(measured_temp)
         self.set_duty_cycle(self.duty_cycle)
 
     def update_ramp_pid(self):
-        module, data, time = self.temp_measurement()
         self.duty_cycle = self.ramp_pid(self.heating_rate)
         self.set_duty_cycle(self.duty_cycle)
 
@@ -166,3 +241,7 @@ class DumbHotPlate():
     def internal_mapped(self):
         temp = self.surface_temperature
         return temp + CALIBRATION_OFFSET_POLY(temp)
+
+    @property
+    def time_since_start(self):
+        return time.time() - self._start_time

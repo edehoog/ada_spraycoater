@@ -167,7 +167,7 @@ class GUIController(CentralController):
 
         nidaq_pairs = []
         c = self.controllers["nidaq"]
-        nidaq_pairs.append([c.save_measurement, c.take_temp_measurement])
+        # nidaq_pairs.append([c.save_measurement, c.take_temp_measurement])
         nidaq_pairs.append([self.view.widgets["nidaq"].plot, c.get_data])
         self.background_update_map["nidaq"] = nidaq_pairs
 
@@ -188,12 +188,12 @@ class GUIController(CentralController):
         Also connect all buttons within the GUI to control functions.
         GUI takes in a bunch of keywords for initializing elements.
         """
-        initial_nidaq_data_len = len(self.controllers["nidaq"].saved_data[list(self.controllers["nidaq"].tasks.keys())[0]]["measurement"])
+        initial_nidaq_data_len = len(self.controllers["nidaq"].saved_data["thermocouple"]["measurement"])
         self.view = GUIView(self.master,
                             num_motors=self.controllers["motors"].get_num_axes(),
                             motor_axis_names=self.controllers["motors"].get_axis_names(),
                             motor_axis_types=self.controllers["motors"].get_axis_types(),
-                            task_keys=list(self.controllers["nidaq"].tasks.keys()),
+                            task_keys=list(self.controllers["nidaq"].saved_data.keys()),
                             nidaq_data_len=initial_nidaq_data_len,
                             num_relays=8,
                             num_cavro_pumps=2,

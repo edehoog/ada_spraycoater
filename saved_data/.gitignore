@@ -1,1 +1,2 @@
-*.txt
+# except the .gitignore file. Also lets git track this directory, so that it is available when needed.
+!.gitignore
