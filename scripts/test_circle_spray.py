@@ -12,7 +12,7 @@ def spray_script(SCController):
 
     exp_params["spray_volume"] = 0.1
     exp_params["spray_flow_rate"] = 0.005
-    exp_params["combustion_temp"] = 0
+    exp_params["combustion_temp"] = 22
     exp_params["combustion_time"] = 1
     # exp_params["spray_height"] = {'z': 15, 'units': 'mm'}
     exp_params["spray_height"] = 15 # in mm

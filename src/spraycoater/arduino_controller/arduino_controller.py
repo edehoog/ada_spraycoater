@@ -188,4 +188,4 @@ class ArduinoController():
     def set_leds(self, R, G, B, W):
         with self.lock:
             self.arduino.write(str.encode(f"LED[{R},{G},{B},{W}]\n"))
-            # message = self.arduino.read_until(str.encode("\n"))
+            message = self.arduino.read_until(str.encode("\n"))

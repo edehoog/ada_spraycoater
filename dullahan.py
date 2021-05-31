@@ -25,9 +25,8 @@ Dullahan will take care of the rest.
 # from scripts import test_flight_check_20210330 as test_to_run
 # from scripts import test_ultrasonic_dip as test_to_run
 # from scripts import test_point_compare as test_to_run
-from scripts import test_preheat as test_to_run
-
-from scripts import test_circle_spray as test_to_run
+# from scripts import test_preheat as test_to_run
+from scripts import MultiPaper_20210531 as test_to_run
 ################################################
 class Dullahan(CentralController):
     def __init__(self):
