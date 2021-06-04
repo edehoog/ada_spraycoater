@@ -169,7 +169,7 @@ class ArduinoController():
             return False
 
     def read_light_curtain(self, samples=5):
-        with self.lock:
+        # with self.lock:
             sample_list = []
             for i in range(samples):
                 light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
