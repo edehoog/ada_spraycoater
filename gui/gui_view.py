@@ -1,7 +1,7 @@
 from .widgets import MotorWidget, \
                      PeristalticWidget, HotPlateControlWidget, \
                      NIDAQWidget, ArduinoWidget, \
-                     CavroWidget, SpraycoaterWidget
+                     CavroWidget, SpraycoaterWidget, FilmingWidget
 
 
 from .widgets import MainWidget
@@ -25,7 +25,7 @@ class GUIView():
             units - dictionary of units to populate units OptionMenu.
             motor_axis_types - type of axis for each motor ( 1 = LINEAR, 2 = ROTARY)
         """
-
+        self.controllers = kwargs.get("controllers")
         self.master = master
         self.length_units = zaber_length_units
 
@@ -59,7 +59,7 @@ class GUIView():
 
         self.create_cavro_page(kwargs.get("num_cavro_pumps", 0))
         self.create_spraycoater_page()
-
+        self.create_filming_page()
 
         master.adjustSize()
 
@@ -68,6 +68,12 @@ class GUIView():
         self.widgets["spraycoater_page"] = spraycoater_page
         spraycoater_widget = SpraycoaterWidget(spraycoater_page)
         self.widgets["spraycoater"] = spraycoater_widget
+
+    def create_filming_page(self):
+        filming_page = self.widgets["main_widget"].add_tab("Filming")
+        self.widgets["filming_page"] = filming_page
+        filming_widget = FilmingWidget(filming_page, self.controllers["spraycoater"])
+        self.widgets["filming"] = filming_widget
 
     def create_cavro_page(self, num_cavro):
         cavro_page = self.widgets["main_widget"].add_tab("Cavro")

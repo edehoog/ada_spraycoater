@@ -218,10 +218,13 @@ class MotorController():
         """
         #("MotorController::move_absolute()")
         axis = self.axes_list[id]
-        if axis.axis_type == AxisType.LINEAR:
-            axis.move_absolute(location, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
-        elif axis.axis_type == AxisType.ROTARY:
-            axis.move_absolute(location, unit=zaber_ang_position_units[units], wait_until_idle=wait_until_idle)
+        try:
+            if axis.axis_type == AxisType.LINEAR:
+                axis.move_absolute(location, unit=zaber_length_units[units], wait_until_idle=wait_until_idle)
+            elif axis.axis_type == AxisType.ROTARY:
+                axis.move_absolute(location, unit=zaber_ang_position_units[units], wait_until_idle=wait_until_idle)
+        except CommandFailedException as e:
+            logger.info(e)
 
     def stop(self, id) -> None:
         """

@@ -3,9 +3,13 @@ import time
 import random
 
 class EmulatedNIDAQController():
-    def __init__(self):
+    def __init__(self, start_time=None):
         self.tasks = {}
         self.num_saved_points = 5
+        if start_time is None:
+            self._start_time = time.time()
+        else:
+            self._start_time = start_time
 
         self.saved_data = defaultdict(lambda: defaultdict(list))
 
@@ -18,14 +22,26 @@ class EmulatedNIDAQController():
         self.tasks["thermocouple"] = None
         self.tasks["current"] = None
 
-    def take_temp_measurement(self):
-        return ["thermocouple", [50*random.random(), 50*random.random(), 50*random.random(), 50*random.random()], time.time()]
+    def take_temp_measurement(self, save=False):
+        module = "thermocouple"
+        data = [50*random.random(), 50*random.random(), 50*random.random(), 50*random.random()]
+        time_ = time.time()
+        if save:
+            self.save_measurement(module=module, meas=data, time_=time_)
+        return module, data, time_
 
-    def take_current_measurement(self):
-        return ["current", [50*random.random() for _ in range(3)], time.time()]
+    def take_current_measurement(self, save=False):
+        module = "current_in"
+        data = [50*random.random() for _ in range(3)]
+        time_ = time.time()
+        if save:
+            self.save_measurement(module=module, meas=data, time_=time_)
+        return module, data, time_
 
-    def save_measurement(self, measurement):
-        module, meas, time_ = measurement
+        # return ["current", [50*random.random() for _ in range(3)], time.time()]
+
+    def save_measurement(self, module, meas, time_):
+        # module, meas, time_ = measurement
         # Get currently saved data
         saved_data = self.saved_data[module]
 
@@ -39,6 +55,11 @@ class EmulatedNIDAQController():
         for i, m in enumerate(meas):
             saved_data["measurement"][i].append(m)
             saved_data["measurement"][i] = saved_data["measurement"][i][-self.num_saved_points:]
+
+
+    @property
+    def time_since_start(self):
+        return time.time() - self._start_time
 
     def get_temp_data(self):
         return self.saved_data["thermocouple"]
