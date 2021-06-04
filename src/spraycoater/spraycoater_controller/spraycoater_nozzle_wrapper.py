@@ -50,7 +50,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
             while not self.arduino.read_light_curtain():
                 time.sleep(1)
                 logger.info("Light curtain is blocked.")
-            logger.debug("Light curtain is clear, performing task.")
+            logger.info("Light curtain is clear, performing task.")
             func(self, *args, **kwargs)
         return wrapper
 
@@ -150,7 +150,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
             power = power_2_generator_percent(power)
         self.arduino.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power)
 
-    @block_with_light_curtain
+    # @block_with_light_curtain
     def spray_on(self, power, type="%"):
         self.trigger_on()
         self.set_generator_power(power,type=type)
