@@ -152,7 +152,7 @@ class ArduinoController():
             message = self.arduino.read_until(str.encode("\n"))
             return message
 
-    def readDigital(self, pin):
+    def read_digital(self, pin):
         with self.lock:
             self.arduino.write(str.encode(f"READ {pin}\n"))
             message = self.arduino.read_until(str.encode("\n"))
@@ -162,7 +162,7 @@ class ArduinoController():
         # with self.lock:
             for i in range(retries):
                 generator_error_pin = arduino_digital_device_to_pin["generator_error"]
-                message = self.readDigital(pin=generator_error_pin)
+                message = self.read_digital(pin=generator_error_pin)
                 if "1" in message.decode():
                     logger.info("Error detected on spray.")
                     return True
@@ -173,7 +173,7 @@ class ArduinoController():
             sample_list = []
             for i in range(samples):
                 light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
-                message = self.readDigital(pin=light_curtain_pin)
+                message = self.read_digital(pin=light_curtain_pin)
                 sample_list.append(int(message))
             if sum(sample_list) > samples/2.0:
                 # More 1's than 0's.
