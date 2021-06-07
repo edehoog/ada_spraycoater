@@ -159,7 +159,7 @@ class ArduinoController():
             return message
 
     def read_generator_error(self, retries=5):
-        with self.lock:
+        # with self.lock:
             for i in range(retries):
                 generator_error_pin = arduino_digital_device_to_pin["generator_error"]
                 message = self.readDigital(pin=generator_error_pin)

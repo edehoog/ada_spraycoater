@@ -5,12 +5,12 @@ from src.spraycoater.spraycoater_controller.point import Point, NozzlePoint
 
 def spray_script(SCController):
 
-    spray_volume = 0.4
+    spray_volume = 0.3
     spray_flow_rate = 0.002
     combustion_temp = 225
     combustion_time = 30
-    spray_height = 10  # in mm
-    num_lines = 10
+    spray_height = 20  # in mm
+    num_lines = 12
     num_passes = 10
     spray_length = NozzlePoint({'x': 0, 'y': -50}, units='mm')
     spray_width = NozzlePoint({'x': 24, 'y': 0}, units='mm')
@@ -56,6 +56,7 @@ def spray_script(SCController):
     SCController.set_update_status("Draw from container")
 
     SCController.nozzle.move_to(point=sample_draw_location, safe=True, wait_until_idle=True)
+    SCController.draw_nozzle(0.025, "mL", engage_needle=False)
     input('Attach tubing to ink vial')
     # draw ink
     SCController.draw_nozzle(spray_volume+0.02,"mL", engage_needle=False)
@@ -66,7 +67,7 @@ def spray_script(SCController):
     SCController.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
 
     SCController.spot_dispense(0.1, 0.05)
-    #SCController.mist(0, 'mL', 0.001)
+    SCController.spot_dispense(0.0001, 0.001)
 
 
     """ Move to slide location """
@@ -142,6 +143,5 @@ def spray_script(SCController):
                                                    "z": 0}, units="mm"),
                                 safe=True, wait_until_idle=True)
 
-    # if the code breaks, the hot plate turns on and gets too hot.
-    # adding a sleep so the PID continues to hold the temp
-    time.sleep(10000)
+    #time.sleep(100)
+    SCController.hot_plate.set_temp(0)

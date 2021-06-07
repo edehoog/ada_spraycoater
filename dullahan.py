@@ -18,7 +18,8 @@ Dullahan will take care of the rest.
 """
 
 # from scripts import test_manual_vial as test_to_run
-from scripts import MultiPaper_20210531 as test_to_run
+# from scripts import MultiPaper_20210531 as test_to_run
+from scripts import test_light_curtain_block as test_to_run
 # from scripts import test0 as test_to_run
 ################################################
 class Dullahan(CentralController):
