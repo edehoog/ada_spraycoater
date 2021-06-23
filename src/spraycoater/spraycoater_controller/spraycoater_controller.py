@@ -217,7 +217,8 @@ class SpraycoaterController:
 
         if engage_needle:
             self.nozzle.extend()
-            time.sleep(0.1)
+            # time.sleep(0.1)
+            time.sleep(1)
 
         # fill syringe with requested volume
         prev_volume = self.cavro.cavro_list[0].volume_ml
