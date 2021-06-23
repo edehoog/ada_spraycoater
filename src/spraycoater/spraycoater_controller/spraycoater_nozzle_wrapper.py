@@ -150,6 +150,16 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
             power = power_2_generator_percent(power)
         self.arduino.set_pwm(id=arduino_analog_device_to_id["generator_control"], pwm_val=power)
 
+    def set_shroud_air_flow(self, flow_rate, type="%"):
+        logger.info(f"Setting shroud air flow to {flow_rate} {type}")
+        if type == "%":
+            # Set power as a percentage of total possible power.
+            flow_rate = (flow_rate/100)*255
+        elif type == "mL/min":
+            logger.info("mL/min not implemented for set_shroud_air_flow yet. Need a lookup table!")
+            flow_rate = 0
+        self.arduino.set_pwm(id=arduino_analog_device_to_id["shroud_prop_valve"], pwm_val=flow_rate)
+
     @block_with_light_curtain
     def spray_on(self, power, type="%"):
         self.trigger_on()

@@ -148,7 +148,7 @@ class ArduinoController():
         """
         with self.lock:
             pin_num = arduino_pwm_id_to_pin[id]
-            self.arduino.write(str.encode(f"PWM {pin_num},{pwm_val}\n"))
+            self.arduino.write(str.encode(f"PWM {pin_num},{int(pwm_val)}\n"))
             message = self.arduino.read_until(str.encode("\n"))
             return message
 
