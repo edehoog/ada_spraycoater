@@ -217,7 +217,8 @@ class SpraycoaterController:
 
         if engage_needle:
             self.nozzle.extend()
-            time.sleep(0.1)
+            # time.sleep(0.1)
+            time.sleep(1)
 
         # fill syringe with requested volume
         prev_volume = self.cavro.cavro_list[0].volume_ml
@@ -524,20 +525,14 @@ class SpraycoaterController:
         if home_motors:
             self.motors.home_all_axes()
         self.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
-        print('homing')
         self.cavro.home(0)
-        print('homed')
 
         for _ in range(num_rinses):
-            print('1')
             self.cavro.smart_load_solvent(0, requested_volume=rinse_volume,
                                           unit="mL", speed=flow_rate,
                                           return_after=True)
-            print('2')
             self.nozzle.spray_on(power=generator_power)
-            print('3')
             self.mist(rinse_volume, "mL", speed=flow_rate, generator_power=generator_power)
-            print('4')
             self.nozzle.spray_off()
 
         self.cavro.smart_load_solvent(0, requested_volume=load_volume,
