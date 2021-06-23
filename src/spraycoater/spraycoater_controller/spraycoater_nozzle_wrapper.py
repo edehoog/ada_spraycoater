@@ -46,7 +46,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
 
     def block_with_light_curtain(func):
         def wrapper(self, *args, **kwargs):
-            logger.debug("Check for light curtain before performing task.")
+            logger.info("Check for light curtain before performing task.")
             while not self.arduino.read_light_curtain():
                 time.sleep(1)
                 logger.info("Light curtain is blocked.")
