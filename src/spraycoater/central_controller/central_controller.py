@@ -11,7 +11,7 @@ from zaber_motion.exceptions.connection_failed_exception import ConnectionFailed
 try:
     from src.spraycoater.motor_controller import MotorController, EmulatedMotorController
     from src.spraycoater.nidaq_controller import NIDAQController, NIDAQJITController, EmulatedNIDAQController
-    from src.spraycoater.arduino_controller import ArduinoController
+    from src.spraycoater.arduino_controller import ArduinoController, EmulatedArduinoController
     from src.spraycoater.spraycoater_controller import SpraycoaterController
     try:
         from src.spraycoater.cavro_controller import CavroController
@@ -21,7 +21,7 @@ except ModuleNotFoundError as e:
     run_from_package = True
     from spraycoater.motor_controller import MotorController, EmulatedMotorController
     from spraycoater.nidaq_controller import NIDAQController, NIDAQJITController, EmulatedNIDAQController
-    from spraycoater.arduino_controller import ArduinoController
+    from spraycoater.arduino_controller import ArduinoController, EmulatedArduinoController
     from spraycoater.spraycoater_controller import SpraycoaterController
     from spraycoater.cavro_controller import CavroController
 
@@ -177,7 +177,7 @@ class CentralController():
             logger.info(e)
             logger.info("No arduino detected, emulating Arduino...")
             self.check_for_emulation(e=e, controller_description="arduino")
-            self.controllers["arduino"] = MagicMock()
+            self.controllers["arduino"] = EmulatedArduinoController()
             logger.info("Arduino emulated.")
 
     @property
