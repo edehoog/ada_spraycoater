@@ -32,7 +32,7 @@ spray_height = {  # the length of the pattern in mm
 
 sample_draw_location = { # vial hand-off location.
     "x": 437,
-    "y": -250.9,
+    "y": -252.5,
     "z": -69,
     "z1": 0,
     "z2": 0,
@@ -41,7 +41,7 @@ sample_draw_location = { # vial hand-off location.
 non_experimental_params = {
     "sample_draw_location": {
         "x": 438.25,
-        "y": -256.40,
+        "y": -252.5,
         "z": -72.45,
         "units": "mm"
     },
@@ -65,7 +65,8 @@ non_experimental_params = {
     "use_air_blade": True,
     "min_temperature": 20,
     "stream_video": False,
-    "record_video": False
+    "record_video": False,
+    "move_up_during_pause": False
 }
 
 experimental_params = {

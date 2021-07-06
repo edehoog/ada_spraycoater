@@ -449,7 +449,8 @@ class SpraycoaterController:
                             num_lines=1,
                             dispense_rate_ml=0,
                             ultrasonic_power=0,
-                            pause_time=0):
+                            pause_time=0,
+                            move_up_during_pause=False):
         """
         General method for dispensing multiple lines.
         Assumes that the nozzle is at the starting location.
@@ -465,6 +466,7 @@ class SpraycoaterController:
             dispense_rate_ml : The value of the rate to dispense fluid (mL).
             ultrasonic_power : The power to set the ultrasonic generator to (%).
             pause_time : The time to wait for combusion between passes.
+            move_up_during_pause : If true, moves the nozzle out of the way during pause time
 
         Returns:
             [[volumes], [times]] where each volume is the dispensed volume in
@@ -491,7 +493,16 @@ class SpraycoaterController:
             # return to initial position and wait for anneal.
             if _pass < num_passes - 1:  # After every pass except the last one:
                 self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
-                time.sleep(pause_time)
+                if move_up_during_pause:
+                    self.nozzle.spray_off()
+                    self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
+                    self.nozzle.move_by(point=NozzlePoint({"z": 50}, units="mm"), safe=False, wait_until_idle=True)
+                    time.sleep(pause_time)
+                    self.nozzle.spray_on(ultrasonic_power)
+                    self.nozzle.move_by(point=NozzlePoint({"z": -50}, units="mm"), safe=False, wait_until_idle=True)
+                else:
+                    self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
+                    time.sleep(pause_time)
 
         self.nozzle.spray_off()
 
@@ -620,8 +631,8 @@ class SpraycoaterController:
         for k, v in parameters.items():
             logger.info(f"{k}: {v}")
 
-        self.motors.home_all_axes()
-        self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
+        # self.motors.home_all_axes()
+        # self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
         """ Rinse """
         self.set_update_status("Pre-spray rinse")
         logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
@@ -675,19 +686,19 @@ class SpraycoaterController:
         self.nozzle.spray_off()
 
         """ Try to spray, check for errors."""
-        extra_volume = parameters["sample_draw_volume"]*0.025
-        self.nozzle.spray_on(self.rinse_generator_power)
-        self.cavro.set_speed(0, speed_in_ml=parameters["spray_flow_rate"])
-        self.cavro.move_rel(i=0, val=-extra_volume, unit="mL")
-        for i in range(10):
-            errored_out = self.ard.read_generator_error()
-        self.cavro.cavro_list[0].wait_for_ready()
-        self.nozzle.spray_off()
-        if errored_out:
-            for i in range(5):
-                self.nozzle.spray_on(self.rinse_generator_power)
-                time.sleep(1)
-                self.nozzle.spray_off()
+        # extra_volume = parameters["sample_draw_volume"]*0.025
+        # self.nozzle.spray_on(self.rinse_generator_power)
+        # self.cavro.set_speed(0, speed_in_ml=parameters["spray_flow_rate"])
+        # self.cavro.move_rel(i=0, val=-extra_volume, unit="mL")
+        # for i in range(10):
+        #     errored_out = self.ard.read_generator_error()
+        # self.cavro.cavro_list[0].wait_for_ready()
+        # self.nozzle.spray_off()
+        # if errored_out:
+        #     for i in range(5):
+        #         self.nozzle.spray_on(self.rinse_generator_power)
+        #         time.sleep(1)
+        #         self.nozzle.spray_off()
 
         """ Move to slide location """
         self.set_update_status("Move to slide location")
@@ -730,7 +741,8 @@ class SpraycoaterController:
                                                 num_lines=parameters["num_lines"],
                                                 dispense_rate_ml=parameters["spray_flow_rate"],
                                                 ultrasonic_power=self.spray_generator_power,
-                                                pause_time=parameters["combustion_time"])
+                                                pause_time=parameters["combustion_time"],
+                                                move_up_during_pause=self.move_up_during_pause)
         elif self.path_type == 'circle':
             cp = parameters['circle_params']
             cp['center'] = NozzlePoint(self.nozzle.get_current_point()) # use current location as center
@@ -759,7 +771,7 @@ class SpraycoaterController:
                              flow_rate=self.rinse_flow_rate,
                              generator_power=self.rinse_generator_power,
                              home_motors=False)
-        self.ultrasonic_dip(repeats=5, period=1)
+        #self.ultrasonic_dip(repeats=5, period=1)
 
         logger.info(f"Returning to home position.")
         self.nozzle.move_to(point=NozzlePoint({"x": 0,

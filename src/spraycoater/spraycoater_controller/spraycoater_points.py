@@ -100,8 +100,8 @@ spraycoater_points = {
                             "z": -74}, units="mm")
                         ,
                         "waste_beaker": NozzlePoint({
-                            "x": 470.00,
-                            "y": -178.00,
+                            "x": 466.00,
+                            "y": -172.00,
                             "z": -101.00}, units="mm")
                         ,
                         "ultrasonic_bath_needle_dip": NozzlePoint({
