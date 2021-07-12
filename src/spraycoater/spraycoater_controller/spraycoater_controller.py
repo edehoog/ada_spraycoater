@@ -632,7 +632,7 @@ class SpraycoaterController:
         for k, v in parameters.items():
             logger.info(f"{k}: {v}")
 
-        # self.motors.home_all_axes()
+        self.motors.home_all_axes()
         # self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
         """ Rinse """
         self.set_update_status("Pre-spray rinse")
@@ -706,7 +706,7 @@ class SpraycoaterController:
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
         slide_loc = spraycoater_points["slide_corners"][self.slide_location_index]
         starting_point_offset = NozzlePoint(self.starting_point_offset)
-        spray_height = NozzlePoint({"z": parameters["spray_height"]}, units="mm")
+        spray_height = NozzlePoint({"z": float(parameters["spray_height"])}, units="mm")
         # spray_height = NozzlePoint(parameters["spray_height"])
         if spray_height.in_meters().z < 0.008:
             spray_height = NozzlePoint({"z": 8, "units": "mm"})

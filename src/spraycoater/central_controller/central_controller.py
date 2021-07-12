@@ -73,6 +73,8 @@ class CentralController():
         # path = os.path.join(dir_path, self._start_timestamp+".txt")
 
         filename = os.path.join(self.save_data_path, "spraycoater.log")
+        logger.info(f"Saving log to: {filename}")
+
         logging.basicConfig(filename=filename, level=logging.INFO, format='%(asctime)s::%(levelname)s::%(message)s')
 
         stdout_handler = logging.StreamHandler(sys.stdout)
