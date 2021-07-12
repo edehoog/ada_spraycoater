@@ -481,7 +481,7 @@ class SpraycoaterController:
         init_point = self.nozzle.get_current_point()
         for _pass in range(num_passes):
             for line in range(num_lines):
-                print("line %d out of %d total lines" % (_pass*num_lines + line, num_passes*num_passes))
+                print("line %d out of %d total lines" % (_pass*num_lines + line+1, num_passes*num_lines))
                 _spray_path = spray_path
                 if line % 2 == 1:
                     # start at end, and spray towards beginning.
@@ -497,10 +497,11 @@ class SpraycoaterController:
                 if move_up_during_pause:
                     self.nozzle.spray_off()
                     self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
-                    self.nozzle.move_by(point=NozzlePoint({"z": 50}, units="mm"), safe=False, wait_until_idle=True)
+                    self.nozzle.move_to(point=NozzlePoint({"z": 0}, units="mm"), safe=False, wait_until_idle=True)
                     time.sleep(pause_time)
                     self.nozzle.spray_on(ultrasonic_power)
-                    self.nozzle.move_by(point=NozzlePoint({"z": -50}, units="mm"), safe=False, wait_until_idle=True)
+                    self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
+                    # self.nozzle.move_by(point=NozzlePoint({"z": -50}, units="mm"), safe=False, wait_until_idle=True)
                 else:
                     self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
                     time.sleep(pause_time)
