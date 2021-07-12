@@ -21,6 +21,7 @@ import os
 import random
 import numpy as np
 import warnings
+import copy
 
 try:
     from src.spraycoater.tools.dicts_lists import cavro_ports, \
@@ -497,7 +498,10 @@ class SpraycoaterController:
                 if move_up_during_pause:
                     self.nozzle.spray_off()
                     self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
-                    self.nozzle.move_to(point=NozzlePoint({"z": 0}, units="mm"), safe=False, wait_until_idle=True)
+                    safe_point = NozzlePoint(init_point)
+                    safe_point.p["z"] = 0
+                    safe_point.p["z2"] = 0
+                    self.nozzle.move_to(point=safe_point, safe=False, wait_until_idle=True)
                     time.sleep(pause_time)
                     self.nozzle.spray_on(ultrasonic_power)
                     self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
