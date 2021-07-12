@@ -481,6 +481,7 @@ class SpraycoaterController:
         init_point = self.nozzle.get_current_point()
         for _pass in range(num_passes):
             for line in range(num_lines):
+                print("line %d out of %d total lines" % (_pass*num_lines + line, num_passes*num_passes))
                 _spray_path = spray_path
                 if line % 2 == 1:
                     # start at end, and spray towards beginning.
@@ -711,6 +712,7 @@ class SpraycoaterController:
             spray_height = NozzlePoint({"z": 8, "units": "mm"})
         logger.info(f"slide_loc: {slide_loc}")
         logger.info(f"spray_height: {spray_height}")
+        logger.info(f"starting_point_offset: {starting_point_offset}")
         spray_loc = slide_loc + starting_point_offset + spray_height
         logger.info(f"spray_loc: {spray_loc}")
 
