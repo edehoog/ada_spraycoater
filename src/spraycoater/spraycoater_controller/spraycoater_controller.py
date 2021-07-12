@@ -632,7 +632,7 @@ class SpraycoaterController:
         for k, v in parameters.items():
             logger.info(f"{k}: {v}")
 
-        self.motors.home_all_axes()
+        # self.motors.home_all_axes()
         # self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
         """ Rinse """
         self.set_update_status("Pre-spray rinse")
