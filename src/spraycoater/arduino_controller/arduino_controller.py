@@ -159,21 +159,26 @@ class ArduinoController():
             return message
 
     def read_generator_error(self, retries=5):
-        # with self.lock:
+        with self.lock:
             for i in range(retries):
                 generator_error_pin = arduino_digital_device_to_pin["generator_error"]
-                message = self.read_digital(pin=generator_error_pin)
+                self.arduino.write(str.encode(f"READ {generator_error_pin}\n"))
+                message = self.arduino.read_until(str.encode("\n"))
+                #
+                # message = self.read_digital(pin=generator_error_pin)
                 if "1" in message.decode():
                     logger.info("Error detected on spray.")
                     return True
             return False
 
     def read_light_curtain(self, samples=5):
-        # with self.lock:
+        with self.lock:
             sample_list = []
             for i in range(samples):
                 light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
-                message = self.read_digital(pin=light_curtain_pin)
+                self.arduino.write(str.encode(f"READ {light_curtain_pin}\n"))
+                message = self.arduino.read_until(str.encode("\n"))
+                # message = self.read_digital(pin=light_curtain_pin)
                 sample_list.append(int(message))
             if sum(sample_list) > samples/2.0:
                 # More 1's than 0's.
