@@ -8,5 +8,5 @@ def spray_script(SCController):
     for i in range(10):
         nozzle = SCController.nozzle
         nozzle.set_shroud_air_flow(flow_rate=i*10, type="%")
-        time.sleep(1)
+        time.sleep(10)
     nozzle.set_shroud_air_flow(flow_rate=0, type="%")
