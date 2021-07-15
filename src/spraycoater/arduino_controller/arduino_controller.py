@@ -180,7 +180,7 @@ class ArduinoController():
             # message = self.arduino.read_until(str.encode("\n"))
             return message
 
-    @retry(tries=5, delay=3)
+    @retry(tries=5, delay=3, logger=logger)
     def read_generator_error(self, retries=5):
         with self.lock:
             for i in range(retries):
@@ -195,7 +195,7 @@ class ArduinoController():
                     return True
             return False
 
-    @retry(tries=5, delay=3)
+    @retry(tries=5, delay=3, logger=logger)
     def read_light_curtain(self, samples=5):
         with self.lock:
             sample_list = []
