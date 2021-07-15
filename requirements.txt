@@ -18,6 +18,7 @@ pyqtgraph
 pyserial
 python-dateutil
 pywin32
+retry
 Rx
 scipy
 simple-pid
