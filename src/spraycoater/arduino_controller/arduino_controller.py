@@ -93,6 +93,10 @@ class ArduinoController():
             message = self.arduino.read_until(str.encode("\n"))
             return message
 
+    def clear_buffers(self):
+        self.arduino.reset_input_buffer()
+        self.arduino.reset_output_buffer()
+
     def set_low(self, id):
         """
         Sets a relay to low.
@@ -179,6 +183,7 @@ class ArduinoController():
             sample_list = []
             for i in range(samples):
                 light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
+                self.clear_buffers()
                 self.arduino.write(str.encode(f"READ {light_curtain_pin}\n"))
                 message = self.arduino.read_until(str.encode("\n"))
                 # message = self.read_digital(pin=light_curtain_pin)
@@ -192,5 +197,6 @@ class ArduinoController():
 
     def set_leds(self, R, G, B, W):
         with self.lock:
+            self.clear_buffers()
             self.arduino.write(str.encode(f"LED[{R},{G},{B},{W}]\n"))
             message = self.arduino.read_until(str.encode("\n"))
