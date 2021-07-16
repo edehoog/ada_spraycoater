@@ -59,7 +59,7 @@ class ArduinoController():
                                   xonxoff=0,
                                   rtscts=0)
         time.sleep(1)
-        message = self._send_message_get_response(str.encode("PING\n"))
+        message = self._send_message_get_response("PING\n")
         logger.info(message)
         # self.arduino.write(str.encode("p\n"))
         #read until message is received to ensure that operation carries out properly.
@@ -71,7 +71,7 @@ class ArduinoController():
         """
         int_states = ["1"]*8
         cmd_str = "MULTISET ["+",".join(int_states)+"]" #m for multiple
-        message = self._send_message_get_response(str.encode(cmd_str+"\n"))
+        message = self._send_message_get_response(cmd_str+"\n")
         # self.arduino.write(str.encode(cmd_str+"\n"))
         # message = self.arduino.read_until(str.encode("\n"))
         self.set_leds(100,0,0,0)
@@ -86,12 +86,14 @@ class ArduinoController():
         time.sleep(0.5)
         logger.info("Arduino setup complete.")
 
-    def _send_message_get_response(self, message=str.encode(""), delay=0.005):
-        logger.info(message)
+    def _send_message_get_response(self, message="", delay=0.005):
+        message = str.encode(message)
+        logger.info(f"Arduino message sent: {message}")
         self.clear_buffers()
         self.arduino.write(message)
         time.sleep(delay)
         message = self.arduino.read_until(str.encode("\n"))
+        logger.info(f"Arduino message received: {message}")
         return message
 
     def set_high(self, id):
@@ -101,7 +103,7 @@ class ArduinoController():
             id - The ID of the relay, from 0~7 inclusive. Will be mapped to the output pins via relay_ports_map
         """
         with self.lock:
-            message = self._send_message_get_response(str.encode(f"SET {arduino_relay_ports_map[id]}\n"))
+            message = self._send_message_get_response(f"SET {arduino_relay_ports_map[id]}\n")
             # self.arduino.write(str.encode(f"SET {arduino_relay_ports_map[id]}\n"))
             # message = self.arduino.read_until(str.encode("\n"))
             return message
@@ -117,7 +119,7 @@ class ArduinoController():
             id - The ID of the relay, from 0~7 inclusive. Will be mapped to the output pins via relay_ports_map
         """
         with self.lock:
-            message = self._send_message_get_response(str.encode(f"CLEAR {arduino_relay_ports_map[id]}\n"))
+            message = self._send_message_get_response(f"CLEAR {arduino_relay_ports_map[id]}\n")
             # self.arduino.write(str.encode(f"CLEAR {arduino_relay_ports_map[id]}\n"))
             # message = self.arduino.read_until(str.encode("\n"))
             return message
@@ -129,7 +131,7 @@ class ArduinoController():
             pin - pin number to set low.
         """
         with self.lock:
-            message = self._send_message_get_response(str.encode(f"CLEAR {pin}\n"))
+            message = self._send_message_get_response(f"CLEAR {pin}\n")
             # self.arduino.write(str.encode(f"CLEAR {pin}\n"))
             # message = self.arduino.read_until(str.encode("\n"))
             return message
@@ -141,7 +143,7 @@ class ArduinoController():
             pin - pin number to set high.
         """
         with self.lock:
-            message = self._send_message_get_response(str.encode(f"SET {pin}\n"))
+            message = self._send_message_get_response(f"SET {pin}\n")
             # self.arduino.write(str.encode(f"SET {pin}\n"))
             # message = self.arduino.read_until(str.encode("\n"))
             return message
@@ -157,7 +159,7 @@ class ArduinoController():
         with self.lock:
             int_states = [arduino_state_map[s] for s in relay_states]
             cmd_str = f"MULTISET [{','.join(int_states)}]" #m for multiple
-            message = self._send_message_get_response(str.encode(cmd_str+"\n"))
+            message = self._send_message_get_response(cmd_str+"\n")
             # self.arduino.write(str.encode(cmd_str+"\n"))
             # message = self.arduino.read_until(str.encode("\n"))
         for i, pwm in enumerate(pwm_states):
@@ -170,14 +172,14 @@ class ArduinoController():
         """
         with self.lock:
             pin_num = arduino_pwm_id_to_pin[id]
-            message = self._send_message_get_response(str.encode(f"PWM {pin_num},{int(pwm_val)}\n"))
+            message = self._send_message_get_response(f"PWM {pin_num},{int(pwm_val)}\n")
             # self.arduino.write(str.encode(f"PWM {pin_num},{int(pwm_val)}\n"))
             # message = self.arduino.read_until(str.encode("\n"))
             return message
 
     def read_digital(self, pin):
         with self.lock:
-            message = self._send_message_get_response(str.encode(f"READ {pin}\n"))
+            message = self._send_message_get_response(f"READ {pin}\n")
             # self.arduino.write(str.encode(f"READ {pin}\n"))
             # message = self.arduino.read_until(str.encode("\n"))
             return message
@@ -187,7 +189,7 @@ class ArduinoController():
         with self.lock:
             for i in range(retries):
                 generator_error_pin = arduino_digital_device_to_pin["generator_error"]
-                message = self._send_message_get_response(str.encode(f"READ {generator_error_pin}\n"))
+                message = self._send_message_get_response(f"READ {generator_error_pin}\n")
                 # self.arduino.write(str.encode(f"READ {generator_error_pin}\n"))
                 # message = self.arduino.read_until(str.encode("\n"))
                 #
@@ -203,7 +205,7 @@ class ArduinoController():
             sample_list = []
             for i in range(samples):
                 light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
-                message = self._send_message_get_response(str.encode(f"READ {light_curtain_pin}\n"))
+                message = self._send_message_get_response(f"READ {light_curtain_pin}\n")
                 # self.clear_buffers()
                 # self.arduino.write(str.encode(f"READ {light_curtain_pin}\n"))
                 # message = self.arduino.read_until(str.encode("\n"))
@@ -218,7 +220,7 @@ class ArduinoController():
 
     def set_leds(self, R, G, B, W):
         with self.lock:
-            message = self._send_message_get_response(str.encode(f"LED[{R},{G},{B},{W}]\n"))
+            message = self._send_message_get_response(f"LED[{R},{G},{B},{W}]\n")
             # self.clear_buffers()
             # self.arduino.write(str.encode(f"LED[{R},{G},{B},{W}]\n"))
             # message = self.arduino.read_until(str.encode("\n"))
