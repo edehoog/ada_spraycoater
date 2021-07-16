@@ -58,7 +58,7 @@ class ArduinoController():
                                   timeout=1,
                                   xonxoff=0,
                                   rtscts=0)
-        message = self._send_message_get_response(str.encode("p\n"))
+        message = self._send_message_get_response(str.encode("PING\n"))
         logger.info(message)
         # self.arduino.write(str.encode("p\n"))
         #read until message is received to ensure that operation carries out properly.
