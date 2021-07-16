@@ -106,7 +106,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
                                              safe=safe)
 
 
-    @block_with_light_curtain
+    # @block_with_light_curtain
     def extend(self, *args, **kwargs):
         """
         Actuate the relay to extend the nozzle out of its casing.
@@ -160,7 +160,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
             flow_rate = 0
         self.arduino.set_pwm(id=arduino_analog_device_to_id["shroud_prop_valve"], pwm_val=flow_rate)
 
-    @block_with_light_curtain
+    # @block_with_light_curtain
     def spray_on(self, power, type="%"):
         self.trigger_on()
         self.set_generator_power(power,type=type)
