@@ -64,6 +64,7 @@ void setup() {
 void loop() {
   readSerial();
   checkTimeout();
+  delay(100);
 }
 
 void setLEDColour(String in_string){
@@ -82,8 +83,8 @@ void setLEDColour(String in_string){
           analogWrite(green_led, colour[1]);
           analogWrite(blue_led, colour[2]);
           analogWrite(white_led, colour[3]);
-          
-        }  
+
+        }
 }
 
 
