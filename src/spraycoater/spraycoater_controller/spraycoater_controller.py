@@ -660,6 +660,7 @@ class SpraycoaterController:
 
         """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
         if self.sample_draw_location in spraycoater_points["manual_vials"]:
+            logger.info("Drawing from manual vial")
             self.set_update_status("Move to sample location")
             sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
             self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
@@ -677,6 +678,7 @@ class SpraycoaterController:
 
         """ Move to intermediate location, prevent collision with stuff. """
         if self.sample_draw_location in spraycoater_points["manual_vials"]:
+            logger.info("Moving to intermediate location")
             self.set_update_status("Move to waste")
             sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
             self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)

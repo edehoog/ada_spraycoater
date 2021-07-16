@@ -58,6 +58,7 @@ class ArduinoController():
                                   timeout=1,
                                   xonxoff=0,
                                   rtscts=0)
+        time.sleep(1)
         message = self._send_message_get_response(str.encode("PING\n"))
         logger.info(message)
         # self.arduino.write(str.encode("p\n"))
@@ -86,6 +87,7 @@ class ArduinoController():
         logger.info("Arduino setup complete.")
 
     def _send_message_get_response(self, message=str.encode(""), delay=0.005):
+        logger.info(message)
         self.clear_buffers()
         self.arduino.write(message)
         time.sleep(delay)
