@@ -85,9 +85,9 @@ class ArduinoController():
         time.sleep(0.5)
         logger.info("Arduino setup complete.")
 
-    def _send_message_get_response(self, message="", delay=0.005):
+    def _send_message_get_response(self, message=str.encode(""), delay=0.005):
         self.clear_buffers()
-        self.arduino.write(str.encode(f"SET {arduino_relay_ports_map[id]}\n"))
+        self.arduino.write(message)
         time.sleep(delay)
         message = self.arduino.read_until(str.encode("\n"))
         return message
