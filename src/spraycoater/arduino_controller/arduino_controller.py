@@ -31,7 +31,8 @@ class ArduinoController():
         """
         self.COM_PORT = com_port
         self.arduino = None
-        self.lock = threading.Lock()
+        # self.lock = threading.Lock()
+        self.lock = threading.RLock() # Re-entrant lock so that the same thread can get the same lock multiple times
         logger.debug("Setting up Arduino...")
         self.connect(com_port)
         self.setup_init()
@@ -100,7 +101,7 @@ class ArduinoController():
             logger.info("No serial connection available, a process is being blocked.")
 
 
-    @retry(tries=10, delay=5, logger=logger)
+    @retry(tries=20, delay=2, logger=logger)
     def _send_message_get_response(self, message="", delay=0.01):
         # self.wait_for_serial_connection()
         with self.lock:
@@ -109,8 +110,11 @@ class ArduinoController():
             self.clear_buffers()
             self.arduino.write(message)
             time.sleep(delay)
-            message = self.arduino.read_until(str.encode("\n"))
+            message = str(self.arduino.read_until(str.encode("\n")))
             logger.info(f"Arduino message received: {message}")
+            if message = "":
+                self.reset_serial_connection()
+                raise ValueError(f"Received {message} from Arduino, Arduino has been reset.")
             return message
 
     def set_high(self, id):
