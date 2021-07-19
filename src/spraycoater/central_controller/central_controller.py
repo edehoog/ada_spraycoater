@@ -188,6 +188,7 @@ class CentralController():
 
     def perform_spraycoat(self, parameters):
         logger.info(f"Received parameters: {parameters}")
+        self.controllers["arduino"].reset_serial_connection()
         return self.controllers["spraycoater"].perform_spraycoat(parameters)
 
     def initialize_parameters(self, **kwargs):
