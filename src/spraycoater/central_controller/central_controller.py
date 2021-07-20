@@ -206,6 +206,12 @@ class CentralController():
     def stop_recording(self):
         self.controllers["obs"].stop_recording()
 
+    def start_streaming(self):
+        self.controllers["obs"].start_streaming()
+
+    def stop_streaming(self):
+        self.controllers["obs"].stop_streaming()
+
     def preheat(self, target_temp, temp_eps, ramp):
         """
         Starts preheating the hot plate.

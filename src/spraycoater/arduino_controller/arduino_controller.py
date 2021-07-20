@@ -112,7 +112,7 @@ class ArduinoController():
             time.sleep(delay)
             message = str(self.arduino.read_until(str.encode("\n")))
             logger.info(f"Arduino message received: {message}")
-            if message = "":
+            if message == "":
                 self.reset_serial_connection()
                 raise ValueError(f"Received {message} from Arduino, Arduino has been reset.")
             return message
