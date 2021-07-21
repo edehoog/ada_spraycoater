@@ -106,12 +106,12 @@ class ArduinoController():
         # self.wait_for_serial_connection()
         with self.lock:
             message = str.encode(message)
-            logger.info(f"Arduino message sent (encoded): {message}")
+            logger.info(f"Arduino message sent (encoded):\t\t {message}")
             self.clear_buffers()
             self.arduino.write(message)
             time.sleep(delay)
             message = self.arduino.read_until(str.encode("\n"))
-            logger.info(f"Arduino message received (encoded): {message}")
+            logger.info(f"Arduino message received (encoded):\t {message}")
             message = message.decode("utf-8")
             if message == "":
                 self.reset_serial_connection()
