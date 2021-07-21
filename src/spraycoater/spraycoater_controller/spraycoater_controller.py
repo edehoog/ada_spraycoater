@@ -482,7 +482,7 @@ class SpraycoaterController:
         init_point = self.nozzle.get_current_point()
         for _pass in range(num_passes):
             for line in range(num_lines):
-                print("line %d out of %d total lines" % (_pass*num_lines + line+1, num_passes*num_lines))
+                logger.info(f"line {_pass*num_lines + line+1} out of {num_passes*num_lines} total lines")
                 _spray_path = spray_path
                 if line % 2 == 1:
                     # start at end, and spray towards beginning.

@@ -70,7 +70,7 @@ class Point:
         return np.sqrt(sum([val**2 for val in self.in_meters().p.values()]))
 
     def __eq__(self, other):
-        print(self, other)
+        # print(self, other)
         if type(other) is type(self):
             return self.__dict__ == other.__dict__
         return False
