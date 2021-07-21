@@ -110,7 +110,7 @@ class ArduinoController():
             self.clear_buffers()
             self.arduino.write(message)
             time.sleep(delay)
-            message = str(self.arduino.read_until(str.encode("\n")))
+            message = self.arduino.read_until(str.encode("\n")).decode("utf-8")
             logger.info(f"Arduino message received: {message}")
             if message == "":
                 self.reset_serial_connection()
