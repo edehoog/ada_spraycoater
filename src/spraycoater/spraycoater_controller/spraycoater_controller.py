@@ -741,7 +741,7 @@ class SpraycoaterController:
         elif self.path_type == 'raster':
             spray_width = NozzlePoint(parameters["spray_width"])
             spray_length = NozzlePoint(parameters["spray_length"])
-            increment = spray_width/parameters["num_lines"]
+            increment = spray_width/(parameters["num_lines"]-1)
             _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
             vols, ts = self.multi_line_dispense(spray_path=spray_length,
                                                 inc_path=increment,
