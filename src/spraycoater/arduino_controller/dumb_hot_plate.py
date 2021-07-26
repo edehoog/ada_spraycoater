@@ -17,6 +17,7 @@ CALIBRATION_OFFSET_POLY = np.poly1d([ 4.18522519E-6,
                                       1.50966991E-1,
                                       -2.61330053E0])
 
+
 class DumbHotPlate():
     def __init__(self, arduino_controller, nidaq_controller, save_file_path):
         self.max_data_queue_length = 20

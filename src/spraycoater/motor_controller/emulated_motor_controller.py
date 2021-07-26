@@ -6,6 +6,7 @@ try:
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import zaber_length_units
 import logging
+from unittest.mock import MagicMock
 
 convert_to_meter = {
     "nm": 1E-9,
@@ -25,7 +26,7 @@ convert_from_meter = {
 
 logger = logging.getLogger(__name__)
 
-class EmulatedMotorController():
+class EmulatedMotorController(MagicMock):
     """
     Class to emulate the motor controller, so that GUI functionality
     can still be tested when not connected to any stages.
@@ -35,7 +36,8 @@ class EmulatedMotorController():
         num_devices - Number of devices to emulate.
         num_axes - Number of stages to emulate.
     """
-    def __init__(self, num_devices=0, num_axes=0) -> None:
+    def __init__(self, num_devices=0, num_axes=0, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
         """ Initialize the emulator """
         self.num_devices = num_devices
         self.num_axes = num_axes

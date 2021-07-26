@@ -66,16 +66,18 @@ non_experimental_params = {
     "min_temperature": 20,
     "stream_video": False,
     "record_video": False,
-    "move_up_during_pause": False
+    "move_up_during_pause": False,
+    "path_type": "raster"
 }
 
 experimental_params = {
     "spray_volume": 0.1,  # mL
     "spray_flow_rate": 0.05,  # mL
-    "spray_height": {
-        "z": 10,
-        "units": "mm"
-    },
+    "spray_height": 10,
+    # "spray_height": {
+    #     "z": 10,
+    #     "units": "mm"
+    # },
     "spray_length": {  # the length of the pattern in mm this is likely fixed
         "x": 0,
         "y": -50,

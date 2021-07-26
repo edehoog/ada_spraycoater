@@ -2,10 +2,10 @@ import time
 # from src.spraycoater.tools.dicts_lists import cavro_ports, \
 #                               arduino_digital_device_to_id
 try:
-    from src.spraycoater.arduino_controller import DumbHotPlate
+    from src.spraycoater.arduino_controller import DumbHotPlate, MeanCalculator
     from src.spraycoater.tools.create_generic_sample import get_non_experimental_params, get_experimental_params
 except ModuleNotFoundError as e:
-    from spraycoater.arduino_controller import DumbHotPlate
+    from spraycoater.arduino_controller import DumbHotPlate, MeanCalculator
     from spraycoater.tools.create_generic_sample import get_non_experimental_params, get_experimental_params
 from .spraycoater_nozzle_wrapper import SpraycoaterNozzleWrapper
 from .point import Point, NozzlePoint
@@ -114,6 +114,7 @@ class SpraycoaterController:
                 raise ValueError("No motor controller provided to spraycoater_controller")
             self.hot_plate = DumbHotPlate(self._controllers["arduino"], self._controllers["nidaq"], save_file_path)
             self.hot_plate.set_temp(0)
+            self.mean_calculator = MeanCalculator(dhp=self.hot_plate, polling_period=1)
         except Exception as e:
             logger.info(e)
 
@@ -580,7 +581,7 @@ class SpraycoaterController:
                 logger.info(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
                 break
             time.sleep(polling_period)
-        logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}', Setpoint: {self.hot_plate.temp_pid.setpoint:.2f})")
+        logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}, Setpoint: {self.hot_plate.temp_pid.setpoint:.2f})")
 
     def ultrasonic_dip(self, repeats=5, period=1, purge_time=5):
         """
@@ -727,6 +728,7 @@ class SpraycoaterController:
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
         """ Dispense fluid """
+        self.mean_calculator.start()
         self.set_update_status("Spraying")
         # if parameters["num_lines"] == 0:
         if self.path_type == 'spot':
@@ -771,7 +773,8 @@ class SpraycoaterController:
         spray_t = sum(ts)
         logger.info(f"Total sprayed volume:{abs(sprayed_vol)}")
         logger.info(f"Total spray time: {spray_t}")
-
+        logger.info(f"Mean temperature during spray: {self.mean_calculator.mean} ({self.mean_calculator.n} data points)")
+        self.mean_calculator.reset()
         self.hot_plate.set_temp(self.min_temperature)
 
         """ Rinse """
