@@ -35,7 +35,7 @@ class MeanCalculator():
             temp = self.dhp.surface_temperature
             old_mean = self.mean
             new_mean = self.add_num(temp)
-            logger.info(f"Old mean: {old_mean}, new data: {temp}, new mean: {new_mean}")
+            logger.debug(f"Old mean: {old_mean}, new data: {temp}, new mean: {new_mean}")
         except Exception as e:
             logger.info(f"get_data() failed while calculating mean.")
             logger.info(e)
