@@ -17,6 +17,7 @@ from .dicts_lists import spraycoater_maps, \
                          rinse_load_volume, \
                          rinse_speed, \
                          rinse_volume
+from .preheat_manager import PreheatManager
 import os
 import random
 import numpy as np
@@ -68,7 +69,10 @@ class SpraycoaterController:
             raise ValueError(f"Error when trying to access \
                              arduino, cavro, and motor controllers.\n \
                              Controllers dict: {self._controllers}")
-        self._update_msg = "Spraycoater object initializing."
+        # self._update_msg = "Spraycoater object initializing."
+        self.preheat_manager = PreheatManager(spraycoater=self, polling_period=3)
+        self._update_msg = ""
+        self.set_status_update("Sprayoater object initializing")
         self.init_nozzle()
         self.init_hot_plate(save_file_path)
 
@@ -87,6 +91,7 @@ class SpraycoaterController:
         self.min_temperature = None
         self.use_hot_plate = None
         self.use_air_blade = None
+        self.set_status_update("Idle")
 
     def init_nozzle(self):
         """
@@ -641,7 +646,7 @@ class SpraycoaterController:
         self.motors.home_all_axes()
         # self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
         """ Rinse """
-        self.set_update_status("Pre-spray rinse")
+        self.set_status_update("Pre-spray rinse")
         logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
         self.refresh_solvent(rinse_volume=self.rinse_volume,
                              num_rinses=self.num_rinses,
@@ -650,24 +655,24 @@ class SpraycoaterController:
                              generator_power=self.rinse_generator_power,
                              home_motors=False)
         """ Fill air gap """
-        self.set_update_status("Fill air gap")
+        self.set_status_update("Fill air gap")
         logger.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
         self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
 
         """ Wait for temperature to hit at least requested temperature """
-        self.set_update_status("Changing temperature to setpoint")
+        self.set_status_update("Changing temperature to setpoint")
         logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
 
         """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
         if self.sample_draw_location in spraycoater_points["manual_vials"]:
             logger.info("Drawing from manual vial")
-            self.set_update_status("Move to sample location")
+            self.set_status_update("Move to sample location")
             sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
             self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
 
         """ Draw from container """
-        self.set_update_status("Draw from container")
+        self.set_status_update("Draw from container")
         # sample_draw_location = Point(self.sample_draw_location)
         sample_draw_location = NozzlePoint(self.sample_draw_location)
         logger.info(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
@@ -680,10 +685,10 @@ class SpraycoaterController:
         """ Move to intermediate location, prevent collision with stuff. """
         if self.sample_draw_location in spraycoater_points["manual_vials"]:
             logger.info("Moving to intermediate location")
-            self.set_update_status("Move to waste")
+            self.set_status_update("Move to waste")
             sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
             self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
-        # self.set_update_status("Move to waste")
+        # self.set_status_update("Move to waste")
         # sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
         # self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
 
@@ -710,7 +715,7 @@ class SpraycoaterController:
         #         self.nozzle.spray_off()
 
         """ Move to slide location """
-        self.set_update_status("Move to slide location")
+        self.set_status_update("Move to slide location")
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
         slide_loc = spraycoater_points["slide_corners"][self.slide_location_index]
         starting_point_offset = NozzlePoint(self.starting_point_offset)
@@ -729,7 +734,7 @@ class SpraycoaterController:
 
         """ Dispense fluid """
         self.mean_calculator.start()
-        self.set_update_status("Spraying")
+        self.set_status_update("Spraying")
         # if parameters["num_lines"] == 0:
         if self.path_type == 'spot':
             # Do a spot dispense
@@ -778,7 +783,7 @@ class SpraycoaterController:
         self.hot_plate.set_temp(self.min_temperature)
 
         """ Rinse """
-        self.set_update_status("Post-cycle rinse")
+        self.set_status_update("Post-cycle rinse")
         logger.info(f"Post-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
         self.refresh_solvent(rinse_volume=self.rinse_volume,
                              num_rinses=self.num_rinses,
@@ -789,10 +794,12 @@ class SpraycoaterController:
         #self.ultrasonic_dip(repeats=5, period=1)
 
         logger.info(f"Returning to home position.")
+        self.set_status_update("Post-cycle home")
         self.nozzle.move_to(point=NozzlePoint({"x": 0,
                                          "y": 0,
                                          "z": 0}, units="mm"),
                                          safe=True, wait_until_idle=True)
+        self.set_status_update("Idle")
 
         """ Data organisation """
 
@@ -802,7 +809,7 @@ class SpraycoaterController:
     def get_status_update(self):
         return self._update_msg
 
-    def set_update_status(self, msg):
+    def set_status_update(self, msg):
         self._update_msg = msg
 
     def preheat(self, target_temp, temp_eps=5, ramp=10):
@@ -811,7 +818,13 @@ class SpraycoaterController:
                                   ramp=ramp,
                                   enable_air_cooling=self.use_air_blade)
 
-
+    def add_to_preheat_queue(self, temp=None):
+        try:
+            self.preheat_manager.put(float(temp))
+            return f"Temperature {temp} successfully added to preheat queue."
+        except Exception as e:
+            logger.info(f"Expected float-like argument temp, got {temp} instead")
+            return f"Temperature {temp} could not be added to preheat queue."
 
     """ TO BE REMOVED: """
     def start_spray(self, speed=None, unit="mL", generator_power=50):

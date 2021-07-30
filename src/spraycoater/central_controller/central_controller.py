@@ -200,6 +200,9 @@ class CentralController():
     def get_status_update(self):
         return self.controllers["spraycoater"].get_status_update()
 
+    def add_to_preheat_queue(self, temp=None):
+        return self.controllers["spraycoater"].add_to_preheat_queue(temp)
+
     def start_recording(self, recording_folder=None, max_recording_time=7200, retries=1, retry_delay=1):
         self.controllers["obs"].start_recording(recording_folder=recording_folder, max_recording_time=max_recording_time, retries=retries, retry_delay=retry_delay)
 
