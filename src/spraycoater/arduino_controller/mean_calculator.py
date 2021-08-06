@@ -18,7 +18,7 @@ class MeanCalculator():
         self.reset()
 
     def add_num(self, new_num):
-        logger.info(f"new_num: {new_num}")
+        # logger.info(f"new_num: {new_num}")
         old_mean = self.mean
         old_var_counter = self.var_counter
         self.increment_n()
@@ -28,7 +28,7 @@ class MeanCalculator():
 
     def calculate_var_counter(self, new_num=0, old_mean=0, new_mean=0, old_var_counter=0):
         self.var_counter = old_var_counter + (new_num-old_mean)*(new_num-new_mean)
-        logger.info(f"var_counteriance: {self.var_counter}")
+        # logger.info(f"var_counteriance: {self.var_counter}")
         return self.var_counter
 
     def calculate_mean(self, new_num=0, old_mean=0):
