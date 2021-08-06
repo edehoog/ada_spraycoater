@@ -778,8 +778,11 @@ class SpraycoaterController:
         spray_t = sum(ts)
         logger.info(f"Total sprayed volume:{abs(sprayed_vol)}")
         logger.info(f"Total spray time: {spray_t}")
-        logger.info(f"Mean temperature during spray: {self.mean_calculator.mean} ({self.mean_calculator.n} data points)")
+        # std_dev = np.sqrt(self.mean_calculator.var/(self.mean_calculator.n-1))
+        # std_dev =
+        logger.info(f"Mean temperature during spray: {self.mean_calculator.mean} (stadard dev.: {self.mean_calculator.std_dev}, {self.mean_calculator.n} data points)")
         spray_temp_mean = self.mean_calculator.mean
+        spray_temp_std_dev = self.mean_calculator.std_dev
         self.mean_calculator.reset()
         self.hot_plate.set_temp(self.min_temperature)
 
@@ -807,6 +810,7 @@ class SpraycoaterController:
         return_dict = {}
         return_dict["message"] = "Spraycoated."
         return_dict["temp_mean"] = spray_temp_mean
+        return_dict["temp_std_dev"] = spray_temp_std_dev
 
         # return "Spraycoated.", spray_temp_mean
         return return_dict
