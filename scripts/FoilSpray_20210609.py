@@ -7,11 +7,11 @@ def spray_script(SCController):
 
     spray_volume = 0.3
     spray_flow_rate = 0.002
-    combustion_temp = 225
-    combustion_time = 20
+    combustion_temp = 50
+    combustion_time = 2
     spray_height = 15  # in mm
     num_lines = 12
-    num_passes = 10
+    num_passes = 5
     spray_length = NozzlePoint({'x': 0, 'y': -50}, units='mm')
     spray_width = NozzlePoint({'x': 24, 'y': 0}, units='mm')
 
@@ -32,10 +32,10 @@ def spray_script(SCController):
 
     SCController.hot_plate.set_temp(combustion_temp)
 
-    # SCController.motors.home_all_axes()
+    SCController.motors.home_all_axes()
 
     """ Rinse """
-    SCController.set_update_status("Pre-spray rinse")
+    SCController.set_status_update("Pre-spray rinse")
 
     rinse_volume = 0.8
     num_rinses = 3
@@ -51,12 +51,12 @@ def spray_script(SCController):
     #                              home_motors=False)
 
     """ Wait for temperature to hit at least requested temperature """
-    SCController.set_update_status("Changing temperature to setpoint")
+    SCController.set_status_update("Changing temperature to setpoint")
 
     SCController.wait_for_temp(desired_temp=combustion_temp)
 
     """ Draw from container """
-    SCController.set_update_status("Draw from container")
+    SCController.set_status_update("Draw from container")
 
     SCController.nozzle.move_to(point=sample_draw_location, safe=True, wait_until_idle=True)
     SCController.draw_nozzle(0.03, "mL", engage_needle=False)
@@ -75,7 +75,7 @@ def spray_script(SCController):
 
 
     """ Move to slide location """
-    SCController.set_update_status("Move to slide location")
+    SCController.set_status_update("Move to slide location")
     # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
     slide_loc = NozzlePoint({"x": 291.35 + 43,
                              "y": -187.14,
@@ -95,7 +95,7 @@ def spray_script(SCController):
 
 
     """ Dispense fluid """
-    SCController.set_update_status("Spraying")
+    SCController.set_status_update("Spraying")
 
     increment = spray_width/num_lines
     _time = spray_volume/spray_flow_rate/num_lines/num_passes
@@ -133,7 +133,7 @@ def spray_script(SCController):
     # SCController.spot_dispense(spray_volume, spray_flow_rate)
 
     """ Rinse """
-    SCController.set_update_status("Post-cycle rinse")
+    SCController.set_status_update("Post-cycle rinse")
 
     SCController.refresh_solvent(rinse_volume=rinse_volume,
                                  num_rinses=num_rinses,

@@ -20,7 +20,7 @@ class PreheatManager(SimpleQueue):
         else:
             self.spraycoater = spraycoater
             self.check_idle_timer = RepeatTimer(polling_period, self._check_idle_and_preheat)
-            self.check_idle_timer.start()
+            # self.check_idle_timer.start()
 
     def _check_idle_and_preheat(self):
         try:
