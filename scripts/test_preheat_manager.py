@@ -12,24 +12,37 @@ logger = logging.getLogger(__name__)
 
 def spray_script(SCController):
 
+    """
+        This test will test the preheat queue as such:
+
+
+    """
+
     exp_params = get_experimental_params()
     non_exp_params = get_non_experimental_params()
-
+    exp_params["combustion_temp"] = 50
 
     SCController._parent.initialize_parameters(**non_exp_params)
-    SCController.motors.home_all_axes()
 
     SCController.add_to_preheat_queue(50)
-    SCController.add_to_preheat_queue(100)
+
+    SCController.motors.home_all_axes()
+
+    SCController.add_to_preheat_queue(55)
 
     logger.info("Will perform a spray in 10s")
     time.sleep(10)
     logger.info("Spraying now")
+    exp_params["combustion_temp"] = 50
     SCController.perform_spraycoat(parameters=exp_params)
+
+    SCController.add_to_preheat_queue(60)
 
     logger.info("Will perform a spray in 10s")
     time.sleep(10)
     logger.info("Spraying now")
+    exp_params["combustion_temp"] = 55
     SCController.perform_spraycoat(parameters=exp_params)
 
+    exp_params["combustion_temp"] = 60
     SCController.perform_spraycoat(parameters=exp_params)
