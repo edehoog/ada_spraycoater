@@ -186,6 +186,10 @@ class CentralController():
     def is_running(self):
         return self._running
 
+    """
+    The following are methods exposed for TCPIP client use:
+    """
+
     def perform_spraycoat(self, parameters):
         logger.info(f"Received parameters: {parameters}")
         self.controllers["arduino"].reset_serial_connection()
