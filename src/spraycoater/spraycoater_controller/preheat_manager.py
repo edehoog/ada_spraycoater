@@ -14,7 +14,7 @@ class RepeatTimer(threading.Timer):
 class PreheatManager(SimpleQueue):
     def __init__(self, spraycoater=None, polling_period=3, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if None in [spraycoater]:
+        if spraycoater is None:
             logger.info(f"PreheatManager expected argument for spraycoater, got {spraycoater}.")
             return
         else:
@@ -28,19 +28,13 @@ class PreheatManager(SimpleQueue):
 
     def _check_idle_and_preheat(self):
         try:
-            # Only perform action if idle and non-empty queue.
-            # logger.info("Checking for idle...")
             status = self.spraycoater.get_status_update()
-            logger.info(f"Got {status} for status")
-            # logger.info(f"")
+            # Only perform action if idle and non-empty queue.
             if status == "Idle" and not self.empty():
                 target_temp = float(self.get_nowait())
                 logger.info(f"Starting preheat toward {target_temp}")
                 self.spraycoater.preheat(target_temp)
                 self.spraycoater.set_status_update("Preheating")
-            else:
-                # logger.info(f"Status left unchanged, status: {status}, self.empty(): {self.empty()}")
-                return
         except Exception as e:
             logger.info(e)
 
