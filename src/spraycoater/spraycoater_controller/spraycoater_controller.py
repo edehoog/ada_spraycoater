@@ -18,7 +18,7 @@ from .dicts_lists import spraycoater_maps, \
                          rinse_speed, \
                          rinse_volume
 from .preheat_manager import PreheatManager
-from .status_indicator import StatusIndicator
+from .status_watchdog import StatusWatchdog
 import os
 import random
 import numpy as np
@@ -72,7 +72,7 @@ class SpraycoaterController:
                              Controllers dict: {self._controllers}")
         # self._update_msg = "Spraycoater object initializing."
         self.preheat_manager = PreheatManager(spraycoater=self, polling_period=3)
-        self.status_indicator = StatusIndicator(spraycoater=self)
+        self.status_watchdog = StatusWatchdog(spraycoater=self)
         self._update_msg = ""
         self.set_status_update("Sprayoater object initializing")
         self.init_nozzle()
