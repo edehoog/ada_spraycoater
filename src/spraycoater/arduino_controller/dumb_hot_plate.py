@@ -144,6 +144,7 @@ class DumbHotPlate():
         # Can now go back to temperature mode
         self.mode = "temp"
         logger.info(f"Current temp: {self.surface_temperature}. Switching back to temperature control.")
+        self.temp_pid.reset()
         if not self.ramp_thread_cancel:
             self.ramp_temp_reached = True
 
