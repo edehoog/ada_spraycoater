@@ -13,6 +13,7 @@ def spray_script(SCController):
     ep["combustion_temp"] = 50
     SCController.initialize_parameters(**nep)
     SCController.perform_spraycoat(parameters=ep)
+    ep["num_passes"] = 10
+    SCController.perform_spraycoat(parameters=ep)
 
     # SCController.perform_spraycoat()
-
