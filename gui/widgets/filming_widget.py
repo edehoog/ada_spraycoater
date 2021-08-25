@@ -70,7 +70,7 @@ class FilmingWidget(QWidget):
         locations["slide_corner"] = spraycoater_points["slide_corners"][1] + spray_height
         # locations["slide_center"] = spraycoater_points["slide_locations"][1] + spray_height
         locations["slide_center"] = locations["slide_corner"] + corner_to_center_offset
-        locations["bath"] = spraycoater_points["ultrasonic_bath_needle_dip"]
+        locations["bath"] = spraycoater_points["bath_needle_dip"]
         location_combo_box.addItems(list(locations.keys()))
         self.createLayout([location_label, location_combo_box, location_go_button])
         location_go_button.clicked.connect(partial(self.move_to_named, location_combo_box, locations))

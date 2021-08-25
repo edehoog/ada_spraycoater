@@ -104,15 +104,15 @@ spraycoater_points = {
                             "y": -172.00,
                             "z": -101.00}, units="mm")
                         ,
-                        "ultrasonic_bath_needle_dip": NozzlePoint({
-                            "x": 147.16,
-                            "y": -42.50,
-                            "z": -70}, units="mm")
+                        "bath_needle_dip": NozzlePoint({
+                            "x": 504,
+                            "y": -60,
+                            "z": -71}, units="mm")
                         ,
-                        "ultrasonic_bath_nozzle_dip": NozzlePoint({
-                            "x": 147.16,
-                            "y": -42.50,
-                            "z": -76}, units="mm")
+                        "bath_nozzle_dip": NozzlePoint({
+                            "x": 504,
+                            "y": -60,
+                            "z": -81}, units="mm")
                         ,
                         "sample_draw_intermediate": NozzlePoint({
                             "x": 200,

@@ -60,16 +60,26 @@ class CentralController():
         # self.start_time = time.time()
 
     def create_save_dir(self):
-        dir_path = os.path.join("saved_data", self._start_timestamp)
+        dir_path = os.path.join("D:"+os.sep, "spraycoater_data")
+        # If this doesn't exist, we are NOT on Bismuth
         if not os.path.exists(dir_path):
-            os.makedirs(dir_path, exist_ok=True)
+            dir_path = os.path.join("saved_data", self._start_timestamp)
+            # If this doesn't exist, create it.
+            if not os.path.exists(dir_path):
+                os.makedirs(dir_path, exist_ok=True)
+        else:
+            dir_path = os.path.join(dir_path, "saved_data", self._start_timestamp)
+            if not os.path.exists(dir_path):
+                os.makedirs(dir_path, exist_ok=True)
+
+
         self.save_data_path = dir_path
 
     def init_logging(self):
-        dir_path = os.path.join("saved_data", "logs")
-        # dir_path = "logs"
-        if not os.path.exists(dir_path):
-            os.makedirs(dir_path, exist_ok=True)
+        # dir_path = os.path.join(self.save_data_path)
+        # # dir_path = "logs"
+        # if not os.path.exists(dir_path):
+        #     os.makedirs(dir_path, exist_ok=True)
         # path = os.path.join(dir_path, self._start_timestamp+".txt")
 
         filename = os.path.join(self.save_data_path, "spraycoater.log")

@@ -590,6 +590,40 @@ class SpraycoaterController:
             time.sleep(polling_period)
         logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}, Setpoint: {self.hot_plate.temp_pid.setpoint:.2f})")
 
+    def wash_nozzle(self, cycles=5, period=1, purge_time=5):
+        """
+        Repeatedly performs a needle cleaning step:
+            1. Dips the nozzle into the solvent bath and extends/retracts.
+            2. removes the nozzle from the bath and extends/retracts.
+
+            cycles: one cycle includes dip nozzle -> extend -> retract -> remove from bath -> extend -> retract
+            period: time it takes for the needle to extend/retract in seconds
+            purge_time: amount of time the nozzle air stays on in seconds
+        """
+        def extend_retract(period):
+            """Repeatedly extends/retracts the needle."""
+            self.nozzle.extend()
+            time.sleep(period/2)
+            self.nozzle.retract()
+            time.sleep(period/2)
+
+        self.nozzle.move_to(point=spraycoater_points["bath_needle_dip"], safe=True, wait_until_idle=True)
+
+        for i in range(cycles):
+            # extend/retract from high position
+            extend_retract(period)
+            # move to low position
+            self.nozzle.move_to(point=spraycoater_points["bath_nozzle_dip"], safe=False, wait_until_idle=True)
+            # extend/retract from low position
+            extend_retract(period)
+            # move back to high position
+            self.nozzle.move_to(point=spraycoater_points["bath_needle_dip"], safe=False, wait_until_idle=True)
+
+        # Run the nozzle for some seconds, to get it as clean as we can.
+        self.nozzle.spray_on(power=50)
+        time.sleep(purge_time)
+        self.nozzle.spray_off()
+
     def ultrasonic_dip(self, repeats=5, period=1, purge_time=5):
         """
         Repeatedly performs a needle cleaning step:
