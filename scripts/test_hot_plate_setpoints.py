@@ -72,8 +72,8 @@ def spray_script(sc):
         plt.pause(0.005)
         print(f"Surface: {dhp.surface_temperature:.2f}, "
               f"Surface mapped:{dhp.surface_mapped:.2f}, "
-              f"Internal:{dhp.internal_temperature:.2f}, "
-              f"Internal mapped:{dhp.internal_mapped:.2f}, "
+              f"Internal:{dhp.monitor_temperature:.2f}, "
+              f"Internal mapped:{dhp.monitor_mapped:.2f}, "
               f"PID: {dhp.duty_cycle:.2f}, "
               f"Setpoint: {dhp.temp_pid.setpoint}" )
         time_since_start_str = str(time.time() - start_time) + ","

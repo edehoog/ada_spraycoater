@@ -34,8 +34,8 @@ class DumbHotPlate():
         # self.target_ramp = 20
         self.mode = "temp"
         self.data_queue = []
-        self.slide_index = 3 # Using TC index 3
-        self.secondary_index = 2 # Using TC index 2
+        self.control_index = 3 # Using TC index 3
+        self.monitor_index = 2 # Using TC index 2
         self.duty_cycle = 0
         self.enable_air_cooling = False
         self.ramp_temp_reached = False
@@ -214,8 +214,8 @@ class DumbHotPlate():
         if len(self.data_queue) >= 2:
             old_data = self.data_queue[0]
             new_data = self.data_queue[-1]
-            new_temp = new_data["data"][self.slide_index]
-            old_temp = old_data["data"][self.slide_index]
+            new_temp = new_data["data"][self.control_index]
+            old_temp = old_data["data"][self.control_index]
             return (new_temp - old_temp) / (new_data["time"] - old_data["time"])
         else:
             return 0.0
@@ -223,14 +223,14 @@ class DumbHotPlate():
     @property
     def surface_temperature(self):
         if self.data_queue:
-            return self.data_queue[-1]["data"][self.slide_index]
+            return self.data_queue[-1]["data"][self.control_index]
         else:
             return 0.0
 
     @property
-    def internal_temperature(self):
+    def monitor_temperature(self):
         if self.data_queue:
-            return self.data_queue[-1]["data"][self.secondary_index]
+            return self.data_queue[-1]["data"][self.monitor_index]
         else:
             return 0.0
 
@@ -240,7 +240,7 @@ class DumbHotPlate():
         return temp + CALIBRATION_OFFSET_POLY(temp)
 
     @property
-    def internal_mapped(self):
+    def monitor_mapped(self):
         temp = self.surface_temperature
         return temp + CALIBRATION_OFFSET_POLY(temp)
 
