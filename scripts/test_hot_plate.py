@@ -13,41 +13,42 @@ def spray_script(sc):
     ax = fig.add_subplot(111)
     start_time = time.time()
     xs = [time.time() - start_time]
-    mapped = [0]
+    monitor = [0]
     surface = [0]
-    s_line, = ax.plot(xs, surface, color='k', label='Surface')
-    m_line, = ax.plot(xs, mapped, color='r', label='Mapped')
+    s_line, = ax.plot(xs, surface, color='k', label='Control')
+    m_line, = ax.plot(xs, monitor, color='r', label='Monitor')
     ax.legend()
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("Temperature (deg C)")
     fig.canvas.draw()
     f = open("saved_data/hot_plate_test.txt", "w+")
-    save_str = "sec_from_start,surface_temp,surface_mapped"
+    save_str = "sec_from_start,surface_temp,monitor_temp"
     save_str += "\n"
     f.write(save_str)
 
     while True:
         xs.append(time.time() - start_time)
-        mapped.append(dhp.surface_mapped)
+        monitor.append(dhp.monitor_temperature)
         surface.append(dhp.surface_temperature)
         # only keep most recent 50 points
-        for l in [xs, mapped, surface]:
+        for l in [xs, monitor, surface]:
             while len(l) > 50:
                 l.pop(0)
         s_line.set_xdata(xs)
         s_line.set_ydata(surface)
         m_line.set_xdata(xs)
-        m_line.set_ydata(mapped)
+        m_line.set_ydata(monitor)
         ax.relim()
         ax.autoscale()
         fig.canvas.draw()
         plt.pause(0.005)
         print(f"Surface: {dhp.surface_temperature:.2f}, "
-              f"Surface mapped:{dhp.surface_mapped:.2f}, "
+              f"Monitor:{dhp.monitor_temperature:.2f}, "
               f"Setpoint:{dhp.temp_pid.setpoint:.2f}, "
               f"PID: {dhp.duty_cycle:.2f}")
         time_since_start_str = str(time.time() - start_time) + ","
-        temp_str = ",".join([str(dhp.surface_temperature), str(dhp.surface_mapped)])
+        temp_str = ",".join([str(dhp.surface_temperature), str(dhp.monitor_temperature)])
         f.write(time_since_start_str + temp_str + "\n")
         f.flush()
         time.sleep(1)
+    dhp.shut_off()
