@@ -2,6 +2,9 @@ import time
 from src.spraycoater.arduino_controller import DumbHotPlate
 import matplotlib.pyplot as plt
 
+def on_close(event):
+    event.canvas.figure.axes[0].has_been_closed = True
+
 def spray_script(sc):
     print("Start DumbHotPlate test")
     dhp = sc.hot_plate
@@ -11,6 +14,8 @@ def spray_script(sc):
     plt.ion()
     fig = plt.figure()
     ax = fig.add_subplot(111)
+    ax.has_been_closed = False
+    fig.canvas.mpl_connect('close_event', on_close)
     start_time = time.time()
     xs = [time.time() - start_time]
     monitor = [0]
@@ -26,7 +31,8 @@ def spray_script(sc):
     save_str += "\n"
     f.write(save_str)
 
-    while True:
+    # while True:
+    while not ax.has_been_closed:
         xs.append(time.time() - start_time)
         monitor.append(dhp.monitor_temperature)
         surface.append(dhp.surface_temperature)
@@ -51,4 +57,5 @@ def spray_script(sc):
         f.write(time_since_start_str + temp_str + "\n")
         f.flush()
         time.sleep(1)
+    print("Shutting off hotplate.")
     dhp.shut_off()
