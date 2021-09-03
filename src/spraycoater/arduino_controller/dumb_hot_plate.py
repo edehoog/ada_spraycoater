@@ -51,6 +51,7 @@ class DumbHotPlate():
         save_strs = ["time", "sec_from_start",
                      "temp_setpoint", "ramp_setpoint",
                      "surface_temp", "surface_ramp",
+                     "monitor_temp",
                      "temp_p", "temp_i", "temp_d",
                      "ramp_p", "ramp_i", "ramp_d",
                      "duty_cycle",
@@ -76,6 +77,7 @@ class DumbHotPlate():
         saved_terms.append(self.ramp_pid.setpoint)
         saved_terms.append(self.surface_temperature)
         saved_terms.append(self.heating_rate)
+        saved_terms.append(self.monitor_temperature)
         saved_terms.append(self.temp_pid.Kp)
         saved_terms.append(self.temp_pid.Ki)
         saved_terms.append(self.temp_pid.Kd)
