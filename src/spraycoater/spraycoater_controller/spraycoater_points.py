@@ -23,9 +23,9 @@ spraycoater_points = {
                                 "z1": 0,
                                 "z2": 0}, units="mm"),
                             NozzlePoint({
-                                "x": 325,
+                                "x": 329,
                                 "y": -184,
-                                "z": -71,
+                                "z": -68.3,
                                 "z1": 0,
                                 "z2": 0}, units="mm"),
                         ],
