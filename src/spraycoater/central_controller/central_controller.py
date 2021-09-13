@@ -200,6 +200,9 @@ class CentralController():
     The following are methods exposed for TCPIP client use:
     """
 
+    def wait_for_temp(self, desired_temp=50, temp_eps=5, timeout=7200, polling_period=4):
+        return self.controllers["spraycoater"].wait_for_temp(desired_temp, temp_eps, timeout, polling_period)
+
     def perform_spraycoat(self, parameters):
         logger.info(f"Received parameters: {parameters}")
         self.controllers["arduino"].reset_serial_connection()
