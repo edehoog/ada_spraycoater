@@ -10,6 +10,8 @@ import numpy as np
 import threading
 import os
 import logging
+import keyboard
+
 logger = logging.getLogger(__name__)
 
 CALIBRATION_OFFSET_POLY = np.poly1d([ 4.18522519E-6,
@@ -129,10 +131,14 @@ class DumbHotPlate():
     def _go_to_temp(self, target_temp, temp_eps, ramp, enable_air_cooling=True):
         # First ramp towards the temperature setpoint
         logger.info(f"Starting ramp towards {target_temp} from {self.surface_temperature}, will switch to temp control when within {temp_eps} deg C.")
+        logger.info(f"Hold CTRL+ALT+Y to skip temperature wait.")
         self.mode = "ramp"
         self.enable_air_cooling = enable_air_cooling
         while abs(target_temp - self.surface_temperature) > temp_eps:
             if self.ramp_thread_cancel:
+                break
+            if keyboard.is_pressed("ctrl+alt+y"):
+                logger.info("Wait for temp overridden.")
                 break
             # if target_temp < self.surface_temperature:
             #     self.set_ramp(-10)
@@ -142,6 +148,7 @@ class DumbHotPlate():
                 self.set_ramp(-abs(ramp))
             else:
                 self.set_ramp(abs(ramp))
+
         self.enable_air_cooling = False
         # Can now go back to temperature mode
         self.mode = "temp"
