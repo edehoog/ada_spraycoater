@@ -9,8 +9,10 @@ def spray_script(sc):
     print("Start DumbHotPlate test")
     dhp = sc.hot_plate
     # dhp = DumbHotPlate(sc._controllers["arduino"], sc._controllers["nidaq"])
-    dhp.set_temp(192)
-
+    dhp.set_temp(10000)
+    # sc.wait_for_temp(desired_temp=200)
+    # self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps, ramp=10, enable_air_cooling=self.use_air_blade)
+    # dhp.go_to_temp(target_temp=200, temp_eps=5, ramp=10, enable_air_cooling=True)
     plt.ion()
     fig = plt.figure()
     ax = fig.add_subplot(111)
