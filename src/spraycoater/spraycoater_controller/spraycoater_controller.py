@@ -25,6 +25,8 @@ import numpy as np
 import warnings
 import copy
 
+import keyboard
+
 try:
     from src.spraycoater.tools.dicts_lists import cavro_ports, \
                               arduino_digital_device_to_id, \
@@ -579,11 +581,27 @@ class SpraycoaterController:
         """
         wait_time_start = time.time()
         self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps, ramp=10, enable_air_cooling=self.use_air_blade)
+        # while True:
+        #     out_string = f"\rCTRL+ALT+N to start peristaltic."
+        #     sys.stdout.write(out_string)
+        #     sys.stdout.flush()
+        #
+        #     if keyboard.is_pressed("ctrl+alt+n"):
+        #         in_str = input(f"\nEnter y/Y to confirm.")
+        #         in_str = in_str.strip()
+        #         if any(in_str == s for s in ["y", "Y"]):
+        #             # tcc.peristaltic.start_pump(channel=3, mode="RPM", speed=100, clockwise=False)
+        #             break
+
+        logger.info(f"Hold ALT+Y to skip temperature wait.")
         while not self.hot_plate.ramp_temp_reached:
             # Use this when air blade is in so we're not waiting forever for temp drops:
             logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}, \
                           Setpoint: {self.hot_plate.temp_pid.setpoint:.2f}, \
                           Duty cycle: {self.hot_plate.duty_cycle:.2f}.")
+            if keyboard.is_pressed("ctrl+alt+n"):
+                logger.info(f"wait_for_temp() overriden. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
+                break
             if time.time() - wait_time_start > timeout:
                 logger.info(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
                 break

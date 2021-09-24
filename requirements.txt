@@ -2,6 +2,7 @@ cycler
 ftd2xx
 ftdi-serial
 future
+keyboard
 matplotlib
 nidaqmx
 north-devices
