@@ -36,8 +36,8 @@ class DumbHotPlate():
         # self.target_ramp = 20
         self.mode = "temp"
         self.data_queue = []
-        self.control_index = 2 # Using TC index 3 (3 = hot plate thermocouple)
-        self.monitor_index = 3 # Using TC index 2 (2 = glass slide thermocouple)
+        self.control_index = 3 # Using TC index 3 (3 = hot plate thermocouple)
+        self.monitor_index = 2 # Using TC index 2 (2 = glass slide thermocouple)
         self.duty_cycle = 0
         self.enable_air_cooling = False
         self.ramp_temp_reached = False

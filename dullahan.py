@@ -21,8 +21,8 @@ Dullahan will take care of the rest.
 # from scripts import test_ultrasonic_dip as test_to_run
 # from scripts import adaMEA_first_workflow_20210818 as test_to_run
 # from scripts import test_hot_plate as test_to_run
-# from scripts import test_perform_spraycoat as test_to_run
-from scripts import test_wait_for_temp as test_to_run
+from scripts import test_perform_spraycoat as test_to_run
+# from scripts import test_wait_for_temp as test_to_run
 # from scripts import test_light_curtain_block as test_to_run
 # from scripts import test0 as test_to_run
 ################################################

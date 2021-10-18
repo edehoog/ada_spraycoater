@@ -826,7 +826,8 @@ class SpraycoaterController:
         spray_temp_mean = self.mean_calculator.mean
         spray_temp_std_dev = self.mean_calculator.std_dev
         self.mean_calculator.reset()
-        self.hot_plate.set_temp(self.min_temperature)
+        #self.hot_plate.set_temp(self.min_temperature)
+        self.hot_plate.set_temp(parameters['combustion_temp']) # this line keeps the hot plate at the set temperature
 
         """ Rinse """
         self.set_status_update("Post-cycle rinse")
