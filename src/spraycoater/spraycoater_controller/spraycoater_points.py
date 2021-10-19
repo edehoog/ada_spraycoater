@@ -17,15 +17,15 @@ spraycoater_points = {
                         ],
                         "slide_corners": [ # indexed slide corner locations
                             NozzlePoint({
-                                "x": 325-40,
-                                "y": -188.14,
-                                "z": -71,
+                                "x": 328.5-40,
+                                "y": -186,
+                                "z": -68.2,
                                 "z1": 0,
-                                "z2": 0}, units="mm"),
+                                "z2": -68.2}, units="mm"),
                             NozzlePoint({
-                                "x": 329,
-                                "y": -184,
-                                "z": -68.3,
+                                "x": 328.5,
+                                "y": -186,
+                                "z": -68.2,
                                 "z1": 0,
                                 "z2": 0}, units="mm"),
                         ],
@@ -95,13 +95,13 @@ spraycoater_points = {
                         ]
                         ,
                         "vial_platform": NozzlePoint({
-                            "x": 439.5,
-                            "y": -256.40,
-                            "z": -74}, units="mm")
+                            "x": 441,
+                            "y": -255,
+                            "z": -73.3}, units="mm")
                         ,
                         "waste_beaker": NozzlePoint({
-                            "x": 466.00,
-                            "y": -172.00,
+                            "x": 470.00,
+                            "y": -175.00,
                             "z": -101.00}, units="mm")
                         ,
                         "bath_needle_dip": NozzlePoint({
