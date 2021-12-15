@@ -7,9 +7,11 @@ def on_close(event):
 
 def spray_script(sc):
     print("Start DumbHotPlate test")
+    set_temp = 225
+
     dhp = sc.hot_plate
     # dhp = DumbHotPlate(sc._controllers["arduino"], sc._controllers["nidaq"])
-    dhp.set_temp(220)
+    dhp.set_temp(0)
     # sc.wait_for_temp(desired_temp=200)
     # self.hot_plate.go_to_temp(target_temp=desired_temp, temp_eps=temp_eps, ramp=10, enable_air_cooling=self.use_air_blade)
     # dhp.go_to_temp(target_temp=200, temp_eps=5, ramp=10, enable_air_cooling=True)
@@ -54,10 +56,19 @@ def spray_script(sc):
               f"Monitor:{dhp.monitor_temperature:.2f}, "
               f"Setpoint:{dhp.temp_pid.setpoint:.2f}, "
               f"PID: {dhp.duty_cycle:.2f}")
-        time_since_start_str = str(time.time() - start_time) + ","
+        time_since_start = time.time() - start_time
+        time_since_start_str = str(time_since_start) + ","
         temp_str = ",".join([str(dhp.surface_temperature), str(dhp.monitor_temperature)])
         f.write(time_since_start_str + temp_str + "\n")
         f.flush()
         time.sleep(1)
+
+        # adding a script that ramps the hotplate to max power for 3 hours and then brings it back down
+        if time_since_start > 60: # greater than 1 min
+            if time_since_start < (60*60*3 + 60): # less than 5 hours
+                dhp.set_temp(set_temp)
+            else:
+                dhp.set_temp(0)
+
     print("Shutting off hotplate.")
     dhp.shut_off()

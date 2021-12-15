@@ -30,7 +30,7 @@ class DumbHotPlate():
         # self.temp_pid = pid_control(0.05, 0.00004, 0.75, setpoint=0, output_limits=(-0.2, 1.))
         # self.temp_pid = pid_control(0.2, 0.00004, 5, setpoint=0, output_limits=(-0.2, 1.))
         # self.temp_pid = pid_control(0.2, 0.0004, 0.3, setpoint=0, output_limits=(-0.2, 1.)) PID conditions up to 20211108. Oscillations of ~15C
-        self.temp_pid = pid_control(0.2, 0.0015, 0.05, setpoint=0, output_limits=(-0.2, 1.))
+        self.temp_pid = pid_control(0.7, 3.5, 65, setpoint=0, output_limits=(-0.2, 1.))
         self.ramp_pid = pid_control(10, 0, 0, setpoint=0, output_limits=(-0.2, 1.))
         # self.target_temp = 20
         # self.target_ramp = 20
