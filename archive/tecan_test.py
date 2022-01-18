@@ -2,7 +2,7 @@ from ftdi_serial import Serial
 from north_devices.pumps.tecan_cavro import TecanCavro
 import time
 
-serial = Serial(baudrate=9600)  # Cavro pumps default to 9600
+serial = Serial(baudrate=9600, device_serial="FT4W8FXX")  # Cavro pumps default to 9600
 # cavro = TecanCavro(serial, address=0, syringe_volume_ml=1000, counts_per_stroke=181490)
 cavro = TecanCavro(serial, address=0, syringe_volume_ml=12500, counts_per_stroke=181490, total_valve_positions=6)
 cavro.configure_pump(7) # See Centris manual for valve codes.
@@ -10,7 +10,8 @@ cavro.configure_pump(7) # See Centris manual for valve codes.
 
 print("Homing")
 time.sleep(2)
-cavro.command_request('Z', batch=False)
+cavro.command_request('Z', batch=False)+
+
 # cavro.command_request('Z', batch=False)
 # cavro.home()
 # cavro.command_request('W', batch=False)
