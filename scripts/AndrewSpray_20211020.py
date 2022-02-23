@@ -9,22 +9,22 @@ def spray_script(SCController):
     num_repeats = 7
     draw_volume = 1.02
     spray_flow_rate = 0.013 # ul/s
-    combustion_temp = 140
+    combustion_temp = 100
     combustion_time = 0
     spray_height = 15  # in mm
     num_lines = 12
     num_passes = 1
     num_rinses = 3
     min_sonicate_time = 60
-    spray_length = NozzlePoint({'x': 0, 'y': -24}, units='mm')
-    spray_width = NozzlePoint({'x': 24, 'y': 0}, units='mm')
+    spray_length = NozzlePoint({'x': 0, 'y': -35}, units='mm')
+    spray_width = NozzlePoint({'x': 35, 'y': 0}, units='mm')
 
-    sonicator_vial = NozzlePoint({ "x": 85.00,
+    sonicator_vial = NozzlePoint({ "x": 80.00,
                                    "y": -116,
-                                   "z2": -58}, units="mm")
+                                   "z2": -54}, units="mm")
 
-    slide_loc = NozzlePoint({"x": 328.5,
-                             "y": -187,
+    slide_loc = NozzlePoint({"x": 326,
+                             "y": -185,
                              "z": 0,
                              "z1": 0,
                              "z2": -68.2}, units="mm")
@@ -33,8 +33,8 @@ def spray_script(SCController):
 
     spray_height = NozzlePoint({"z2": spray_height}, units="mm") # 4.5 mm is where the 0 is set to
 
-    starting_point_offset = NozzlePoint({'x': 0.5,
-                                         'y': -0.5,
+    starting_point_offset = NozzlePoint({'x': -5,
+                                         'y': 7,
                                          'z': 0}, units='mm')
 
     spray_loc = slide_loc + starting_point_offset + spray_height
