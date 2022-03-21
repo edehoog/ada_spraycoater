@@ -822,7 +822,7 @@ class SpraycoaterController:
         logger.info(f"Total spray time: {spray_t}")
         # std_dev = np.sqrt(self.mean_calculator.var/(self.mean_calculator.n-1))
         # std_dev =
-        logger.info(f"Mean temperature during spray: {self.mean_calculator.mean} (stadard dev.: {self.mean_calculator.std_dev}, {self.mean_calculator.n} data points)")
+        logger.info(f"Mean temperature during spray: {self.mean_calculator.mean} (standard dev.: {self.mean_calculator.std_dev}, {self.mean_calculator.n} data points)")
         spray_temp_mean = self.mean_calculator.mean
         spray_temp_std_dev = self.mean_calculator.std_dev
         self.mean_calculator.reset()
@@ -839,6 +839,7 @@ class SpraycoaterController:
                              generator_power=self.rinse_generator_power,
                              home_motors=False)
         #self.ultrasonic_dip(repeats=5, period=1)
+        time.sleep(200)  # allow the sample to anneal on the hotplate
 
         logger.info(f"Returning to home position.")
         self.set_status_update("Post-cycle home")
