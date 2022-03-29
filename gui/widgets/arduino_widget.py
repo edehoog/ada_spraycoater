@@ -65,8 +65,12 @@ class ArduinoWidget(QWidget):
 class PWMWidget(QWidget):
     def __init__(self, master, id, **kwargs):
         QWidget.__init__(self, master, **kwargs)
+        id_label = ['Nozzle Air \n(% of max)']
         self.id = id
-        self.label = QLabel(self, text="PWM{}: ".format(self.id))
+        if id == 1:
+            self.label = QLabel(self, text="{}: ".format(id_label[0]))
+        else:
+            self.label = QLabel(self, text="PWM{}: ".format(self.id))
         self.set_push_btn = QPushButton(self, text="Set")
         self.pwm_le = DoubleLineEdit(self)
 
@@ -90,8 +94,12 @@ class RelayWidget(QWidget):
         Initialise the status label, radio buttons, and push button.
         """
         QWidget.__init__(self, master, **kwargs)
+        new_id = ['Nozzle Air', 'Needle', 'Sonicator','Air Blade']  # corresponding to relay 0 to 3, respectively
         self.id = id
-        self.label = QLabel(self, text="Relay {}".format(self.id))
+        if id <= 3:
+            self.label = QLabel(self, text="{}".format(new_id[id]))
+        else:
+            self.label = QLabel(self, text="Relay {}".format(self.id))
         s_label = QLabel(self, text="Status: ")
         self.status_label = QLabel(self, text="")
         label_box = QHBoxLayout()

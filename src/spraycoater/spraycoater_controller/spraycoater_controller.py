@@ -461,7 +461,8 @@ class SpraycoaterController:
                             dispense_rate_ml=0,
                             ultrasonic_power=0,
                             pause_time=0,
-                            move_up_during_pause=False):
+                            move_up_during_pause=False,
+                            air_flow_rate = -1):
         """
         General method for dispensing multiple lines.
         Assumes that the nozzle is at the starting location.
@@ -478,13 +479,14 @@ class SpraycoaterController:
             ultrasonic_power : The power to set the ultrasonic generator to (%).
             pause_time : The time to wait for combusion between passes.
             move_up_during_pause : If true, moves the nozzle out of the way during pause time
+            air_flow_rate: if >= 0, sets the value of the pwm as %. If < 0, turns the solenoid on/off
 
         Returns:
             [[volumes], [times]] where each volume is the dispensed volume in
             mL, and each time is an estimate of the dispense duration in seconds.
         """ # TODO: move to nozzle wrapper?
 
-        self.nozzle.spray_on(ultrasonic_power)
+        self.nozzle.spray_on(ultrasonic_power,air_flow_rate=air_flow_rate)
         actual_dispense_time = []
         actual_dispense_vol = []
 
@@ -803,7 +805,8 @@ class SpraycoaterController:
                                                 dispense_rate_ml=parameters["spray_flow_rate"],
                                                 ultrasonic_power=self.spray_generator_power,
                                                 pause_time=parameters["combustion_time"],
-                                                move_up_during_pause=self.move_up_during_pause)
+                                                move_up_during_pause=self.move_up_during_pause,
+                                                air_flow_rate=parameters["air_flow_rate"])
         elif self.path_type == 'circle':
             cp = parameters['circle_params']
             cp['center'] = NozzlePoint(self.nozzle.get_current_point()) # use current location as center
