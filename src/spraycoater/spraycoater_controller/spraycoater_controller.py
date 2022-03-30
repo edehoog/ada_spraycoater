@@ -462,7 +462,7 @@ class SpraycoaterController:
                             ultrasonic_power=0,
                             pause_time=0,
                             move_up_during_pause=False,
-                            air_flow_rate = -1):
+                            air_flow_rate = 73):
         """
         General method for dispensing multiple lines.
         Assumes that the nozzle is at the starting location.
@@ -515,7 +515,7 @@ class SpraycoaterController:
                     safe_point.p["z2"] = 0
                     self.nozzle.move_to(point=safe_point, safe=False, wait_until_idle=True)
                     time.sleep(pause_time)
-                    self.nozzle.spray_on(ultrasonic_power)
+                    self.nozzle.spray_on(ultrasonic_power,air_flow_rate=air_flow_rate)
                     self.nozzle.move_to(point=init_point, safe=False, wait_until_idle=True)
                     # self.nozzle.move_by(point=NozzlePoint({"z": -50}, units="mm"), safe=False, wait_until_idle=True)
                 else:

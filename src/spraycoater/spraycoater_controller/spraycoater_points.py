@@ -17,13 +17,13 @@ spraycoater_points = {
                         ],
                         "slide_corners": [ # indexed slide corner locations
                             NozzlePoint({
-                                "x": 325-40,
+                                "x": 327-40,
                                 "y": -186,
                                 "z": -68.5,
                                 "z1": 0,
                                 "z2": -68.2}, units="mm"),
                             NozzlePoint({
-                                "x": 325,
+                                "x": 327,
                                 "y": -186,
                                 "z": -68.5,
                                 "z1": 0,
