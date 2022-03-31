@@ -42,7 +42,7 @@ def spray_script(SCController):
           'num_lines': 10,
           'num_passes': 1,
           'combustion_time': 0, # aka pause time
-          'combustion_temp':  20,
+          'combustion_temp':  200,
           'air_flow_rate': 50, # as a % of max throughput
           }
 
