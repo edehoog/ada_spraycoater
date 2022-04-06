@@ -72,6 +72,14 @@ class SpraycoaterWidget(QWidget):
         self.multi_line_widget = MultiLineSetupWidget(self)
         self.createLayout([self.multi_line_btn])
 
+        # set hotplate temperature
+        set_temp_label = QLabel(self, text="degrees C")
+        self.set_temp_le = DoubleLineEdit(self)
+        self.set_temp_btn = QPushButton(self, text="Set Temperature")
+        self.createLayout([set_temp_label,
+                           self.set_temp_le,
+                           self.set_temp_btn])
+
         for l in self.layouts:
             self.layout.addLayout(l)
 

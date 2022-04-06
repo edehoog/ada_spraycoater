@@ -92,3 +92,8 @@ def multi_line_dispense(sc_widget, c, q):
     args_list = [inc_path, spray_path, t, z_height, z_unit, z2_height, \
                  z2_unit, num_lines, rate, rate_unit]
     set_queue(q, key, c.multi_line_dispense, args_list)
+
+def set_temp(sc_widget, c, q):
+    temp = float(sc_widget.set_temp_le.text())
+
+    set_queue(q, key, c.hot_plate.set_temp, [temp])
