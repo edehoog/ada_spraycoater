@@ -16,7 +16,7 @@ def spray_script(SCController):
               'sample_draw_wait': 2,
               'slide_location_index': 1,
               'starting_point_offset': {'x': 0, 'y': 0, 'z': 0, 'units': 'mm'},
-              'spray_generator_power': 33, # 50 = 3 watts
+              'spray_generator_power': 50, # 50 = 3 watts
               'rinse_volume': 0.5,
               'num_rinses': 2,
               'solvent_load_volume': 0,
