@@ -5,26 +5,27 @@ from src.spraycoater.spraycoater_controller.point import Point, NozzlePoint
 
 def spray_script(SCController):
 
-    spray_volume = 1 #ml
-    num_repeats = 7
-    draw_volume = 1.02
-    spray_flow_rate = 0.013 # ul/s
-    combustion_temp = 100
+    spray_volume = 1.4 #ml
+    num_repeats = 4
+    draw_volume = 1.45
+    spray_flow_rate = 0.01 # ul/s
+    air_flow_rate = 85
+    combustion_temp = 180
     combustion_time = 0
     spray_height = 15  # in mm
-    num_lines = 12
+    num_lines = 32
     num_passes = 1
     num_rinses = 3
     min_sonicate_time = 60
-    spray_length = NozzlePoint({'x': 0, 'y': -35}, units='mm')
-    spray_width = NozzlePoint({'x': 35, 'y': 0}, units='mm')
+    spray_length = NozzlePoint({'x': 0, 'y': -70}, units='mm')
+    spray_width = NozzlePoint({'x': 70, 'y': 0}, units='mm')
 
     sonicator_vial = NozzlePoint({ "x": 80.00,
                                    "y": -116,
                                    "z2": -54}, units="mm")
 
-    slide_loc = NozzlePoint({"x": 326,
-                             "y": -185,
+    slide_loc = NozzlePoint({"x": 290,
+                             "y": -175.8,
                              "z": 0,
                              "z1": 0,
                              "z2": -68.2}, units="mm")
@@ -33,8 +34,8 @@ def spray_script(SCController):
 
     spray_height = NozzlePoint({"z2": spray_height}, units="mm") # 4.5 mm is where the 0 is set to
 
-    starting_point_offset = NozzlePoint({'x': -5,
-                                         'y': 7,
+    starting_point_offset = NozzlePoint({'x': 5,
+                                         'y': -2,
                                          'z': 0}, units='mm')
 
     spray_loc = slide_loc + starting_point_offset + spray_height
@@ -114,7 +115,8 @@ def spray_script(SCController):
                                                     num_lines=num_lines,
                                                     dispense_rate_ml=spray_flow_rate,
                                                     ultrasonic_power=50,
-                                                    pause_time=combustion_time)
+                                                    pause_time=combustion_time,
+                                                    air_flow_rate=air_flow_rate)
 
         sprayed_vol = sum(vols)
         spray_t = sum(ts)
