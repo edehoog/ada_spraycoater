@@ -13,17 +13,17 @@ logger = logging.getLogger(__name__)
 def spray_script(sc):
 
 
-    nep = get_non_experimental_params()
-    ep = get_experimental_params()
-    ep["combustion_temp"] = 50
-    # SCController.initialize_parameters(**nep)
+    # nep = get_non_experimental_params()
+    # ep = get_experimental_params()
+    # ep["combustion_temp"] = 50
+    # # SCController.initialize_parameters(**nep)
+    #
+    # non_exp_params = get_non_experimental_params()
+    # sc.initialize_parameters(**non_exp_params)
+    #
+    # time.sleep(5) # give it some time to settle
 
-    non_exp_params = get_non_experimental_params()
-    sc.initialize_parameters(**non_exp_params)
-
-    time.sleep(5) # give it some time to settle
-
-    sc.wait_for_temp(desired_temp=500, temp_eps=5, timeout=7200, polling_period=2)
+    sc.wait_for_temp(desired_temp=20, temp_eps=5, timeout=7200, polling_period=2)
     logger.info("Finished waiting for temperature.")
 
 
