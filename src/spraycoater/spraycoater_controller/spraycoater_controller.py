@@ -96,6 +96,7 @@ class SpraycoaterController:
         self.use_hot_plate = None
         self.use_air_blade = None
         self.set_status_update("Idle")
+        self.sonic_bath_time = None
 
     def init_nozzle(self):
         """
@@ -687,6 +688,10 @@ class SpraycoaterController:
         for k, v in parameters.items():
             logger.info(f"{k}: {v}")
 
+        sonic_start = time.time()
+        if self.sonic_bath_time is not None:
+            self.sonicate_bath(state=True)
+
         self.motors.home_all_axes()
         # self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
         """ Rinse """
@@ -715,6 +720,10 @@ class SpraycoaterController:
             sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
             self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
 
+        """ wait for sonic bath to reach requested sonication time"""
+        while time.time() - sonic_start < self.sonic_bath_time:
+            pass
+
         """ Draw from container """
         self.set_status_update("Draw from container")
         # sample_draw_location = Point(self.sample_draw_location)
@@ -725,6 +734,7 @@ class SpraycoaterController:
                                               "unit": "mL"},
                                  wait_time=self.sample_draw_wait,
                                  method=self.pierce_method)
+        self.sonicate_bath(state=False)
 
         """ Move to intermediate location, prevent collision with stuff. """
         if self.sample_draw_location in spraycoater_points["manual_vials"]:

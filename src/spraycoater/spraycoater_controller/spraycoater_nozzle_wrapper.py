@@ -161,7 +161,7 @@ class SpraycoaterNozzleWrapper(SpraycoaterArduinoWrapper,
         self.arduino.set_pwm(id=arduino_analog_device_to_id["shroud_prop_valve"], pwm_val=flow_rate)
 
     # @block_with_light_curtain
-    def spray_on(self, power, type="%", air_flow_rate=100):
+    def spray_on(self, power, type="%", air_flow_rate=-1):
         self.trigger_on()
         self.set_generator_power(power,type=type)
         if air_flow_rate >= 0:
