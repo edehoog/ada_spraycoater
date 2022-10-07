@@ -97,6 +97,7 @@ class SpraycoaterController:
         self.use_air_blade = None
         self.set_status_update("Idle")
         self.sonic_bath_time = None
+        self.wait_after_spraycoat = 0
 
     def init_nozzle(self):
         """
@@ -853,7 +854,7 @@ class SpraycoaterController:
                              home_motors=False)
         #self.ultrasonic_dip(repeats=5, period=1)
         self.nozzle.set_shroud_air_flow(100, type="%")  # turn the air on to convectively cool the nozzle
-        time.sleep(200)  # allow the sample to anneal on the hotplate, as well as for the nozzle to cool down with air for 5 mins
+        time.sleep(self.wait_after_spraycoat)  # allow the sample to anneal on the hotplate, as well as for the nozzle to cool down with air for 5 mins
         self.nozzle.spray_off()
 
         logger.info(f"Returning to home position.")
