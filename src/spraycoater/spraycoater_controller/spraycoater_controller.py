@@ -136,7 +136,13 @@ class SpraycoaterController:
     def is_light_curtain_blocked(self):
         return not self.ard.read_light_curtain()
 
-    def draw_from_container(self, container_point=None, draw_volume=None, wait_time=0, method="motor"):
+    def draw_from_container(self,
+                            container_point=None,
+                            draw_volume=None,
+                            wait_time=0,
+                            method="motor",
+                            num_pipette_mixes = 0,
+                            pipette_mix_amount=3):
         """
         Draws fluid from an open-top container. E.g. vial, petri dish, well plate.
         Positions nozzle above container, extends nozzle, and drops to pierce
@@ -158,6 +164,9 @@ class SpraycoaterController:
         # Move to location above container, extend, and drop down.
         self.nozzle.move_to(point=container_point, safe=True, wait_until_idle=True)
         self.nozzle_pierce(method=method, wait_time=wait_time)
+        # begin mixing of solution by repeated aspiration (like pipette mixing)
+        self.pipette_mix(num_pipette_mixes, pipette_mix_amount, 0.2, 0.5)
+
         #Draw the requested amount of fluid.
         self.draw_nozzle(draw_volume["value"], draw_volume["unit"], engage_needle=False)
         # self.nozzle.retract()
@@ -212,7 +221,7 @@ class SpraycoaterController:
         else:
             self.ard.set_pin_low(arduino_digital_device_to_pin["ultrasonic_bath"])
 
-    def draw_nozzle(self, volume, volume_unit, engage_needle=True):
+    def draw_nozzle(self, volume, volume_unit, engage_needle=True, draw_speed_mL_s=0.05):
         """
         Draws a requested amount of fluid from from the nozzle.
 
@@ -236,7 +245,7 @@ class SpraycoaterController:
         # fill syringe with requested volume
         prev_volume = self.cavro.cavro_list[0].volume_ml
         try:
-            speed_in_counts = self.cavro.get_in_counts(i=0, value=draw_speed["value"], prev_type=draw_speed["unit"])
+            speed_in_counts = self.cavro.get_in_counts(i=0, value=draw_speed_mL_s, prev_type="mL")
             self.cavro.move_rel(i=0, val=volume, unit=volume_unit, speed_in_counts=speed_in_counts)
         except Exception as e:
             logger.info(e)
@@ -247,6 +256,49 @@ class SpraycoaterController:
             self.nozzle.retract()
 
         return self.cavro.cavro_list[0].volume_ml - prev_volume
+
+    def pipette_mix(self, num_pipette_mixes, pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out,  engage_needle=True):
+        """
+        Draws a requested amount of fluid from from the nozzle.
+
+        Args:
+            volume : The value of the volume to draw.
+            volume_unit : The unit of the volume to draw.
+            engage_needle : Whether to extend and retract the needle. Can draw
+                            without extending needle when drawing air, for example.
+
+        Returns:
+            The volume drawn as reported by the Tecan pump, in mL.
+        """
+        logger.info('will pipette mix {} mL {} times at {} mL/s in and {} mL/s out'.format(num_pipette_mixes,pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out))
+        self.cavro.move_valve(i=0,
+                              valve_pos=cavro_ports["nozzle"])
+
+        if engage_needle:
+            self.nozzle.extend()
+            # time.sleep(0.1)
+            time.sleep(1)
+
+        for i in range(num_pipette_mixes):
+            # fill syringe with pipette_mix_amount
+            logger.info('drawing {} of {} mixes'.format(i+1,num_pipette_mixes))
+            try:
+                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_in, prev_type="mL")
+                self.cavro.move_rel(i=0, val=pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # positive volume
+            except Exception as e:
+                logger.info(e)
+            time.sleep(pipette_mix_amount/pipette_mix_flowrate_in)
+            # expel syringe pipette_mix_amount
+            logger.info('ejecting {} of {} mixes'.format(i+1,num_pipette_mixes))
+            try:
+                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_out, prev_type="mL")
+                self.cavro.move_rel(i=0, val=-pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # negative volume
+            except Exception as e:
+                logger.info(e)
+            time.sleep(pipette_mix_amount/pipette_mix_flowrate_out)
+
+        logger.info('done mixing')
+        return
 
     def mist(self, volume, volume_unit, speed=0.1, generator_power=50, wait=True):
         """
@@ -726,15 +778,20 @@ class SpraycoaterController:
             pass
 
         """ Draw from container """
+
         self.set_status_update("Draw from container")
         # sample_draw_location = Point(self.sample_draw_location)
         sample_draw_location = NozzlePoint(self.sample_draw_location)
         logger.info(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
+
         self.draw_from_container(container_point=sample_draw_location,
                                  draw_volume={"value": parameters["sample_draw_volume"],
                                               "unit": "mL"},
                                  wait_time=self.sample_draw_wait,
-                                 method=self.pierce_method)
+                                 method=self.pierce_method,
+                                 num_pipette_mixes=self.num_pipette_mixes,
+                                 pipette_mix_amount=self.pipette_mix_amount)
+
         self.sonicate_bath(state=False)
 
         """ Move to intermediate location, prevent collision with stuff. """
