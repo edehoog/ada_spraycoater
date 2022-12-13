@@ -13,6 +13,30 @@ def spray_script(SCController):
         "x": 439.5,
         "y": -255,
         "z": -71}, units="mm")
+    starting_point_offset = NozzlePoint({'x': -58, 'y': 34, 'z': 0, 'units': 'mm'})
+    slide_corner = NozzlePoint({
+        "x": 327,
+        "y": -186,
+        "z": -68.5,
+        "z1": 0,
+        "z2": 0}, units="mm")
+
+    SCController.set_status_update("Move to slide location")
+    # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
+    slide_loc = slide_corner
+    starting_point_offset = NozzlePoint(starting_point_offset)
+    spray_height = NozzlePoint({"z": float(20)}, units="mm")
+    # spray_height = NozzlePoint(parameters["spray_height"])
+    if spray_height.in_meters().z < 0.008:
+        spray_height = NozzlePoint({"z": 8, "units": "mm"})
+    logger.info(f"slide_loc: {slide_loc}")
+    logger.info(f"spray_height: {spray_height}")
+    logger.info(f"starting_point_offset: {starting_point_offset}")
+    spray_loc = slide_loc + starting_point_offset + spray_height
+    logger.info(f"spray_loc: {spray_loc}")
+
+    logger.info(f"Moving to {slide_loc}, spraying from {spray_height} above slide.")
+    SCController.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
     # SCController.nozzle.retract()
     # SCController.refresh_solvent(rinse_volume=2.5,
@@ -27,19 +51,19 @@ def spray_script(SCController):
     # SCController.pipette_mix(num_pipette_mixes, pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out, engage_needle=True)
     # SCController.nozzle.retract()
 
-    SCController.draw_from_container(container_point=sample_draw_location,
-                                        draw_volume={'value':2,'unit':"mL"},
-                                        wait_time=0,
-                                        method="motor",
-                                        num_pipette_mixes = 3,
-                                        pipette_mix_amount=1.5)
-
-    SCController.refresh_solvent(rinse_volume=2.5,
-                                 num_rinses=1,
-                                 load_volume=0.2,
-                                 flow_rate=0.2,
-                                 generator_power=50,
-                                 home_motors=False)
+    # SCController.draw_from_container(container_point=sample_draw_location,
+    #                                     draw_volume={'value':2,'unit':"mL"},
+    #                                     wait_time=0,
+    #                                     method="motor",
+    #                                     num_pipette_mixes = 3,
+    #                                     pipette_mix_amount=1.5)
+    #
+    # SCController.refresh_solvent(rinse_volume=2.5,
+    #                              num_rinses=1,
+    #                              load_volume=0.2,
+    #                              flow_rate=0.2,
+    #                              generator_power=50,
+    #                              home_motors=False)
 
     #for i in range(num_pipette_mixes):
 

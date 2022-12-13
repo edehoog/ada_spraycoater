@@ -142,7 +142,8 @@ class SpraycoaterController:
                             wait_time=0,
                             method="motor",
                             num_pipette_mixes = 0,
-                            pipette_mix_amount=3):
+                            pipette_mix_amount=3,
+                            press_enter_to_draw=False):
         """
         Draws fluid from an open-top container. E.g. vial, petri dish, well plate.
         Positions nozzle above container, extends nozzle, and drops to pierce
@@ -160,6 +161,10 @@ class SpraycoaterController:
             raise ValueError("Got 'None' for container_point")
         if draw_volume is None:
             raise ValueError("Got 'None for draw_volume'")
+
+        # wait for user to put vial in place
+        if press_enter_to_draw:
+            input("Press Enter to draw from vial")
 
         # Move to location above container, extend, and drop down.
         self.nozzle.move_to(point=container_point, safe=True, wait_until_idle=True)
@@ -790,7 +795,8 @@ class SpraycoaterController:
                                  wait_time=self.sample_draw_wait,
                                  method=self.pierce_method,
                                  num_pipette_mixes=self.num_pipette_mixes,
-                                 pipette_mix_amount=self.pipette_mix_amount)
+                                 pipette_mix_amount=self.pipette_mix_amount,
+                                 press_enter_to_draw=self.press_enter_to_draw)
 
         self.sonicate_bath(state=False)
 
@@ -829,19 +835,20 @@ class SpraycoaterController:
         """ Move to slide location """
         self.set_status_update("Move to slide location")
         # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
-        slide_loc = spraycoater_points["slide_corners"][self.slide_location_index]
+        # pattern_start_point = spraycoater_points["slide_corners"][self.slide_location_index]
+        pattern_start_point = NozzlePoint(self.pattern_start_point)
         starting_point_offset = NozzlePoint(self.starting_point_offset)
         spray_height = NozzlePoint({"z": float(parameters["spray_height"])}, units="mm")
         # spray_height = NozzlePoint(parameters["spray_height"])
         if spray_height.in_meters().z < 0.008:
             spray_height = NozzlePoint({"z": 8, "units": "mm"})
-        logger.info(f"slide_loc: {slide_loc}")
+        logger.info(f"pattern_start_point: {pattern_start_point}")
         logger.info(f"spray_height: {spray_height}")
         logger.info(f"starting_point_offset: {starting_point_offset}")
-        spray_loc = slide_loc + starting_point_offset + spray_height
+        spray_loc = pattern_start_point + starting_point_offset + spray_height
         logger.info(f"spray_loc: {spray_loc}")
 
-        logger.info(f"Moving to {slide_loc}, spraying from {spray_height} above slide.")
+        logger.info(f"Moving to {pattern_start_point}, spraying from {spray_height} above slide.")
         self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
 
         """ Dispense fluid """
