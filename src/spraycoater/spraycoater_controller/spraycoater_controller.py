@@ -840,8 +840,9 @@ class SpraycoaterController:
         starting_point_offset = NozzlePoint(self.starting_point_offset)
         spray_height = NozzlePoint({"z": float(parameters["spray_height"])}, units="mm")
         # spray_height = NozzlePoint(parameters["spray_height"])
-        if spray_height.in_meters().z < 0.008:
-            spray_height = NozzlePoint({"z": 8, "units": "mm"})
+        if spray_height.in_meters().z < 0.005:
+            spray_height = NozzlePoint({"z": 5, "units": "mm"})
+            logger.info(f"spray_height is less than 5mm. Setting height to 5mm for safety")
         logger.info(f"pattern_start_point: {pattern_start_point}")
         logger.info(f"spray_height: {spray_height}")
         logger.info(f"starting_point_offset: {starting_point_offset}")
