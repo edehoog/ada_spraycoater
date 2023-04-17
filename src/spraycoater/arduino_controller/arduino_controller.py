@@ -25,7 +25,7 @@ class ArduinoController():
     Controls Arduino via serial communication.
     """
     COM_PORT="COM4"
-    def __init__(self, com_port="COM6"):
+    def __init__(self, com_port="COM7"):
         """
         Constructor for the ArduinoController. Doesn't need to do too much.
         """
