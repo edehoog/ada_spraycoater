@@ -5,9 +5,9 @@ from src.spraycoater.spraycoater_controller.point import Point, NozzlePoint
 
 def spray_script(SCController):
 
-    spray_volume = 1.5 #ml
+    spray_volume = 1.9 #ml
     num_repeats = 6
-    draw_volume = 1.52
+    draw_volume = 1.92
     spray_flow_rate = 0.02 # ml/s
     air_flow_rate = 85 # %
     combustion_temp = 200
