@@ -24,7 +24,8 @@ arduino_pin_to_relay_id = {v: k for k, v in arduino_relay_ports_map.items()}
 arduino_digital_device_to_id = {"nozzle_solenoid": 1,
                                 "air_solenoid": 0,
                                 "generator_trigger": 2,
-                                "air_blade_solenoid": 3}
+                                "air_blade_solenoid": 3,
+                                "vial_transfer_rail": 4 }
 arduino_state_map = {"High": "1", "Low": "0"}
 arduino_digital_device_to_pin = { "nozzle_solenoid" : 23,
                                   "air_solenoid": 22,
@@ -32,7 +33,10 @@ arduino_digital_device_to_pin = { "nozzle_solenoid" : 23,
                                   "air_blade_solenoid": 25,
                                   "ultrasonic_bath": 30,
                                   "light_curtain": 31,
-                                  "generator_error": 53 }
+                                  "generator_error": 53,
+                                  "vial_transfer_rail": 27,
+                                  "vial_transfer_sensor_inside": 31,
+                                  "vial_transfer_sensor_outside": 32 }
 arduino_pwm_id_to_pin = { 0: 2, 1: 3, 2: 4, 3: 9 }
 arduino_analog_device_to_pin = { "air_mfc": 2,
                                  "shroud_prop_valve": 3,
