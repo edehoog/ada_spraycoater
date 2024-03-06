@@ -17,14 +17,14 @@ def spray_script(SCController):
     num_passes = 1
     num_rinses = 2
     min_sonicate_time = 60
-    spray_length = NozzlePoint({'x': 0, 'y': -100}, units='mm')
-    spray_width = NozzlePoint({'x': 100, 'y': 0}, units='mm')
+    spray_length = NozzlePoint({'x': 0, 'y': -105}, units='mm')
+    spray_width = NozzlePoint({'x': 105, 'y': 0}, units='mm')
 
-    slide_loc = NozzlePoint({"x": 270 + 2.5,
-                             "y": -141 - 2.5,
+    slide_loc = NozzlePoint({"x": 71 - 2.5,
+                             "y": -145 + 2.5,
                              "z": 0,
                              "z1": 0,
-                             "z2": -68.2}, units="mm")
+                             "z2": -65.2}, units="mm")
 
     sample_draw_location = NozzlePoint({ "x": 438.5,
                                          "y": -256,
