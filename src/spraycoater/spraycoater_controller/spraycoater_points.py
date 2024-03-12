@@ -29,7 +29,7 @@ spraycoater_points = {
                                 "z1": 0,
                                 "z2": 0}, units="mm"),
                         ],
-                        "sample_trays": {
+                        "sample_trays": { # No longer used
                                 1: Point({
                                     "x": 2.7,
                                     "y": 0,
@@ -61,14 +61,14 @@ spraycoater_points = {
                                     "z1": 0,
                                     "z2": -9.2}, units="cm")
                         },
-                        "sponge location": Point({
+                        "sponge location": Point({ # No longer used
                                 "x": 40,
                                 "y": -240,
                                 "z": -75,
                                 "z1": 0,
                                 "z2": -71}, units="mm")
                         ,
-                        "96 well plate bottom left": Point({
+                        "96 well plate bottom left": Point({ # No longer used
                                 "x": 97.5,
                                 "y": -153.5,
                                 "z": -75,
@@ -87,7 +87,7 @@ spraycoater_points = {
                                 "z1": 0,
                                 "z2": 0}, units="mm")
                         ,
-                        "manual_vials": [
+                        "manual_vials": [ # No longer used
                             NozzlePoint({
                             "x": 15.00,
                             "y": -237.84 + 26.093*i,
@@ -96,25 +96,25 @@ spraycoater_points = {
                         ,
                         "vial_platform": NozzlePoint({
                             "x": 439.5,
-                            "y": -255,
+                            "y": -218.5,
                             "z": -71.8}, units="mm")
                         ,
                         "waste_beaker": NozzlePoint({
-                            "x": 470.00,
+                            "x": 320.00,
                             "y": -175.00,
                             "z": -101.00}, units="mm")
                         ,
-                        "bath_needle_dip": NozzlePoint({
+                        "bath_needle_dip": NozzlePoint({ # No longer used
                             "x": 504,
                             "y": -60,
                             "z": -71}, units="mm")
                         ,
-                        "bath_nozzle_dip": NozzlePoint({
+                        "bath_nozzle_dip": NozzlePoint({ # No longer used
                             "x": 504,
                             "y": -60,
                             "z": -81}, units="mm")
                         ,
-                        "sample_draw_intermediate": NozzlePoint({
+                        "sample_draw_intermediate": NozzlePoint({ # No longer used
                             "x": 200,
                             "y": 0,
                             "z": 0}, units="mm")
