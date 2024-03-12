@@ -301,13 +301,15 @@ class MotorController():
         curr_speeds = self.speeds.copy()
         curr_units = self.units_list.copy()
 
-        homing_order = [[],[]]
+        homing_order = [[],[],[]]
         v_axes = spraycoater_maps["v_axes"]
         for a in spraycoater_maps["axis_order"].keys(): # For all motors
             if a in v_axes:
                 homing_order[0].append(a)
-            else:
+            elif a is "x": # home x axis before other horizontal axes
                 homing_order[1].append(a)
+            else:
+                homing_order[2].append(a)
         for homing_list in homing_order:
             for a in homing_list:
                 i = spraycoater_maps["axis_order"][a]
