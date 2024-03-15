@@ -722,25 +722,25 @@ class SpraycoaterController:
         time.sleep(purge_time)
         self.nozzle.spray_off()
 
-    def transfer_vial(self, to_spraycoater=True, delay=5):
+    def transfer_vial(self, to_external_station=False, delay=5):
         """
         Actuates pneumatic rail and reads the sensor values accordingly
         Args:
-            to_spraycoater :    TRUE if desired vial position is inside the spraycoater
-                                FALSE if desired vial position is outside the spraycoater
+            to_external_station :    TRUE if desired vial position is inside the dosing station
+                                     FALSE if desired vial position is outside the spraycoater
         Returns:
-            transfer_success :  TRUE if sensor detects vial in the desired position
-                                FALSE if sensor does not detect vial in desired position
+            transfer_success :  FALSE if sensor is no longer present in the spraycoater
+                                TRUE if sensor detects vial in spraycoater
         """
 
-        if to_spraycoater:
+        if to_external_station:
             self.ard.set_pin_high(arduino_digital_device_to_pin["vial_transfer_rail"])
             time.sleep(delay)
             transfer_success = self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
         else:
             self.ard.set_pin_low(arduino_digital_device_to_pin["vial_transfer_rail"])
             time.sleep(delay)
-            transfer_success = self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_outside"])
+            transfer_success = self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
 
         return transfer_success
 

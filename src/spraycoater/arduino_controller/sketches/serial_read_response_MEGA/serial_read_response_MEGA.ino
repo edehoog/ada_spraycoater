@@ -9,6 +9,7 @@ float               humidity               =                           0;
 float               temperatureC           =                           0;
 int                 bath_pin               =                          30;
 int                 light_curtain_pin      =                          31;
+int                 vts_switch_pin      =                             32;
 int                 generator_error_pin    =                          53;
 int                 tc0_pin                =                          49;
 Adafruit_MAX31856   maxthermo              =  Adafruit_MAX31856(tc0_pin);
@@ -28,7 +29,9 @@ String              COMMAND_MULTISET       =                  "MULTISET";
 String              COMMAND_READ           =                      "READ";
 String              COMMAND_PING           =                      "PING";
 String              COMMAND_THERMOCOUPLE   =              "THERMOCOUPLE";
-String              COMMAND_LED            =              "LED";
+String              COMMAND_LED            =                       "LED";
+String              COMMAND_VTS_SWITCH   =                  "VTS_SWITCH";
+
 void setup() {
   // initialize serial communication at 115200 bits per second:
     Serial.begin(115200);
@@ -57,6 +60,9 @@ void setup() {
       while (1) delay(10);
     }
     maxthermo.setThermocoupleType(MAX31856_TCTYPE_J);
+
+    // may need to be pulled up or down
+    pinMode(vts_switch_pin, INPUT);
 
     last_message_time = millis(); // for timeout tracking.
 
@@ -88,6 +94,13 @@ void setLEDColour(String in_string){
 }
 
 
+
+void readThermocouple(int channel){
+  Serial.print("Thermocouple ");
+  Serial.print(channel);
+  Serial.print(": ");
+  Serial.println(maxthermo.readThermocoupleTemperature());
+}
 
 void readThermocouple(int channel){
   Serial.print("Thermocouple ");
@@ -128,6 +141,9 @@ void readSerial() {
       readThermocouple(input.substring(COMMAND_THERMOCOUPLE.length()).toFloat());
     } else if (input.substring(0, COMMAND_LED.length()) == COMMAND_LED) {
       setLEDColour(input.substring(COMMAND_LED.length()));
+    } else if (input.substring(0, COMMAND_VTS_SWITCH.length()) == COMMAND_VTS_SWITCH) {
+      int status = digitalRead(vts_switch_pin);
+      serial.println(status);
     } else {
        Serial.print("INVALID INPUT: ");
        Serial.println(input);
