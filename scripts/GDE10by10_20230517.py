@@ -5,17 +5,18 @@ from src.spraycoater.spraycoater_controller.point import Point, NozzlePoint
 
 def spray_script(SCController):
 
-    spray_volume = 1.93 #ml
-    num_repeats = 6
-    draw_volume = 1.95
+    spray_volume = 0.33 #ml
+    num_repeats = 1
+    draw_volume = 0.33
     spray_flow_rate = 0.02 # ml/s
     air_flow_rate = 75 # %
     combustion_temp = 150
     combustion_time = 0
-    spray_height = 15  # in mm
+    spray_height = 5  # in mm
+    #spray_height = 10  # in mm
     num_lines = 50
     num_passes = 1
-    num_rinses = 2
+    num_rinses = 1
     min_sonicate_time = 60
     spray_length = NozzlePoint({'x': 0, 'y': -105}, units='mm')
     spray_width = NozzlePoint({'x': 105, 'y': 0}, units='mm')
