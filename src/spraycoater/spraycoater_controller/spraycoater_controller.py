@@ -740,7 +740,7 @@ class SpraycoaterController:
         else:
             self.ard.set_pin_low(arduino_digital_device_to_pin["vial_transfer_rail"])
             time.sleep(delay)
-            transfer_success = self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
+            transfer_success = not self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
 
         return transfer_success
 

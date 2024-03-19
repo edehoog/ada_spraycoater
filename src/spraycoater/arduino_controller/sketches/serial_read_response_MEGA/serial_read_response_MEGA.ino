@@ -8,8 +8,7 @@ int                 relay_pins[8]          =                          {};
 float               humidity               =                           0;
 float               temperatureC           =                           0;
 int                 bath_pin               =                          30;
-int                 light_curtain_pin      =                          31;
-int                 vts_switch_pin      =                             32;
+int                 vtr_switch_pin      =                             31;
 int                 generator_error_pin    =                          53;
 int                 tc0_pin                =                          49;
 Adafruit_MAX31856   maxthermo              =  Adafruit_MAX31856(tc0_pin);
@@ -30,7 +29,6 @@ String              COMMAND_READ           =                      "READ";
 String              COMMAND_PING           =                      "PING";
 String              COMMAND_THERMOCOUPLE   =              "THERMOCOUPLE";
 String              COMMAND_LED            =                       "LED";
-String              COMMAND_VTS_SWITCH   =                  "VTS_SWITCH";
 
 void setup() {
   // initialize serial communication at 115200 bits per second:
@@ -45,7 +43,6 @@ void setup() {
       j++;
     }
     pinMode(bath_pin, OUTPUT);
-    pinMode(light_curtain_pin, INPUT);
     digitalWrite(bath_pin, LOW);
     for(int i=2; i<=13; i++) {
       pinMode(i, OUTPUT);
@@ -62,7 +59,7 @@ void setup() {
     maxthermo.setThermocoupleType(MAX31856_TCTYPE_J);
 
     // may need to be pulled up or down
-    pinMode(vts_switch_pin, INPUT);
+    pinMode(vtr_switch_pin, INPUT);
 
     last_message_time = millis(); // for timeout tracking.
 
@@ -94,7 +91,6 @@ void setLEDColour(String in_string){
 }
 
 
-
 void readThermocouple(int channel){
   Serial.print("Thermocouple ");
   Serial.print(channel);
@@ -102,12 +98,6 @@ void readThermocouple(int channel){
   Serial.println(maxthermo.readThermocoupleTemperature());
 }
 
-void readThermocouple(int channel){
-  Serial.print("Thermocouple ");
-  Serial.print(channel);
-  Serial.print(": ");
-  Serial.println(maxthermo.readThermocoupleTemperature());
-}
 
 void serial_event() {
   while (Serial.available()) {
@@ -141,9 +131,6 @@ void readSerial() {
       readThermocouple(input.substring(COMMAND_THERMOCOUPLE.length()).toFloat());
     } else if (input.substring(0, COMMAND_LED.length()) == COMMAND_LED) {
       setLEDColour(input.substring(COMMAND_LED.length()));
-    } else if (input.substring(0, COMMAND_VTS_SWITCH.length()) == COMMAND_VTS_SWITCH) {
-      int status = digitalRead(vts_switch_pin);
-      serial.println(status);
     } else {
        Serial.print("INVALID INPUT: ");
        Serial.println(input);

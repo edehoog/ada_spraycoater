@@ -1,22 +1,24 @@
 import serial
 import time
+
 try:
     from src.spraycoater.tools.dicts_lists import arduino_relay_ports, \
-                                  arduino_relay_ports_map, \
-                                  arduino_state_map, \
-                                  arduino_pwm_id_to_pin,\
-                                  arduino_digital_device_to_pin
+        arduino_relay_ports_map, \
+        arduino_state_map, \
+        arduino_pwm_id_to_pin, \
+        arduino_digital_device_to_pin
 except ModuleNotFoundError as e:
     from spraycoater.tools.dicts_lists import arduino_relay_ports, \
-                                  arduino_relay_ports_map, \
-                                  arduino_state_map, \
-                                  arduino_pwm_id_to_pin, \
-                                  arduino_digital_device_to_pin
+        arduino_relay_ports_map, \
+        arduino_state_map, \
+        arduino_pwm_id_to_pin, \
+        arduino_digital_device_to_pin
 import logging
 import threading
 from retry import retry
 
 logger = logging.getLogger(__name__)
+
 
 class ArduinoController():
     """
@@ -24,7 +26,8 @@ class ArduinoController():
     May be extended in the future to accommodate more pins, functions, etc.
     Controls Arduino via serial communication.
     """
-    COM_PORT="COM4"
+    COM_PORT = "COM4"
+
     def __init__(self, com_port="COM7"):
         """
         Constructor for the ArduinoController. Doesn't need to do too much.
@@ -32,7 +35,7 @@ class ArduinoController():
         self.COM_PORT = com_port
         self.arduino = None
         # self.lock = threading.Lock()
-        self.lock = threading.RLock() # Re-entrant lock so that the same thread can get the same lock multiple times
+        self.lock = threading.RLock()  # Re-entrant lock so that the same thread can get the same lock multiple times
         logger.debug("Setting up Arduino...")
         self.connect(com_port)
         self.setup_init()
@@ -54,13 +57,13 @@ class ArduinoController():
         """
         logger.debug("Connecting to Arduino over serial.")
         self.arduino = serial.Serial(port,
-                                  baudrate=115200,
-                                  bytesize=serial.EIGHTBITS,
-                                  parity=serial.PARITY_NONE,
-                                  stopbits=serial.STOPBITS_ONE,
-                                  timeout=1,
-                                  xonxoff=0,
-                                  rtscts=0)
+                                     baudrate=115200,
+                                     bytesize=serial.EIGHTBITS,
+                                     parity=serial.PARITY_NONE,
+                                     stopbits=serial.STOPBITS_ONE,
+                                     timeout=1,
+                                     xonxoff=0,
+                                     rtscts=0)
         time.sleep(1)
         message = self._send_message_get_response("PING\n")
         logger.info(message)
@@ -79,18 +82,18 @@ class ArduinoController():
         """
         Sets all relays to HIGH for initialization, so that relays are off. (Active LOW)
         """
-        int_states = ["1"]*8
-        cmd_str = "MULTISET ["+",".join(int_states)+"]" #m for multiple
-        message = self._send_message_get_response(cmd_str+"\n")
-        self.set_leds(100,0,0,0)
+        int_states = ["1"] * 8
+        cmd_str = "MULTISET [" + ",".join(int_states) + "]"  # m for multiple
+        message = self._send_message_get_response(cmd_str + "\n")
+        self.set_leds(100, 0, 0, 0)
         time.sleep(0.5)
-        self.set_leds(0,100,0,0)
+        self.set_leds(0, 100, 0, 0)
         time.sleep(0.5)
-        self.set_leds(0,0,100,0)
+        self.set_leds(0, 0, 100, 0)
         time.sleep(0.5)
-        self.set_leds(0,0,0,100)
+        self.set_leds(0, 0, 0, 100)
         time.sleep(0.5)
-        self.set_leds(0,0,0,0)
+        self.set_leds(0, 0, 0, 0)
         time.sleep(0.5)
         logger.info("Arduino setup complete.")
 
@@ -99,7 +102,6 @@ class ArduinoController():
         while self.arduino is None:
             time.sleep(1)
             logger.info("No serial connection available, a process is being blocked.")
-
 
     @retry(tries=20, delay=2, logger=logger)
     def _send_message_get_response(self, message="", delay=0.01):
@@ -158,7 +160,6 @@ class ArduinoController():
         message = self._send_message_get_response(f"SET {pin}\n")
         return message
 
-
     def set_all(self, relay_states, pwm_states):
         """
         Set all relays according to the given list of states.
@@ -167,8 +168,8 @@ class ArduinoController():
             states - a list of states, eg. ['High, 'Low', 'High', ... ]
         """
         int_states = [arduino_state_map[s] for s in relay_states]
-        cmd_str = f"MULTISET [{','.join(int_states)}]" #m for multiple
-        message = self._send_message_get_response(cmd_str+"\n")
+        cmd_str = f"MULTISET [{','.join(int_states)}]"  # m for multiple
+        message = self._send_message_get_response(cmd_str + "\n")
         for i, pwm in enumerate(pwm_states):
             self.set_pwm(i, pwm)
         return message
@@ -199,7 +200,7 @@ class ArduinoController():
             light_curtain_pin = arduino_digital_device_to_pin["light_curtain"]
             message = self._send_message_get_response(f"READ {light_curtain_pin}\n")
             sample_list.append(int(message))
-        if sum(sample_list) > samples/2.0:
+        if sum(sample_list) > samples / 2.0:
             # More 1's than 0's.
             return True
         else:
