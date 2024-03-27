@@ -168,7 +168,7 @@ class CentralController():
         If no stages are connected, initialise an emulated motor controller.
         """
         try:
-            connection = Connection.open_serial_port("COM9")  # Bismuth PC.
+            connection = Connection.open_serial_port("COM4")  # Bismuth PC.
             self.controllers["motors"] = MotorController(connection)
         except ConnectionFailedException as e:
             logger.info(e)

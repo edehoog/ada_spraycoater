@@ -22,7 +22,7 @@ arduino_digital_device_to_id = {"nozzle_solenoid": 1,
                                 "air_solenoid": 0,
                                 "generator_trigger": 2,
                                 "air_blade_solenoid": 3,
-                                "vial_transfer_rail_solenoid": 4}
+                                "vial_transfer_rail_solenoid": 5}
 arduino_state_map = {"High": "1", "Low": "0"}
 arduino_digital_device_to_pin = {"nozzle_solenoid": 23,
                                  "air_solenoid": 22,
