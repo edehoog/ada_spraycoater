@@ -96,8 +96,8 @@ spraycoater_points = {
                         ,
                         "vial_platform": NozzlePoint({
                             "x": 475.5,
-                            "y": 81.5,
-                            "z": 19.5}, units="mm")
+                            "y": -81.5,
+                            "z": -19.5}, units="mm")
                         ,
                         "waste_beaker": NozzlePoint({
                             "x": 320.00,

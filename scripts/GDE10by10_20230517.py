@@ -27,9 +27,9 @@ def spray_script(SCController):
                              "z1": 0,
                              "z2": -65.2}, units="mm")
 
-    sample_draw_location = NozzlePoint({ "x": 439.5,
-                                         "y": -218.5,
-                                         "z2": -71}, units="mm")
+    sample_draw_location = NozzlePoint({ "x": 475.5,
+                                         "y": -81.5,
+                                         "z": -19.5}, units="mm")
 
     spray_height = NozzlePoint({"z2": spray_height}, units="mm") # 4.5 mm is where the 0 is set to
 
