@@ -44,7 +44,7 @@ def spray_script(SCController):
     nozzle_speed = -spray_length['y']*num_lines*num_passes/(spray_volume/spray_flow_rate)
     print('Nozzle Speed: ' + str(nozzle_speed) + ' mm/s')
 
-    vial_in_place = SCController.transfer_vial(to_external_station=False)
+    vial_in_place = SCController.transfer_vial(to_external_station=False, press_enter_to_transfer=True)
     print("Vial in place: " + str(vial_in_place))
 
     if vial_in_place:

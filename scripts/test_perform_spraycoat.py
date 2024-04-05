@@ -31,6 +31,7 @@ def spray_script(SCController):
            'stream_video': False,
            'record_video': False,
            'move_up_during_pause': True,
+           'press_enter_to_transfer': True
            }
 
     ep = {'sample_draw_volume': 0.320,
