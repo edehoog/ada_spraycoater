@@ -19,6 +19,7 @@ Dullahan will take care of the rest.
 
 # from scripts import test_manual_vial as test_to_run
 from scripts import GDE10by10_20230517 as test_to_run
+# from scripts import test_hot_plate_setpoints as test_to_run
 
 ################################################
 class Dullahan(CentralController):
