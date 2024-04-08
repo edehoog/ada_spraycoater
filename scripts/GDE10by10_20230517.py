@@ -44,35 +44,36 @@ def spray_script(SCController):
     nozzle_speed = -spray_length['y']*num_lines*num_passes/(spray_volume/spray_flow_rate)
     print('Nozzle Speed: ' + str(nozzle_speed) + ' mm/s')
 
-    vial_in_place = SCController.transfer_vial(to_external_station=False, press_enter_to_transfer=True)
+    SCController.hot_plate.set_temp(combustion_temp)
+    SCController.motors.home_all_axes()
+    SCController.sonicate_bath(state=True)
+    initial_time = time.time()
+
+    """ Rinse """
+    SCController.set_status_update("Pre-spray rinse")
+
+    rinse_volume = 1
+
+    solvent_load_volume = 0.5
+    rinse_flow_rate = 0.1
+    rinse_generator_power = 50
+
+    SCController.refresh_solvent(rinse_volume=rinse_volume,
+                                 num_rinses=num_rinses,
+                                 load_volume=solvent_load_volume,
+                                 flow_rate=rinse_flow_rate,
+                                 generator_power=rinse_generator_power,
+                                 home_motors=False)
+
+    """ Wait for temperature to hit at least requested temperature """
+    SCController.set_status_update("Changing temperature to setpoint")
+
+    SCController.wait_for_temp(desired_temp=combustion_temp)
+
+    vial_in_place = SCController.transfer_vial(to_external_station=False, press_enter_to_transfer=True, delay=10)
     print("Vial in place: " + str(vial_in_place))
 
     if vial_in_place:
-        SCController.hot_plate.set_temp(combustion_temp)
-        SCController.motors.home_all_axes()
-        SCController.sonicate_bath(state=True)
-        initial_time = time.time()
-
-        """ Rinse """
-        SCController.set_status_update("Pre-spray rinse")
-
-        rinse_volume = 1
-
-        solvent_load_volume = 0.5
-        rinse_flow_rate = 0.1
-        rinse_generator_power = 50
-
-        SCController.refresh_solvent(rinse_volume=rinse_volume,
-                                     num_rinses=num_rinses,
-                                     load_volume=solvent_load_volume,
-                                     flow_rate=rinse_flow_rate,
-                                     generator_power=rinse_generator_power,
-                                     home_motors=False)
-
-        """ Wait for temperature to hit at least requested temperature """
-        SCController.set_status_update("Changing temperature to setpoint")
-
-        SCController.wait_for_temp(desired_temp=combustion_temp)
 
         for i in range(num_repeats):
 
