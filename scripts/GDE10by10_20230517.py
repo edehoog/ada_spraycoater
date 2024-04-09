@@ -70,12 +70,12 @@ def spray_script(SCController):
 
     SCController.wait_for_temp(desired_temp=combustion_temp)
 
-    vial_in_place = SCController.transfer_vial(to_external_station=False, press_enter_to_transfer=True, delay=10)
-    print("Vial in place: " + str(vial_in_place))
+    for i in range(num_repeats):
 
-    if vial_in_place:
+        vial_in_place = SCController.transfer_vial(to_external_station=False, press_enter_to_transfer=True, delay=10)
+        print("Vial in place: " + str(vial_in_place))
 
-        for i in range(num_repeats):
+        if vial_in_place:
 
             """ Draw from container """
             SCController.set_status_update("Draw from container")
@@ -137,21 +137,22 @@ def spray_script(SCController):
                                          generator_power=rinse_generator_power,
                                          home_motors=False)
 
-        SCController.sonicate_bath(state=False)
-        """ Rinse """
-
-        SCController.set_status_update("Post-cycle rinse")
-
-        SCController.refresh_solvent(rinse_volume=rinse_volume,
-                                     num_rinses=num_rinses,
-                                     load_volume=solvent_load_volume,
-                                     flow_rate=rinse_flow_rate,
-                                     generator_power=rinse_generator_power,
-                                     home_motors=False)
-
-        SCController.nozzle.move_to(point=NozzlePoint({"x": 0,
-                                                       "y": 0,
-                                                       "z": 0}, units="mm"),
-                                    safe=True, wait_until_idle=True)
-
         SCController.transfer_vial(to_external_station=True)
+
+    SCController.sonicate_bath(state=False)
+    """ Rinse """
+
+    SCController.set_status_update("Post-cycle rinse")
+
+    SCController.refresh_solvent(rinse_volume=rinse_volume,
+                                 num_rinses=num_rinses,
+                                 load_volume=solvent_load_volume,
+                                 flow_rate=rinse_flow_rate,
+                                 generator_power=rinse_generator_power,
+                                 home_motors=False)
+
+    SCController.nozzle.move_to(point=NozzlePoint({"x": 0,
+                                                   "y": 0,
+                                                   "z": 0}, units="mm"),
+                                safe=True, wait_until_idle=True)
+
