@@ -772,55 +772,56 @@ class SpraycoaterController:
             volumes, flowrates, spraytimes, etc. Alternatively, nothing if
             realised parameters are simply appended to the sample dictionary.
         """
+        if parameters is None:
+            logger.info("No sample supplied, using generic sample.")
+            parameters = get_experimental_params()
+            self.initialize_parameters(**get_non_experimental_params())
+
+        """ Parameter setup """
+        self.hot_plate.set_temp(parameters["combustion_temp"])
+
+        for k, v in parameters.items():
+            logger.info(f"{k}: {v}")
+
+        sonic_start = time.time()
+        if self.sonic_bath_time is not None:
+            self.sonicate_bath(state=True)
+
+        self.motors.home_all_axes()
+        # self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
+        """ Rinse """
+        self.set_status_update("Pre-spray rinse")
+        logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
+        self.refresh_solvent(rinse_volume=self.rinse_volume,
+                             num_rinses=self.num_rinses,
+                             load_volume=self.solvent_load_volume,
+                             flow_rate=self.rinse_flow_rate,
+                             generator_power=self.rinse_generator_power,
+                             home_motors=False)
+        """ Fill air gap """
+        self.set_status_update("Fill air gap")
+        logger.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
+        self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
+
+        """ Wait for temperature to hit at least requested temperature """
+        self.set_status_update("Changing temperature to setpoint")
+        logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
+        self.wait_for_temp(desired_temp=parameters['combustion_temp'])
+
+        """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
+        if self.sample_draw_location in spraycoater_points["manual_vials"]:
+            logger.info("Drawing from manual vial")
+            self.set_status_update("Move to sample location")
+            sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
+            self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
+
+        """ wait for sonic bath to reach requested sonication time"""
+        while time.time() - sonic_start < self.sonic_bath_time:
+            pass
+
         vial_in_place = self.transfer_vial(to_external_station=False)
 
         if vial_in_place:
-            if parameters is None:
-                logger.info("No sample supplied, using generic sample.")
-                parameters = get_experimental_params()
-                self.initialize_parameters(**get_non_experimental_params())
-
-            """ Parameter setup """
-            self.hot_plate.set_temp(parameters["combustion_temp"])
-
-            for k, v in parameters.items():
-                logger.info(f"{k}: {v}")
-
-            sonic_start = time.time()
-            if self.sonic_bath_time is not None:
-                self.sonicate_bath(state=True)
-
-            self.motors.home_all_axes()
-            # self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
-            """ Rinse """
-            self.set_status_update("Pre-spray rinse")
-            logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
-            self.refresh_solvent(rinse_volume=self.rinse_volume,
-                                 num_rinses=self.num_rinses,
-                                 load_volume=self.solvent_load_volume,
-                                 flow_rate=self.rinse_flow_rate,
-                                 generator_power=self.rinse_generator_power,
-                                 home_motors=False)
-            """ Fill air gap """
-            self.set_status_update("Fill air gap")
-            logger.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
-            self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
-
-            """ Wait for temperature to hit at least requested temperature """
-            self.set_status_update("Changing temperature to setpoint")
-            logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
-            self.wait_for_temp(desired_temp=parameters['combustion_temp'])
-
-            """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
-            if self.sample_draw_location in spraycoater_points["manual_vials"]:
-                logger.info("Drawing from manual vial")
-                self.set_status_update("Move to sample location")
-                sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
-                self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
-
-            """ wait for sonic bath to reach requested sonication time"""
-            while time.time() - sonic_start < self.sonic_bath_time:
-                pass
 
             """ Draw from container """
 
@@ -962,26 +963,30 @@ class SpraycoaterController:
             time.sleep(self.wait_after_spraycoat)  # allow the sample to anneal on the hotplate, as well as for the nozzle to cool down with air for 5 mins
             self.nozzle.spray_off()
 
-            logger.info(f"Returning to home position.")
-            self.set_status_update("Post-cycle home")
-            self.nozzle.move_to(point=NozzlePoint({"x": 0,
-                                             "y": 0,
-                                             "z": 0}, units="mm"),
-                                             safe=True, wait_until_idle=True)
-            self.set_status_update("Idle")
-
             """ Data organisation """
-
             return_dict = {}
             return_dict["message"] = "Spraycoated."
             return_dict["temp_mean"] = spray_temp_mean
             return_dict["temp_std_dev"] = spray_temp_std_dev
+        else:
+            return_dict = {}
+            return_dict["message"] = "Spraycoating failed - vial out of position."
+            return_dict["temp_mean"] = None
+            return_dict["temp_std_dev"] = None
 
-            self.transfer_vial(to_external_station=True)
+        """ Reset positions """
+        logger.info(f"Returning to home position.")
+        self.set_status_update("Post-cycle home")
+        self.nozzle.move_to(point=NozzlePoint({"x": 0,
+                                         "y": 0,
+                                         "z": 0}, units="mm"),
+                                         safe=True, wait_until_idle=True)
+        self.transfer_vial(to_external_station=True)
+        self.set_status_update("Idle")
 
-            # return "Spraycoated.", spray_temp_mean
-            return return_dict
-            # do some file saves here or something.
+        # return "Spraycoated.", spray_temp_mean
+        return return_dict
+        # do some file saves here or something.
 
     def get_status_update(self):
         return self._update_msg
