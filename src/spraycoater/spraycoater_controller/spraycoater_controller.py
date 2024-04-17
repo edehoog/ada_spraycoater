@@ -133,14 +133,11 @@ class SpraycoaterController:
         for key, val in kwargs.items():
             setattr(self, key, val)
 
-    def is_light_curtain_blocked(self):
-        return not self.ard.read_light_curtain()
-
     def draw_from_container(self,
                             container_point=None,
                             draw_volume=None,
                             wait_time=0,
-                            method="motor",
+                            method="air",
                             num_pipette_mixes = 0,
                             pipette_mix_amount=3,
                             press_enter_to_draw=False):
@@ -170,7 +167,7 @@ class SpraycoaterController:
         self.nozzle.move_to(point=container_point, safe=True, wait_until_idle=True)
         self.nozzle_pierce(method=method, wait_time=wait_time)
         # begin mixing of solution by repeated aspiration (like pipette mixing)
-        self.pipette_mix(num_pipette_mixes, pipette_mix_amount, 0.2, 0.5)
+        # self.pipette_mix(num_pipette_mixes, pipette_mix_amount, 0.2, 0.5)
 
         #Draw the requested amount of fluid.
         self.draw_nozzle(draw_volume["value"], draw_volume["unit"], engage_needle=False)
@@ -178,7 +175,7 @@ class SpraycoaterController:
         self.nozzle_unpierce(method=method, wait_time=wait_time)
         time.sleep(wait_time)
 
-    def nozzle_pierce(self, method="motor", wait_time=0):
+    def nozzle_pierce(self, method="air", wait_time=0):
         """
         Uses the nozzle to pierce a seal for a sample. Assume current location
         is suitable for extending and drawing sample.
@@ -199,7 +196,7 @@ class SpraycoaterController:
             self.nozzle.extend()
             time.sleep(wait_time)
 
-    def nozzle_unpierce(self, method="motor", wait_time=0):
+    def nozzle_unpierce(self, method="air", wait_time=0):
         """
         Uses the nozzle to pierce a seal for a sample. Assume current location
         is suitable for extending and drawing sample.
@@ -219,12 +216,6 @@ class SpraycoaterController:
         elif method == "air":
             time.sleep(wait_time)
             self.nozzle.retract()
-
-    def sonicate_bath(self, state=True):
-        if state:
-            self.ard.set_pin_high(arduino_digital_device_to_pin["ultrasonic_bath"])
-        else:
-            self.ard.set_pin_low(arduino_digital_device_to_pin["ultrasonic_bath"])
 
     def draw_nozzle(self, volume, volume_unit, engage_needle=True, draw_speed_mL_s=0.05):
         """
@@ -261,49 +252,6 @@ class SpraycoaterController:
             self.nozzle.retract()
 
         return self.cavro.cavro_list[0].volume_ml - prev_volume
-
-    def pipette_mix(self, num_pipette_mixes, pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out,  engage_needle=True):
-        """
-        Draws a requested amount of fluid from from the nozzle.
-
-        Args:
-            volume : The value of the volume to draw.
-            volume_unit : The unit of the volume to draw.
-            engage_needle : Whether to extend and retract the needle. Can draw
-                            without extending needle when drawing air, for example.
-
-        Returns:
-            The volume drawn as reported by the Tecan pump, in mL.
-        """
-        logger.info('will pipette mix {} mL {} times at {} mL/s in and {} mL/s out'.format(num_pipette_mixes,pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out))
-        self.cavro.move_valve(i=0,
-                              valve_pos=cavro_ports["nozzle"])
-
-        if engage_needle:
-            self.nozzle.extend()
-            # time.sleep(0.1)
-            time.sleep(1)
-
-        for i in range(num_pipette_mixes):
-            # fill syringe with pipette_mix_amount
-            logger.info('drawing {} of {} mixes'.format(i+1,num_pipette_mixes))
-            try:
-                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_in, prev_type="mL")
-                self.cavro.move_rel(i=0, val=pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # positive volume
-            except Exception as e:
-                logger.info(e)
-            time.sleep(pipette_mix_amount/pipette_mix_flowrate_in)
-            # expel syringe pipette_mix_amount
-            logger.info('ejecting {} of {} mixes'.format(i+1,num_pipette_mixes))
-            try:
-                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_out, prev_type="mL")
-                self.cavro.move_rel(i=0, val=-pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # negative volume
-            except Exception as e:
-                logger.info(e)
-            time.sleep(pipette_mix_amount/pipette_mix_flowrate_out)
-
-        logger.info('done mixing')
-        return
 
     def mist(self, volume, volume_unit, speed=0.1, generator_power=50, wait=True):
         """
@@ -407,38 +355,6 @@ class SpraycoaterController:
             ax_id = axis_order[ax]
             self.motors.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
         return dispensed_volume, pump_time
-
-    def load_new_solvent(self,
-                         load_volume=None,
-                         _rinse_volume=None,
-                         # waste_tray_id=None,
-                         num_flushes=1):
-        # before running this script, switch tube in back to new solvent vial
-        """
-        Loads new solvent into the line, purging old fluid into the selected
-        waste tray.
-
-        Args:
-            load_volume : The volume to load after the rinses.
-            _rinse_volume : The amount to use during each rinse.
-            waste_tray_id : The waste tray to purge into.
-            num_flushes : The number of times to flush.
-        """ # TODO: move to nozzle wrapper?
-
-        if load_volume is None:
-            load_volume = rinse_load_volume
-        if _rinse_volume is None:
-            _rinse_volume = rinse_volume
-        rinse_loc = spraycoater_points["waste_beaker"]
-        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
-        # home pumps
-        self.cavro.home(0)
-        for i in range(num_flushes):
-            # load 1.5mL water from solvent vial
-            self.cavro.load_solvent(0, rinse_volume["value"], rinse_volume["unit"], return_after=True)
-            # dispense 1.5ml
-            self.mist(rinse_volume["value"], rinse_volume["unit"], speed=rinse_volume["unit"])
-        self.cavro.load_solvent(0, load_volume["value"], load_volume["unit"], return_after=True)
 
     def spot_dispense(self,
                       spray_volume=0,
@@ -657,71 +573,6 @@ class SpraycoaterController:
             time.sleep(polling_period)
         logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}, Setpoint: {self.hot_plate.temp_pid.setpoint:.2f})")
 
-    def wash_nozzle(self, cycles=5, period=1, purge_time=5):
-        """
-        Repeatedly performs a needle cleaning step:
-            1. Dips the nozzle into the solvent bath and extends/retracts.
-            2. removes the nozzle from the bath and extends/retracts.
-
-            cycles: one cycle includes dip nozzle -> extend -> retract -> remove from bath -> extend -> retract
-            period: time it takes for the needle to extend/retract in seconds
-            purge_time: amount of time the nozzle air stays on in seconds
-        """
-        def extend_retract(period):
-            """Repeatedly extends/retracts the needle."""
-            self.nozzle.extend()
-            time.sleep(period/2)
-            self.nozzle.retract()
-            time.sleep(period/2)
-
-        self.nozzle.move_to(point=spraycoater_points["bath_needle_dip"], safe=True, wait_until_idle=True)
-
-        for i in range(cycles):
-            # extend/retract from high position
-            extend_retract(period)
-            # move to low position
-            self.nozzle.move_to(point=spraycoater_points["bath_nozzle_dip"], safe=False, wait_until_idle=True)
-            # extend/retract from low position
-            extend_retract(period)
-            # move back to high position
-            self.nozzle.move_to(point=spraycoater_points["bath_needle_dip"], safe=False, wait_until_idle=True)
-
-        # Run the nozzle for some seconds, to get it as clean as we can.
-        self.nozzle.spray_on(power=50)
-        time.sleep(purge_time)
-        self.nozzle.spray_off()
-
-    def ultrasonic_dip(self, repeats=5, period=1, purge_time=5):
-        """
-        Repeatedly performs a needle cleaning step:
-            1. Dips the nozzle into the solvent bath, turns on the bath, and repeatedly extends/retracts.
-            2. Repeatedly extends the needle into the solvent bath, retracts the needle, and turns on the nozzle generator.
-        """
-        def extend_retract(repeats, period, spray=False):
-            """Repeatedly extends/retracts the needle."""
-            for i in range(repeats):
-                self.nozzle.extend()
-                time.sleep(period/2)
-                self.nozzle.retract()
-                if spray:
-                    self.nozzle.spray_on(power=50)
-                time.sleep(period/2)
-                if spray:
-                    self.nozzle.spray_off()
-
-        # First do nozzle dip without nozzle generator.
-        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath_nozzle_dip"], safe=True, wait_until_idle=True)
-        self.sonicate_bath(state=True)
-        extend_retract(repeats, period, spray=False)
-        # Second do needle dip with nozzle generator.
-        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath_needle_dip"], safe=False, wait_until_idle=True)
-        extend_retract(repeats, period, spray=True)
-        self.sonicate_bath(state=False)
-        # Run the nozzle for some seconds, to get it as clean as we can.
-        self.nozzle.spray_on(power=50)
-        time.sleep(purge_time)
-        self.nozzle.spray_off()
-
     def transfer_vial(self, to_external_station=False, delay=5, press_enter_to_transfer=False):
 
         """
@@ -808,16 +659,16 @@ class SpraycoaterController:
         logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
         self.wait_for_temp(desired_temp=parameters['combustion_temp'])
 
-        """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
-        if self.sample_draw_location in spraycoater_points["manual_vials"]:
-            logger.info("Drawing from manual vial")
-            self.set_status_update("Move to sample location")
-            sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
-            self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
+        # """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
+        # if self.sample_draw_location in spraycoater_points["manual_vials"]:
+        #     logger.info("Drawing from manual vial")
+        #     self.set_status_update("Move to sample location")
+        #     sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
+        #     self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
 
-        """ wait for sonic bath to reach requested sonication time"""
-        while time.time() - sonic_start < self.sonic_bath_time:
-            pass
+        # """ wait for sonic bath to reach requested sonication time"""
+        # while time.time() - sonic_start < self.sonic_bath_time:
+        #     pass
 
         vial_in_place = self.transfer_vial(to_external_station=False, press_enter_to_transfer=self.press_enter_to_draw)
 
@@ -838,14 +689,14 @@ class SpraycoaterController:
                                      num_pipette_mixes=self.num_pipette_mixes,
                                      pipette_mix_amount=self.pipette_mix_amount)
 
-            self.sonicate_bath(state=False)
+            # self.sonicate_bath(state=False)
 
-            """ Move to intermediate location, prevent collision with stuff. """
-            if self.sample_draw_location in spraycoater_points["manual_vials"]:
-                logger.info("Moving to intermediate location")
-                self.set_status_update("Move to waste")
-                sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
-                self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
+            # """ Move to intermediate location, prevent collision with stuff. """
+            # if self.sample_draw_location in spraycoater_points["manual_vials"]:
+            #     logger.info("Moving to intermediate location")
+            #     self.set_status_update("Move to waste")
+            #     sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
+            #     self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
             # self.set_status_update("Move to waste")
             # sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
             # self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
@@ -1013,3 +864,152 @@ class SpraycoaterController:
 
     def stop_spray(self):
         pass
+
+    def wash_nozzle(self, cycles=5, period=1, purge_time=5):
+        """
+        Repeatedly performs a needle cleaning step:
+            1. Dips the nozzle into the solvent bath and extends/retracts.
+            2. removes the nozzle from the bath and extends/retracts.
+
+            cycles: one cycle includes dip nozzle -> extend -> retract -> remove from bath -> extend -> retract
+            period: time it takes for the needle to extend/retract in seconds
+            purge_time: amount of time the nozzle air stays on in seconds
+        """
+        def extend_retract(period):
+            """Repeatedly extends/retracts the needle."""
+            self.nozzle.extend()
+            time.sleep(period/2)
+            self.nozzle.retract()
+            time.sleep(period/2)
+
+        self.nozzle.move_to(point=spraycoater_points["bath_needle_dip"], safe=True, wait_until_idle=True)
+
+        for i in range(cycles):
+            # extend/retract from high position
+            extend_retract(period)
+            # move to low position
+            self.nozzle.move_to(point=spraycoater_points["bath_nozzle_dip"], safe=False, wait_until_idle=True)
+            # extend/retract from low position
+            extend_retract(period)
+            # move back to high position
+            self.nozzle.move_to(point=spraycoater_points["bath_needle_dip"], safe=False, wait_until_idle=True)
+
+        # Run the nozzle for some seconds, to get it as clean as we can.
+        self.nozzle.spray_on(power=50)
+        time.sleep(purge_time)
+        self.nozzle.spray_off()
+
+    def ultrasonic_dip(self, repeats=5, period=1, purge_time=5):
+        """
+        Repeatedly performs a needle cleaning step:
+            1. Dips the nozzle into the solvent bath, turns on the bath, and repeatedly extends/retracts.
+            2. Repeatedly extends the needle into the solvent bath, retracts the needle, and turns on the nozzle generator.
+        """
+        def extend_retract(repeats, period, spray=False):
+            """Repeatedly extends/retracts the needle."""
+            for i in range(repeats):
+                self.nozzle.extend()
+                time.sleep(period/2)
+                self.nozzle.retract()
+                if spray:
+                    self.nozzle.spray_on(power=50)
+                time.sleep(period/2)
+                if spray:
+                    self.nozzle.spray_off()
+
+        # First do nozzle dip without nozzle generator.
+        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath_nozzle_dip"], safe=True, wait_until_idle=True)
+        self.sonicate_bath(state=True)
+        extend_retract(repeats, period, spray=False)
+        # Second do needle dip with nozzle generator.
+        self.nozzle.move_to(point=spraycoater_points["ultrasonic_bath_needle_dip"], safe=False, wait_until_idle=True)
+        extend_retract(repeats, period, spray=True)
+        self.sonicate_bath(state=False)
+        # Run the nozzle for some seconds, to get it as clean as we can.
+        self.nozzle.spray_on(power=50)
+        time.sleep(purge_time)
+        self.nozzle.spray_off()
+
+    def load_new_solvent(self,
+                         load_volume=None,
+                         _rinse_volume=None,
+                         # waste_tray_id=None,
+                         num_flushes=1):
+        # before running this script, switch tube in back to new solvent vial
+        """
+        Loads new solvent into the line, purging old fluid into the selected
+        waste tray.
+
+        Args:
+            load_volume : The volume to load after the rinses.
+            _rinse_volume : The amount to use during each rinse.
+            waste_tray_id : The waste tray to purge into.
+            num_flushes : The number of times to flush.
+        """ # TODO: move to nozzle wrapper?
+
+        if load_volume is None:
+            load_volume = rinse_load_volume
+        if _rinse_volume is None:
+            _rinse_volume = rinse_volume
+        rinse_loc = spraycoater_points["waste_beaker"]
+        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # home pumps
+        self.cavro.home(0)
+        for i in range(num_flushes):
+            # load 1.5mL water from solvent vial
+            self.cavro.load_solvent(0, rinse_volume["value"], rinse_volume["unit"], return_after=True)
+            # dispense 1.5ml
+            self.mist(rinse_volume["value"], rinse_volume["unit"], speed=rinse_volume["unit"])
+        self.cavro.load_solvent(0, load_volume["value"], load_volume["unit"], return_after=True)
+
+    def pipette_mix(self, num_pipette_mixes, pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out,  engage_needle=True):
+        """
+        Draws a requested amount of fluid from from the nozzle.
+
+        Args:
+            volume : The value of the volume to draw.
+            volume_unit : The unit of the volume to draw.
+            engage_needle : Whether to extend and retract the needle. Can draw
+                            without extending needle when drawing air, for example.
+
+        Returns:
+            The volume drawn as reported by the Tecan pump, in mL.
+        """
+        logger.info('will pipette mix {} mL {} times at {} mL/s in and {} mL/s out'.format(num_pipette_mixes,pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out))
+        self.cavro.move_valve(i=0,
+                              valve_pos=cavro_ports["nozzle"])
+
+        if engage_needle:
+            self.nozzle.extend()
+            # time.sleep(0.1)
+            time.sleep(1)
+
+        for i in range(num_pipette_mixes):
+            # fill syringe with pipette_mix_amount
+            logger.info('drawing {} of {} mixes'.format(i+1,num_pipette_mixes))
+            try:
+                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_in, prev_type="mL")
+                self.cavro.move_rel(i=0, val=pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # positive volume
+            except Exception as e:
+                logger.info(e)
+            time.sleep(pipette_mix_amount/pipette_mix_flowrate_in)
+            # expel syringe pipette_mix_amount
+            logger.info('ejecting {} of {} mixes'.format(i+1,num_pipette_mixes))
+            try:
+                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_out, prev_type="mL")
+                self.cavro.move_rel(i=0, val=-pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # negative volume
+            except Exception as e:
+                logger.info(e)
+            time.sleep(pipette_mix_amount/pipette_mix_flowrate_out)
+
+        logger.info('done mixing')
+        return
+
+    def sonicate_bath(self, state=True):
+        if state:
+            self.ard.set_pin_high(arduino_digital_device_to_pin["ultrasonic_bath"])
+        else:
+            self.ard.set_pin_low(arduino_digital_device_to_pin["ultrasonic_bath"])
+
+    def is_light_curtain_blocked(self):
+        return not self.ard.read_light_curtain()
