@@ -819,7 +819,7 @@ class SpraycoaterController:
         while time.time() - sonic_start < self.sonic_bath_time:
             pass
 
-        vial_in_place = self.transfer_vial(to_external_station=False)
+        vial_in_place = self.transfer_vial(to_external_station=False, press_enter_to_transfer=self.press_enter_to_draw)
 
         if vial_in_place:
 
@@ -836,8 +836,7 @@ class SpraycoaterController:
                                      wait_time=self.sample_draw_wait,
                                      method=self.pierce_method,
                                      num_pipette_mixes=self.num_pipette_mixes,
-                                     pipette_mix_amount=self.pipette_mix_amount,
-                                     press_enter_to_draw=self.press_enter_to_draw)
+                                     pipette_mix_amount=self.pipette_mix_amount)
 
             self.sonicate_bath(state=False)
 
