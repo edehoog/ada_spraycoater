@@ -19,7 +19,7 @@ def spray_script(sc):
     sc.use_air_blade = True
     cool_temp = 25
     logger.info(f"Cooling to {cool_temp} degrees.")
-    sc.wait_for_temp(desired_temp=cool_temp, temp_eps=5, timeout=7200, polling_period=2)
+    sc._wait_for_temp(desired_temp=cool_temp, temp_eps=5, timeout=7200, polling_period=2)
     logger.info("Finished cooling.")
 
     sc.use_air_blade = False
@@ -36,7 +36,7 @@ def spray_script(sc):
         logger.info(f"Setpoint: {sc.hot_plate.temp_pid.setpoint}, measurement: {sc.hot_plate.surface_temperature}")
         time.sleep(1)
     logger.info("Overriding preheat")
-    sc.wait_for_temp(desired_temp=preheat_temp, temp_eps=5, timeout=7200, polling_period=2)
+    sc._wait_for_temp(desired_temp=preheat_temp, temp_eps=5, timeout=7200, polling_period=2)
     logger.info("Finished waiting for temperature.")
 
 

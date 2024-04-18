@@ -63,7 +63,7 @@ def spray_script(SCController):
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, wait=True)
+    SCController._mist(0.5, "mL", speed=0.2, wait=True)
     # wipe off tip on sponge
     random_offset = SCController.random_within_circle(20)
     SCController.nozzle.move_to(point=sponge_loc + random_offset, safe=True, wait_until_idle=True)
@@ -74,13 +74,13 @@ def spray_script(SCController):
 
     # create 25uL air gap with backing solvent
 
-    SCController.draw_nozzle(0.025, "mL", stay_retracted=True)
+    SCController._draw_nozzle(0.025, "mL")
     # move to 96 well plate positions
     well_loc = well1 + x_index * dx_well + y_index * dy_well
     SCController.nozzle.move_to(point=well_loc + up, safe=True, wait_until_idle=True)
     SCController.nozzle.extend()
     SCController.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
-    SCController.draw_nozzle(0.12, "mL")
+    SCController._draw_nozzle(0.12, "mL")
 
     for slide_loc in slide_locs:
         # move to slide location
@@ -101,7 +101,7 @@ def spray_script(SCController):
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, wait=True)
+    SCController._mist(0.5, "mL", speed=0.2, wait=True)
     # wipe off tip on sponge
     random_offset = SCController.random_within_circle(20)
     SCController.nozzle.move_to(point=sponge_loc + random_offset, safe=True, wait_until_idle=True)

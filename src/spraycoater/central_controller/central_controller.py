@@ -201,7 +201,7 @@ class CentralController():
     """
 
     def wait_for_temp(self, desired_temp=50, temp_eps=5, timeout=7200, polling_period=4):
-        return self.controllers["spraycoater"].wait_for_temp(desired_temp, temp_eps, timeout, polling_period)
+        return self.controllers["spraycoater"]._wait_for_temp(desired_temp, temp_eps, timeout, polling_period)
 
     def perform_spraycoat(self, parameters):
         logger.info(f"Received parameters: {parameters}")
@@ -215,7 +215,7 @@ class CentralController():
         return self.controllers["spraycoater"].initialize_parameters(**kwargs)
 
     def get_status_update(self):
-        return self.controllers["spraycoater"].get_status_update()
+        return self.controllers["spraycoater"]._get_status_update()
 
     def add_to_preheat_queue(self, temp=None):
         return self.controllers["spraycoater"].add_to_preheat_queue(temp)

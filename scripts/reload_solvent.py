@@ -19,7 +19,7 @@ def spray_script(SCController):
         # load 0.5mL water from solvent vial
         cavro.load_solvent(0, 0.5, "mL", return_after=True)
         # dispense all
-        SCController.mist(0.5, "mL", speed=0.3, generator_power=50)
+        SCController._mist(0.5, "mL", speed=0.3, generator_power=50)
 
     cavro.load_solvent(0, 1, "mL", return_after=True)
     motors.home_all_axes()

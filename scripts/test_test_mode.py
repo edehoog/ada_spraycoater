@@ -32,22 +32,19 @@ def spray_script(SCController):
     """ Rinse """
     self.set_update_status("Pre-spray rinse")
     logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
-    self.refresh_solvent(rinse_volume=self.rinse_volume,
-                         num_rinses=self.num_rinses,
-                         load_volume=self.solvent_load_volume,
-                         flow_rate=self.rinse_flow_rate,
-                         generator_power=self.rinse_generator_power,
-                         home_motors=True)
+    self._refresh_solvent(rinse_volume=self.rinse_volume, num_rinses=self.num_rinses,
+                          load_volume=self.solvent_load_volume, flow_rate=self.rinse_flow_rate,
+                          generator_power=self.rinse_generator_power, home_motors=True)
     """ Fill air gap """
     self.set_update_status("Fill air gap")
     logger.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
-    self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
+    self._draw_nozzle(self.air_gap, "mL", engage_needle=False)
 
     """ Wait for temperature to hit at least requested temperature """
     self.set_update_status("Changing temperature to setpoint")
     logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
     self.hot_plate.enable_air_cooling = True
-    self.wait_for_temp(desired_temp=parameters['combustion_temp'])
+    self._wait_for_temp(desired_temp=parameters['combustion_temp'])
     self.hot_plate.enable_air_cooling = False
 
     """ Move to intermediate location, prevent collision with stuff. """
@@ -60,11 +57,9 @@ def spray_script(SCController):
     # sample_draw_location = Point(self.sample_draw_location)
     sample_draw_location = NozzlePoint(self.sample_draw_location)
     logger.info(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
-    self.draw_from_container(container_point=sample_draw_location,
-                             draw_volume={"value": parameters["sample_draw_volume"],
-                                          "unit": "mL"},
-                             wait_time=self.sample_draw_wait,
-                             method=self.pierce_method)
+    self._draw_from_container(container_point=sample_draw_location,
+                              draw_volume={"value": parameters["sample_draw_volume"],
+                                           "unit": "mL"}, wait_time=self.sample_draw_wait, method=self.pierce_method)
 
     """ Move to intermediate location, prevent collision with stuff. """
     self.set_update_status("Move to waste")
@@ -116,37 +111,29 @@ def spray_script(SCController):
     if self.path_type == 'spot':
         # Do a spot dispense
         _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_passes"]
-        vols, ts = self.spot_dispense(spray_volume=parameters["spray_volume"],
-                                      spray_flow_rate=parameters["spray_flow_rate"],
-                                      num_passes=parameters["num_passes"],
-                                      pause_time=parameters["combustion_time"],
-                                      ultrasonic_power=self.spray_generator_power
-                                      )
+        vols, ts = self._spot_dispense(spray_volume=parameters["spray_volume"],
+                                       spray_flow_rate=parameters["spray_flow_rate"],
+                                       num_passes=parameters["num_passes"], pause_time=parameters["combustion_time"],
+                                       ultrasonic_power=self.spray_generator_power)
     elif self.path_type == 'raster':
         spray_width = NozzlePoint(parameters["spray_width"])
         spray_length = NozzlePoint(parameters["spray_length"])
         increment = spray_width/parameters["num_lines"]
         _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
-        vols, ts = self.multi_line_dispense(spray_path=spray_length,
-                                            inc_path=increment,
-                                            _time=_time,
-                                            num_passes=parameters["num_passes"],
-                                            num_lines=parameters["num_lines"],
-                                            dispense_rate_ml=parameters["spray_flow_rate"],
-                                            ultrasonic_power=self.spray_generator_power,
-                                            pause_time=parameters["combustion_time"])
+        vols, ts = self._multi_line_dispense(spray_path=spray_length, inc_path=increment, _time=_time,
+                                             num_passes=parameters["num_passes"], num_lines=parameters["num_lines"],
+                                             dispense_rate_ml=parameters["spray_flow_rate"],
+                                             ultrasonic_power=self.spray_generator_power,
+                                             pause_time=parameters["combustion_time"])
     elif self.path_type == 'circle':
         cp = parameters['circle_params']
         cp['center'] = NozzlePoint(self.nozzle.get_current_point()) # use current location as center
-        vols, ts = self.circle_dispense(center=cp['center'],
-                                        radius=cp['radius'],
-                                        num_vertices=cp['num_vertices'],
-                                        num_passes=parameters["num_passes"],
-                                        spray_volume=parameters["spray_volume"],
-                                        spray_flow_rate=parameters["spray_flow_rate"],
-                                        ultrasonic_power=self.spray_generator_power,
-                                        pause_time=parameters["combustion_time"],
-                                        height=spray_loc.z)
+        vols, ts = self._circle_dispense(center=cp['center'], radius=cp['radius'], num_vertices=cp['num_vertices'],
+                                         num_passes=parameters["num_passes"],
+                                         spray_flow_rate=parameters["spray_flow_rate"],
+                                         spray_volume=parameters["spray_volume"],
+                                         ultrasonic_power=self.spray_generator_power,
+                                         pause_time=parameters["combustion_time"], height=spray_loc.z)
     sprayed_vol = sum(vols)
     spray_t = sum(ts)
     logger.info(f"Total sprayed volume:{abs(sprayed_vol)}")
@@ -157,12 +144,9 @@ def spray_script(SCController):
     """ Rinse """
     self.set_update_status("Post-cycle rinse")
     logger.info(f"Post-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
-    self.refresh_solvent(rinse_volume=self.rinse_volume,
-                         num_rinses=self.num_rinses,
-                         load_volume=self.solvent_load_volume,
-                         flow_rate=self.rinse_flow_rate,
-                         generator_power=self.rinse_generator_power,
-                         home_motors=False)
+    self._refresh_solvent(rinse_volume=self.rinse_volume, num_rinses=self.num_rinses,
+                          load_volume=self.solvent_load_volume, flow_rate=self.rinse_flow_rate,
+                          generator_power=self.rinse_generator_power, home_motors=False)
 
     logger.info(f"Returning to home position.")
     self.nozzle.move_to(point=NozzlePoint({"x": 0,

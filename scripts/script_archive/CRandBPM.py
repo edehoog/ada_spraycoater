@@ -73,10 +73,10 @@ def spray_script(SCController):
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, wait=True)
+    SCController._mist(0.5, "mL", speed=0.2, wait=True)
 
-    SCController.draw_nozzle(air_gap+0.05, "mL", engage_needle=False)
-    SCController.mist(0.05, "mL", speed=0.01, wait=True)
+    SCController._draw_nozzle(air_gap + 0.05, "mL", engage_needle=False)
+    SCController._mist(0.05, "mL", speed=0.01, wait=True)
 
     ################ LOAD AND SPRAY ##################
 
@@ -87,7 +87,7 @@ def spray_script(SCController):
     SCController.nozzle.extend()
     time.sleep(2)
     SCController.nozzle.move_to(point=vial1, safe=False, wait_until_idle=True)
-    SCController.draw_nozzle(draw_volume, "mL", engage_needle=False)
+    SCController._draw_nozzle(draw_volume, "mL", engage_needle=False)
     SCController.nozzle.retract()
 
     # move to slide location
@@ -107,7 +107,7 @@ def spray_script(SCController):
     cavro.home(0)
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, wait=True)
+    SCController._mist(0.5, "mL", speed=0.2, wait=True)
 
     ################################### LOG DATA ########################################
 

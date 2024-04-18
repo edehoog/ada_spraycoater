@@ -23,7 +23,7 @@ def spray_script(sc):
     #
     # time.sleep(5) # give it some time to settle
 
-    sc.wait_for_temp(desired_temp=20, temp_eps=5, timeout=7200, polling_period=2)
+    sc._wait_for_temp(desired_temp=20, temp_eps=5, timeout=7200, polling_period=2)
     logger.info("Finished waiting for temperature.")
 
 

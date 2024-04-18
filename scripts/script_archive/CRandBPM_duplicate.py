@@ -93,16 +93,12 @@ def spray_script(SCController):
     SCController.mist(0.05, "mL", speed=0.01, wait=True)
     """
     # Rinse once, with 0.5mL solvent, loading nothing after the rinse.
-    SCController.refresh_solvent(rinse_volume=0.5,
-                                 num_rinses=1,
-                                 load_volume=0,
-                                 flow_rate=0.3,
-                                 generator_power=50,
-                                 home_motors=True)
+    SCController._refresh_solvent(rinse_volume=0.5, num_rinses=1, load_volume=0, flow_rate=0.3, generator_power=50,
+                                  home_motors=True)
 
     # Draw air gap, mist off any remaining liquid.
-    SCController.draw_nozzle(air_gap+0.05, "mL", engage_needle=False)
-    SCController.mist(0.05, "mL", speed=0.01, wait=True)
+    SCController._draw_nozzle(air_gap + 0.05, "mL", engage_needle=False)
+    SCController._mist(0.05, "mL", speed=0.01, wait=True)
 
     ################ LOAD AND SPRAY ##################
 
@@ -116,7 +112,8 @@ def spray_script(SCController):
     SCController.draw_nozzle(draw_volume, "mL", engage_needle=False)
     SCController.nozzle.retract()
     """
-    SCController.draw_from_container(container_point=vial1, draw_volume={"value": draw_volume, "unit": "mL"}, wait_time=2)
+    SCController._draw_from_container(container_point=vial1, draw_volume={"value": draw_volume, "unit": "mL"},
+                                      wait_time=2)
 
     # move to slide location
     spray_loc = slide_locs[1]
@@ -127,14 +124,7 @@ def spray_script(SCController):
 
     # now at top centre of slide, begin linear pattern spray. Starts in top left of pattern
     # sprayed_vol, spray_t = SCController.linear_pattern_spray(len, dx, n_lines, n_passes, t, flowrate, power, pause)
-    vols, ts = SCController.multi_line_dispense(spray_path,
-                                                dx,
-                                                t,
-                                                n_passes,
-                                                n_lines,
-                                                flowrate,
-                                                power,
-                                                pause)
+    vols, ts = SCController._multi_line_dispense(spray_path, dx, t, n_passes, n_lines, flowrate, power, pause)
     sprayed_vol = sum(vols)
     spray_t = sum(ts)
 
@@ -147,12 +137,8 @@ def spray_script(SCController):
     # rinse 0.5 mL
     SCController.mist(0.5, "mL", speed=0.2, wait=True)
     """
-    SCController.refresh_solvent(rinse_volume=0.5,
-                                 num_rinses=1,
-                                 load_volume=0,
-                                 flow_rate=0.2,
-                                 generator_power=50,
-                                 home_motors=False)
+    SCController._refresh_solvent(rinse_volume=0.5, num_rinses=1, load_volume=0, flow_rate=0.2, generator_power=50,
+                                  home_motors=False)
 
 
     ################################### LOG DATA ########################################

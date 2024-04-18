@@ -25,7 +25,7 @@ class PreheatTimer(threading.Timer):
         # In case the preheat occurs for too long, set the temperature low and prevent further preheats.
         # Preheats will start again if an operation leaves the spraycoater in the "idle" state.
         self.spraycoater.preheat(self.interrupt_temp)
-        self.spraycoater.set_status_update("Preheat interrupted")
+        self.spraycoater._set_status_update("Preheat interrupted")
         logger.info(f"Preheat operation stopped by {self.__class__.__name__} for going longer than {self.interval} seconds.")
 
     def cancel(self):
@@ -47,7 +47,7 @@ class StatusWatchdog():
 
     def _check_status(self):
         try:
-            status = self.spraycoater.get_status_update()
+            status = self.spraycoater._get_status_update()
             if self.last_status != status:
                 logger.info(f"Status changed to: {status}.")
                 self.check_for_new_preheat(status)

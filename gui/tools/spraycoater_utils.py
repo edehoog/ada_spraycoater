@@ -18,7 +18,7 @@ def draw_nozzle(sc_widget, c, q):
     volume = float(sc_widget.draw_nozzle_le.text())
     volume_unit = sc_widget.draw_nozzle_combo_box.currentText()
 
-    set_queue(q, key, c.draw_nozzle, [volume, volume_unit])
+    set_queue(q, key, c._draw_nozzle, [volume, volume_unit])
 
 def spray_mist(sc_widget, c, q):
     volume = float(sc_widget.mist_volume_le.text())
@@ -26,7 +26,7 @@ def spray_mist(sc_widget, c, q):
     speed = float(sc_widget.mist_flowrate_le.text())
     gen_power = float(sc_widget.mist_power_le.text())
     airflow = sc_widget.mist_airflow_combo_box.currentText()
-    set_queue(q, key, c.mist, [volume, volume_unit, speed, gen_power, airflow])
+    set_queue(q, key, c._mist, [volume, volume_unit, speed, gen_power, airflow])
 
 def dispense_and_move(sc_widget, c, q):
     x = float(sc_widget.dispense_and_move_x_le.text())
@@ -39,7 +39,7 @@ def dispense_and_move(sc_widget, c, q):
                 "z": 0,
                 "z1": 0,
                 "z2": 0}, units="cm")
-    set_queue(q, key, c.dispense_and_move, [path, t, r])
+    set_queue(q, key, c._dispense_and_move, [path, t, r])
 
 def open_multi_line_setup(sc_widget, c, q):
     ml_widget = sc_widget.multi_line_widget
@@ -91,7 +91,7 @@ def multi_line_dispense(sc_widget, c, q):
 
     args_list = [inc_path, spray_path, t, z_height, z_unit, z2_height, \
                  z2_unit, num_lines, rate, rate_unit]
-    set_queue(q, key, c.multi_line_dispense, args_list)
+    set_queue(q, key, c._multi_line_dispense, args_list)
 
 def set_temp(sc_widget, c, q):
     temp = float(sc_widget.set_temp_le.text())

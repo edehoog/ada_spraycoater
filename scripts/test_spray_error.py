@@ -22,18 +22,15 @@ def spray_script(sc):
     #                      flow_rate=self.rinse_flow_rate,
     #                      generator_power=self.rinse_generator_power,
     #                      home_motors=True)
-    sc.draw_nozzle(.05, "mL", engage_needle=False)
+    sc._draw_nozzle(.05, "mL", engage_needle=False)
 
     sample_draw_location = manual_vial
     draw_amount = 0.1
     dispense_rate = 0.01
     wait_time = draw_amount/dispense_rate
     logger.info("Drawing from container")
-    sc.draw_from_container(container_point=sample_draw_location,
-                             draw_volume={"value": draw_amount,
-                                          "unit": "mL"},
-                             wait_time=1,
-                             method="air")
+    sc._draw_from_container(container_point=sample_draw_location, draw_volume={"value": draw_amount,
+                                                                               "unit": "mL"}, wait_time=1, method="air")
 
     waste_point = spraycoater_points["waste_beaker"]
     logger.info("Moving to waste point")
