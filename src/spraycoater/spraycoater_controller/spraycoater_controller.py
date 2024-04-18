@@ -615,9 +615,18 @@ class SpraycoaterController:
         Performs operations prior to drawing from a vial for spraying.  This includes pre-spray rinse and heating.
 
         Args:
-            parameters : The sample that requested the spraycoat task.
-                     Is probably some kind of nested dictionary with many
-                     parameters.
+            parameters : dictionary of various parameters that must include:
+                combustion_temp
+                sample_draw_volume
+                spray_height
+                spray_volume
+                spray_flow_rate
+                num_passes
+                combustion_time
+                spray_length
+                spray_width
+                num_lines
+                air_flow_rate
         """
 
         """ Parameter setup """
@@ -626,10 +635,10 @@ class SpraycoaterController:
             parameters = get_experimental_params()
             self.initialize_parameters(**get_non_experimental_params())
 
-        self.hot_plate.set_temp(parameters["combustion_temp"])
-
         for k, v in parameters.items():
             logger.info(f"{k}: {v}")
+
+        self.hot_plate.set_temp(parameters["combustion_temp"])
 
         self.motors.home_all_axes()
 
@@ -649,14 +658,32 @@ class SpraycoaterController:
         logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
         self._wait_for_temp(desired_temp=parameters['combustion_temp'])
 
-    def perform_spraycoat(self):
+    def perform_spraycoat(self, parameters=None):
         """
         Performs the spraycoat tasks after transferring the vial into position.
-        Requires that parameters have been set up already.
 
+        Args:
+            parameters : dictionary of various parameters that must include:
+                combustion_temp
+                sample_draw_volume
+                spray_height
+                spray_volume
+                spray_flow_rate
+                num_passes
+                combustion_time
+                spray_length
+                spray_width
+                num_lines
+                air_flow_rate
         Returns:
             return_dict: dictionary with any information desired from the spraycoating operation
         """
+
+        """ Parameter setup """
+        if parameters is None:
+            logger.info("No sample supplied, using generic sample.")
+            parameters = get_experimental_params()
+            self.initialize_parameters(**get_non_experimental_params())
 
         """ Draw from container """
 
