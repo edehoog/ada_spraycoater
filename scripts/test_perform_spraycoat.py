@@ -58,5 +58,8 @@ def spray_script(SCController):
     SCController.initialize_parameters(**non_exp_params)
 
     for iterations in range(2):
-        SCController.perform_spraycoat(parameters=params)
+        SCController.prepare_spraycoat(parameters=params)
+        if SCController.transfer_vial(to_external_station=False):
+            SCController.perform_spraycoat(parameters=params)
+        SCController.transfer_vial(to_external_station=True)
         # sleep(15)
