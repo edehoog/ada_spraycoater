@@ -1,4 +1,4 @@
-from src.spraycoater.central_controller import Spraycoater
+from src.spraycoater import Spraycoater
 import sys
 import logging
 import os
