@@ -1,4 +1,4 @@
-from src.spraycoater.central_controller import CentralController
+from src.spraycoater.central_controller import Spraycoater
 import sys
 import logging
 import os
@@ -23,9 +23,9 @@ from scripts import test_perform_spraycoat as test_to_run
 # from scripts import test_hot_plate_setpoints as test_to_run
 
 ################################################
-class Dullahan(CentralController):
+class Dullahan(Spraycoater):
     def __init__(self):
-        CentralController.__init__(self)
+        Spraycoater.__init__(self)
         self.init_all()
 
     def run(self):

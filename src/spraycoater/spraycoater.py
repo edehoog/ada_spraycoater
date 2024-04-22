@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 LOG_LEVEL = "INFO"
 # LOG_LEVEL = "DEBUG"
 
-class CentralController():
+class Spraycoater():
     """
     Main class for central control, based on the old GUIController, but
     without all the fuss for starting and maintaining an active GUI.
