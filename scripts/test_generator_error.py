@@ -10,9 +10,9 @@ import logging
 logger = logging.getLogger(__name__)
 
 def spray_script(sc):
-    sc.nozzle.spray_on(power=50)
+    sc.nozzle.spray_on(power=50, air_flow_rate=75)
     for i in range(10):
         logger.info(i)
-        logger.info(sc.ard.read_generator_error())
+        # logger.info(sc.ard.read_generator_error())
         time.sleep(1)
     sc.nozzle.spray_off()

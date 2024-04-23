@@ -793,7 +793,6 @@ class SpraycoaterController:
                                          "y": 0,
                                          "z": 0}, units="mm"),
                                          safe=True, wait_until_idle=True)
-        self.transfer_vial(to_external_station=True)
         self._set_status_update("Idle")
 
         """ Data organisation """
