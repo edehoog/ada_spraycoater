@@ -205,7 +205,6 @@ class Spraycoater():
 
     def perform_spraycoat(self, parameters):
         logger.info(f"Received parameters: {parameters}")
-        self.controllers["arduino"].reset_serial_connection()
         return self.controllers["spraycoater"].perform_spraycoat(parameters)
 
     def initialize_parameters(self, **kwargs):
@@ -213,6 +212,18 @@ class Spraycoater():
         self.init_obs(streaming=kwargs.get('stream_video', True), recording=kwargs.get('record_video', True))
         self.controllers["spraycoater"].obs = self.controllers["obs"]
         return self.controllers["spraycoater"].initialize_parameters(**kwargs)
+
+    def prepare_spraycoat(self, parameters):
+        logger.info(f"Received parameters: {parameters}")
+        self.controllers["arduino"].reset_serial_connection()
+        return self.controllers["spraycoater"].prepare_spraycoat(parameters)
+
+    def transfer_vial(self, to_external_station=False, delay=10, press_enter_to_transfer=False):
+        if to_external_station:
+            logger.info(f"Moving vial holder outside")
+        else:
+            logger.info(f"Moving vial holder inside")
+        return self.controllers["spraycoater"].transfer_vial(to_external_station=to_external_station, delay=delay, press_enter_to_transfer=press_enter_to_transfer)
 
     def get_status_update(self):
         return self.controllers["spraycoater"]._get_status_update()
