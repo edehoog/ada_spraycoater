@@ -5,11 +5,13 @@ except ModuleNotFoundError as e:
 
 
 def spray_script(SCController):
-    spray_volume = 2  # max 2.0 mL
+    num_vials = 7
+    num_passes_per_vial = 6
+    spray_volume = 1.786  # max 2.0 mL
     params = {'sample_draw_volume': spray_volume + 0.05,  # 0.05 greater than number below
               'spray_volume': spray_volume,
 
-              'combustion_temp': 150,  # hotplate
+              'combustion_temp': 120,  # hotplate
               'air_flow_rate': 75,  # %
               'combustion_time': 0,  # aka pause time
               'spray_height': 5,  # mm
@@ -22,7 +24,7 @@ def spray_script(SCController):
 
     # non-experimental parameters
     non_exp_params = {'pattern_start_point': {'x': 68.5, 'y': -105, 'z': -65.2, 'units': 'mm'},
-                      'sample_draw_location': {'x': 474.5, 'y': -81.5, 'z': -18.4, 'units': 'mm'},  # vial transfer rail
+                      'sample_draw_location': {'x': 474.5, 'y': -81.5, 'z': -8, 'units': 'mm'},  # vial transfer rail
                       # 'sample_draw_location': {'x': 51.5, 'y': -101, 'z': -38, 'units': 'mm'}, # sonic bath center - small vial
                       # 'sample_draw_location': {'x': 81, 'y': -117, 'z': -47, 'units': 'mm'}, # sonic bath center - large vial
                       'starting_point_offset': {'x': 0, 'y': 0, 'z': 0, 'units': 'mm'},
@@ -47,14 +49,17 @@ def spray_script(SCController):
                       'stream_video': False,
                       'record_video': False,
                       'move_up_during_pause': False,
-                      'press_enter_to_draw': True,
+                      'press_enter_to_draw': False,
                       'press_enter_to_transfer': True,
                       }
 
     SCController.initialize_parameters(**non_exp_params)
 
-    for iterations in range(2):
+    for iterations in range(num_vials):
         SCController.prepare_spraycoat(parameters=params)
         if SCController.transfer_vial(to_external_station=False, press_enter_to_transfer=True):
-            SCController.perform_spraycoat(parameters=params)
-        SCController.transfer_vial(to_external_station=True, press_enter_to_transfer=True)
+            for passes in range(num_passes_per_vial):
+                if passes > 0:
+                    SCController.prepare_spraycoat(parameters=params)
+                SCController.perform_spraycoat(parameters=params)
+        SCController.transfer_vial(to_external_station=True, press_enter_to_transfer=False)

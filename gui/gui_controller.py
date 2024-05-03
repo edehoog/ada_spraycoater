@@ -5,7 +5,7 @@ import pygame
 
 #Local imports
 from .gui_view import GUIView
-from src.spraycoater.central_controller import Spraycoater
+from src.spraycoater import Spraycoater
 from .tools import save_values, load_values
 from .tools import motor_utils
 from .tools import nidaq_utils
