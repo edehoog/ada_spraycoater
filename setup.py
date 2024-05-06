@@ -51,7 +51,7 @@ EXTRA_REQUIRES = {
 package_list = [
                 "arduino_controller",
                 "cavro_controller",
-                "central_controller",
+                # "central_controller",
                 # "hot_plate_controller",
                 "motor_controller",
                 "nidaq_controller",
