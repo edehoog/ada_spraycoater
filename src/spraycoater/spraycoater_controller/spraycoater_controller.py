@@ -573,7 +573,7 @@ class SpraycoaterController:
             time.sleep(polling_period)
         logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}, Setpoint: {self.hot_plate.temp_pid.setpoint:.2f})")
 
-    def transfer_vial(self, to_external_station=False, delay=5, press_enter_to_transfer=False):
+    def transfer_vial(self, to_external_station=False, delay=10, press_enter_to_transfer=False):
 
         """
         Actuates pneumatic rail and reads the sensor values accordingly
