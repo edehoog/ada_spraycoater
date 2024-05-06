@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 LOG_LEVEL = "INFO"
 # LOG_LEVEL = "DEBUG"
 
-class CentralController():
+class Spraycoater():
     """
     Main class for central control, based on the old GUIController, but
     without all the fuss for starting and maintaining an active GUI.
@@ -201,11 +201,10 @@ class CentralController():
     """
 
     def wait_for_temp(self, desired_temp=50, temp_eps=5, timeout=7200, polling_period=4):
-        return self.controllers["spraycoater"].wait_for_temp(desired_temp, temp_eps, timeout, polling_period)
+        return self.controllers["spraycoater"]._wait_for_temp(desired_temp, temp_eps, timeout, polling_period)
 
     def perform_spraycoat(self, parameters):
         logger.info(f"Received parameters: {parameters}")
-        self.controllers["arduino"].reset_serial_connection()
         return self.controllers["spraycoater"].perform_spraycoat(parameters)
 
     def initialize_parameters(self, **kwargs):
@@ -214,8 +213,20 @@ class CentralController():
         self.controllers["spraycoater"].obs = self.controllers["obs"]
         return self.controllers["spraycoater"].initialize_parameters(**kwargs)
 
+    def prepare_spraycoat(self, parameters):
+        logger.info(f"Received parameters: {parameters}")
+        self.controllers["arduino"].reset_serial_connection()
+        return self.controllers["spraycoater"].prepare_spraycoat(parameters)
+
+    def transfer_vial(self, to_external_station=False, delay=10, press_enter_to_transfer=False):
+        if to_external_station:
+            logger.info(f"Moving vial holder outside")
+        else:
+            logger.info(f"Moving vial holder inside")
+        return self.controllers["spraycoater"].transfer_vial(to_external_station=to_external_station, delay=delay, press_enter_to_transfer=press_enter_to_transfer)
+
     def get_status_update(self):
-        return self.controllers["spraycoater"].get_status_update()
+        return self.controllers["spraycoater"]._get_status_update()
 
     def add_to_preheat_queue(self, temp=None):
         return self.controllers["spraycoater"].add_to_preheat_queue(temp)

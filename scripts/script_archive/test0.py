@@ -21,7 +21,7 @@ def spray_script(SCController):
         "z1": 0,
         "z2": 0}, units="mm")
 
-    SCController.set_status_update("Move to slide location")
+    SCController._set_status_update("Move to slide location")
     # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
     slide_loc = slide_corner
     starting_point_offset = NozzlePoint(starting_point_offset)

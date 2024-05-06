@@ -28,13 +28,13 @@ class PreheatManager(SimpleQueue):
 
     def _check_idle_and_preheat(self):
         try:
-            status = self.spraycoater.get_status_update()
+            status = self.spraycoater._get_status_update()
             # Only perform action if idle and non-empty queue.
             if status == "Idle" and not self.empty():
                 target_temp = float(self.get_nowait())
                 logger.info(f"Starting preheat toward {target_temp}")
                 self.spraycoater.preheat(target_temp)
-                self.spraycoater.set_status_update("Preheating")
+                self.spraycoater._set_status_update("Preheating")
         except Exception as e:
             logger.info(e)
 
@@ -52,7 +52,7 @@ if __name__ == "__main__":
             return "Busy af"
 
     sc = MagicMock()
-    sc.get_status_update = get_status_update
+    sc._get_status_update = get_status_update
 
     pm = PreheatManager(spraycoater=sc)
     time.sleep(10)

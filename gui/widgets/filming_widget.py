@@ -147,14 +147,14 @@ class FilmingWidget(QWidget):
         lines = int(lines_le.text())
         radius = int(radius_le.text())
         if type == "spot":
-            thread = threading.Thread(target=self.sc.spot_dispense,
+            thread = threading.Thread(target=self.sc._spot_dispense,
                                       kwargs= {"spray_volume": amount,
                                                "spray_flow_rate": flowrate,
                                                "num_passes": 1})
             thread.start()
         elif type == "circle":
             spray_loc = NozzlePoint(self.sc.nozzle.get_current_point())
-            thread = threading.Thread(target=self.sc.circle_dispense,
+            thread = threading.Thread(target=self.sc._circle_dispense,
                                       kwargs={"center": spray_loc,
                                              "radius": radius,
                                              "num_vertices": 200,
@@ -178,7 +178,7 @@ class FilmingWidget(QWidget):
                             })
             increment = spray_width/lines
             _time = amount/flowrate/lines/passes
-            thread = threading.Thread(target=self.sc.multi_line_dispense,
+            thread = threading.Thread(target=self.sc._multi_line_dispense,
                                       kwargs={"spray_path": spray_length,
                                               "inc_path": increment,
                                               "_time": _time,
@@ -195,7 +195,7 @@ class FilmingWidget(QWidget):
     def spray(self, amount_le, flowrate_le):
         amount = float(amount_le.text())
         flowrate = float(flowrate_le.text())
-        thread = threading.Thread(target=self.sc.spot_dispense,
+        thread = threading.Thread(target=self.sc._spot_dispense,
                                   kwargs= {"spray_volume": amount,
                                            "spray_flow_rate": flowrate,
                                            "num_passes": 1})
@@ -214,7 +214,7 @@ class FilmingWidget(QWidget):
         else:
             point = locations[key]
         amount_in_ml = float(amount_le.text())
-        thread = threading.Thread(target=self.sc.draw_from_container,
+        thread = threading.Thread(target=self.sc._draw_from_container,
                                   kwargs={"container_point": point,
                                           "draw_volume": {"value": amount_in_ml,
                                                           "unit": "mL"},

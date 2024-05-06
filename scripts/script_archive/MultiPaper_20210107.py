@@ -74,7 +74,7 @@ def spray_script(SCController):
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, wait=True)
+    SCController._mist(0.5, "mL", speed=0.2, wait=True)
 
     ################ LOAD AND SPRAY ##################
 
@@ -82,11 +82,11 @@ def spray_script(SCController):
     well_loc = well1 + x_index * dx_well + y_index * dy_well
     SCController.nozzle.move_to(point=well_loc + up, safe=True, wait_until_idle=True)
     # create air gap with backing solvent
-    SCController.draw_nozzle(air_gap, "mL", engage_needle=False)
+    SCController._draw_nozzle(air_gap, "mL", engage_needle=False)
     # draw liquid from vessel using the extended needle
     SCController.nozzle.extend()
     SCController.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
-    SCController.draw_nozzle(draw_volume, "mL", engage_needle=False)
+    SCController._draw_nozzle(draw_volume, "mL", engage_needle=False)
     SCController.nozzle.retract()
 
     # double pickup
@@ -94,8 +94,8 @@ def spray_script(SCController):
     SCController.nozzle.move_to(point=well2_loc + up, safe=True, wait_until_idle=True)
     SCController.nozzle.extend()
     SCController.nozzle.move_to(point=well2_loc, safe=False, wait_until_idle=True)
-    SCController.draw_nozzle(-0.01, "mL", engage_needle=False)
-    SCController.draw_nozzle(draw_volume+0.01, "mL", engage_needle=False)
+    SCController._draw_nozzle(-0.01, "mL", engage_needle=False)
+    SCController._draw_nozzle(draw_volume + 0.01, "mL", engage_needle=False)
     SCController.nozzle.retract()
 
     # triple pickup
@@ -103,8 +103,8 @@ def spray_script(SCController):
     SCController.nozzle.move_to(point=well3_loc + up, safe=True, wait_until_idle=True)
     SCController.nozzle.extend()
     SCController.nozzle.move_to(point=well3_loc, safe=False, wait_until_idle=True)
-    SCController.draw_nozzle(-0.01, "mL", engage_needle=False)
-    SCController.draw_nozzle(draw_volume-0.04, "mL", engage_needle=False)
+    SCController._draw_nozzle(-0.01, "mL", engage_needle=False)
+    SCController._draw_nozzle(draw_volume - 0.04, "mL", engage_needle=False)
     SCController.nozzle.retract()
 
     # 4 pickup
@@ -142,7 +142,7 @@ def spray_script(SCController):
     cavro.home(0)
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, wait=True)
+    SCController._mist(0.5, "mL", speed=0.2, wait=True)
 
     ################################### LOG DATA ########################################
 

@@ -69,7 +69,7 @@ def spray_script(self):
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    self.mist(0.5, "mL", speed=0.3, wait=True)
+    self._mist(0.5, "mL", speed=0.3, wait=True)
     # move to 96 well plate positions
     i = 0
     for slide_loc in slide_locs:
@@ -77,13 +77,13 @@ def spray_script(self):
         self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
         # create 25uL air gap with backing solvent
         self.nozzle.move_to(point=sponge_loc+up, safe=False, wait_until_idle=False)
-        self.draw_nozzle(0.025, "mL", stay_retracted=True)
+        self._draw_nozzle(0.025, "mL")
         # move to 96 well plate positions
         well_loc = well1 + x_index*dx_well + y_index*dy_well + i*dx_well
         self.nozzle.move_to(point=well_loc+up, safe=True, wait_until_idle=True)
         ard.set_low(id=arduino_digital_device_to_id["nozzle_solenoid"])
         self.nozzle.move_to(point=well_loc, safe=False, wait_until_idle=True)
-        self.draw_nozzle(0.08, "mL")
+        self._draw_nozzle(0.08, "mL")
         # move to slide location
         spray_loc = slide_loc
         spray_loc.p["x"] = spray_loc.p["x"] + pattern_startx/10
@@ -99,10 +99,10 @@ def spray_script(self):
         # draw from h2o vial so there is now ~1.5mL in
         cavro.load_solvent(0, 0.5, "mL", return_after=True)
         #  rinse 0.5 mL
-        self.mist(0.5, "mL", speed=0.3, wait=True)
+        self._mist(0.5, "mL", speed=0.3, wait=True)
         #  wipe off tip on sponge
         self.nozzle.move_to(point=sponge_loc, safe=True, wait_until_idle=True)
         #  create 25uL air gap with backing solvent
         self.nozzle.move_to(point=sponge_loc+up, safe=False, wait_until_idle=False)
-        self.draw_nozzle(0.02, "mL", stay_retracted=True)
+        self._draw_nozzle(0.02, "mL")
         i = i+1

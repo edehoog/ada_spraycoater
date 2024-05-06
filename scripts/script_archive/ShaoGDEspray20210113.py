@@ -69,18 +69,18 @@ def spray_script(SCController):
         # draw from h2o vial so there is now ~1.5mL in
         cavro.load_solvent(0, 0.5, "mL", return_after=True)
         # rinse 0.5 mL
-        SCController.mist(0.5, "mL", speed=0.2, wait=True, generator_power=50)
+        SCController._mist(0.5, "mL", speed=0.2, generator_power=50, wait=True)
 
         ################ LOAD AND SPRAY ##################
 
         # move to draw location
         SCController.nozzle.move_to(point=draw_loc+up, safe=True, wait_until_idle=True)
         # create air gap with backing solvent
-        SCController.draw_nozzle(air_gap, "mL", engage_needle=False)
+        SCController._draw_nozzle(air_gap, "mL", engage_needle=False)
         # draw liquid from vessel using the extended needle
         SCController.nozzle.extend()
         SCController.nozzle.move_to(point=draw_loc, safe=False, wait_until_idle=True)
-        SCController.draw_nozzle(draw_volume, "mL", engage_needle=False)
+        SCController._draw_nozzle(draw_volume, "mL", engage_needle=False)
         SCController.nozzle.retract()
 
         # move to slide location
@@ -99,7 +99,7 @@ def spray_script(SCController):
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, wait=True, generator_power=50)
+    SCController._mist(0.5, "mL", speed=0.2, generator_power=50, wait=True)
 
     ################################### LOG DATA ########################################
 

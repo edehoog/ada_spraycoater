@@ -36,7 +36,7 @@ def spray_script(SCController):
     SCController._parent.initialize_parameters(**non_exp_params)
     SCController.motors.home_all_axes()
 
-    SCController.set_status_update("Idle")
+    SCController._set_status_update("Idle")
     logger.info("Adding preheat #2")
     SCController.status_watchdog.max_preheat_time = 5
     SCController.add_to_preheat_queue(50)

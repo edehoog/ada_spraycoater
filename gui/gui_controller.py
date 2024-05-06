@@ -5,7 +5,7 @@ import pygame
 
 #Local imports
 from .gui_view import GUIView
-from src.spraycoater.central_controller import CentralController
+from src.spraycoater import Spraycoater
 from .tools import save_values, load_values
 from .tools import motor_utils
 from .tools import nidaq_utils
@@ -15,7 +15,7 @@ from .tools import spraycoater_utils
 from .tools import dualshock_utils
 from PyQt5.QtCore import QTimer
 
-class GUIController(CentralController):
+class GUIController(Spraycoater):
     """
     This class will be the brains behind the GUI. It should take care of logic
     as well as send signals in response to GUI actions, but it should not be
@@ -32,7 +32,7 @@ class GUIController(CentralController):
 
         self.info_threads = {}
         self.command_queue_dict = defaultdict(list)
-        CentralController.__init__(self)
+        Spraycoater.__init__(self)
         self.init_all()
 
         self.init_gui()

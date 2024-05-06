@@ -9,45 +9,57 @@ except ModuleNotFoundError as e:
 
 
 def spray_script(SCController):
-    # nep = get_non_experimental_params()
-    # ep = get_experimental_params()
-    nep = {'sample_draw_location': {'x': 439, 'y': -256, 'z': -71.5, 'units': 'mm'},
-           # 'sample_draw_location': {'x': 438.25, 'y': -252.5, 'z': -84.2, 'units': 'mm'},
-           'sample_draw_wait': 2,
-           'slide_location_index': 1,
-           'starting_point_offset': {'x': 0, 'y': 0, 'z': 0, 'units': 'mm'},
-           'spray_generator_power': 50,  # 50 = 3 watts
-           'rinse_volume': 0.5,
-           'num_rinses': 2,
-           'solvent_load_volume': 0,
-           'rinse_generator_power': 50,
-           'rinse_flow_rate': 0.2,
-           'air_gap': 0.05,
-           'pierce_method': 'motor',
-           'min_temperature': 25,
-           'use_hot_plate': False,
-           'use_air_blade': True,
-           'path_type': 'raster',
-           'stream_video': False,
-           'record_video': False,
-           'move_up_during_pause': True,
-           }
+    spray_volume = 1  # max 2.0 mL
+    params = {'sample_draw_volume': spray_volume + 0.05,  # 0.05 greater than number below
+              'spray_volume': spray_volume,
 
-    ep = {'sample_draw_volume': 0.320,
-          'spray_volume': 0.300,
-          'spray_flow_rate': 0.002,  # ml/s
-          'spray_height': 15,
-          'spray_length': {'x': 0, 'y': -50, 'units': 'mm'},
-          'spray_width': {'x': 25, 'y': 0, 'units': 'mm'},
-          'num_lines': 12,
-          'num_passes': 3,
-          'combustion_time': 10,  # aka pause time
-          'combustion_temp': 250,
-          'air_flow_rate': 73,  # as a % of max throughput
-          }
+              'combustion_temp': 25,  # hotplate
+              'air_flow_rate': 65,  # %
+              'combustion_time': 0,  # aka pause time
+              'spray_height': 5,  # mm
+              'spray_flow_rate': 0.02,  # ml/s
+              'num_passes': 5,
+              'spray_length': {'x': 0, 'y': -25, 'units': 'mm'},
+              'spray_width': {'x': 25, 'y': 0, 'units': 'mm'},
+              'num_lines': 5,
+              }
 
-    SCController.initialize_parameters(**nep)
-    SCController.transfer_vial(to_external_station=True)
-    SCController.perform_spraycoat(parameters=ep)
+    # non-experimental parameters
+    non_exp_params = {'pattern_start_point': {'x': 103, 'y': -156.5, 'z': -62, 'units': 'mm'},
+                      'sample_draw_location': {'x': 474.5, 'y': -81.5, 'z': -18.4, 'units': 'mm'}, # vial transfer rail
+                      # 'sample_draw_location': {'x': 51.5, 'y': -101, 'z': -38, 'units': 'mm'}, # sonic bath center - small vial
+                      # 'sample_draw_location': {'x': 81, 'y': -117, 'z': -47, 'units': 'mm'}, # sonic bath center - large vial
+                      'starting_point_offset': {'x': 0, 'y': 0, 'z': 0, 'units': 'mm'},
+                      'sonic_bath_time': 0,
+                      'num_pipette_mixes': 0,  #
+                      'pipette_mix_amount': 0,  # mL
+                      'wait_after_spraycoat': 0,
+                      'sample_draw_wait': 3,
+                      'slide_location_index': 1,
+                      'spray_generator_power': 50,  # 50 = 3 watts
+                      'rinse_volume': 2.5,
+                      'num_rinses': 1,
+                      'solvent_load_volume': 0.3,
+                      'rinse_generator_power': 50,
+                      'rinse_flow_rate': 0.2,
+                      'air_gap': 0.06,
+                      'pierce_method': 'air',
+                      'min_temperature': 25,
+                      'use_hot_plate': False,
+                      'use_air_blade': True,
+                      'path_type': 'raster',
+                      'stream_video': False,
+                      'record_video': False,
+                      'move_up_during_pause': False,
+                      'press_enter_to_draw': True,
+                      'press_enter_to_transfer': True,
+                      }
 
-    # SCController.perform_spraycoat()
+    SCController.initialize_parameters(**non_exp_params)
+
+    for iterations in range(2):
+        SCController.prepare_spraycoat(parameters=params)
+        if SCController.transfer_vial(to_external_station=False, press_enter_to_transfer=True):
+            SCController.perform_spraycoat(parameters=params)
+        SCController.transfer_vial(to_external_station=True, press_enter_to_transfer=True)
+        # sleep(15)

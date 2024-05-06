@@ -76,9 +76,9 @@ class SpraycoaterController:
         self.preheat_manager = PreheatManager(spraycoater=self, polling_period=3)
         self.status_watchdog = StatusWatchdog(spraycoater=self)
         self._update_msg = ""
-        self.set_status_update("Sprayoater object initializing")
-        self.init_nozzle()
-        self.init_hot_plate(save_file_path)
+        self._set_status_update("Sprayoater object initializing")
+        self._init_nozzle()
+        self._init_hot_plate(save_file_path)
 
         self.sample_draw_location = None
         self.sample_draw_wait = None
@@ -95,11 +95,11 @@ class SpraycoaterController:
         self.min_temperature = None
         self.use_hot_plate = None
         self.use_air_blade = None
-        self.set_status_update("Idle")
+        self._set_status_update("Idle")
         self.sonic_bath_time = None
         self.wait_after_spraycoat = 0
 
-    def init_nozzle(self):
+    def _init_nozzle(self):
         """
         The nozzle requires the arduino to be present.
         Check if the arduino has already been initialized.
@@ -114,7 +114,7 @@ class SpraycoaterController:
         except Exception as e:
             logger.info(e)
 
-    def init_hot_plate(self, save_file_path=None):
+    def _init_hot_plate(self, save_file_path=None):
         """
         The hot plate requires that the Arduino and NIDAQ controllers be present.
         """
@@ -133,14 +133,11 @@ class SpraycoaterController:
         for key, val in kwargs.items():
             setattr(self, key, val)
 
-    def is_light_curtain_blocked(self):
-        return not self.ard.read_light_curtain()
-
-    def draw_from_container(self,
+    def _draw_from_container(self,
                             container_point=None,
                             draw_volume=None,
                             wait_time=0,
-                            method="motor",
+                            method="air",
                             num_pipette_mixes = 0,
                             pipette_mix_amount=3,
                             press_enter_to_draw=False):
@@ -168,17 +165,17 @@ class SpraycoaterController:
 
         # Move to location above container, extend, and drop down.
         self.nozzle.move_to(point=container_point, safe=True, wait_until_idle=True)
-        self.nozzle_pierce(method=method, wait_time=wait_time)
+        self._nozzle_pierce(method=method, wait_time=wait_time)
         # begin mixing of solution by repeated aspiration (like pipette mixing)
-        self.pipette_mix(num_pipette_mixes, pipette_mix_amount, 0.2, 0.5)
+        # self.pipette_mix(num_pipette_mixes, pipette_mix_amount, 0.2, 0.5)
 
         #Draw the requested amount of fluid.
-        self.draw_nozzle(draw_volume["value"], draw_volume["unit"], engage_needle=False)
+        self._draw_nozzle(draw_volume["value"], draw_volume["unit"], engage_needle=False)
         # self.nozzle.retract()
-        self.nozzle_unpierce(method=method, wait_time=wait_time)
+        self._nozzle_unpierce(method=method, wait_time=wait_time)
         time.sleep(wait_time)
 
-    def nozzle_pierce(self, method="motor", wait_time=0):
+    def _nozzle_pierce(self, method="air", wait_time=0):
         """
         Uses the nozzle to pierce a seal for a sample. Assume current location
         is suitable for extending and drawing sample.
@@ -199,7 +196,7 @@ class SpraycoaterController:
             self.nozzle.extend()
             time.sleep(wait_time)
 
-    def nozzle_unpierce(self, method="motor", wait_time=0):
+    def _nozzle_unpierce(self, method="air", wait_time=0):
         """
         Uses the nozzle to pierce a seal for a sample. Assume current location
         is suitable for extending and drawing sample.
@@ -220,13 +217,7 @@ class SpraycoaterController:
             time.sleep(wait_time)
             self.nozzle.retract()
 
-    def sonicate_bath(self, state=True):
-        if state:
-            self.ard.set_pin_high(arduino_digital_device_to_pin["ultrasonic_bath"])
-        else:
-            self.ard.set_pin_low(arduino_digital_device_to_pin["ultrasonic_bath"])
-
-    def draw_nozzle(self, volume, volume_unit, engage_needle=True, draw_speed_mL_s=0.05):
+    def _draw_nozzle(self, volume, volume_unit, engage_needle=True, draw_speed_mL_s=0.05):
         """
         Draws a requested amount of fluid from from the nozzle.
 
@@ -262,50 +253,7 @@ class SpraycoaterController:
 
         return self.cavro.cavro_list[0].volume_ml - prev_volume
 
-    def pipette_mix(self, num_pipette_mixes, pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out,  engage_needle=True):
-        """
-        Draws a requested amount of fluid from from the nozzle.
-
-        Args:
-            volume : The value of the volume to draw.
-            volume_unit : The unit of the volume to draw.
-            engage_needle : Whether to extend and retract the needle. Can draw
-                            without extending needle when drawing air, for example.
-
-        Returns:
-            The volume drawn as reported by the Tecan pump, in mL.
-        """
-        logger.info('will pipette mix {} mL {} times at {} mL/s in and {} mL/s out'.format(num_pipette_mixes,pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out))
-        self.cavro.move_valve(i=0,
-                              valve_pos=cavro_ports["nozzle"])
-
-        if engage_needle:
-            self.nozzle.extend()
-            # time.sleep(0.1)
-            time.sleep(1)
-
-        for i in range(num_pipette_mixes):
-            # fill syringe with pipette_mix_amount
-            logger.info('drawing {} of {} mixes'.format(i+1,num_pipette_mixes))
-            try:
-                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_in, prev_type="mL")
-                self.cavro.move_rel(i=0, val=pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # positive volume
-            except Exception as e:
-                logger.info(e)
-            time.sleep(pipette_mix_amount/pipette_mix_flowrate_in)
-            # expel syringe pipette_mix_amount
-            logger.info('ejecting {} of {} mixes'.format(i+1,num_pipette_mixes))
-            try:
-                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_out, prev_type="mL")
-                self.cavro.move_rel(i=0, val=-pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # negative volume
-            except Exception as e:
-                logger.info(e)
-            time.sleep(pipette_mix_amount/pipette_mix_flowrate_out)
-
-        logger.info('done mixing')
-        return
-
-    def mist(self, volume, volume_unit, speed=0.1, generator_power=50, wait=True):
+    def _mist(self, volume, volume_unit, speed=0.1, generator_power=50, wait=True):
         """
         Begins misting a volume of liquid at the requested flow rate.
 
@@ -336,7 +284,7 @@ class SpraycoaterController:
         #Deactivate trigger
         self.nozzle.trigger_off()
 
-    def start_pump(self, speed=None, unit="mL"):
+    def _start_pump(self, speed=None, unit="mL"):
         """
         Start pumping syringe pump out at specifed speed.
 
@@ -357,13 +305,13 @@ class SpraycoaterController:
         except Exception as e:
             logger.info(e)
 
-    def stop_pump(self):
+    def _stop_pump(self):
         """
         Stops the pump.
         """ # Move into pump wrapper
         self.cavro.stop(0)
 
-    def dispense_and_move(self, path, _time=1, dispense_rate=None, unit="mL"):
+    def _dispense_and_move(self, path, _time=1, dispense_rate=None, unit="mL"):
         """
         Relative move during dispense, given a path, time to complete movement,
         and dispense rate.
@@ -393,12 +341,12 @@ class SpraycoaterController:
 
         # Start dispense.
         prev_volume = self.cavro.cavro_list[0].volume_ml
-        self.start_pump(dispense_rate, unit=unit)
+        self._start_pump(dispense_rate, unit=unit)
         start_time = time.time()
         self.nozzle.move_by(point=path, safe=False, wait_until_idle=False)
         # wait until motion stops
         self.nozzle.wait_until_idle()
-        self.stop_pump()
+        self._stop_pump()
         pump_time = time.time() - start_time
         dispensed_volume = self.cavro.cavro_list[0].volume_ml - prev_volume
 
@@ -408,39 +356,7 @@ class SpraycoaterController:
             self.motors.set_speed(id=ax_id, speed=prev_speeds[ax_id], unit=prev_speed_units[ax_id])
         return dispensed_volume, pump_time
 
-    def load_new_solvent(self,
-                         load_volume=None,
-                         _rinse_volume=None,
-                         # waste_tray_id=None,
-                         num_flushes=1):
-        # before running this script, switch tube in back to new solvent vial
-        """
-        Loads new solvent into the line, purging old fluid into the selected
-        waste tray.
-
-        Args:
-            load_volume : The volume to load after the rinses.
-            _rinse_volume : The amount to use during each rinse.
-            waste_tray_id : The waste tray to purge into.
-            num_flushes : The number of times to flush.
-        """ # TODO: move to nozzle wrapper?
-
-        if load_volume is None:
-            load_volume = rinse_load_volume
-        if _rinse_volume is None:
-            _rinse_volume = rinse_volume
-        rinse_loc = spraycoater_points["waste_beaker"]
-        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
-        # home pumps
-        self.cavro.home(0)
-        for i in range(num_flushes):
-            # load 1.5mL water from solvent vial
-            self.cavro.load_solvent(0, rinse_volume["value"], rinse_volume["unit"], return_after=True)
-            # dispense 1.5ml
-            self.mist(rinse_volume["value"], rinse_volume["unit"], speed=rinse_volume["unit"])
-        self.cavro.load_solvent(0, load_volume["value"], load_volume["unit"], return_after=True)
-
-    def spot_dispense(self,
+    def _spot_dispense(self,
                       spray_volume=0,
                       spray_flow_rate=0,
                       num_passes=1,
@@ -467,17 +383,17 @@ class SpraycoaterController:
         self.nozzle.spray_on(ultrasonic_power)
         for i in range(num_passes):
             prev_volume = self.cavro.cavro_list[0].volume_ml
-            self.start_pump(spray_flow_rate, unit="mL")
+            self._start_pump(spray_flow_rate, unit="mL")
             start_time = time.time()
             time.sleep(_time)
-            self.stop_pump()
+            self._stop_pump()
             times.append(time.time() - start_time)
             vols.append(self.cavro.cavro_list[0].volume_ml - prev_volume)
             time.sleep(pause_time)
         self.nozzle.spray_off()
         return vols, times
 
-    def circle_dispense(self,
+    def _circle_dispense(self,
                         center=100,
                         radius=20,
                         num_vertices=100,
@@ -498,12 +414,12 @@ class SpraycoaterController:
         self.nozzle.spray_on(ultrasonic_power)
         for _ in range(num_passes):
             prev_volume = self.cavro.cavro_list[0].volume_ml
-            self.start_pump(spray_flow_rate, unit="mL")
+            self._start_pump(spray_flow_rate, unit="mL")
             start_time = time.time()
             self.nozzle.start_trajectory()
             while self.nozzle.motors.is_busy_any():
                 pass
-            self.stop_pump()
+            self._stop_pump()
             times.append(time.time() - start_time)
             vols.append(self.cavro.cavro_list[0].volume_ml - prev_volume)
             time.sleep(pause_time)
@@ -511,7 +427,7 @@ class SpraycoaterController:
         return vols, times
 
 
-    def multi_line_dispense(self,
+    def _multi_line_dispense(self,
                             spray_path,
                             inc_path,
                             _time=1,
@@ -558,7 +474,7 @@ class SpraycoaterController:
                 if line % 2 == 1:
                     # start at end, and spray towards beginning.
                     _spray_path = -spray_path
-                dispense_vol, dispense_t = self.dispense_and_move(_spray_path, _time, dispense_rate_ml, "mL")
+                dispense_vol, dispense_t = self._dispense_and_move(_spray_path, _time, dispense_rate_ml, "mL")
                 actual_dispense_vol.append(dispense_vol)
                 actual_dispense_time.append(dispense_t)
                 if line < num_lines - 1: # After every line except the last one:
@@ -585,7 +501,7 @@ class SpraycoaterController:
 
         return actual_dispense_vol, actual_dispense_time
 
-    def refresh_solvent(self,
+    def _refresh_solvent(self,
                         rinse_volume=1,
                         num_rinses=2,
                         load_volume=1,
@@ -620,14 +536,14 @@ class SpraycoaterController:
                                           unit="mL", speed=flow_rate,
                                           return_after=True)
             self.nozzle.spray_on(power=generator_power)
-            self.mist(rinse_volume, "mL", speed=flow_rate, generator_power=generator_power)
+            self._mist(rinse_volume, "mL", speed=flow_rate, generator_power=generator_power)
             self.nozzle.spray_off()
 
         self.cavro.smart_load_solvent(0, requested_volume=load_volume,
                                       unit="mL", speed=flow_rate,
                                       return_after=True)
 
-    def wait_for_temp(self, desired_temp=50, temp_eps=5, timeout=7200, polling_period=4):
+    def _wait_for_temp(self, desired_temp=50, temp_eps=5, timeout=7200, polling_period=4):
         """
         Blocks until the desired temperature, or a given timeout is reached.
 
@@ -647,15 +563,271 @@ class SpraycoaterController:
             logger.info(f"Current temperature: {self.hot_plate.surface_temperature:.2f}, Target temperature: {desired_temp:.2f}, \
                           Setpoint: {self.hot_plate.temp_pid.setpoint:.2f}, \
                           Duty cycle: {self.hot_plate.duty_cycle:.2f}.")
-            # if keyboard.is_pressed("ctrl+alt+y"):
-            #     logger.info("Skip triggered")
-            #     logger.info(f"wait_for_temp() overriden. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
-            #     break
+            if keyboard.is_pressed("ctrl+alt+y"):
+                logger.info("Skip triggered")
+                logger.info(f"wait_for_temp() overriden. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
+                break
             if time.time() - wait_time_start > timeout:
                 logger.info(f"Timeout of {timeout} seconds exceeded. Starting spray at {self.hot_plate.surface_temperature:.2f} degrees.")
                 break
             time.sleep(polling_period)
         logger.info(f"Temperature reached. Requested:{desired_temp:.2f}, Measured:{self.hot_plate.surface_temperature:.2f}, Setpoint: {self.hot_plate.temp_pid.setpoint:.2f})")
+
+    def transfer_vial(self, to_external_station=False, delay=10, press_enter_to_transfer=False):
+
+        """
+        Actuates pneumatic rail and reads the sensor values accordingly
+
+        :param delay: delay for waiting to read cylinder switch on the spraycoater side of the transfer rail
+        :param to_external_station :TRUE if desired vial position is inside the dosing station
+                                    FALSE if desired vial position is outside the spraycoater
+        :param press_enter_to_transfer:
+        :returns: FALSE if sensor is no longer present in the spraycoater
+                  TRUE if sensor detects vial in spraycoater
+
+        """
+
+        if to_external_station:
+            if press_enter_to_transfer:
+                input("Press Enter to draw from vial")
+            self.ard.set_pin_high(arduino_digital_device_to_pin["vial_transfer_rail"])
+            time.sleep(delay)
+            transfer_success = self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
+        else:
+            if press_enter_to_transfer:
+                input("Press Enter to draw from vial")
+            self.ard.set_pin_low(arduino_digital_device_to_pin["vial_transfer_rail"])
+            time.sleep(delay)
+            # print(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
+            # print("Read: " + str(self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])))
+
+            response = self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
+
+            if int(response) == 0:
+                transfer_success = True
+            else:
+                transfer_success = False
+            # print(transfer_success)
+        return transfer_success
+
+    def prepare_spraycoat(self, parameters=None):
+        """
+        Performs operations prior to drawing from a vial for spraying.  This includes pre-spray rinse and heating.
+
+        Args:
+            parameters : dictionary of various parameters that must include:
+                combustion_temp
+                sample_draw_volume
+                spray_height
+                spray_volume
+                spray_flow_rate
+                num_passes
+                combustion_time
+                spray_length
+                spray_width
+                num_lines
+                air_flow_rate
+        """
+
+        """ Parameter setup """
+        if parameters is None:
+            logger.info("No sample supplied, using generic sample.")
+            parameters = get_experimental_params()
+            self.initialize_parameters(**get_non_experimental_params())
+
+        for k, v in parameters.items():
+            logger.info(f"{k}: {v}")
+
+        self.hot_plate.set_temp(parameters["combustion_temp"])
+
+        self.motors.home_all_axes()
+
+        """ Rinse """
+        self._set_status_update("Pre-spray rinse")
+        logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
+        self._refresh_solvent(rinse_volume=self.rinse_volume, num_rinses=self.num_rinses,
+                              load_volume=self.solvent_load_volume, flow_rate=self.rinse_flow_rate,
+                              generator_power=self.rinse_generator_power, home_motors=False)
+        """ Fill air gap """
+        self._set_status_update("Fill air gap")
+        logger.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
+        self._draw_nozzle(self.air_gap, "mL", engage_needle=False)
+
+        """ Wait for temperature to hit at least requested temperature """
+        self._set_status_update("Changing temperature to setpoint")
+        logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
+        self._wait_for_temp(desired_temp=parameters['combustion_temp'])
+
+    def perform_spraycoat(self, parameters=None):
+        """
+        Performs the spraycoat tasks after transferring the vial into position.
+
+        Args:
+            parameters : dictionary of various parameters that must include:
+                combustion_temp
+                sample_draw_volume
+                spray_height
+                spray_volume
+                spray_flow_rate
+                num_passes
+                combustion_time
+                spray_length
+                spray_width
+                num_lines
+                air_flow_rate
+        Returns:
+            return_dict: dictionary with any information desired from the spraycoating operation
+        """
+
+        """ Parameter setup """
+        if parameters is None:
+            logger.info("No sample supplied, using generic sample.")
+            parameters = get_experimental_params()
+            self.initialize_parameters(**get_non_experimental_params())
+
+        """ Draw from container """
+
+        self._set_status_update("Draw from container")
+        # sample_draw_location = Point(self.sample_draw_location)
+        sample_draw_location = NozzlePoint(self.sample_draw_location)
+        logger.info(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
+
+        self._draw_from_container(container_point=sample_draw_location,
+                                  draw_volume={"value": parameters["sample_draw_volume"],
+                                               "unit": "mL"}, wait_time=self.sample_draw_wait,
+                                  method=self.pierce_method, num_pipette_mixes=self.num_pipette_mixes,
+                                  pipette_mix_amount=self.pipette_mix_amount)
+
+        """ Get rid of droplet over waste beaker """
+        waste_point = spraycoater_points["waste_beaker"]
+        self.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
+        self.nozzle.spray_on(self.rinse_generator_power)
+        time.sleep(3)
+        self.nozzle.spray_off()
+
+        """ Move to slide location """
+        self._set_status_update("Move to slide location")
+        # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
+        # pattern_start_point = spraycoater_points["slide_corners"][self.slide_location_index]
+        pattern_start_point = NozzlePoint(self.pattern_start_point)
+        starting_point_offset = NozzlePoint(self.starting_point_offset)
+        spray_height = NozzlePoint({"z": float(parameters["spray_height"])}, units="mm")
+        # spray_height = NozzlePoint(parameters["spray_height"])
+        if spray_height.in_meters().z < 0.005:
+            spray_height = NozzlePoint({"z": 5, "units": "mm"})
+            logger.info(f"spray_height is less than 5mm. Setting height to 5mm for safety")
+        logger.info(f"pattern_start_point: {pattern_start_point}")
+        logger.info(f"spray_height: {spray_height}")
+        logger.info(f"starting_point_offset: {starting_point_offset}")
+        spray_loc = pattern_start_point + starting_point_offset + spray_height
+        logger.info(f"spray_loc: {spray_loc}")
+
+        logger.info(f"Moving to {pattern_start_point}, spraying from {spray_height} above slide.")
+        self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
+
+        """ Dispense fluid """
+        self.mean_calculator.start()
+        self._set_status_update("Spraying")
+        # if parameters["num_lines"] == 0:
+        if self.path_type == 'spot':
+            # Do a spot dispense
+            _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_passes"]
+            vols, ts = self._spot_dispense(spray_volume=parameters["spray_volume"],
+                                           spray_flow_rate=parameters["spray_flow_rate"],
+                                           num_passes=parameters["num_passes"],
+                                           pause_time=parameters["combustion_time"],
+                                           ultrasonic_power=self.spray_generator_power)
+        elif self.path_type == 'raster':
+            spray_width = NozzlePoint(parameters["spray_width"])
+            spray_length = NozzlePoint(parameters["spray_length"])
+            if parameters["num_lines"] > 1:
+                increment = spray_width/(parameters["num_lines"]-1)
+            else:
+                increment = 0
+            _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
+            vols, ts = self._multi_line_dispense(spray_path=spray_length, inc_path=increment, _time=_time,
+                                                 num_passes=parameters["num_passes"],
+                                                 num_lines=parameters["num_lines"],
+                                                 dispense_rate_ml=parameters["spray_flow_rate"],
+                                                 ultrasonic_power=self.spray_generator_power,
+                                                 pause_time=parameters["combustion_time"],
+                                                 move_up_during_pause=self.move_up_during_pause,
+                                                 air_flow_rate=parameters["air_flow_rate"])
+        elif self.path_type == 'circle':
+            cp = parameters['circle_params']
+            cp['center'] = NozzlePoint(self.nozzle.get_current_point()) # use current location as center
+            vols, ts = self._circle_dispense(center=cp['center'], radius=cp['radius'],
+                                             num_vertices=cp['num_vertices'], num_passes=parameters["num_passes"],
+                                             spray_flow_rate=parameters["spray_flow_rate"],
+                                             spray_volume=parameters["spray_volume"],
+                                             ultrasonic_power=self.spray_generator_power,
+                                             pause_time=parameters["combustion_time"], height=spray_loc.z)
+        sprayed_vol = sum(vols)
+        spray_t = sum(ts)
+        logger.info(f"Total sprayed volume:{abs(sprayed_vol)}")
+        logger.info(f"Total spray time: {spray_t}")
+        # std_dev = np.sqrt(self.mean_calculator.var/(self.mean_calculator.n-1))
+        # std_dev =
+        logger.info(f"Mean temperature during spray: {self.mean_calculator.mean} (standard dev.: {self.mean_calculator.std_dev}, {self.mean_calculator.n} data points)")
+        spray_temp_mean = self.mean_calculator.mean
+        spray_temp_std_dev = self.mean_calculator.std_dev
+        self.mean_calculator.reset()
+        #self.hot_plate.set_temp(self.min_temperature)
+        self.hot_plate.set_temp(parameters['combustion_temp']) # this line keeps the hot plate at the set temperature
+
+        """ Rinse """
+        self._set_status_update("Post-cycle rinse")
+        logger.info(f"Post-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
+        self._refresh_solvent(rinse_volume=self.rinse_volume, num_rinses=self.num_rinses,
+                              load_volume=self.solvent_load_volume, flow_rate=self.rinse_flow_rate,
+                              generator_power=self.rinse_generator_power, home_motors=False)
+        #self.ultrasonic_dip(repeats=5, period=1)
+        self.nozzle.set_shroud_air_flow(100, type="%")  # turn the air on to convectively cool the nozzle
+        time.sleep(self.wait_after_spraycoat)  # allow the sample to anneal on the hotplate, as well as for the nozzle to cool down with air for 5 mins
+        self.nozzle.spray_off()
+
+        """ Reset positions """
+        logger.info(f"Returning to home position.")
+        self._set_status_update("Post-cycle home")
+        self.nozzle.move_to(point=NozzlePoint({"x": 0,
+                                         "y": 0,
+                                         "z": 0}, units="mm"),
+                                         safe=True, wait_until_idle=True)
+        self._set_status_update("Idle")
+
+        """ Data organisation """
+        return_dict = {}
+        return_dict["message"] = "Spraycoated."
+        return_dict["temp_mean"] = spray_temp_mean
+        return_dict["temp_std_dev"] = spray_temp_std_dev
+        return return_dict
+
+    def _get_status_update(self):
+        return self._update_msg
+
+    def _set_status_update(self, msg):
+        self._update_msg = msg
+
+    def preheat(self, target_temp, temp_eps=5, ramp=10):
+        self.hot_plate.go_to_temp(target_temp=target_temp,
+                                  temp_eps=temp_eps,
+                                  ramp=ramp,
+                                  enable_air_cooling=self.use_air_blade)
+
+    def add_to_preheat_queue(self, temp=None):
+        try:
+            self.preheat_manager.put(float(temp))
+            return f"Temperature {temp} successfully added to preheat queue."
+        except Exception as e:
+            logger.info(f"Expected float-like argument temp, got {temp} instead")
+            return f"Temperature {temp} could not be added to preheat queue."
+
+    """ TO BE REMOVED: """
+    def start_spray(self, speed=None, unit="mL", generator_power=50):
+        pass
+
+    def stop_spray(self):
+        pass
 
     def wash_nozzle(self, cycles=5, period=1, purge_time=5):
         """
@@ -722,283 +894,86 @@ class SpraycoaterController:
         time.sleep(purge_time)
         self.nozzle.spray_off()
 
-    def transfer_vial(self, to_external_station=False, delay=5):
+    def load_new_solvent(self,
+                         load_volume=None,
+                         _rinse_volume=None,
+                         # waste_tray_id=None,
+                         num_flushes=1):
+        # before running this script, switch tube in back to new solvent vial
         """
-        Actuates pneumatic rail and reads the sensor values accordingly
-        Args:
-            to_external_station :    TRUE if desired vial position is inside the dosing station
-                                     FALSE if desired vial position is outside the spraycoater
-        Returns:
-            transfer_success :  FALSE if sensor is no longer present in the spraycoater
-                                TRUE if sensor detects vial in spraycoater
-        """
+        Loads new solvent into the line, purging old fluid into the selected
+        waste tray.
 
-        if to_external_station:
-            self.ard.set_pin_high(arduino_digital_device_to_pin["vial_transfer_rail"])
-            time.sleep(delay)
-            transfer_success = self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
+        Args:
+            load_volume : The volume to load after the rinses.
+            _rinse_volume : The amount to use during each rinse.
+            waste_tray_id : The waste tray to purge into.
+            num_flushes : The number of times to flush.
+        """ # TODO: move to nozzle wrapper?
+
+        if load_volume is None:
+            load_volume = rinse_load_volume
+        if _rinse_volume is None:
+            _rinse_volume = rinse_volume
+        rinse_loc = spraycoater_points["waste_beaker"]
+        self.nozzle.move_to(point=rinse_loc, safe=True, wait_until_idle=True)
+        # home pumps
+        self.cavro.home(0)
+        for i in range(num_flushes):
+            # load 1.5mL water from solvent vial
+            self.cavro.load_solvent(0, rinse_volume["value"], rinse_volume["unit"], return_after=True)
+            # dispense 1.5ml
+            self._mist(rinse_volume["value"], rinse_volume["unit"], speed=rinse_volume["unit"])
+        self.cavro.load_solvent(0, load_volume["value"], load_volume["unit"], return_after=True)
+
+    def pipette_mix(self, num_pipette_mixes, pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out,  engage_needle=True):
+        """
+        Draws a requested amount of fluid from from the nozzle.
+
+        Args:
+            volume : The value of the volume to draw.
+            volume_unit : The unit of the volume to draw.
+            engage_needle : Whether to extend and retract the needle. Can draw
+                            without extending needle when drawing air, for example.
+
+        Returns:
+            The volume drawn as reported by the Tecan pump, in mL.
+        """
+        logger.info('will pipette mix {} mL {} times at {} mL/s in and {} mL/s out'.format(num_pipette_mixes,pipette_mix_amount, pipette_mix_flowrate_in, pipette_mix_flowrate_out))
+        self.cavro.move_valve(i=0,
+                              valve_pos=cavro_ports["nozzle"])
+
+        if engage_needle:
+            self.nozzle.extend()
+            # time.sleep(0.1)
+            time.sleep(1)
+
+        for i in range(num_pipette_mixes):
+            # fill syringe with pipette_mix_amount
+            logger.info('drawing {} of {} mixes'.format(i+1,num_pipette_mixes))
+            try:
+                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_in, prev_type="mL")
+                self.cavro.move_rel(i=0, val=pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # positive volume
+            except Exception as e:
+                logger.info(e)
+            time.sleep(pipette_mix_amount/pipette_mix_flowrate_in)
+            # expel syringe pipette_mix_amount
+            logger.info('ejecting {} of {} mixes'.format(i+1,num_pipette_mixes))
+            try:
+                speed_in_counts = self.cavro.get_in_counts(i=0, value=pipette_mix_flowrate_out, prev_type="mL")
+                self.cavro.move_rel(i=0, val=-pipette_mix_amount, unit="mL", speed_in_counts=speed_in_counts) # negative volume
+            except Exception as e:
+                logger.info(e)
+            time.sleep(pipette_mix_amount/pipette_mix_flowrate_out)
+
+        logger.info('done mixing')
+        return
+
+    def sonicate_bath(self, state=True):
+        if state:
+            self.ard.set_pin_high(arduino_digital_device_to_pin["ultrasonic_bath"])
         else:
-            self.ard.set_pin_low(arduino_digital_device_to_pin["vial_transfer_rail"])
-            time.sleep(delay)
-            print(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
-            print("Read: " + str(self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])))
+            self.ard.set_pin_low(arduino_digital_device_to_pin["ultrasonic_bath"])
 
-            response = self.ard.read_digital(arduino_digital_device_to_pin["vial_transfer_sensor_inside"])
-
-            if int(response) == 0:
-                transfer_success = True
-            else:
-                transfer_success = False
-            print(transfer_success)
-        return transfer_success
-
-    def perform_spraycoat(self, parameters=None):
-        """
-        Performs the spraycoat task.
-
-        Args:
-            parameters : The sample that requested the spraycoat task.
-                     Is probably some kind of nested dictionary with many
-                     parameters.
-        Returns:
-            Something about the realised parameters, including the realised
-            volumes, flowrates, spraytimes, etc. Alternatively, nothing if
-            realised parameters are simply appended to the sample dictionary.
-        """
-        vial_in_place = self.transfer_vial(to_external_station=False)
-
-        if vial_in_place:
-            if parameters is None:
-                logger.info("No sample supplied, using generic sample.")
-                parameters = get_experimental_params()
-                self.initialize_parameters(**get_non_experimental_params())
-
-            """ Parameter setup """
-            self.hot_plate.set_temp(parameters["combustion_temp"])
-
-            for k, v in parameters.items():
-                logger.info(f"{k}: {v}")
-
-            sonic_start = time.time()
-            if self.sonic_bath_time is not None:
-                self.sonicate_bath(state=True)
-
-            self.motors.home_all_axes()
-            # self.ultrasonic_dip(repeats=5, period=1, purge_time=5)
-            """ Rinse """
-            self.set_status_update("Pre-spray rinse")
-            logger.info(f"Pre-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
-            self.refresh_solvent(rinse_volume=self.rinse_volume,
-                                 num_rinses=self.num_rinses,
-                                 load_volume=self.solvent_load_volume,
-                                 flow_rate=self.rinse_flow_rate,
-                                 generator_power=self.rinse_generator_power,
-                                 home_motors=False)
-            """ Fill air gap """
-            self.set_status_update("Fill air gap")
-            logger.info(f"Introducing air gap of {self.air_gap:.3f} mL.")
-            self.draw_nozzle(self.air_gap, "mL", engage_needle=False)
-
-            """ Wait for temperature to hit at least requested temperature """
-            self.set_status_update("Changing temperature to setpoint")
-            logger.info(f"Heating hot plate from {self.hot_plate.surface_temperature:.2f} to {parameters['combustion_temp']:.2f}.")
-            self.wait_for_temp(desired_temp=parameters['combustion_temp'])
-
-            """ If we aren't drawing from the vial tray, move to intermediate location to prevent collision with stuff. """
-            if self.sample_draw_location in spraycoater_points["manual_vials"]:
-                logger.info("Drawing from manual vial")
-                self.set_status_update("Move to sample location")
-                sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
-                self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
-
-            """ wait for sonic bath to reach requested sonication time"""
-            while time.time() - sonic_start < self.sonic_bath_time:
-                pass
-
-            """ Draw from container """
-
-            self.set_status_update("Draw from container")
-            # sample_draw_location = Point(self.sample_draw_location)
-            sample_draw_location = NozzlePoint(self.sample_draw_location)
-            logger.info(f"Drawing {parameters['sample_draw_volume']:.3f} mL from {sample_draw_location}.")
-
-            self.draw_from_container(container_point=sample_draw_location,
-                                     draw_volume={"value": parameters["sample_draw_volume"],
-                                                  "unit": "mL"},
-                                     wait_time=self.sample_draw_wait,
-                                     method=self.pierce_method,
-                                     num_pipette_mixes=self.num_pipette_mixes,
-                                     pipette_mix_amount=self.pipette_mix_amount,
-                                     press_enter_to_draw=self.press_enter_to_draw)
-
-            self.sonicate_bath(state=False)
-
-            """ Move to intermediate location, prevent collision with stuff. """
-            if self.sample_draw_location in spraycoater_points["manual_vials"]:
-                logger.info("Moving to intermediate location")
-                self.set_status_update("Move to waste")
-                sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
-                self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
-            # self.set_status_update("Move to waste")
-            # sample_draw_intermediate = spraycoater_points["sample_draw_intermediate"]
-            # self.nozzle.move_to(point=sample_draw_intermediate, safe=True, wait_until_idle=True)
-
-            """ Get rid of droplet over waste beaker """
-            waste_point = spraycoater_points["waste_beaker"]
-            self.nozzle.move_to(point=waste_point, safe=True, wait_until_idle=True)
-            self.nozzle.spray_on(self.rinse_generator_power)
-            time.sleep(3)
-            self.nozzle.spray_off()
-
-            """ Try to spray, check for errors."""
-            # extra_volume = parameters["sample_draw_volume"]*0.025
-            # self.nozzle.spray_on(self.rinse_generator_power)
-            # self.cavro.set_speed(0, speed_in_ml=parameters["spray_flow_rate"])
-            # self.cavro.move_rel(i=0, val=-extra_volume, unit="mL")
-            # for i in range(10):
-            #     errored_out = self.ard.read_generator_error()
-            # self.cavro.cavro_list[0].wait_for_ready()
-            # self.nozzle.spray_off()
-            # if errored_out:
-            #     for i in range(5):
-            #         self.nozzle.spray_on(self.rinse_generator_power)
-            #         time.sleep(1)
-            #         self.nozzle.spray_off()
-
-            """ Move to slide location """
-            self.set_status_update("Move to slide location")
-            # Optionally offset the initial spray location, and adjust the spray height so that it is above the substrate.
-            # pattern_start_point = spraycoater_points["slide_corners"][self.slide_location_index]
-            pattern_start_point = NozzlePoint(self.pattern_start_point)
-            starting_point_offset = NozzlePoint(self.starting_point_offset)
-            spray_height = NozzlePoint({"z": float(parameters["spray_height"])}, units="mm")
-            # spray_height = NozzlePoint(parameters["spray_height"])
-            if spray_height.in_meters().z < 0.005:
-                spray_height = NozzlePoint({"z": 5, "units": "mm"})
-                logger.info(f"spray_height is less than 5mm. Setting height to 5mm for safety")
-            logger.info(f"pattern_start_point: {pattern_start_point}")
-            logger.info(f"spray_height: {spray_height}")
-            logger.info(f"starting_point_offset: {starting_point_offset}")
-            spray_loc = pattern_start_point + starting_point_offset + spray_height
-            logger.info(f"spray_loc: {spray_loc}")
-
-            logger.info(f"Moving to {pattern_start_point}, spraying from {spray_height} above slide.")
-            self.nozzle.move_to(point=spray_loc, safe=True, wait_until_idle=True)
-
-            """ Dispense fluid """
-            self.mean_calculator.start()
-            self.set_status_update("Spraying")
-            # if parameters["num_lines"] == 0:
-            if self.path_type == 'spot':
-                # Do a spot dispense
-                _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_passes"]
-                vols, ts = self.spot_dispense(spray_volume=parameters["spray_volume"],
-                                   spray_flow_rate=parameters["spray_flow_rate"],
-                                   num_passes=parameters["num_passes"],
-                                   pause_time=parameters["combustion_time"],
-                                   ultrasonic_power=self.spray_generator_power
-                                   )
-            elif self.path_type == 'raster':
-                spray_width = NozzlePoint(parameters["spray_width"])
-                spray_length = NozzlePoint(parameters["spray_length"])
-                if parameters["num_lines"] > 1:
-                    increment = spray_width/(parameters["num_lines"]-1)
-                else:
-                    increment = 0
-                _time = parameters["spray_volume"]/parameters["spray_flow_rate"]/parameters["num_lines"]/parameters["num_passes"]
-                vols, ts = self.multi_line_dispense(spray_path=spray_length,
-                                                    inc_path=increment,
-                                                    _time=_time,
-                                                    num_passes=parameters["num_passes"],
-                                                    num_lines=parameters["num_lines"],
-                                                    dispense_rate_ml=parameters["spray_flow_rate"],
-                                                    ultrasonic_power=self.spray_generator_power,
-                                                    pause_time=parameters["combustion_time"],
-                                                    move_up_during_pause=self.move_up_during_pause,
-                                                    air_flow_rate=parameters["air_flow_rate"])
-            elif self.path_type == 'circle':
-                cp = parameters['circle_params']
-                cp['center'] = NozzlePoint(self.nozzle.get_current_point()) # use current location as center
-                vols, ts = self.circle_dispense(center=cp['center'],
-                                                radius=cp['radius'],
-                                                num_vertices=cp['num_vertices'],
-                                                num_passes=parameters["num_passes"],
-                                                spray_volume=parameters["spray_volume"],
-                                                spray_flow_rate=parameters["spray_flow_rate"],
-                                                ultrasonic_power=self.spray_generator_power,
-                                                pause_time=parameters["combustion_time"],
-                                                height=spray_loc.z)
-            sprayed_vol = sum(vols)
-            spray_t = sum(ts)
-            logger.info(f"Total sprayed volume:{abs(sprayed_vol)}")
-            logger.info(f"Total spray time: {spray_t}")
-            # std_dev = np.sqrt(self.mean_calculator.var/(self.mean_calculator.n-1))
-            # std_dev =
-            logger.info(f"Mean temperature during spray: {self.mean_calculator.mean} (standard dev.: {self.mean_calculator.std_dev}, {self.mean_calculator.n} data points)")
-            spray_temp_mean = self.mean_calculator.mean
-            spray_temp_std_dev = self.mean_calculator.std_dev
-            self.mean_calculator.reset()
-            #self.hot_plate.set_temp(self.min_temperature)
-            self.hot_plate.set_temp(parameters['combustion_temp']) # this line keeps the hot plate at the set temperature
-
-            """ Rinse """
-            self.set_status_update("Post-cycle rinse")
-            logger.info(f"Post-cycle rinse, will rinse {self.num_rinses} time(s), and fill syringe with {self.solvent_load_volume:.3f}.")
-            self.refresh_solvent(rinse_volume=self.rinse_volume,
-                                 num_rinses=self.num_rinses,
-                                 load_volume=self.solvent_load_volume,
-                                 flow_rate=self.rinse_flow_rate,
-                                 generator_power=self.rinse_generator_power,
-                                 home_motors=False)
-            #self.ultrasonic_dip(repeats=5, period=1)
-            self.nozzle.set_shroud_air_flow(100, type="%")  # turn the air on to convectively cool the nozzle
-            time.sleep(self.wait_after_spraycoat)  # allow the sample to anneal on the hotplate, as well as for the nozzle to cool down with air for 5 mins
-            self.nozzle.spray_off()
-
-            logger.info(f"Returning to home position.")
-            self.set_status_update("Post-cycle home")
-            self.nozzle.move_to(point=NozzlePoint({"x": 0,
-                                             "y": 0,
-                                             "z": 0}, units="mm"),
-                                             safe=True, wait_until_idle=True)
-            self.set_status_update("Idle")
-
-            """ Data organisation """
-
-            return_dict = {}
-            return_dict["message"] = "Spraycoated."
-            return_dict["temp_mean"] = spray_temp_mean
-            return_dict["temp_std_dev"] = spray_temp_std_dev
-
-            self.transfer_vial(to_external_station=True)
-
-            # return "Spraycoated.", spray_temp_mean
-            return return_dict
-            # do some file saves here or something.
-
-    def get_status_update(self):
-        return self._update_msg
-
-    def set_status_update(self, msg):
-        self._update_msg = msg
-
-    def preheat(self, target_temp, temp_eps=5, ramp=10):
-        self.hot_plate.go_to_temp(target_temp=target_temp,
-                                  temp_eps=temp_eps,
-                                  ramp=ramp,
-                                  enable_air_cooling=self.use_air_blade)
-
-    def add_to_preheat_queue(self, temp=None):
-        try:
-            self.preheat_manager.put(float(temp))
-            return f"Temperature {temp} successfully added to preheat queue."
-        except Exception as e:
-            logger.info(f"Expected float-like argument temp, got {temp} instead")
-            return f"Temperature {temp} could not be added to preheat queue."
-
-    """ TO BE REMOVED: """
-    def start_spray(self, speed=None, unit="mL", generator_power=50):
-        pass
-
-    def stop_spray(self):
-        pass
+    def is_light_curtain_blocked(self):
+        return not self.ard.read_light_curtain()

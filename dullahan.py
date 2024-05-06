@@ -1,4 +1,4 @@
-from src.spraycoater.central_controller import CentralController
+from src.spraycoater import Spraycoater
 import sys
 import logging
 import os
@@ -18,13 +18,16 @@ Dullahan will take care of the rest.
 """
 
 # from scripts import test_manual_vial as test_to_run
-from scripts import GDE10by10_20230517 as test_to_run
+# from scripts import GDE10by10_20230517 as test_to_run
+# from scripts import test_perform_spraycoat as test_to_run
+from scripts import E0004_membrane_spraycoater_sustainion as test_to_run
+# from scripts import test_generator_error as test_to_run
 # from scripts import test_hot_plate_setpoints as test_to_run
 
 ################################################
-class Dullahan(CentralController):
+class Dullahan(Spraycoater):
     def __init__(self):
-        CentralController.__init__(self)
+        Spraycoater.__init__(self)
         self.init_all()
 
     def run(self):

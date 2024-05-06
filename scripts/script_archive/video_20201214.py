@@ -114,7 +114,7 @@ def spray_script(SCController):
     # draw from h2o vial so there is now ~1.5mL in
     cavro.load_solvent(0, 0.5, "mL", return_after=True)
     # rinse 0.5 mL
-    SCController.mist(0.5, "mL", speed=0.2, wait=True)
+    SCController._mist(0.5, "mL", speed=0.2, wait=True)
     # wipe off tip on sponge
 
     #Print a temperature reading
