@@ -5,13 +5,13 @@ except ModuleNotFoundError as e:
 
 
 def spray_script(SCController):
-    num_vials = 7
+    num_vials = 5
     num_passes_per_vial = 6
     spray_volume = 1.786  # max 2.0 mL
     params = {'sample_draw_volume': spray_volume + 0.05,  # 0.05 greater than number below
               'spray_volume': spray_volume,
 
-              'combustion_temp': 120,  # hotplate
+              'combustion_temp': 90,  # hotplate
               'air_flow_rate': 75,  # %
               'combustion_time': 0,  # aka pause time
               'spray_height': 5,  # mm
@@ -57,8 +57,9 @@ def spray_script(SCController):
 
     for iterations in range(num_vials):
         SCController.prepare_spraycoat(parameters=params)
-        if SCController.transfer_vial(to_external_station=False, press_enter_to_transfer=True):
+        if SCController.transfer_vial(to_external_station=False, delay=10, press_enter_to_transfer=True):
             for passes in range(num_passes_per_vial):
+                print(f"Running pass {passes + 1}")
                 if passes > 0:
                     SCController.prepare_spraycoat(parameters=params)
                 SCController.perform_spraycoat(parameters=params)
