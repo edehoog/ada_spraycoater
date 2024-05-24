@@ -26,7 +26,7 @@ class ArduinoController():
     May be extended in the future to accommodate more pins, functions, etc.
     Controls Arduino via serial communication.
     """
-    COM_PORT = "COM4"
+    COM_PORT = "COM6"
 
     def __init__(self, com_port="COM7"):
         """

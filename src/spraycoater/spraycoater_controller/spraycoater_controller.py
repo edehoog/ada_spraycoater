@@ -580,7 +580,7 @@ class SpraycoaterController:
 
         :param delay: delay for waiting to read cylinder switch on the spraycoater side of the transfer rail
         :param to_external_station :TRUE if desired vial position is inside the dosing station
-                                    FALSE if desired vial position is outside the spraycoater
+                                    FALSE if desired vial position is inside the spraycoater
         :param press_enter_to_transfer:
         :returns: FALSE if sensor is no longer present in the spraycoater
                   TRUE if sensor detects vial in spraycoater
